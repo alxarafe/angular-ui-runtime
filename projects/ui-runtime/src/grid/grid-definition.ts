@@ -89,6 +89,7 @@ export interface DetailGridEdit {
 export interface DetailGridPage extends Omit<DetailGridEdit, 'input'> {
     readonly direction: import('../selector/choice-options.js').ChoicePageDirection;
 }
+export type DetailGridTouch = Omit<DetailGridEdit, 'input'>;
 export function gridIdentity(value: unknown): asserts value is string {
     if (typeof value !== 'string' || !value.trim())
         throw new Error('Invalid grid identity or label');

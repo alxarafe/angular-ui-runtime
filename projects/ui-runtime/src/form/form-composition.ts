@@ -15,6 +15,7 @@ import {
     viewChildren,
 } from '@angular/core';
 import { FormSlot, FormSlotOutlet } from './form-slot.js';
+import { beginFocusNavigation } from '../structure/user-interaction.js';
 import { ThemeService } from '../theme/theme-runtime.js';
 import { validateFormContexts } from './form-contexts.js';
 import {
@@ -30,6 +31,7 @@ import type {
     FormFieldChange,
     FormFieldEdit,
     FormFieldPage,
+    FormFieldTouch,
     FormLayout,
     FormViewState,
     ValuePath,
@@ -43,6 +45,7 @@ import {
     type DetailGridChange,
     type DetailGridEdit,
     type DetailGridPage,
+    type DetailGridTouch,
 } from '../grid/grid-definition.js';
 /** Application data is input/output only; the host owns solely visual navigation state. */
 @Component({
@@ -162,6 +165,7 @@ import {
                                                         (fieldChange)="fieldChange.emit($event)"
                                                         (fieldEdit)="fieldEdit.emit($event)"
                                                         (fieldPage)="fieldPage.emit($event)"
+                                                        (fieldTouched)="fieldTouched.emit($event)"
                                                     />
                                                 }
                                                 @for (
@@ -176,6 +180,9 @@ import {
                                                         (gridChange)="collectionChange.emit($event)"
                                                         (gridEdit)="collectionEdit.emit($event)"
                                                         (gridPage)="collectionPage.emit($event)"
+                                                        (gridTouched)="
+                                                            collectionTouched.emit($event)
+                                                        "
                                                     />
                                                 }
                                                 @for (slot of group.slots; track slot.id) {
@@ -213,6 +220,7 @@ import {
                                 (fieldChange)="fieldChange.emit($event)"
                                 (fieldEdit)="fieldEdit.emit($event)"
                                 (fieldPage)="fieldPage.emit($event)"
+                                (fieldTouched)="fieldTouched.emit($event)"
                             />
                         }
                     </fieldset>
@@ -224,6 +232,7 @@ import {
                         (gridChange)="collectionChange.emit($event)"
                         (gridEdit)="collectionEdit.emit($event)"
                         (gridPage)="collectionPage.emit($event)"
+                        (gridTouched)="collectionTouched.emit($event)"
                     />
                 }
                 @if (
@@ -320,6 +329,8 @@ export class FormComposition {
     readonly collectionEdit = output<DetailGridEdit>();
     readonly fieldPage = output<FormFieldPage>();
     readonly collectionPage = output<DetailGridPage>();
+    readonly fieldTouched = output<FormFieldTouch>();
+    readonly collectionTouched = output<DetailGridTouch>();
     readonly actionSelected = output<string>();
     private readonly slots = contentChildren(FormSlot);
     protected readonly slotTemplates = computed(() => {
@@ -409,6 +420,7 @@ export class FormComposition {
     }
     /** Reveal a header, keyed cell, row or collection. Optional completion reports actual focus. */
     revealPath(path: ValuePath, completed?: (focused: boolean) => void): boolean {
+        beginFocusNavigation(this.root.nativeElement.ownerDocument);
         if (this.destroyRef.destroyed || !path.length) {
             completed?.(false);
             return false;
@@ -441,6 +453,7 @@ export class FormComposition {
     }
     /** External validation/error hosts may reveal a path without importing a document engine. */
     revealField(path: ValuePath): boolean {
+        beginFocusNavigation(this.root.nativeElement.ownerDocument);
         return this.revealHeader(path);
     }
     private scheduleFocus(focus: () => boolean, completed?: (focused: boolean) => void): void {
@@ -483,16 +496,22 @@ export class FormComposition {
         if (!match) return false;
         const fieldId = match.id;
         this.scheduleFocus(() => {
+            const context = this.boundContexts()[fieldId];
+            if (!context || context.disabled) return false;
             const wrapper = [
                 ...this.root.nativeElement.querySelectorAll<HTMLElement>(
                     'aur-form-field[data-aur-form-field]',
                 ),
             ].find((node) => node.dataset['aurField'] === fieldId);
-            const target = wrapper?.querySelector<HTMLElement>(
+            const controls = wrapper?.querySelectorAll<HTMLElement>(
                 'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)',
             );
-            target?.focus();
-            return !!target && target.ownerDocument.activeElement === target;
+            for (const target of controls ?? []) {
+                if (target.tagName === 'BUTTON' && target.id !== context.id) continue;
+                target.focus();
+                if (target.ownerDocument.activeElement === target) return true;
+            }
+            return false;
         }, completed);
         return true;
     }

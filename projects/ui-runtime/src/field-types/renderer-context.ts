@@ -26,6 +26,8 @@ export interface FieldRendererContext {
     readonly describedBy?: readonly string[];
     /** Optional application-supplied plain text, rendered and described by the field host. */
     readonly help?: string;
+    /** Derived presentation only; neither validity nor document data. Omit for legacy behavior. */
+    readonly interaction?: { readonly touched: boolean; readonly submitted: boolean };
     /** Opt-in lossless document editing; value is only a legacy display projection. */
     readonly documentInput?: EditingInput;
     /** Native DATE hints; validation remains authoritative. */

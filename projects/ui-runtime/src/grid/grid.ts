@@ -10,6 +10,7 @@ import {
     type ListQueryChange,
 } from './list-ports.js';
 import { formPathKey } from '../form/value-path.js';
+import { beginFocusNavigation } from '../structure/user-interaction.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, ElementRef, computed, inject, input, output } from '@angular/core';
 import { ThemeService } from '../theme/theme-runtime.js';
@@ -24,6 +25,7 @@ import {
     type DetailGridChange,
     type DetailGridEdit,
     type DetailGridPage,
+    type DetailGridTouch,
     type DetailGridColumn,
     type DetailGridContext,
     type DetailGridRow,
@@ -366,6 +368,7 @@ export class ListGrid {
                                         (fieldChange)="edit(row.key, column.field, $event.value)"
                                         (fieldEdit)="editInput(row.key, column.field, $event.input)"
                                         (fieldPage)="page(row.key, column.field, $event.direction)"
+                                        (fieldTouched)="touch(row.key, column.field)"
                                     />
                                 </td>
                             }
@@ -430,6 +433,7 @@ export class DetailGrid {
     readonly gridChange = output<DetailGridChange>();
     readonly gridEdit = output<DetailGridEdit>();
     readonly gridPage = output<DetailGridPage>();
+    readonly gridTouched = output<DetailGridTouch>();
     protected readonly theme = inject(ThemeService);
     readonly grid = computed(() => {
         validateGrid(this.context(), true);
@@ -450,6 +454,7 @@ export class DetailGrid {
     revealPath(path: ValuePath): boolean {
         const root = this.root?.nativeElement;
         if (!root) return false;
+        beginFocusNavigation(root.ownerDocument);
         const prefix = this.grid().path;
         if (
             path.length < prefix.length ||
@@ -500,6 +505,20 @@ export class DetailGrid {
             Object.freeze({ kind: 'row' as const, key }),
             Object.freeze({ kind: 'property' as const, name: field }),
         ]);
+    }
+    touch(key: string, field: string): void {
+        const row = this.grid().rows.find((item) => item.key === key);
+        const column = this.grid().columns.find((item) => item.field === field);
+        if (!row || !column) return;
+        const context = this.cell(row, column);
+        if (context.disabled || context.readOnly) return;
+        this.gridTouched.emit({
+            collectionId: this.grid().id,
+            collectionPath: snapshotGridPath(this.grid().path),
+            key,
+            field,
+            path: this.path(key, field),
+        });
     }
     field(row: DetailGridRow, column: DetailGridColumn): FormFieldDefinition {
         return { ...column, path: this.path(row.key, column.field) };

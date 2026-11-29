@@ -3,6 +3,7 @@
  * Modified for AUR; see NOTICE for provenance and changes.
  */
 import { Injectable, Provider, Type, inject, reflectComponentType, signal } from '@angular/core';
+import { beginFocusNavigation } from '../structure/user-interaction.js';
 import {
     ThemeArtifact,
     ThemeArtifacts,
@@ -164,6 +165,7 @@ export class ThemeService {
     private readonly selection = signal(this.registry.require(ThemeId.Default));
     readonly current = this.selection.asReadonly();
     activate(id: string): boolean {
+        beginFocusNavigation(this);
         const theme = this.registry.find(id);
         this.selection.set(theme ?? this.registry.require(ThemeId.Default));
         return theme !== undefined;

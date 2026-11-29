@@ -351,6 +351,7 @@ test('keyed reveal compares canonical typed paths; lossless cells emit one chann
         scrollIntoView() {},
     };
     const root = {
+        ownerDocument: document,
         querySelector() {
             return {
                 ownerDocument: document,

@@ -7,6 +7,7 @@ import type { EditingInput } from '../state/document-state.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
     Component,
+    DestroyRef,
     ElementRef,
     EmbeddedViewRef,
     Injector,
@@ -24,7 +25,9 @@ import {
     viewChild,
 } from '@angular/core';
 import type { FieldValue, FieldRendererContext } from '../field-types/renderer-context.js';
-import { ThemeRegistry, ThemeResolver } from '../theme/theme-runtime.js';
+import { ThemeRegistry, ThemeResolver, ThemeService } from '../theme/theme-runtime.js';
+import { observeUserBlur, focusNavigationVersion } from '../structure/user-interaction.js';
+import { formPathKey } from './value-path.js';
 import { captureRetainedFocus } from '../structure/retained-focus.js';
 import { resolveFormFieldRenderer } from './form-field-renderer.js';
 import type {
@@ -32,6 +35,7 @@ import type {
     FormFieldChange,
     FormFieldEdit,
     FormFieldPage,
+    FormFieldTouch,
     FormPresentationContext,
 } from './form-definition.js';
 
@@ -118,6 +122,8 @@ export class FormFrame {
         '[attr.data-aur-field]': 'field().id',
         role: 'group',
         '[attr.aria-describedby]': 'description()',
+        '[attr.data-aur-interaction]':
+            "context().interaction ? (context().interaction!.submitted ? 'submitted' : context().interaction!.touched ? 'touched' : 'untouched') : null",
     },
 })
 export class FormFieldOutlet {
@@ -139,6 +145,17 @@ export class FormFieldOutlet {
     readonly fieldChange = output<FormFieldChange>();
     readonly fieldEdit = output<FormFieldEdit>();
     readonly fieldPage = output<FormFieldPage>();
+    readonly fieldTouched = output<FormFieldTouch>();
+    private readonly owner = inject(DestroyRef);
+    private readonly theme = inject(ThemeService);
+    private readonly trackInteraction = computed(
+        () =>
+            !!this.context().interaction &&
+            !this.context().interaction!.touched &&
+            !this.context().disabled &&
+            !this.context().readOnly &&
+            !this.readOnly(),
+    );
     private readonly registry = inject(ThemeRegistry);
     private readonly binding = computed(() => {
         const context = {
@@ -179,6 +196,36 @@ export class FormFieldOutlet {
     private rendered?: Type<unknown>;
     private generation = 0;
     constructor() {
+        effect((cleanup) => {
+            if (!this.trackInteraction()) return;
+            cleanup(
+                observeUserBlur(this.root.nativeElement, () => {
+                    const context = this.context(),
+                        field = this.field();
+                    const themeVersion = focusNavigationVersion(this.theme);
+                    const document = this.root.nativeElement.ownerDocument;
+                    const version = focusNavigationVersion(document);
+                    return () =>
+                        afterNextRender(
+                            () => {
+                                if (
+                                    this.owner.destroyed ||
+                                    !this.trackInteraction() ||
+                                    this.root.nativeElement.contains(document.activeElement) ||
+                                    this.context().interaction !== context.interaction ||
+                                    this.field().id !== field.id ||
+                                    formPathKey(this.field().path) !== formPathKey(field.path) ||
+                                    focusNavigationVersion(this.theme) !== themeVersion ||
+                                    focusNavigationVersion(document) !== version
+                                )
+                                    return;
+                                this.fieldTouched.emit({ id: field.id, path: field.path });
+                            },
+                            { injector: this.injector },
+                        );
+                }),
+            );
+        });
         effect(() => {
             const target = this.target();
             if (!target) return;

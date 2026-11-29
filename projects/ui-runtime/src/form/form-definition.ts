@@ -104,8 +104,12 @@ export interface FormFieldPage {
     readonly path: ValuePath;
     readonly direction: import('../selector/choice-options.js').ChoicePageDirection;
 }
+/** User left an editable opted-in field; the application owns the presentation transition. */
+export type FormFieldTouch = Pick<FormFieldEdit, 'id' | 'path'>;
 /** Visual state only. This is not a document editing or dirty-state model. */
 export interface FormViewState {
+    readonly touchedPaths?: readonly ValuePath[];
+    readonly submitted?: boolean;
     readonly selectedTab?: string;
     readonly sections?: readonly {
         readonly tabId: string;

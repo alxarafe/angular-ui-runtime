@@ -43,6 +43,14 @@ request and accessible feedback IDs. The host supplies cell DOM ID, accessible l
 (column plus row label) and exact value. It reuses the form field outlet and existing
 `ThemeResolver.resolve`/`resolveControl`, without another renderer registry.
 
+Optional plain-text `help` uses the field host's accessible descriptions. Opted-in
+document interaction contexts can emit `gridTouched: DetailGridTouch` for a native
+user departure from an editable keyed cell. Its identity/path envelope matches
+`DetailGridEdit` without `input`, and FormComposition forwards it as `collectionTouched`.
+It never emits a value or structural change, marks readonly/disabled cells, or mutates
+the document. Applications own touched paths, submission attempts and row retirement;
+see the [editor policy](editor-bindings.md#opt-in-touched-and-submitted-presentation-aur-help-touched-001).
+
 `gridChange: DetailGridChange` is a frozen discriminated union. Every intent includes
 `collectionId` and a deeply frozen typed `collectionPath`:
 
