@@ -6,6 +6,7 @@ import type {
     FormFieldEdit,
     FormFieldContexts,
     ValuePath,
+    FormViewState,
 } from '../form/form-definition.js';
 import { formPathKey } from '../form/value-path.js';
 import type {
@@ -36,7 +37,7 @@ export interface DocumentBindingOptions {
             string,
             Omit<
                 FieldRendererContext,
-                'value' | 'documentInput' | 'dateConstraints' | 'timeDefinition'
+                'value' | 'documentInput' | 'dateConstraints' | 'timeDefinition' | 'interaction'
             >
         >
     >;
@@ -58,6 +59,7 @@ export interface DocumentBindingOptions {
                             | 'documentInput'
                             | 'dateConstraints'
                             | 'timeDefinition'
+                            | 'interaction'
                         >
                     >
                 >;
@@ -132,7 +134,7 @@ export function bindDocumentEditor(
         path: ValuePath,
         base: Omit<
             FieldRendererContext,
-            'value' | 'documentInput' | 'dateConstraints' | 'timeDefinition'
+            'value' | 'documentInput' | 'dateConstraints' | 'timeDefinition' | 'interaction'
         >,
     ): FieldRendererContext {
         const result = at(root, path);
@@ -238,6 +240,101 @@ export function bindDocumentEditor(
         feedback,
     });
 }
+export interface DocumentErrorPresentation {
+    readonly localErrors: 'always' | 'touched-or-submitted';
+    readonly viewState?: FormViewState;
+}
+
+/** Pure view projection: full feedback and validation keep their original identities for navigation. */
+export function presentDocumentEditor(
+    snapshot: DocumentEditorSnapshot,
+    definition: FormDefinition,
+    policy: DocumentErrorPresentation,
+): DocumentEditorSnapshot {
+    if (!['always', 'touched-or-submitted'].includes(policy.localErrors))
+        throw new Error('Invalid local error presentation policy');
+    const touched = new Set((policy.viewState?.touchedPaths ?? []).map(formPathKey));
+    const submitted = policy.viewState?.submitted ?? false;
+    if (typeof submitted !== 'boolean') throw new Error('Invalid submitted presentation state');
+    const visible = (item: EditorFeedback) =>
+        item.source !== 'local' ||
+        policy.localErrors === 'always' ||
+        submitted ||
+        touched.has(formPathKey(item.path));
+    const shown = snapshot.feedback.filter(visible);
+    function field<T extends { readonly feedback?: readonly string[] }>(
+        context: T,
+        path: ValuePath,
+    ) {
+        return Object.freeze({
+            ...context,
+            interaction: Object.freeze({ touched: touched.has(formPathKey(path)), submitted }),
+            feedback: Object.freeze(
+                shown
+                    .filter((item) => same(item.path, path))
+                    .map((item) => `${item.source}: ${item.message}`),
+            ),
+        });
+    }
+    const contexts: Record<string, FieldRendererContext> = {};
+    for (const descriptor of definition.fields) {
+        if (descriptor.excluded) continue;
+        const context = snapshot.contexts[descriptor.id];
+        if (!context) throw new Error('Missing presentation field context');
+        contexts[descriptor.id] = field(context, descriptor.path);
+    }
+    const collectionContexts: Record<string, FormCollectionContexts[string]> = {};
+    for (const descriptor of definition.collections ?? []) {
+        if (descriptor.excluded) continue;
+        const source = snapshot.collectionContexts[descriptor.id];
+        if (!source || !same(source.path, descriptor.path))
+            throw new Error('Missing presentation collection context');
+        const { message: _message, ...collection } = source;
+        const messages = shown.filter(
+            (item) => below(item.path, source.path) && item.source !== 'deferred',
+        );
+        collectionContexts[descriptor.id] = Object.freeze({
+            ...collection,
+            ...(messages.length
+                ? { message: messages.map((item) => `${item.source}: ${item.message}`).join(' ') }
+                : {}),
+            rows: Object.freeze(
+                source.rows.map((row) => {
+                    const rowPath: ValuePath = [...source.path, { kind: 'row', key: row.key }];
+                    const { message: _message, ...base } = row;
+                    const rowMessages = messages.filter((item) => below(item.path, rowPath));
+                    return Object.freeze({
+                        ...base,
+                        ...(rowMessages.length
+                            ? {
+                                  message: rowMessages
+                                      .map((item) => `${item.source}: ${item.message}`)
+                                      .join(' '),
+                              }
+                            : {}),
+                        contexts: Object.freeze(
+                            Object.fromEntries(
+                                source.columns.map((column) => [
+                                    column.field,
+                                    field(row.contexts?.[column.field] ?? {}, [
+                                        ...rowPath,
+                                        { kind: 'property', name: column.field },
+                                    ]),
+                                ]),
+                            ),
+                        ),
+                    });
+                }),
+            ),
+        });
+    }
+    return Object.freeze({
+        ...snapshot,
+        contexts: Object.freeze(contexts),
+        collectionContexts: Object.freeze(collectionContexts),
+    });
+}
+
 /** Call with form-generated intents; scalar legacy values remain scalar slots. */
 export function applyDocumentFieldIntent(
     session: DocumentSession,

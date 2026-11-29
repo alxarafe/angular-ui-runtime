@@ -134,6 +134,15 @@ acceptance. Optional-control compatibility guards are unchanged.
 
 ## Validation, feedback and reveal
 
+`FieldRendererContext.help?: string` supplies optional application-owned plain text.
+The field host renders it once with a stable `-help` ID and adds that ID to existing
+`describedBy` associations for the renderer and its group. Header `fields` and
+collection per-property `fields` options accept it, including readonly/disabled
+fields and optional-control drafts. Help survives theme/context changes with the
+owned field view. Empty help is omitted. No HTML is trusted and no validation
+definition, authorization policy or metadata is inferred; applications supply only
+help appropriate for the effective field catalogue. Legacy contexts need no change.
+
 `EditorFeedback` keeps typed paths, messages and sources separate: `local`,
 `definition`, `deferred`, `server`. Local evidence comes exclusively from the current
 validator; rejected path/root feedback comes from the existing session save state.
@@ -157,13 +166,103 @@ its behavior. It opens the owning tab/section and delegates to
 rows and collections are supported; root paths have no field target. A collection
 focuses its scroll region; a row tries declared cells in order until one focuses.
 A field focuses an available native field control within the matching keyed cell
-and scrolls it into view, including when it was already focused. Disabled cells
+and scrolls it into view, including when it was already focused. Disabled fields/cells
 are skipped; readonly text/draft controls remain inspectable. DOM queries are scoped
 and use typed path/key matching, not CSS interpolation or row indexes.
 Mounted standalone grids can also reveal
 paths directly. Unmounted grids have no DOM target and return false.
 Grid columns have no presentation-hidden flag: omitted columns and excluded
 collections remain outside reveal eligibility. See [grid reveal](grid-composition.md#keyed-error-reveal-aur-grid-reveal-001).
+
+## Opt-in touched and submitted presentation (AUR-HELP-TOUCHED-001)
+
+The existing binding remains always-visible by default. Applications may derive a
+presentation with `presentDocumentEditor(snapshot, definition, policy)`, using the
+same effective definition that produced the snapshot. This pure projection never
+validates, edits, submits or caches a document. `policy.localErrors` is `always` or
+`touched-or-submitted`; `policy.viewState` is the application's existing `FormViewState`.
+Omitted interaction state means untouched and not submitted. No new mandatory
+form, grid or renderer input is introduced.
+
+```ts
+readonly raw = computed(() => {
+  this.documentTick();
+  return bindDocumentEditor(this.session, this.options);
+});
+readonly view = signal<FormViewState>({});
+readonly editor = computed(() => presentDocumentEditor(this.raw(), this.options.definition, {
+  localErrors: 'touched-or-submitted', viewState: this.view(),
+}));
+onTouched(path: ValuePath) {
+  this.view.update(state => updateFormInteraction(state, {kind: 'touch', path}));
+}
+onSubmit() {
+  this.view.update(state => updateFormInteraction(state, {kind: 'submit'}));
+  return this.session.submit(this.options.plan);
+}
+```
+
+```html
+<aur-form [definition]="options.definition" [contexts]="editor().contexts"
+  [collectionContexts]="editor().collectionContexts" [viewState]="view()"
+  (viewStateChange)="view.set($event)" (fieldTouched)="onTouched($event.path)"
+  (collectionTouched)="onTouched($event.path)" />
+<aur-feedback-summary [feedback]="editor().feedback" [reveal]="reveal" />
+```
+
+Existing edit and reveal wiring remains required. `FormFieldTouch` carries `{id,path}`.
+`DetailGridTouch` carries `{collectionId,collectionPath,key,field,path}`, through
+`DetailGrid.gridTouched` and `FormComposition.collectionTouched`. These presentation
+intents contain no scalar value or `EditingInput` and never also emit an edit.
+Without an interaction projection the field outlet does not track user blur.
+
+`FormViewState.touchedPaths` uses canonical typed paths and stable row keys;
+`submitted` records an explicit application submission attempt. The pure immutable
+`updateFormInteraction` helper accepts `touch`, `submit`, `forget` (a path and all
+descendants) and `reset`, preserving tab/section state. Repeated touch is idempotent.
+Applications own this state and echo accepted intents; there is no automatic
+submission, internal touched store, document subscription or second draft lifetime.
+
+Projected `FieldRendererContext.interaction` exposes independent `touched` and
+`submitted` booleans. `data-aur-interaction` reports untouched, touched or submitted,
+with submitted taking display priority. Native Tab departures and completed pointer
+departures outside an editable opted-in field emit touch intent. Moving between
+controls inside that field does not. Readonly, disabled and saving-locked fields
+do not emit touch. Programmatic focus/blur, synthetic events, rendering, reveal,
+theme activation (including the current theme) and binding context refresh do not
+mark touch. Pending departures are conservatively cancelled when the interaction
+snapshot or logical field changes, or focus returns inside the field. Header reveal
+also skips disabled contexts and unidentified auxiliary buttons when locating the
+actual control, allowing the summary to continue to the next eligible field.
+Pointer capture preventing a completed click
+and assistive-technology focus gestures outside native pointer/Tab navigation may
+require application-owned explicit touch intents.
+
+Only local field message text is delayed. `invalid` and `aria-invalid` retain the
+complete validator result: an untouched invalid field never claims validity while
+the summary reports an error. Help remains described, with no dangling description
+for absent local text. Server errors, definition diagnostics and deferred field
+checks remain visible. Pending checks remain pending. Row/collection local message
+aggregates follow the same presentation filter. The returned snapshot retains the
+original `validation` and aggregate `feedback` objects, preserving summary navigation
+to untouched fields across presentation-only updates. Save eligibility and document
+dirtiness remain independent of this policy.
+
+Set submitted before calling `session.submit`, even when submission will block. This
+reveals local text without manufacturing touch. Correction does not clear touch or
+submitted state; acceptance does not implicitly reset it. Explicitly reset after
+confirmed discard, document replacement or a new editing lifetime, and preserve
+state after cancelled discard. Before removing/replacing a keyed row or collection,
+`forget` its typed prefix, then apply the structural intent. New logical rows require
+new keys or explicit retirement before key reuse. Reordering surviving keys retains
+touch; a recreated key after retirement cannot inherit it. Rebuilding contexts or
+DOM alone is not a new editing lifetime and does not reset presentation.
+
+Unit/type probes and installed-APF Chromium presentation tests cover feedback sources,
+immutable projection, presence/raw distinctions, blur/submission/correction,
+retirement and reset, keyed reorder/recreation, help, optional controls, summary
+reveal, locks and five themes on desktop/mobile. Other browsers and broader
+assistive-technology certification remain outside this evidence.
 
 ## Save, discard and evidence
 
@@ -190,7 +289,7 @@ presentation map and its session-owned input boundary.
 
 This increment does not establish full FIELD/FORM/GRID/VISUAL acceptance. Remaining
 gaps include semantic widget completeness,
-help/touched policies, hidden-column reveal, independent consumer/backend conformance,
+hidden-column reveal, independent consumer/backend conformance,
 other browsers/assistive technology and human visual/accessibility certification.
 
 ## Reusable summary and focus interaction (AUR-FEEDBACK-001)

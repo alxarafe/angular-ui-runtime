@@ -6,6 +6,11 @@ import {
     type DetailGridChange,
     type EditingInput,
     type DocumentBindingOptions,
+    type FormViewState,
+    type FormFieldTouch,
+    type DetailGridTouch,
+    presentDocumentEditor,
+    updateFormInteraction,
     bindDocumentEditor,
     applyDocumentFieldIntent,
     applyDocumentCollectionIntent,
@@ -16,6 +21,7 @@ const lossless: FieldRendererContext = {
     documentInput: { kind: 'absent' },
     feedback: ['Required'],
     invalid: true,
+    help: 'Application-owned plain text',
 };
 const scalar: FormFieldChange = {
     id: 'old',
@@ -40,6 +46,20 @@ const wrong: FormFieldChange = edit;
 // @ts-expect-error New cell edits do not masquerade as scalar/structural intents.
 const wrongGrid: DetailGridChange = cell;
 const input: EditingInput = lossless.documentInput!;
+const touched: FormFieldTouch = { id: scalar.id, path: scalar.path };
+const cellTouched: DetailGridTouch = {
+    collectionId: cell.collectionId,
+    collectionPath: cell.collectionPath,
+    key: cell.key,
+    field: cell.field,
+    path: cell.path,
+};
+const view: FormViewState = updateFormInteraction(
+    { selectedTab: 'header' },
+    { kind: 'touch', path: touched.path },
+);
+// @ts-expect-error A touch intent is not a scalar or lossless edit.
+const notAnEdit: FormFieldEdit = touched;
 const enumCollection: DocumentBindingOptions['collections'][string] = {
     label: 'Choices',
     columns: [{ id: 'status', field: 'status', label: 'Status', artifact: 'field.ENUM' }],
@@ -63,6 +83,11 @@ void [
     wrong,
     wrongGrid,
     input,
+    touched,
+    cellTouched,
+    view,
+    notAnEdit,
+    presentDocumentEditor,
     enumCollection,
     invalidCollection,
     invalidTimePresentation,

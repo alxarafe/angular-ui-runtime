@@ -204,6 +204,8 @@ test('integrated editor: exact states, simultaneous feedback, keyboard reveal, m
     await expect(
         editor(page).getByRole('tab', { name: 'Additional content', exact: true }),
     ).toBeFocused();
+    // Tab focus is synchronous; its selected panel must render before focusing retained content.
+    await expect(extension(page)).toBeVisible();
     const state = await snapshot(page),
         before = await counts(page);
     for (const theme of themes) {

@@ -2,11 +2,14 @@
 import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import {
     FormComposition,
+    FeedbackSummary,
+    updateFormInteraction,
     ThemePanelOutlet,
     ThemeService,
     DocumentSession,
     createDocumentState,
     bindDocumentEditor,
+    presentDocumentEditor,
     applyDocumentFieldIntent,
     applyDocumentCollectionIntent,
     type FieldRendererContext,
@@ -19,6 +22,9 @@ import {
     type FormFieldEdit,
     type DetailGridEdit,
     type ThemeDefinition,
+    type FormViewState,
+    type ValuePath,
+    type ObjectValidationPlan,
 } from '@alxarafe/ui-runtime';
 import { GRID_THEMES } from './grid';
 import { FORM_CONTROLS } from './form';
@@ -113,10 +119,19 @@ const leaf = {
         constraints: { maximumLength: 3 },
     },
 };
+const baselinePlan: ObjectValidationPlan = {
+    kind: 'object',
+    properties: {
+        main: leaf,
+        fixed: leaf,
+        disabled: leaf,
+        rows: { kind: 'collection', row: { kind: 'object', properties: { choice: leaf } } },
+    },
+};
 
 @Component({
     selector: 'qa-testbed',
-    imports: [FormComposition, ThemePanelOutlet],
+    imports: [FormComposition, ThemePanelOutlet, FeedbackSummary],
     template: `<h1>Lossless optional controls</h1>
         <p id="optional-help">Exact values and drafts remain document-owned.</p>
         @for (id of themes; track id) {
@@ -139,14 +154,38 @@ const leaf = {
         <button (click)="rowDisabled.set(!rowDisabled())">Toggle row disabled</button>
         <button (click)="revealRow()">Reveal optional row a</button>
         <output data-testid="optional-reveal">{{ encode(revealed()) }}</output>
-        <aur-theme-panel
-            ><aur-form
+        @if (interactionDemo) {
+            <button (click)="submitPresentation()">Submit presentation</button>
+            <button (click)="resetPresentation()">Reset presentation</button>
+            <button (click)="always.set(!always())">Toggle always-visible errors</button>
+            <button (click)="removeRow()">Remove presentation row a</button>
+            <button (click)="recreateRow()">Recreate presentation row a</button>
+            <button (click)="discardPresentation()">Discard presentation draft</button>
+            <button (click)="startSave()">Start synthetic save</button>
+            <button (click)="rejectSave()">Reject synthetic save</button>
+            <button>Outside presentation target</button>
+            <output data-testid="presentation-state">{{
+                encode({ view: viewState(), touches: touches(), submission: submissionResult() })
+            }}</output>
+            <output data-testid="presentation-validation">{{
+                encode(binding().validation)
+            }}</output>
+        }
+        <aur-theme-panel>
+            @if (interactionDemo) {
+                <aur-feedback-summary [feedback]="binding().feedback" [reveal]="reveal" />
+            }
+            <aur-form
                 [definition]="form()"
+                [viewState]="interactionDemo ? viewState() : undefined"
+                (viewStateChange)="viewState.set($event)"
                 [contexts]="binding().contexts"
                 [collectionContexts]="binding().collectionContexts"
                 [readOnly]="readOnly()"
                 (fieldEdit)="edit($event)"
                 (collectionEdit)="cell($event)"
+                (fieldTouched)="touch($event.path)"
+                (collectionTouched)="touch($event.path)"
                 (fieldChange)="legacy.update(increment)"
                 (collectionChange)="legacy.update(increment)"
         /></aur-theme-panel>
@@ -167,6 +206,41 @@ const leaf = {
     ],
 })
 export class OptionalEditorTestbed {
+    readonly interactionDemo = new URLSearchParams(location.search).get('policy') === 'touched';
+    readonly viewState = signal<FormViewState>({});
+    readonly touches = signal<readonly ValuePath[]>([]);
+    readonly always = signal(false);
+    readonly submissionResult = signal('');
+    readonly plan = computed<ObjectValidationPlan>(() => {
+        if (!this.interactionDemo) return baselinePlan;
+        const strict = {
+            ...leaf,
+            definition: {
+                ...leaf.definition,
+                required: true,
+                nullable: false,
+                constraints: { minimumLength: 3, maximumLength: 3 },
+            },
+        };
+        return {
+            kind: 'object',
+            properties: {
+                main: strict,
+                disabled: strict,
+                fixed: {
+                    ...leaf,
+                    definition: {
+                        ...leaf.definition,
+                        constraints: { pattern: { dialect: 'server', source: '.*' } },
+                    },
+                },
+                rows: {
+                    kind: 'collection',
+                    row: { kind: 'object', properties: { choice: strict } },
+                },
+            },
+        };
+    });
     readonly theme = inject(ThemeService);
     readonly themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
     readonly tick = signal(0);
@@ -213,8 +287,8 @@ export class OptionalEditorTestbed {
                 rows: {
                     kind: 'collection',
                     ordered: true,
-                    allowAdd: false,
-                    allowRemove: false,
+                    allowAdd: this.interactionDemo,
+                    allowRemove: this.interactionDemo,
                     allowReorder: true,
                     rows: ['a', 'b'].map((key) => ({
                         key,
@@ -227,22 +301,11 @@ export class OptionalEditorTestbed {
             },
         }),
     );
-    readonly binding = computed(() => {
+    readonly rawBinding = computed(() => {
         this.tick();
         const options: DocumentBindingOptions = {
             definition: this.form(),
-            plan: {
-                kind: 'object',
-                properties: {
-                    main: leaf,
-                    fixed: leaf,
-                    disabled: leaf,
-                    rows: {
-                        kind: 'collection',
-                        row: { kind: 'object', properties: { choice: leaf } },
-                    },
-                },
-            },
+            plan: this.plan(),
             fields: Object.fromEntries(
                 ['main', 'fixed', 'disabled'].map((id) => [
                     id,
@@ -256,6 +319,7 @@ export class OptionalEditorTestbed {
                                   : 'Disabled optional',
                         control: this.request(),
                         describedBy: ['optional-help'],
+                        help: 'Keep <em>exact</em> text; application help only.',
                     },
                 ]),
             ),
@@ -266,6 +330,7 @@ export class OptionalEditorTestbed {
                         choice: {
                             control: this.request(),
                             describedBy: ['optional-help'],
+                            help: 'Row help <script>is plain text</script>.',
                             disabled: this.rowDisabled(),
                         },
                     },
@@ -283,6 +348,14 @@ export class OptionalEditorTestbed {
         };
         return bindDocumentEditor(this.session, options);
     });
+    readonly binding = computed(() =>
+        this.interactionDemo
+            ? presentDocumentEditor(this.rawBinding(), this.form(), {
+                  localErrors: this.always() ? 'always' : 'touched-or-submitted',
+                  viewState: this.viewState(),
+              })
+            : this.rawBinding(),
+    );
     readonly legacyForm: FormDefinition = {
         id: 'legacy',
         label: 'Legacy optional',
@@ -332,5 +405,67 @@ export class OptionalEditorTestbed {
             [prop('rows'), { kind: 'row', key: 'a' }, prop('choice')],
             (focused) => this.revealed.set(focused),
         );
+    }
+    readonly reveal = (path: ValuePath): Promise<boolean> =>
+        new Promise((resolve) => {
+            const form = this.formView();
+            if (form) form.revealPath(path, resolve);
+            else resolve(false);
+        });
+    touch(path: ValuePath): void {
+        this.touches.update((paths) => [...paths, path]);
+        this.viewState.update((state) => updateFormInteraction(state, { kind: 'touch', path }));
+    }
+    submitPresentation(): void {
+        this.viewState.update((state) => updateFormInteraction(state, { kind: 'submit' }));
+        this.submissionResult.set(this.session.submit(this.plan()).kind);
+    }
+    resetPresentation(): void {
+        this.viewState.update((state) => updateFormInteraction(state, { kind: 'reset' }));
+        this.touches.set([]);
+    }
+    removeRow(): void {
+        const path: ValuePath = [prop('rows'), { kind: 'row', key: 'a' }];
+        this.viewState.update((state) => updateFormInteraction(state, { kind: 'forget', path }));
+        this.session.change({ kind: 'remove-row', path: [prop('rows')], key: 'a' });
+        this.tick.update(this.increment);
+    }
+    recreateRow(): void {
+        this.viewState.update((state) =>
+            updateFormInteraction(state, {
+                kind: 'forget',
+                path: [prop('rows'), { kind: 'row', key: 'a' }],
+            }),
+        );
+        this.session.change({
+            kind: 'add-row',
+            path: [prop('rows')],
+            row: {
+                key: 'a',
+                value: {
+                    kind: 'object',
+                    properties: { choice: field({ kind: 'value', value: '01' }) },
+                },
+            },
+        });
+        this.tick.update(this.increment);
+    }
+    async discardPresentation(): Promise<void> {
+        if ((await this.session.requestDiscard('QA discard', async () => true)) === 'allowed')
+            this.resetPresentation();
+        this.tick.update(this.increment);
+    }
+    startSave(): void {
+        this.submissionResult.set(this.session.submit(baselinePlan).kind);
+        this.tick.update(this.increment);
+    }
+    rejectSave(): void {
+        if (this.session.save.kind === 'saving')
+            this.session.resolve(this.session.save.submission, {
+                kind: 'rejected',
+                reason: 'validation',
+                issues: [{ path: [prop('main')], code: 'qa', message: 'Server review required.' }],
+            });
+        this.tick.update(this.increment);
     }
 }

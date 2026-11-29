@@ -135,7 +135,11 @@ test('grid reveal reports real focus and row reveal skips disabled cells without
         dataset: { aurCell: control.id },
         querySelectorAll: () => [control],
     }));
-    const root = { querySelector: () => scroll, querySelectorAll: () => cells };
+    const root = {
+        ownerDocument: document,
+        querySelector: () => scroll,
+        querySelectorAll: () => cells,
+    };
     const injector = Injector.create({
         providers: [
             { provide: ElementRef, useValue: { nativeElement: root } },

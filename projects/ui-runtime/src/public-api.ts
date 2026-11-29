@@ -154,11 +154,13 @@ export type {
 } from './menu/menu-definition.js';
 export {
     bindDocumentEditor,
+    presentDocumentEditor,
     applyDocumentFieldIntent,
     applyDocumentCollectionIntent,
 } from './editor/document-bindings.js';
 export type {
     DocumentBindingOptions,
+    DocumentErrorPresentation,
     DocumentEditorSnapshot,
     EditorFeedback,
 } from './editor/document-bindings.js';
@@ -172,6 +174,10 @@ export type {
     ChoicePageDirection,
 } from './selector/choice-options.js';
 export type { FormFieldPage } from './form/form-definition.js';
+export type { FormFieldTouch } from './form/form-definition.js';
+export type { DetailGridTouch } from './grid/grid-definition.js';
+export { updateFormInteraction } from './form/form-interaction.js';
+export type { FormInteractionIntent } from './form/form-interaction.js';
 export type { DetailGridPage } from './grid/grid-definition.js';
 
 export { FormSlot } from './form/form-slot.js';

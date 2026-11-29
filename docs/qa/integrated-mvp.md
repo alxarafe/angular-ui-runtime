@@ -94,13 +94,14 @@ cases. Supplementary specs remain independently executable and run in the full s
 - **Implemented but insufficiently verified:** other browsers, physical mobile
   devices, assistive technologies, human visual/contrast review, independent real
   application adoption and exhaustive theme/state combinations. Optional controls
-  have registry/domain/rating evidence, but are not part of this integrated editor.
-- **Not implemented:** lossless document binding for optional-control fields,
-  hidden-grid-column reveal, a general complex-object editor, complete specialized
+  have registry/domain/rating/lossless-editor evidence in separate fixtures, but are
+  not part of this integrated editor. Contextual help and opt-in touched/submitted
+  presentation are covered by the separate optional-editor presentation scenario.
+- **Not implemented:** hidden-grid-column visibility state, a general complex-object editor, complete specialized
   widgets for all FIELD semantics, select-all/range selection and arbitrary pager
   navigation. Existing semantic validation and artifact IDs do not imply specialized
-  widgets for every field type. Help/touched policy and full FIELD acceptance remain
-  incomplete as documented by the editor contract.
+  widgets for every field type. Full FIELD acceptance and the remaining interaction
+  limitations are documented by the editor contract.
 - **Outside the agreed MVP:** HTTP/backend or ARP integration, transport codecs,
   authorization, Router policy, query interpretation/fetch/caching/cancellation,
   custom business logic, production persistence guarantees, an ERP/demo application,

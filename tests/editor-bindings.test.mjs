@@ -97,6 +97,20 @@ function fixture(flags = {}) {
     };
     return { session, options };
 }
+
+test('help remains application-owned plain text in header and keyed cell projections without editing', () => {
+    const { session, options } = fixture();
+    options.fields.absent.help = '<b>Header help</b>';
+    options.collections.rows.fields = { text: { help: '<script>Row help</script>' } };
+    const before = session.state;
+    const bound = bindDocumentEditor(session, options);
+    assert.equal(bound.contexts.absent.help, '<b>Header help</b>');
+    assert.equal(
+        bound.collectionContexts.rows.rows[0].contexts.text.help,
+        '<script>Row help</script>',
+    );
+    assert.equal(session.state, before);
+});
 test('projection keeps absence/null/empty/boolean/raw distinct and never changes state', () => {
     const { session, options } = fixture();
     const before = session.state;
@@ -337,6 +351,7 @@ test('keyed reveal compares canonical typed paths; lossless cells emit one chann
         scrollIntoView() {},
     };
     const root = {
+        ownerDocument: document,
         querySelector() {
             return {
                 ownerDocument: document,

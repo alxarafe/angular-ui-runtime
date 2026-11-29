@@ -106,8 +106,14 @@ Inactive panels and collapsed sections use `hidden`, keeping views mounted. Empt
 tabs/sections/groups remain named and show an empty message. Action-only containers
 remain reachable. The root form has an accessible name.
 
-The host owns only `FormViewState`: selected tab and explicit section-collapse
-choices. These survive theme changes. Optional `[viewState]` enables controlled
+The host owns visual navigation in `FormViewState`: selected tab and explicit section-collapse
+choices. Applications may also retain optional `touchedPaths` and `submitted` presentation
+state in that same object; navigation updates preserve them. The document editor's
+opt-in [interaction policy](editor-bindings.md#opt-in-touched-and-submitted-presentation-aur-help-touched-001)
+uses `fieldTouched` and keyed `collectionTouched` intents and the pure
+`updateFormInteraction` helper. The application owns interaction transitions and resets;
+the form does not infer submission or update a document. These survive theme changes.
+Optional `[viewState]` enables controlled
 application state; the application must echo `viewStateChange` into that input.
 Without it, the instance keeps local visual state. Unknown selected tabs fall back
 to the first tab; unknown collapse references have no effect. Changing the logical
