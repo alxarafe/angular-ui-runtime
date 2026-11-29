@@ -16,6 +16,7 @@ const lossless: FieldRendererContext = {
     documentInput: { kind: 'absent' },
     feedback: ['Required'],
     invalid: true,
+    help: 'Application-owned plain text',
 };
 const scalar: FormFieldChange = {
     id: 'old',

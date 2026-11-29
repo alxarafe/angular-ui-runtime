@@ -52,6 +52,38 @@ async function unchanged(page, button) {
     expect(await events(page)).toEqual(counts);
 }
 
+test('field help is plain text and describes header, readonly, disabled and keyed optional controls through five themes', async ({
+    page,
+}) => {
+    await open(page);
+    const state = await snapshot(page),
+        counts = await events(page);
+    for (const theme of themes) {
+        await unchanged(page, theme);
+        for (const scope of [
+            header(page),
+            page.locator('aur-form-field[data-aur-field="fixed"]'),
+            page.locator('aur-form-field[data-aur-field="disabled"]'),
+            rowField(page),
+        ]) {
+            await expect(scope.locator('em,script')).toHaveCount(0);
+            await expect(scope.locator('p[id$="-help"]')).toContainText('help');
+            for (const control of await scope.locator('select,textarea').all()) {
+                expect(
+                    await control.evaluate((el) => {
+                        const ids = el.getAttribute('aria-describedby')?.split(' ') ?? [];
+                        return ids.some((id) =>
+                            document.getElementById(id)?.textContent.includes('help'),
+                        );
+                    }),
+                ).toBe(true);
+            }
+        }
+    }
+    expect(await snapshot(page)).toEqual(state);
+    expect(await events(page)).toEqual(counts);
+});
+
 test('grid reveal focuses the same readonly optional draft and rejects disabled keyed cells', async ({
     page,
 }) => {

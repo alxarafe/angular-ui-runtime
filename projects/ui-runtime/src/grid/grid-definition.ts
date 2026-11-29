@@ -171,6 +171,8 @@ export function validateGrid(context: ListGridContext, detail = false): void {
             for (const flag of [options?.readOnly, options?.disabled])
                 if (flag !== undefined && typeof flag !== 'boolean')
                     throw new Error('Invalid cell capability');
+            if (options?.help !== undefined && typeof options.help !== 'string')
+                throw new Error('Invalid field help');
             if (
                 detail &&
                 options?.describedBy !== undefined &&

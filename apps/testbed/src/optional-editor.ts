@@ -256,6 +256,7 @@ export class OptionalEditorTestbed {
                                   : 'Disabled optional',
                         control: this.request(),
                         describedBy: ['optional-help'],
+                        help: 'Keep <em>exact</em> text; application help only.',
                     },
                 ]),
             ),
@@ -266,6 +267,7 @@ export class OptionalEditorTestbed {
                         choice: {
                             control: this.request(),
                             describedBy: ['optional-help'],
+                            help: 'Row help <script>is plain text</script>.',
                             disabled: this.rowDisabled(),
                         },
                     },

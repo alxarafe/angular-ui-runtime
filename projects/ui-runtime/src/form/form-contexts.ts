@@ -30,6 +30,8 @@ export function validateFormContexts(
             )
         )
             throw new Error('Invalid field edit flag');
+        if (context.help !== undefined && typeof context.help !== 'string')
+            throw new Error('Invalid field help');
         ids.add(context.id);
     }
 }

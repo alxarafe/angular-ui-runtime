@@ -24,6 +24,8 @@ export interface FieldRendererContext {
     readonly control?: ControlRequest;
     /** Application-owned accessible feedback IDs; no validation semantics. */
     readonly describedBy?: readonly string[];
+    /** Optional application-supplied plain text, rendered and described by the field host. */
+    readonly help?: string;
     /** Opt-in lossless document editing; value is only a legacy display projection. */
     readonly documentInput?: EditingInput;
     /** Native DATE hints; validation remains authoritative. */

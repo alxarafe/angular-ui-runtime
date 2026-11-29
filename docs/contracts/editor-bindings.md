@@ -134,6 +134,15 @@ acceptance. Optional-control compatibility guards are unchanged.
 
 ## Validation, feedback and reveal
 
+`FieldRendererContext.help?: string` supplies optional application-owned plain text.
+The field host renders it once with a stable `-help` ID and adds that ID to existing
+`describedBy` associations for the renderer and its group. Header `fields` and
+collection per-property `fields` options accept it, including readonly/disabled
+fields and optional-control drafts. Help survives theme/context changes with the
+owned field view. Empty help is omitted. No HTML is trusted and no validation
+definition, authorization policy or metadata is inferred; applications supply only
+help appropriate for the effective field catalogue. Legacy contexts need no change.
+
 `EditorFeedback` keeps typed paths, messages and sources separate: `local`,
 `definition`, `deferred`, `server`. Local evidence comes exclusively from the current
 validator; rejected path/root feedback comes from the existing session save state.

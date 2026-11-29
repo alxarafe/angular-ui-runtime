@@ -104,6 +104,9 @@ export class FormFrame {
 @Component({
     selector: 'aur-form-field',
     template: `<ng-container #target />
+        @if (context().help) {
+            <p [id]="context().id + '-help'">{{ context().help }}</p>
+        }
         @if (context().feedback?.length && (!context().selector || presentationOnly())) {
             <div [id]="context().id + '-feedback'" aria-live="polite">
                 @for (message of context().feedback; track $index) {
@@ -124,6 +127,7 @@ export class FormFieldOutlet {
         () =>
             [
                 ...(this.context().describedBy ?? []),
+                ...(this.context().help ? [this.context().id + '-help'] : []),
                 ...(this.presentationOnly() && this.context().feedback?.length
                     ? [this.context().id + '-feedback']
                     : []),
@@ -142,6 +146,7 @@ export class FormFieldOutlet {
             readOnly: this.readOnly() || this.context().readOnly,
             describedBy: [
                 ...(this.context().describedBy ?? []),
+                ...(this.context().help ? [this.context().id + '-help'] : []),
                 ...(this.context().feedback?.length ? [this.context().id + '-feedback'] : []),
             ],
         };
