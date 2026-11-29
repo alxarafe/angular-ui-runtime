@@ -112,11 +112,15 @@ test('grid reveal reports real focus and row reveal skips disabled cells without
     const { DetailGrid, ThemeService } =
         await import('../out-tsc/tests/projects/ui-runtime/src/public-api.js');
     const document = { body: {}, activeElement: {} };
+    const scrolled = [];
     const make = (column, disabled = false) => ({
         id: 'aur-cell-' + encodeURIComponent(JSON.stringify(['rows', 'opaque /?#', column])),
         ownerDocument: document,
         focus() {
             if (!disabled) document.activeElement = this;
+        },
+        scrollIntoView(options) {
+            scrolled.push({ target: this, options });
         },
     });
     const disabled = make('disabled', true),
@@ -127,7 +131,11 @@ test('grid reveal reports real focus and row reveal skips disabled cells without
                 document.activeElement = this;
             },
         };
-    const root = { querySelector: () => scroll, querySelectorAll: () => [disabled, editable] };
+    const cells = [disabled, editable].map((control) => ({
+        dataset: { aurCell: control.id },
+        querySelectorAll: () => [control],
+    }));
+    const root = { querySelector: () => scroll, querySelectorAll: () => cells };
     const injector = Injector.create({
         providers: [
             { provide: ElementRef, useValue: { nativeElement: root } },
@@ -155,8 +163,32 @@ test('grid reveal reports real focus and row reveal skips disabled cells without
         const origin = document.activeElement;
         assert.equal(grid.revealPath([...row, { kind: 'property', name: 'disabled' }]), false);
         assert.equal(document.activeElement, origin);
+        assert.equal(scrolled.length, 0);
         assert.equal(grid.revealPath(row), true);
         assert.equal(document.activeElement, editable);
+        assert.deepEqual(scrolled, [
+            {
+                target: editable,
+                options: {
+                    block: 'nearest',
+                    inline: 'nearest',
+                    behavior: 'instant',
+                },
+            },
+        ]);
+        // Native focus may be a no-op when the target remains focused but was scrolled away.
+        assert.equal(grid.revealPath([...row, { kind: 'property', name: 'editable' }]), true);
+        assert.equal(scrolled.length, 2);
+        const primaryId = editable.id;
+        editable.id += '-draft';
+        assert.equal(grid.revealPath([...row, { kind: 'property', name: 'editable' }]), true);
+        assert.equal(document.activeElement, editable);
+        editable.id = primaryId;
+        grid.context.set({ ...grid.context(), disabled: true });
+        const count = scrolled.length;
+        assert.equal(grid.revealPath([...row, { kind: 'property', name: 'editable' }]), false);
+        assert.equal(scrolled.length, count);
+        grid.context.set({ ...grid.context(), disabled: false });
         assert.equal(grid.revealPath([...p('rows'), { kind: 'row', key: 'removed' }]), false);
         assert.equal(grid.revealPath([...row, { kind: 'property', name: 'missing' }]), false);
         assert.equal(grid.revealPath(p('rows')), true);

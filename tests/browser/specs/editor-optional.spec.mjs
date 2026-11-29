@@ -52,6 +52,35 @@ async function unchanged(page, button) {
     expect(await events(page)).toEqual(counts);
 }
 
+test('grid reveal focuses the same readonly optional draft and rejects disabled keyed cells', async ({
+    page,
+}) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Toggle editor read-only', exact: true }).click();
+    const draft = rowField(page).getByLabel('Row optional — Row a draft', { exact: true });
+    const node = await draft.elementHandle();
+    const state = await snapshot(page),
+        counts = await events(page);
+    const reveal = page.getByRole('button', { name: 'Reveal optional row a', exact: true });
+    for (const theme of themes) {
+        await reveal.click();
+        await expect(page.getByTestId('optional-reveal')).toHaveText('true');
+        await expect(draft).toBeFocused();
+        await expect(draft).toHaveJSProperty('readOnly', true);
+        await page.getByRole('button', { name: theme, exact: true }).evaluate((el) => el.click());
+        await expect(draft).toBeFocused();
+        expect(await draft.evaluate((el, old) => el === old, node)).toBe(true);
+        expect(await snapshot(page)).toEqual(state);
+        expect(await events(page)).toEqual(counts);
+    }
+    await page.getByRole('button', { name: 'Toggle row disabled', exact: true }).click();
+    await reveal.click();
+    await expect(page.getByTestId('optional-reveal')).toHaveText('false');
+    await expect(reveal).toBeFocused();
+    expect(await snapshot(page)).toEqual(state);
+    expect(await events(page)).toEqual(counts);
+});
+
 test('lossless optional controls preserve exact primitives and raw/unknown/absent states without default choices', async ({
     page,
 }) => {
