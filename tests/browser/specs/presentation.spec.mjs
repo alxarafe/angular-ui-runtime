@@ -74,7 +74,13 @@ test('untouched local text is delayed, real pointer/Tab blur touches once, and c
     });
     expect((await presentation(page)).touches).toHaveLength(1);
     await button(page, 'Reset presentation').click();
+    // Reset re-enables blur observation during rendering. Start the next user
+    // interaction only after that state and its listeners have been applied.
+    await phase(main(page), 'untouched');
     await draft(page).fill('01');
+    await expect
+        .poll(async () => JSON.parse(await snapshot(page)).current.properties.main.input)
+        .toEqual({ kind: 'raw', text: '01' });
     // The fallback chooser is the first native target in the field after a raw edit.
     await main(page).getByLabel('Optional value exact value', { exact: true }).focus();
     await page.keyboard.press('Shift+Tab');
