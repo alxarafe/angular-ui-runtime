@@ -619,3 +619,57 @@ refresh, single-channel outputs, permissions, feedback, keyed reorder, focus and
 five themes. Existing scalar editor and legacy optional-control suites remain
 mandatory. Other browsers, arbitrary third-party implementation behavior and human
 assistive-technology certification remain outside this evidence.
+
+## Nested objects and explicitly catalogued leaves
+
+`DocumentObject` is recursive. A FORM field's `ValuePath` can traverse several
+objects, or objects inside keyed collection rows, before reaching a scalar leaf.
+The existing binding, lossless edit, validation, feedback and session operations
+use that complete typed path. No flattening or extra editor is required. For
+example, a leaf in a row object can be catalogued with:
+
+```typescript
+const notePath: ValuePath = [
+    { kind: 'property', name: 'orders' },
+    { kind: 'row', key: 'order-a' },
+    { kind: 'property', name: 'address' },
+    { kind: 'property', name: 'note' },
+];
+```
+
+Supply this path in an ordinary `FormFieldDefinition`, its renderer options by
+field ID, and its placement in a layout group. Tabs, sections and groups order
+these explicit leaves independently of document property order. Objects do not
+automatically become scalar controls or collection rows. Independently identified
+collections, including collections inside row objects, use their complete typed
+paths and ordinary collection placements. Multiple branches can coexist in one
+session and one composition.
+
+`GridColumn.field` still addresses one immediate row property. A name containing
+dots is a literal property name, never a nested path. An object-valued column is
+not a scalar editor. Present a deeper row-object leaf as an ordinary FORM field
+with its complete keyed path; present a nested collection through its own explicit
+collection catalogue entry. This preserves the public GRID contract.
+
+Readonly and disabled restrictions accumulate through object/collection ancestry;
+saving also locks edits. Presentation cannot override these restrictions. Validation
+recurses through the independent plan and associates feedback with complete paths.
+`revealPath` recognizes exact catalogued leaves before delegating collection-cell
+paths to a grid, opens their owning tab/section and reports actual focus completion.
+Excluded entries and unknown paths are never inferred or revealed.
+
+The application owns catalogue/permissions and must reconcile explicit paths when
+a referenced parent row disappears. Binding a stale or missing included path fails;
+it does not create objects, retarget another row or guess an index. Stable row keys
+preserve drafts and touched association through reorder. Retire the removed row's
+interaction prefix with `updateFormInteraction(state, { kind: 'forget', path: prefix })` before key
+reuse; reset interaction state on a document lifetime change as described above.
+These presentation operations do not alter dirty state or validation. Session
+discard/save remain authoritative for the whole nested document.
+
+Object topology must be prepared by the application. There is no generic recursive
+form generator, arbitrary object-branch insertion/removal command, or automatic
+catalogue reconciliation. Existing structural depth limits still apply. Native
+textarea newline handling and third-party control limitations are unchanged.
+The [nested-object audit and evidence](../qa/nested-object-editor.md) records the
+supported scenarios and the intentional GRID boundary.
