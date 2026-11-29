@@ -1,5 +1,5 @@
 /** Installed-APF QA: the two scalar probes deliberately know nothing about EditingInput. */
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import {
     FormComposition,
     ThemePanelOutlet,
@@ -136,6 +136,9 @@ const leaf = {
         <button (click)="useDraft()">Use incomplete draft</button>
         <button (click)="reorder()">Reorder optional rows</button>
         <button (click)="readOnly.set(!readOnly())">Toggle editor read-only</button>
+        <button (click)="rowDisabled.set(!rowDisabled())">Toggle row disabled</button>
+        <button (click)="revealRow()">Reveal optional row a</button>
+        <output data-testid="optional-reveal">{{ encode(revealed()) }}</output>
         <aur-theme-panel
             ><aur-form
                 [definition]="form()"
@@ -171,6 +174,9 @@ export class OptionalEditorTestbed {
     readonly subset = signal(false);
     readonly alternateId = signal(false);
     readonly readOnly = signal(false);
+    readonly rowDisabled = signal(false);
+    readonly revealed = signal<boolean | null>(null);
+    private readonly formView = viewChild(FormComposition);
     readonly fields = signal(0);
     readonly cells = signal(0);
     readonly legacy = signal(0);
@@ -256,7 +262,13 @@ export class OptionalEditorTestbed {
             collections: {
                 rows: {
                     label: 'Optional rows',
-                    fields: { choice: { control: this.request(), describedBy: ['optional-help'] } },
+                    fields: {
+                        choice: {
+                            control: this.request(),
+                            describedBy: ['optional-help'],
+                            disabled: this.rowDisabled(),
+                        },
+                    },
                     columns: [
                         {
                             id: 'choice',
@@ -313,5 +325,12 @@ export class OptionalEditorTestbed {
     reorder(): void {
         this.session.change({ kind: 'move-row', path: [prop('rows')], key: 'b', before: 'a' });
         this.tick.update(this.increment);
+    }
+    revealRow(): void {
+        this.revealed.set(null);
+        this.formView()?.revealPath(
+            [prop('rows'), { kind: 'row', key: 'a' }, prop('choice')],
+            (focused) => this.revealed.set(focused),
+        );
     }
 }

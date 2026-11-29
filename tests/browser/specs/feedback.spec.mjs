@@ -86,6 +86,8 @@ test('collection, keyed row and cell focus use existing reveal ports; unknown pa
         'Unknown field failure',
         'Unknown cell failure',
         'Removed row failure',
+        'Disabled cell failure',
+        'Excluded collection failure',
     ]) {
         const button = action(page, message),
             count = (await events(page)).results.length;
@@ -151,4 +153,45 @@ test('pending reveal does not steal moved focus and completes once when its form
     await expect(page.locator('aur-form')).toHaveCount(0);
     await expect.poll(async () => (await events(page)).results).toEqual([false, false]);
     expect((await events(page)).edits).toBe(0);
+});
+
+test('grid reveal exposes an already-focused cell after horizontal scrolling without edits or replacement', async ({
+    page,
+}) => {
+    const before = await state(page);
+    const cell = page.getByRole('textbox', { name: /^Editable cell/ });
+    const region = page.getByRole('region', { name: 'Keyed details', exact: true });
+    const reveal = action(page, 'Cell failure one');
+    await reveal.click();
+    const node = await cell.elementHandle();
+    const inside = () =>
+        cell.evaluate((control) => {
+            const region = control.closest('.scroll');
+            // Compare with the native CSSOM scrollport used by scrollIntoView. Its client
+            // width is rounded, while the border rectangle can retain fractional pixels.
+            const left = region.getBoundingClientRect().left + region.clientLeft;
+            const bounds = control.getBoundingClientRect();
+            return bounds.left >= left && bounds.right <= left + region.clientWidth;
+        });
+    for (const theme of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+        await cell.focus();
+        await page.getByRole('button', { name: theme, exact: true }).evaluate((el) => el.click());
+        await expect(cell).toBeFocused();
+        expect(await cell.evaluate((el, old) => el === old, node)).toBe(true);
+        await region.evaluate((el) => {
+            el.style.maxWidth = '18rem';
+            el.scrollLeft = 0;
+        });
+        expect(await inside()).toBe(false);
+        const count = (await events(page)).results.length;
+        // A programmatic activation keeps the target focused: focus() alone cannot scroll it.
+        await reveal.evaluate((el) => el.click());
+        await expect.poll(async () => (await events(page)).results.length).toBe(count + 1);
+        await expect(cell).toBeFocused();
+        await expect.poll(inside).toBe(true);
+        expect((await events(page)).results.at(-1)).toBe(true);
+        expect(await state(page)).toBe(before);
+        expect((await events(page)).edits).toBe(0);
+        expect((await events(page)).unexpected).toBe(0);
+    }
 });

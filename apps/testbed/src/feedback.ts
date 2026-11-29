@@ -63,7 +63,10 @@ const definition: FormDefinition = {
         path: path(id),
         artifact: 'field.STRING',
     })),
-    collections: [{ id: 'rows', path: path('rows') }],
+    collections: [
+        { id: 'rows', path: path('rows') },
+        { id: 'excluded', path: path('excluded'), excluded: true },
+    ],
 };
 const layout: FormLayout = {
     actions: [],
@@ -119,7 +122,9 @@ const layout: FormLayout = {
                 />
             }
         </aur-theme-panel>
-        <output data-testid="feedback-state">{{ encode(session.state.current) }}</output>
+        <output data-testid="feedback-state">{{
+            encode({ session: session.state, validation: binding().validation })
+        }}</output>
         <output data-testid="feedback-events">{{
             encode({
                 requests: requests(),
@@ -229,6 +234,12 @@ export class FeedbackTestbed {
         { source: 'server', path: cell, message: 'Cell failure one' },
         { source: 'server', path: cell, message: 'Cell failure two' },
         { source: 'server', path: [...row, p('unknown')], message: 'Unknown cell failure' },
+        { source: 'server', path: [...row, p('blocked')], message: 'Disabled cell failure' },
+        {
+            source: 'server',
+            path: [p('excluded'), { kind: 'row', key }, p('value')],
+            message: 'Excluded collection failure',
+        },
         {
             source: 'server',
             path: [p('rows'), { kind: 'row', key: 'missing' }],

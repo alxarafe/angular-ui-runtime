@@ -360,6 +360,7 @@ export class ListGrid {
                             @for (column of grid().columns; track column.id) {
                                 <td>
                                     <aur-form-field
+                                        [attr.data-aur-cell]="cell(row, column).id"
                                         [field]="field(row, column)"
                                         [context]="cell(row, column)"
                                         (fieldChange)="edit(row.key, column.field, $event.value)"
@@ -462,22 +463,33 @@ export class DetailGrid {
             target?.focus();
             return !!target && target.ownerDocument.activeElement === target;
         }
-        if (row?.kind !== 'row' || !this.grid().rows.some((item) => item.key === row.key))
-            return false;
+        const entry =
+            row?.kind === 'row' ? this.grid().rows.find((item) => item.key === row.key) : undefined;
+        if (!entry) return false;
         const column =
             field?.kind === 'property'
                 ? this.grid().columns.find((item) => item.field === field.name)
                 : undefined;
         if (field && !column) return false;
         if (path.length > prefix.length + 2) return false;
-        const controls = [...root.querySelectorAll<HTMLElement>('input,select,textarea,button')];
+        const cells = [...root.querySelectorAll<HTMLElement>('aur-form-field[data-aur-cell]')];
         for (const candidate of column ? [column] : this.grid().columns) {
-            const id =
-                'aur-cell-' +
-                encodeURIComponent(JSON.stringify([this.grid().id, row.key, candidate.id]));
-            const target = controls.find((item) => item.id === id);
-            target?.focus();
-            if (target && target.ownerDocument.activeElement === target) return true;
+            const context = this.cell(entry, candidate);
+            if (context.disabled) continue;
+            const cell = cells.find((item) => item.dataset['aurCell'] === context.id);
+            // A renderer can expose a lossless draft beside a disabled primary chooser.
+            // Stay in the exact keyed cell; only an identified primary button is a field target.
+            const controls = cell?.querySelectorAll<HTMLElement>(
+                'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)',
+            );
+            for (const target of controls ?? []) {
+                if (target.tagName === 'BUTTON' && target.id !== context.id) continue;
+                target.focus({ preventScroll: true });
+                if (target.ownerDocument.activeElement !== target) continue;
+                // Repeated reveal must also work when a focused cell was scrolled away.
+                target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+                return true;
+            }
         }
         return false;
     }

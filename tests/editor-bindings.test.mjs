@@ -334,6 +334,7 @@ test('keyed reveal compares canonical typed paths; lossless cells emit one chann
             document.activeElement = this;
             focused = 'cell';
         },
+        scrollIntoView() {},
     };
     const root = {
         querySelector() {
@@ -346,7 +347,7 @@ test('keyed reveal compares canonical typed paths; lossless cells emit one chann
             };
         },
         querySelectorAll() {
-            return [cell];
+            return [{ dataset: { aurCell: cell.id }, querySelectorAll: () => [cell] }];
         },
     };
     const injector = Injector.create({

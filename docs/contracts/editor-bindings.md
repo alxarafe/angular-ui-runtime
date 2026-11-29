@@ -155,10 +155,15 @@ No transport or business issue plugin is added to the validator.
 its behavior. It opens the owning tab/section and delegates to
 `DetailGrid.revealPath` for the longest registered collection path. Keyed cells,
 rows and collections are supported; root paths have no field target. A collection
-focuses its scroll region; a row focuses its first declared cell; a field focuses
-the matching cell DOM ID. DOM queries are scoped and use typed path/key matching,
-not CSS interpolation or row indexes. Mounted standalone grids can also reveal
+focuses its scroll region; a row tries declared cells in order until one focuses.
+A field focuses an available native field control within the matching keyed cell
+and scrolls it into view, including when it was already focused. Disabled cells
+are skipped; readonly text/draft controls remain inspectable. DOM queries are scoped
+and use typed path/key matching, not CSS interpolation or row indexes.
+Mounted standalone grids can also reveal
 paths directly. Unmounted grids have no DOM target and return false.
+Grid columns have no presentation-hidden flag: omitted columns and excluded
+collections remain outside reveal eligibility. See [grid reveal](grid-composition.md#keyed-error-reveal-aur-grid-reveal-001).
 
 ## Save, discard and evidence
 

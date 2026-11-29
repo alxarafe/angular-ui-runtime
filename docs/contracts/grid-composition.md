@@ -95,6 +95,43 @@ and `excluded-collection` diagnostics. As with fields, these are programmatic on
 technical paths and protected references never enter diagnostic DOM or ARIA content.
 Malformed paths and duplicate catalogue identities/paths throw.
 
+## Keyed error reveal (AUR-GRID-REVEAL-001)
+
+`DetailGrid.revealPath(path)` reuses the supplied typed collection path, stable row
+key and immediate column property. Collection reveal focuses the named scroll
+region; row reveal tries eligible columns in order; cell reveal stays within that
+exact keyed cell. Unknown paths, missing rows and omitted columns return false.
+`FormComposition.revealPath(path, completed)` already opens the owning tab/section
+and delegates to the longest matching eligible collection. Its immediate boolean
+reports scheduling; `completed` reports actual focus. `FeedbackSummary` consumes
+that completion through the existing application reveal callback.
+
+The original implementation focused only a control with the exact cell ID and
+relied on native focus scrolling. This missed a lossless draft beside a disabled
+primary chooser, and did not scroll a control that was already focused after the
+user scrolled it out of view. Reveal now searches native field controls inside the
+exact cell, skips disabled cells/controls and correction/action buttons, and scrolls
+the successfully focused control using nearest horizontal/vertical alignment.
+A primary button renderer remains eligible when its button uses the supplied cell
+ID. Readonly text/draft controls may receive focus for inspection; readonly native
+choosers that use disabled semantics remain disabled. Reveal never clicks a control
+or emits an edit. It retains DOM identity, field order, row keys and document state.
+
+There is no column visibility or hidden-column state in `DetailGridColumn`.
+Applications supply only eligible/authorized columns. Omitted columns and excluded
+form collections are not temporarily reinserted. No hidden-column registry, new
+view-state authority or public GRID port is introduced. Existing form tab/section
+expansion remains the supported way to reveal presentation-hidden grid content.
+Arbitrary application CSS hiding, virtualized/unmounted cells, custom controls
+without a native focus target, and controls wider than the viewport are outside
+full visibility guarantees; nearest scrolling exposes the available target area.
+
+Unit tests cover keyed admission, disabled targets, draft IDs, verified focus and
+repeat scrolling. Installed-APF feedback and optional-editor tests exercise
+horizontal obstruction, unchanged focus/DOM identity, excluded/unknown paths,
+readonly drafts, disabled cells and five themes on desktop/mobile Chromium.
+Existing editor tests retain nested keyed row and hidden-tab/section coverage.
+
 ## Themes, accessibility and exact values
 
 Optional `ThemeComponents.listGrid` and `.detailGrid` are projecting presentation
