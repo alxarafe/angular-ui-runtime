@@ -5,6 +5,7 @@ import {
 } from './optional-editor';
 import { ScalarEditorTestbed } from './scalar-editor';
 import { IntegratedTestbed } from './integrated';
+import { NestedEditorTestbed } from './nested-editor';
 import { ListPortsTestbed } from './list-ports';
 import { FeedbackTestbed } from './feedback';
 import { FormSlotsTestbed } from './form-slots';
@@ -39,43 +40,47 @@ const listPorts = new URLSearchParams(location.search).get('scenario') === 'list
 const optionalEditor = new URLSearchParams(location.search).get('scenario') === 'optional-editor';
 const scalarEditor = new URLSearchParams(location.search).get('scenario') === 'scalar-editor';
 const integrated = new URLSearchParams(location.search).get('scenario') === 'integrated';
+const nestedEditor = new URLSearchParams(location.search).get('scenario') === 'nested-editor';
 bootstrapApplication(
-    integrated
-        ? IntegratedTestbed
-        : listPorts
-          ? ListPortsTestbed
-          : feedback
-            ? FeedbackTestbed
-            : slots
-              ? FormSlotsTestbed
-              : selector
-                ? SelectorTestbed
-                : editor || scalarEditor || optionalEditor
-                  ? optionalEditor
-                      ? OptionalEditorTestbed
-                      : scalarEditor
-                        ? ScalarEditorTestbed
-                        : EditorTestbed
-                  : menus
-                    ? MenusTestbed
-                    : new URLSearchParams(location.search).get('scenario') === 'document-protection'
-                      ? DocumentProtectionTestbed
-                      : save
-                        ? DocumentSaveTestbed
-                        : documentValidation
-                          ? DocumentValidationTestbed
-                          : validation
-                            ? ValidationTestbed
-                            : state
-                              ? StateTestbed
-                              : grid
-                                ? GridTestbed
-                                : form
-                                  ? FormTestbed
-                                  : new URLSearchParams(location.search).get('scenario') ===
-                                      'navigation'
-                                    ? NavigationTestbed
-                                    : DefaultThemeTestbed,
+    nestedEditor
+        ? NestedEditorTestbed
+        : integrated
+          ? IntegratedTestbed
+          : listPorts
+            ? ListPortsTestbed
+            : feedback
+              ? FeedbackTestbed
+              : slots
+                ? FormSlotsTestbed
+                : selector
+                  ? SelectorTestbed
+                  : editor || scalarEditor || optionalEditor
+                    ? optionalEditor
+                        ? OptionalEditorTestbed
+                        : scalarEditor
+                          ? ScalarEditorTestbed
+                          : EditorTestbed
+                    : menus
+                      ? MenusTestbed
+                      : new URLSearchParams(location.search).get('scenario') ===
+                          'document-protection'
+                        ? DocumentProtectionTestbed
+                        : save
+                          ? DocumentSaveTestbed
+                          : documentValidation
+                            ? DocumentValidationTestbed
+                            : validation
+                              ? ValidationTestbed
+                              : state
+                                ? StateTestbed
+                                : grid
+                                  ? GridTestbed
+                                  : form
+                                    ? FormTestbed
+                                    : new URLSearchParams(location.search).get('scenario') ===
+                                        'navigation'
+                                      ? NavigationTestbed
+                                      : DefaultThemeTestbed,
     {
         providers: provideThemeRuntime(
             optionalEditor
@@ -93,6 +98,7 @@ bootstrapApplication(
                       feedback ||
                       listPorts ||
                       integrated ||
+                      nestedEditor ||
                       scalarEditor
                     ? GRID_THEMES
                     : form
@@ -112,6 +118,7 @@ bootstrapApplication(
                     feedback ||
                     listPorts ||
                     integrated ||
+                    nestedEditor ||
                     scalarEditor
                   ? FORM_CONTROLS
                   : [],

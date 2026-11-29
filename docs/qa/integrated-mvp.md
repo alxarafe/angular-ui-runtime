@@ -87,6 +87,11 @@ cases. Supplementary specs remain independently executable and run in the full s
 
 ## Classification of remaining scope
 
+The later [nested-object audit](nested-object-editor.md) verifies explicit nested
+FORM leaves and independently catalogued collections in a dedicated fixture.
+The general object-editor exclusion below refers to automatic recursive generation
+and arbitrary object-shape editing, not to those existing typed-path bindings.
+
 - **Implemented and verified:** the **20 PASS rows** above, within their named
   scenarios and theme/viewport scope. These include real user interaction and
   unchanged-state/event-count assertions, not just successful instantiation.

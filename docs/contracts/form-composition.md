@@ -304,3 +304,9 @@ Use the existing typed paths and the public `FeedbackSummary` to navigate the fi
 focusable error, keeping root messages and deferred checks separate; see the
 [summary/focus contract and audit](editor-bindings.md#reusable-summary-and-focus-interaction-aur-feedback-001).
 No editing, touched state, validation or submission is triggered by feedback navigation.
+
+Nested object leaves use the same explicit catalogue and ordered groups. A field
+path may include several object properties and stable row-key segments; it is not
+restricted to a root header property. Independently catalogued nested collections
+can be placed alongside those leaves. See the [nested binding contract](editor-bindings.md#nested-objects-and-explicitly-catalogued-leaves)
+for row removal, inherited restrictions and the immediate-property GRID boundary.
