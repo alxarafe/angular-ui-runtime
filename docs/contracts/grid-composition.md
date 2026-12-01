@@ -234,7 +234,8 @@ a change. No internal selected-row store or optimistic application update exists
 Keys outside the current page remain in the supplied selection, with a readable
 selected/outside-page count. Page/context changes never clear, prune or select keys
 and emit no selection intents. There is no automatic select-all, selection limit,
-range selection, bulk action policy or persistence of row objects.
+cross-page range resolution, bulk action policy or persistence of row objects.
+Local additive ranges are defined in AUR-LIST-RANGE-001 below.
 
 New `[disabled]`, `[busy]` and `[readOnly]` boolean inputs default to false and block
 all list interaction intents, including synthetic events and legacy activation.
@@ -354,3 +355,80 @@ persistence, response acceptance and business actions. This is not complete ERBA
 adoption, a data source/query engine, a general filter builder, virtualized table,
 select-all model, arbitrary pager or accessibility certification in other browsers
 and assistive technologies. No reference repository or wire contract is changed.
+
+## Local range selection (AUR-LIST-RANGE-001)
+
+The public APF entry additionally exports `ListSelectionRangeChange` and
+`ListGrid.selectionRangeChange`. This is an optional additive port; existing
+`ListGridContext`, `selectionChange` and legacy `rowSelected` consumers remain valid.
+Range gestures require `[selectedKeys]`; omitting it retains legacy behavior.
+The public `selectRange(targetKey: string): void` method requests the same local
+additive intention, with the same locks and target validation as a gesture. An
+unknown key or absent controlled-selection input produces no event.
+
+```ts
+interface ListSelectionRangeChange {
+    readonly anchorKey: string;
+    readonly targetKey: string;
+    readonly keys: readonly string[];
+    readonly selected: true;
+}
+```
+
+A range emits exactly one frozen intention with a frozen `keys` snapshot. Both
+endpoints are included, and keys are ordered according to the current visible
+rows even when extending upwards. Already selected rows are included. Consumers
+can verify the interval against their supplied ordered keys and apply the union
+with their current selection in one update. Selection outside the interval,
+including off-page selection, must be preserved. AUR never writes `selectedKeys`.
+A fully selected range still emits one explicit intention, not individual events.
+
+```html
+<aur-list-grid [context]="list" [selectedKeys]="selectedKeys"
+    (selectionChange)="selectOne($event)"
+    (selectionRangeChange)="selectRange($event)"
+    (rowSelected)="openRow($event)" />
+```
+
+```ts
+import type { ListSelectionRangeChange } from '@alxarafe/ui-runtime';
+function applyRange(keys: readonly string[], intent: ListSelectionRangeChange): readonly string[] {
+    return [...new Set([...keys, ...intent.keys])];
+}
+```
+
+- Shift+click on a row, checkbox or selection button emits a range. Without an
+  anchor it uses the target itself (a one-row range).
+- A plain row-body click or Ctrl/Cmd+click toggles one key via `selectionChange`.
+  Plain checkbox changes, including native Space activation, retain that channel.
+  Plain selection buttons retain `rowSelected`; modifier gestures never duplicate it.
+- Shift+ArrowUp/ArrowDown from a row, its checkbox or selection button extends
+  the additive interval and focuses the corresponding control in the adjacent
+  visible row. Without an anchor it starts at the focused row. At either edge it
+  emits nothing and keeps focus. Space is left to the native checkbox; unmodified
+  arrows keep native behavior. Shrinking a range does not remove prior selections.
+- A valid individual operation establishes the anchor even if the application
+  declines the intention. Range operations preserve it. The status text identifies
+  the reference by its disambiguated label; `data-selection-anchor` marks its row.
+  Labels are presentation only: all interval and focus lookups use stable keys.
+- The anchor survives theme switches, selection updates and context refreshes with
+  identical ordered keys. Changing list ID, ordered membership (sort/filter/remove),
+  paging offset/page size or presence of controlled selection invalidates it.
+  Paging availability/total and row value/label changes alone do not invalidate it.
+  Invalidation and rendering emit no selection events.
+- `disabled`, `readOnly` and `busy` suppress all selection intentions, including
+  synthetic events. Blocked gestures neither move focus nor change the anchor.
+
+Ranges only cover rows actually supplied in `ListGrid.context.rows`. Keyboard
+extension stops at the loaded boundary and does not request another page.
+`pageChange` semantics are unchanged. Cross-page range selection, remote sorting,
+filtering, transport and data fetching belong to the consumer. A future URP
+integration must resolve any unavailable keys externally and validate the view
+before applying an intention; this port does not implement URP or an ARP contract.
+There is no selection owner, fetch mechanism, global select-all or range removal
+inside AUR. Consumers that ignore the optional range output simply decline it.
+
+Coverage is in `tests/list-ports.test.mjs`, the typed consumer fixture, and installed
+APF testbed Chromium scenarios in `tests/browser/specs/list-ports.spec.mjs` for
+both desktop and mobile across the five themes. Existing grid and form regression
+suites remain part of `./bin/check`.

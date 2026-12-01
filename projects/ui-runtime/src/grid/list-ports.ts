@@ -10,6 +10,13 @@ export interface ListSelectionChange {
     readonly key: string;
     readonly selected: boolean;
 }
+/** Additive, local range intention; keys include both endpoints in visual order. */
+export interface ListSelectionRangeChange {
+    readonly anchorKey: string;
+    readonly targetKey: string;
+    readonly keys: readonly string[];
+    readonly selected: true;
+}
 /** Availability is application supplied; totals never imply a data source or row-count heuristic. */
 export interface ListPaging {
     readonly offset: number;

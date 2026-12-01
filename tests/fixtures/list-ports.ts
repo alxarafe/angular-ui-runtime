@@ -5,6 +5,7 @@ import {
     type ListPaging,
     type ListQuery,
     type ListSelectionChange,
+    type ListSelectionRangeChange,
     type ListPageChange,
     type ListQueryChange,
 } from '../../projects/ui-runtime/src/public-api.js';
@@ -18,6 +19,7 @@ import {
         [busy]="false"
         [readOnly]="false"
         (selectionChange)="selection($event)"
+        (selectionRangeChange)="range($event)"
         (pageChange)="page($event)"
         (queryChange)="edit($event)"
         (queryApply)="apply($event)"
@@ -41,6 +43,7 @@ export class ListPortConsumer {
         ],
     };
     selection(_value: ListSelectionChange): void {}
+    range(_value: ListSelectionRangeChange): void {}
     page(_value: ListPageChange): void {}
     edit(_value: ListQueryChange): void {}
     apply(_value: readonly ListQueryChange[]): void {}
@@ -63,3 +66,9 @@ const transport: ListPageChange = {
     pageSize: 10,
 };
 void [bad, nil, transport];
+
+const immutableRange = (value: ListSelectionRangeChange): void => {
+    // @ts-expect-error Range keys are an immutable ordered snapshot.
+    value.keys.push('unapproved');
+};
+void immutableRange;

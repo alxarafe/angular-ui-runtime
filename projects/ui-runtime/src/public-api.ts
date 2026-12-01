@@ -189,6 +189,7 @@ export type { FeedbackReveal } from './feedback/feedback-summary.js';
 
 export type {
     ListSelectionChange,
+    ListSelectionRangeChange,
     ListPaging,
     ListPageChange,
     ListQueryInput,

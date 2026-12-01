@@ -47,15 +47,26 @@ function fixture() {
     list.busy = signal(false);
     const single = [],
         selection = [],
+        ranges = [],
         pages = [],
         edits = [],
         applies = [];
     list.rowSelected.subscribe((e) => single.push(e));
+    list.selectionRangeChange.subscribe((e) => ranges.push(e));
     list.selectionChange.subscribe((e) => selection.push(e));
     list.pageChange.subscribe((e) => pages.push(e));
     list.queryChange.subscribe((e) => edits.push(e));
     list.queryApply.subscribe((e) => applies.push(e));
-    return { list, single, selection, pages, edits, applies, close: () => injector.destroy() };
+    return {
+        list,
+        single,
+        selection,
+        ranges,
+        pages,
+        edits,
+        applies,
+        close: () => injector.destroy(),
+    };
 }
 test('legacy activation and controlled multi selection have separate explicit channels; outside-page keys persist', () => {
     const f = fixture();
@@ -217,4 +228,144 @@ test('malformed ports reject without coercion; query snapshots retain opaque val
         },
     ])
         assert.throws(() => snapshotListQuery(bad));
+});
+
+test('range snapshots use stable keys in visual order, preserve outside selection and never duplicate individual or legacy events', () => {
+    const f = fixture();
+    try {
+        const keys = ['a /?#', 'b', 'c:[]🚀', 'd'];
+        f.list.context.set({ ...context, rows: keys.map(row) });
+        f.list.selectedKeys.set(['outside', 'b']);
+        f.list.setSelected(keys[0], true);
+        f.list.selectRange(keys[2]);
+        assert.deepEqual(f.ranges, [
+            { anchorKey: keys[0], targetKey: keys[2], keys: keys.slice(0, 3), selected: true },
+        ]);
+        assert(Object.isFrozen(f.ranges[0]));
+        assert(Object.isFrozen(f.ranges[0].keys));
+        assert.deepEqual(f.list.selectedKeys(), ['outside', 'b']);
+        assert.equal(f.selection.length, 1);
+        assert.equal(f.single.length, 0);
+        f.list.setSelected(keys[3], true);
+        f.list.selectRange(keys[1]);
+        assert.deepEqual(f.ranges.at(-1).keys, keys.slice(1));
+        f.list.selectRange('missing');
+        assert.equal(f.ranges.length, 2);
+        f.list.selectRange(keys[3]);
+        assert.deepEqual(f.ranges.at(-1).keys, [keys[3]]);
+        // Even a fully selected range is one explicit additive intention.
+        f.list.selectedKeys.set(keys);
+        f.list.selectRange(keys[1]);
+        assert.deepEqual(f.ranges.at(-1).keys, keys.slice(1));
+    } finally {
+        f.close();
+    }
+});
+test('anchor survives equivalent refresh and selection updates but invalidates on order, membership, list or page identity', () => {
+    const f = fixture();
+    try {
+        f.list.setSelected('a /?#', true);
+        f.list.context.set({
+            ...context,
+            rows: context.rows.map((r) => ({ ...r, values: { value: 'refresh' } })),
+        });
+        f.list.selectedKeys.set(['outside']);
+        assert.equal(f.list.anchor(), 'a /?#');
+        f.list.selectRange('b');
+        assert.deepEqual(f.ranges.at(-1).keys, ['a /?#', 'b']);
+        const changes = [
+            () => f.list.context.set({ ...context, rows: [...context.rows].reverse() }),
+            () => f.list.context.set({ ...context, rows: [row('b')] }),
+            () => f.list.context.set(context),
+            () => f.list.paging.set({ ...page, offset: 2 }),
+            () => f.list.paging.set({ ...page, offset: 2, pageSize: 3 }),
+            () => f.list.context.set({ ...context, id: 'another-list' }),
+        ];
+        for (const change of changes) {
+            f.list.setSelected('b', true);
+            change();
+            assert.equal(f.list.anchor(), undefined);
+            const before = f.ranges.length;
+            f.list.selectRange('b');
+            assert.equal(f.ranges.length, before + 1);
+            assert.deepEqual(f.ranges.at(-1).keys, ['b']);
+        }
+        f.list.selectedKeys.set(undefined);
+        assert.equal(f.list.anchor(), undefined);
+        f.list.selectRange('b');
+        assert.deepEqual(f.list.selectedKeys(), undefined);
+    } finally {
+        f.close();
+    }
+});
+test('range blocks synthetic requests and render emits nothing; empty, missing and boundary keys are safe', () => {
+    const f = fixture();
+    try {
+        assert.equal(f.list.anchor(), undefined);
+        f.list.grid();
+        f.list.keys();
+        f.list.anchorLabel();
+        assert.deepEqual(f.ranges, []);
+        for (const flag of ['busy', 'disabled', 'readOnly']) {
+            f.list[flag].set(true);
+            f.list.selectRange('b');
+            f.list.setSelected('b', true);
+            assert.equal(f.list.anchor(), undefined);
+            f.list[flag].set(false);
+        }
+        f.list.context.set({ ...context, rows: [] });
+        f.list.selectRange('b');
+        assert.deepEqual(f.ranges, []);
+        f.list.context.set(context);
+        f.list.selectRange('b');
+        assert.deepEqual(f.ranges[0].keys, ['b']);
+    } finally {
+        f.close();
+    }
+});
+
+test('keyboard range boundaries do not wrap and preserve the anchor while focus follows stable targets', () => {
+    const f = fixture();
+    try {
+        const focused = [];
+        const nodes = context.rows.map(({ key }) => ({
+            dataset: { rowKey: key },
+            querySelector: () => ({ focus: () => focused.push(key) }),
+        }));
+        const event = (key) => ({
+            key,
+            shiftKey: true,
+            preventDefault() {},
+            currentTarget: { parentElement: { children: nodes } },
+            target: { tagName: 'INPUT' },
+        });
+        f.list.rowKeydown('a /?#', event('ArrowUp'));
+        assert.deepEqual(f.ranges, []);
+        f.list.rowKeydown('a /?#', event('ArrowDown'));
+        assert.deepEqual(focused, ['b']);
+        assert.deepEqual(f.ranges[0], {
+            anchorKey: 'a /?#',
+            targetKey: 'b',
+            keys: ['a /?#', 'b'],
+            selected: true,
+        });
+        f.list.rowKeydown('b', event('ArrowDown'));
+        assert.equal(f.ranges.length, 1);
+        f.list.rowKeydown('b', event('ArrowUp'));
+        assert.deepEqual(f.ranges.at(-1).keys, ['a /?#']);
+        for (const flag of ['busy', 'disabled', 'readOnly']) {
+            f.list[flag].set(true);
+            f.list.rowKeydown('a /?#', event('ArrowDown'));
+            f.list[flag].set(false);
+        }
+        assert.equal(f.ranges.length, 2);
+        assert.deepEqual(focused, ['b', 'a /?#']);
+        f.list.rowKeydown('a /?#', event(' '));
+        f.list.rowKeydown('a /?#', { ...event('ArrowDown'), shiftKey: false });
+        f.list.rowKeydown('missing', event('ArrowDown'));
+        assert.equal(f.ranges.length, 2);
+        assert.deepEqual([f.selection, f.single], [[], []]);
+    } finally {
+        f.close();
+    }
 });
