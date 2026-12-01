@@ -245,3 +245,139 @@ test('five themes and unrelated context updates retain query, row DOM and focus 
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });
+
+test('range gestures are atomic, controlled and accessible across five installed themes', async ({
+    page,
+}) => {
+    await button(page, 'Supply range rows').click();
+    const rows = host(page).locator('tbody tr');
+    const checks = host(page).getByRole('checkbox');
+    // A native checkbox establishes an anchor even when the consumer rejects the edit.
+    await checks.nth(1).click();
+    await checks.nth(2).click({ modifiers: ['Shift'] });
+    await expect
+        .poll(async () => (await events(page)).ranges)
+        .toEqual([{ anchorKey: 'b', targetKey: 'c', keys: ['b', 'c'], selected: true }]);
+    expect((await events(page)).selection).toEqual([{ key: 'b', selected: true }]);
+    expect((await events(page)).single).toEqual([]);
+    await expect(checks.nth(2)).not.toBeChecked();
+    expect((await state(page)).selected).toEqual(['outside', 'a /?#']);
+    await button(page, 'Toggle selection acceptance').click();
+    await checks.nth(2).click({ modifiers: ['Shift'] });
+    await expect(checks.nth(1)).toBeChecked();
+    await expect(checks.nth(2)).toBeChecked();
+    expect((await state(page)).selected).toEqual(['outside', 'a /?#', 'b', 'c']);
+    const legacyButtons = host(page).getByRole('button', { name: /^Select Repeated/ });
+    await legacyButtons.nth(1).click({ modifiers: ['Shift'] });
+    await expect.poll(async () => (await events(page)).ranges.length).toBe(3);
+    expect((await events(page)).single).toEqual([]);
+    await legacyButtons.nth(1).click({ modifiers: ['Control'] });
+    await expect(checks.nth(1)).not.toBeChecked();
+    await legacyButtons.nth(1).click({ modifiers: ['Control'] });
+    await expect(checks.nth(1)).toBeChecked();
+    expect((await events(page)).single).toEqual([]);
+    // Both modifier families toggle one keyed row, without range or legacy duplication.
+    await rows
+        .nth(2)
+        .locator('td')
+        .first()
+        .click({ modifiers: ['Control'] });
+    await checks.nth(2).click({ modifiers: ['Meta'] });
+    await expect(checks.nth(2)).toBeChecked();
+    expect((await events(page)).selection.slice(-2)).toEqual([
+        { key: 'c', selected: false },
+        { key: 'c', selected: true },
+    ]);
+    for (const theme of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+        await checks.nth(0).focus();
+        const selectionCount = (await events(page)).selection.length;
+        await page.keyboard.press('Space');
+        await expect
+            .poll(async () => (await events(page)).selection.length)
+            .toBe(selectionCount + 1);
+        const before = await events(page);
+        const node = await checks.nth(0).elementHandle();
+        await button(page, theme).evaluate((el) => el.click());
+        await button(page, 'Refresh list context').evaluate((el) => el.click());
+        await expect(checks.nth(0)).toBeFocused();
+        expect(await checks.nth(0).evaluate((el, old) => el === old, node)).toBe(true);
+        await expect(rows.nth(0)).toHaveAttribute('data-selection-anchor', '');
+        expect(await events(page)).toEqual(before);
+        await page.keyboard.press('Shift+ArrowDown');
+        await expect(checks.nth(1)).toBeFocused();
+        await page.keyboard.press('Shift+ArrowDown');
+        await expect(checks.nth(2)).toBeFocused();
+        await expect
+            .poll(async () => (await events(page)).ranges.length)
+            .toBe(before.ranges.length + 2);
+        await expect
+            .poll(async () => (await events(page)).ranges.at(-1))
+            .toEqual({
+                anchorKey: 'a /?#',
+                targetKey: 'c',
+                keys: ['a /?#', 'b', 'c'],
+                selected: true,
+            });
+        await page.keyboard.press('Shift+ArrowDown');
+        expect((await events(page)).ranges.length).toBe(before.ranges.length + 2);
+        await page.keyboard.press('Shift+ArrowUp');
+        await expect(checks.nth(1)).toBeFocused();
+        await expect
+            .poll(async () => (await events(page)).ranges.at(-1).keys)
+            .toEqual(['a /?#', 'b']);
+        expect((await events(page)).selection).toEqual(before.selection);
+        expect((await events(page)).single).toEqual([]);
+        expect((await state(page)).selected).toContain('outside');
+    }
+});
+test('range anchor invalidates on sort, page and deletion; blocked synthetic gestures emit nothing', async ({
+    page,
+}) => {
+    await button(page, 'Supply range rows').click();
+    const rows = host(page).locator('tbody tr');
+    const checks = host(page).getByRole('checkbox');
+    await checks.first().click();
+    await button(page, 'Reverse rows').click();
+    await expect(host(page).locator('[data-selection-anchor]')).toHaveCount(0);
+    await rows
+        .first()
+        .locator('td')
+        .first()
+        .click({ modifiers: ['Shift'] });
+    await expect
+        .poll(async () => (await events(page)).ranges.at(-1))
+        .toEqual({
+            anchorKey: 'c',
+            targetKey: 'c',
+            keys: ['c'],
+            selected: true,
+        });
+    await button(page, 'Supply page B').click();
+    await expect(host(page).locator('[data-selection-anchor]')).toHaveCount(0);
+    await checks.first().focus();
+    await page.keyboard.press('Shift+ArrowDown');
+    await expect
+        .poll(async () => (await events(page)).ranges.at(-1))
+        .toEqual({
+            anchorKey: 'b',
+            targetKey: 'c',
+            keys: ['b', 'c'],
+            selected: true,
+        });
+    for (const flag of ['Toggle busy', 'Toggle disabled', 'Toggle read-only']) {
+        await button(page, flag).click();
+        await expect(checks.last()).toBeDisabled();
+        const before = await events(page);
+        await checks.last().dispatchEvent('click', { shiftKey: true });
+        await checks.last().dispatchEvent('click', { ctrlKey: true });
+        await checks.first().dispatchEvent('keydown', { shiftKey: true, key: 'ArrowDown' });
+        expect(await events(page)).toEqual(before);
+        await button(page, flag).click();
+        await expect(checks.last()).toBeEnabled();
+    }
+    await button(page, 'Empty zero total').click();
+    await expect(host(page).locator('[data-selection-anchor]')).toHaveCount(0);
+    await button(page, 'Supply page A').click();
+    await checks.first().click({ modifiers: ['Shift'] });
+    await expect.poll(async () => (await events(page)).ranges.at(-1).keys).toEqual(['a /?#']);
+});

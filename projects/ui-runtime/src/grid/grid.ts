@@ -3,6 +3,7 @@ import {
     validateListPaging,
     snapshotListQuery,
     type ListSelectionChange,
+    type ListSelectionRangeChange,
     type ListPaging,
     type ListPageChange,
     type ListQuery,
@@ -12,7 +13,15 @@ import {
 import { formPathKey } from '../form/value-path.js';
 import { beginFocusNavigation } from '../structure/user-interaction.js';
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, ElementRef, computed, inject, input, output } from '@angular/core';
+import {
+    Component,
+    ElementRef,
+    computed,
+    inject,
+    input,
+    linkedSignal,
+    output,
+} from '@angular/core';
 import { ThemeService } from '../theme/theme-runtime.js';
 import { FormFrame, FormFieldOutlet } from '../form/form-outlets.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
@@ -83,7 +92,8 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
         }
         @if (keys(); as selected) {
             <p role="status">
-                {{ selected.length }} selected; {{ outsideCount() }} outside this page.
+                {{ selected.length }} selected; {{ outsideCount() }} outside this page. Range
+                anchor: {{ anchorLabel() || 'none' }}.
             </p>
         }
         @if (busy()) {
@@ -111,7 +121,14 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                 </thead>
                 <tbody>
                     @for (row of grid().rows; track row.key) {
-                        <tr>
+                        <tr
+                            [attr.tabindex]="keys() && !blocked() ? 0 : null"
+                            [attr.aria-selected]="keys() ? isSelected(row.key) : null"
+                            [attr.data-selection-anchor]="anchor() === row.key ? '' : null"
+                            [attr.data-row-key]="row.key"
+                            (click)="rowClick(row.key, $event)"
+                            (keydown)="rowKeydown(row.key, $event)"
+                        >
                             @for (column of grid().columns; track column.id) {
                                 <td>
                                     {{
@@ -136,7 +153,7 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                                 <td>
                                     <button
                                         type="button"
-                                        (click)="select(row.key)"
+                                        (click)="selectClick(row.key, $event)"
                                         [disabled]="blocked()"
                                         [attr.aria-label]="'Select ' + rowLabel(row)"
                                     >
@@ -190,6 +207,7 @@ export class ListGrid {
     readonly rowSelected = output<string>();
     readonly selectedKeys = input<readonly string[]>();
     readonly selectionChange = output<ListSelectionChange>();
+    readonly selectionRangeChange = output<ListSelectionRangeChange>();
     readonly paging = input<ListPaging>();
     readonly pageChange = output<ListPageChange>();
     readonly query = input<ListQuery>();
@@ -199,6 +217,23 @@ export class ListGrid {
     readonly readOnly = input(false);
     readonly busy = input(false);
     protected readonly blocked = computed(() => this.disabled() || this.readOnly() || this.busy());
+    private readonly rangeView = computed(() =>
+        JSON.stringify([
+            this.grid().id,
+            this.grid().rows.map((row) => row.key),
+            this.page()?.offset,
+            this.page()?.pageSize,
+            this.keys() !== undefined,
+        ]),
+    );
+    protected readonly anchor = linkedSignal<string, string | undefined>({
+        source: this.rangeView,
+        computation: () => undefined,
+    });
+    protected readonly anchorLabel = computed(() => {
+        const key = this.anchor();
+        return key === undefined ? undefined : this.rowLabels().get(key);
+    });
     protected readonly keys = computed(() => {
         const keys = this.selectedKeys();
         if (keys === undefined) return undefined;
@@ -228,14 +263,80 @@ export class ListGrid {
         target.checked = this.isSelected(key);
     }
     setSelected(key: string, selected: boolean): void {
-        if (
-            !this.blocked() &&
-            this.keys() &&
-            typeof selected === 'boolean' &&
-            this.grid().rows.some((row) => row.key === key) &&
-            selected !== this.isSelected(key)
-        )
+        if (this.blocked() || !this.keys() || !this.grid().rows.some((row) => row.key === key))
+            return;
+        if (typeof selected !== 'boolean') return;
+        this.anchor.set(key);
+        if (selected !== this.isSelected(key))
             this.selectionChange.emit(Object.freeze({ key, selected }));
+    }
+    /** A range adds every visible key, including already selected keys; never replaces selection. */
+    selectRange(key: string): void {
+        if (this.blocked() || !this.keys()) return;
+        const rows = this.grid().rows;
+        const end = rows.findIndex((row) => row.key === key);
+        if (end < 0) return;
+        const anchorKey = this.anchor() ?? key;
+        const start = rows.findIndex((row) => row.key === anchorKey);
+        if (start < 0) return;
+        this.anchor.set(anchorKey);
+        this.selectionRangeChange.emit(
+            Object.freeze({
+                anchorKey,
+                targetKey: key,
+                keys: Object.freeze(
+                    rows
+                        .slice(Math.min(start, end), Math.max(start, end) + 1)
+                        .map((row) => row.key),
+                ),
+                selected: true,
+            }),
+        );
+    }
+    protected selectClick(key: string, event: MouseEvent): void {
+        if (this.keys() && (event.shiftKey || event.ctrlKey || event.metaKey)) return;
+        this.select(key);
+    }
+    protected rowClick(key: string, event: MouseEvent): void {
+        if (!this.keys()) return;
+        const control = (event.target as HTMLElement).closest('input,button');
+        const modified = event.shiftKey || event.ctrlKey || event.metaKey;
+        if (control && !modified) return;
+        // Cancel native checkbox activation for modified clicks: exactly one intent channel.
+        event.preventDefault();
+        if (control?.tagName === 'INPUT') {
+            const checkbox = control as HTMLInputElement;
+            queueMicrotask(() => {
+                if (checkbox.isConnected) checkbox.checked = this.isSelected(key);
+            });
+        }
+        if (event.shiftKey) this.selectRange(key);
+        else this.setSelected(key, !this.isSelected(key));
+    }
+    protected rowKeydown(key: string, event: KeyboardEvent): void {
+        if (!event.shiftKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+        if (this.blocked() || !this.keys()) return;
+        event.preventDefault();
+        const rows = this.grid().rows;
+        const index = rows.findIndex((row) => row.key === key);
+        if (index < 0) return;
+        const target = rows[index + (event.key === 'ArrowUp' ? -1 : 1)];
+        if (!target) return;
+        if (this.anchor() === undefined) this.anchor.set(key);
+        // Resolve focus before emitting: a consumer may synchronously replace the visible page.
+        const current = event.currentTarget as HTMLElement;
+        const next = [...current.parentElement!.children].find(
+            (row) => (row as HTMLElement).dataset['rowKey'] === target.key,
+        ) as HTMLElement | undefined;
+        const tag = (event.target as HTMLElement).tagName;
+        const focus =
+            tag === 'INPUT'
+                ? next?.querySelector<HTMLElement>('input')
+                : tag === 'BUTTON'
+                  ? next?.querySelector<HTMLElement>('button')
+                  : next;
+        focus?.focus();
+        this.selectRange(target.key);
     }
     protected canPage(direction: ChoicePageDirection): boolean {
         const page = this.page();
@@ -319,8 +420,10 @@ export class ListGrid {
             !this.blocked() &&
             this.grid().selectable &&
             this.grid().rows.some((row) => row.key === key)
-        )
+        ) {
+            if (this.keys()) this.anchor.set(key);
             this.rowSelected.emit(key);
+        }
     }
 }
 @Component({

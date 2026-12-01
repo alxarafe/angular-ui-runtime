@@ -8,6 +8,7 @@ import {
     type ListPaging,
     type ListQuery,
     type ListSelectionChange,
+    type ListSelectionRangeChange,
     type ListPageChange,
     type ListQueryChange,
 } from '@alxarafe/ui-runtime';
@@ -43,6 +44,8 @@ const choices = [
             <button (click)="busy.set(!busy())">Toggle busy</button
             ><button (click)="disabled.set(!disabled())">Toggle disabled</button
             ><button (click)="readOnly.set(!readOnly())">Toggle read-only</button>
+            <button (click)="mode.set('range')">Supply range rows</button>
+            <button (click)="reversed.set(!reversed())">Reverse rows</button>
             <button (click)="refresh.update(increment)">Refresh list context</button
             ><button (click)="available.set(!available())">Toggle next availability</button>
         </div>
@@ -57,6 +60,7 @@ const choices = [
                 [readOnly]="readOnly()"
                 (rowSelected)="single.update(append($event))"
                 (selectionChange)="select($event)"
+                (selectionRangeChange)="range($event)"
                 (pageChange)="pages.update(append($event))"
                 (queryChange)="edit($event)"
                 (queryApply)="applies.update(append($event))"
@@ -69,6 +73,7 @@ const choices = [
         <output data-testid="list-events">{{
             encode({
                 single: single(),
+                ranges: ranges(),
                 selection: selection(),
                 pages: pages(),
                 edits: edits(),
@@ -91,6 +96,7 @@ export class ListPortsTestbed {
         'grid-frame',
     ];
     readonly mode = signal('a');
+    readonly reversed = signal(false);
     readonly selected = signal<readonly string[]>(['outside', 'a /?#']);
     readonly acceptSelection = signal(false);
     readonly busy = signal(false);
@@ -100,6 +106,7 @@ export class ListPortsTestbed {
     readonly available = signal(true);
     readonly single = signal<readonly string[]>([]);
     readonly selection = signal<readonly ListSelectionChange[]>([]);
+    readonly ranges = signal<readonly ListSelectionRangeChange[]>([]);
     readonly pages = signal<readonly ListPageChange[]>([]);
     readonly edits = signal<readonly ListQueryChange[]>([]);
     readonly applies = signal<readonly (readonly ListQueryChange[])[]>([]);
@@ -122,11 +129,15 @@ export class ListPortsTestbed {
                 },
             ],
             rows:
-                this.mode() === 'a'
-                    ? [row('a /?#'), row('b')]
-                    : this.mode() === 'b'
-                      ? [row('b'), row('c')]
-                      : [],
+                this.mode() === 'range'
+                    ? this.reversed()
+                        ? [row('c'), row('b'), row('a /?#')]
+                        : [row('a /?#'), row('b'), row('c')]
+                    : this.mode() === 'a'
+                      ? [row('a /?#'), row('b')]
+                      : this.mode() === 'b'
+                        ? [row('b'), row('c')]
+                        : [],
             selectable: true,
         };
     });
@@ -173,6 +184,11 @@ export class ListPortsTestbed {
             this.selected.update((keys) =>
                 intent.selected ? [...keys, intent.key] : keys.filter((key) => key !== intent.key),
             );
+    }
+    range(intent: ListSelectionRangeChange): void {
+        this.ranges.update(this.append(intent));
+        if (this.acceptSelection())
+            this.selected.update((keys) => [...new Set([...keys, ...intent.keys])]);
     }
     edit(intent: ListQueryChange): void {
         this.edits.update(this.append(intent));
