@@ -375,3 +375,13 @@ scenario `?scenario=document-protection` uses synthetic route/Back/programmatic
 adapters, with desktop/mobile Chromium tests for retained drafts/focus, stale dialog
 responses and synchronous unload cancellation/cleanup. These are synthetic decision
 adapters, not real Angular Router/history interception or guaranteed native prompts.
+
+## Semantic save feedback (AUR-I18N-004)
+
+`DocumentSaveIssue.messageDescriptor` optionally carries explicit external semantic
+data. Rejection snapshots preserve the literal message/code/path and copy/freeze the
+descriptor and its own parameter properties, including non-enumerable parameters.
+STATE and DocumentSession do not resolve translations or read a language. Bindings
+preserve the descriptor for reactive presentation; descriptor-free adapter messages
+remain literal. See the [semantic message contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004)
+for compatibility and observable whole-result serialization changes.

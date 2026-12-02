@@ -1,7 +1,13 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Injectable, computed, signal, type Provider, type Signal } from '@angular/core';
 
-import type { AurCatalog, AurI18nOptions, AurMessage, AurMessageDescriptor } from './contracts.js';
+import type {
+    AurCatalog,
+    AurI18nOptions,
+    AurMessage,
+    AurMessageDescriptor,
+    AurFeedbackMessage,
+} from './contracts.js';
 
 import { EN_MESSAGES, ES_MESSAGES } from './catalog-messages.js';
 
@@ -146,6 +152,21 @@ export class AurI18n {
     private commit(catalogs: readonly AurCatalog[]): void {
         indexCatalogs(catalogs);
         this.catalogs.set(Object.freeze([...catalogs]));
+    }
+    /** Resolve at the presentation boundary. Opaque external bodies stay literal. */
+    feedback(item: AurFeedbackMessage): string {
+        const message = item.messageDescriptor
+            ? this.translate(item.messageDescriptor)
+            : item.message;
+        return item.source === undefined
+            ? message
+            : this.translate({
+                  id: 'aur.feedback.item',
+                  parameters: {
+                      source: this.translate({ id: 'aur.feedback.source.' + item.source }),
+                      message,
+                  },
+              });
     }
     /** A signal read by this method makes template/computed callers reactive. */
     translate(descriptor: AurMessageDescriptor): string {

@@ -1,5 +1,6 @@
 import type { DateFieldDefinition, TimeFieldDefinition } from '../validation/validate-field.js';
 import type { EditingInput } from '../state/document-state.js';
+import type { AurFeedbackMessage } from '../i18n/contracts.js';
 import type { ChoiceSelectorOptions } from '../selector/choice-options.js';
 /**
  * SPDX-License-Identifier: Apache-2.0
@@ -37,6 +38,8 @@ export interface FieldRendererContext {
     readonly invalid?: boolean;
     /** Host-rendered accessible messages; validation remains outside the renderer. */
     readonly feedback?: readonly string[];
+    /** Opt-in semantic alternative to feedback; resolved by presentation only. */
+    readonly feedbackMessages?: readonly AurFeedbackMessage[];
 }
 export interface FieldRenderer {
     readonly context: InputSignal<FieldRendererContext>;

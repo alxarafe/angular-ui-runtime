@@ -166,7 +166,9 @@ export class FeedbackSummary {
             parameters: {
                 source: this.i18n.translate({ id: 'aur.feedback.source.' + item.source }),
                 label,
-                message: item.message,
+                message: item.messageDescriptor
+                    ? this.i18n.translate(item.messageDescriptor)
+                    : item.message,
             },
         });
     }

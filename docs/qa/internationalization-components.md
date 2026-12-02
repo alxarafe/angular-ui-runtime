@@ -2,9 +2,10 @@
 
 AUR-I18N-003 covers runtime-owned component presentation and the five supplied
 APF themes. Both `AUR_EN_CATALOG` and `AUR_ES_CATALOG` contain **91 keys**: 89
-presentation keys and the two AUR-I18N-002 infrastructure examples. These catalogs
-are complete for this phase. They do not claim coverage of generated validation,
-diagnostic or feedback-binding messages (AUR-I18N-004).
+presentation keys and the two AUR-I18N-002 infrastructure examples at that point.
+AUR-I18N-004 subsequently increases the catalogs to 182 keys and closes the generated
+validation, diagnostic and feedback-binding exceptions below; see the
+[feedback audit](internationalization-feedback.md).
 
 ## Inventory
 
@@ -71,9 +72,9 @@ classified as follows:
 
 | Residual category | Files / examples | Disposition |
 | --- | --- | --- |
-| AUR-I18N-004: generated validation/diagnostic messages | `validation/validate-field.ts`, `validation/validate-document.ts`: required/type/constraint/pattern/structural messages | Deliberately unchanged |
-| AUR-I18N-004: feedback bindings | `editor/document-bindings.ts`: `Authoritative check pending.`, source/message aggregation | Deliberately unchanged; no binding or EditorFeedback contract change |
-| Binding-generated row captions | `editor/document-bindings.ts`: `Row {key}` | A final `GridRow.label` produced by a pure projection, not a feedback message. Kept literal at the component boundary; localization needs an explicit binding-presentation contract decision |
+| AUR-I18N-004: generated validation/diagnostic messages | `validation/validate-field.ts`, `validation/validate-document.ts`: required/type/constraint/pattern/structural messages | Closed by AUR-I18N-004: explicit semantic descriptors |
+| AUR-I18N-004: feedback bindings | `editor/document-bindings.ts`: `Authoritative check pending.`, source/message aggregation | Closed by AUR-I18N-004: optional descriptors and semantic aggregate arrays |
+| Binding-generated row captions | `editor/document-bindings.ts`: `Row {key}` | Closed by AUR-I18N-004: explicit `labelDescriptor`, English pure output and literal consumer `rowLabel` override |
 | Developer diagnostics | Exceptions in theme admission, form/grid/selector/menu validation, state, slots and editor bindings | Technical errors, not AUR-rendered component captions |
 | Technical tokens | Selectors, theme/artifact IDs, route/path/row keys, ARIA roles and values (`page`, `true`, `polite`), DOM IDs/references, CSS classes and data attributes | Must remain stable and untranslated |
 | Document values | Exact numeric/temporal/UUID/Base64/ENUM text, raw drafts, `true`/`false` values in typed option descriptions | Preserved verbatim; no regional formatting or coercion |
@@ -100,9 +101,9 @@ browser. Discard dialogs in QA are consumer fixtures, not runtime dialogs.
   Spanish text. Identity checks compare every element under the QA root, focused
   node and selection range, root component and DocumentSession references, and
   independent state/event snapshots.
-- Validation results and message bodies remain English where supplied by the
-  existing validators/bindings. Translation of these results is reserved for
-  AUR-I18N-004. No versions, dependencies or regional value formatters change.
+- Pure compatibility messages remain English. AUR-I18N-004 adds descriptors and
+  resolves existing results at presentation. No versions, dependencies or regional
+  value formatters change.
 
 ## Acceptance review additions
 
@@ -119,9 +120,7 @@ Default STRING/NUMBER/DATE/TIME/BOOLEAN/BINARY renderers do not need the transla
 service: only DefaultEnumRenderer injects it. A package-level regression preserves
 manual number-renderer construction without an i18n provider.
 
-`Row {key}` is **not** a validation or feedback diagnostic. It cannot be translated
-by a component without guessing whether a final context label came from a binding
-or a consumer. It remains a documented binding-output limitation, requiring an
-explicit pure presentation hook/descriptor decision in later binding work. No
-hidden metadata or Angular dependency is added to the pure projection to disguise
-this boundary. It is not counted as translated component-owned text.
+`Row {key}` remains a binding-generated caption rather than a diagnostic.
+AUR-I18N-004 closes this limitation with an explicit optional `GridRow.labelDescriptor`
+and a literal consumer `rowLabel` callback. No origin is inferred from English
+content, and the pure English label and exact row key remain compatible.

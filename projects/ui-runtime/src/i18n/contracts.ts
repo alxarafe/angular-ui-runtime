@@ -11,6 +11,12 @@ export interface AurMessageDescriptor {
     /** English plain-text fallback, used only after the English catalog. */
     readonly fallback?: string;
 }
+/** Optional semantic presentation alongside a compatible plain-text message. */
+export interface AurFeedbackMessage {
+    readonly message: string;
+    readonly messageDescriptor?: AurMessageDescriptor;
+    readonly source?: 'local' | 'server' | 'deferred' | 'definition';
+}
 export interface AurCatalog {
     /** Stable owner identity; update replaces this registration atomically. */
     readonly id: string;

@@ -1,3 +1,4 @@
+import type { AurMessageDescriptor } from '../i18n/contracts.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { ValuePath } from '../form/form-definition.js';
 import {
@@ -21,6 +22,7 @@ export interface DocumentSaveIssue {
     readonly path: ValuePath;
     readonly code: string;
     readonly message: string;
+    readonly messageDescriptor?: AurMessageDescriptor;
 }
 /** The object itself is the attempt token. Never reconstruct it from its display ID. */
 export interface DocumentSubmission {
@@ -167,7 +169,30 @@ function snapshotIssues(issues: readonly DocumentSaveIssue[]): readonly Document
                     throw new Error('Invalid save feedback path');
                 }),
             );
-            return Object.freeze({ path, code: issue.code, message: issue.message });
+            return Object.freeze({
+                path,
+                code: issue.code,
+                message: issue.message,
+                ...(issue.messageDescriptor
+                    ? {
+                          messageDescriptor: Object.freeze({
+                              ...issue.messageDescriptor,
+                              ...(issue.messageDescriptor.parameters
+                                  ? {
+                                        parameters: Object.freeze(
+                                            Object.defineProperties(
+                                                Object.create(null),
+                                                Object.getOwnPropertyDescriptors(
+                                                    issue.messageDescriptor.parameters,
+                                                ),
+                                            ),
+                                        ),
+                                    }
+                                  : {}),
+                          }),
+                      }
+                    : {}),
+            });
         }),
     );
 }

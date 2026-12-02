@@ -2,9 +2,9 @@
 
 AUR-I18N-002 introduces optional, native internationalization infrastructure.
 AUR-I18N-003 completes English and Spanish catalog coverage for runtime component
-presentation and all five supplied themes. Validation, diagnostic and feedback-binding
-messages remain reserved for AUR-I18N-004. EditorFeedback, DocumentSession, exact
-values and consumer-owned text contracts are unchanged. There are no regional formatters or automatic persistence.
+presentation and all five supplied themes. AUR-I18N-004 adds semantic validation,
+diagnostic and feedback-binding messages. Exact values and consumer-owned strings
+remain unchanged. There are no regional formatters or automatic persistence.
 
 ## Public API and defaults
 
@@ -191,7 +191,7 @@ Message data contracts live in a framework-independent module. Pure validators
 can use `import type { AurMessageDescriptor } from '@alxarafe/ui-runtime'` without
 loading Angular at runtime; they must not inject or call the translation service.
 The descriptor carries data only, and presentation resolves it later. Existing
-validation and feedback contracts remain unchanged.
+validation and feedback contracts accept optional semantic descriptors as described below.
 
 The APF browser probe also includes an external component that registers its own
 English namespace and loads a Spanish catalog after the active language changes.
@@ -209,10 +209,9 @@ languages must ensure deployment environments include the corresponding Intl dat
 
 ## Component and theme coverage (AUR-I18N-003)
 
-Both built-in catalogs contain 91 keys: 89 component/theme presentation keys and
-the two original infrastructure examples. Key, plural-branch and named-parameter
-parity are checked automatically. This is complete coverage for this phase, not for
-validation/diagnostic/feedback-binding messages. See the
+Both built-in catalogs now contain 182 keys: 89 component/theme presentation keys,
+two infrastructure examples and 91 validation/diagnostic/binding keys.
+Key, plural-branch and named-parameter parity are checked automatically. See the
 [coverage audit and exceptions](../qa/internationalization-components.md).
 
 The runtime catalogs include shared `aur.value.*` states and `aur.menu.*`,
@@ -230,8 +229,9 @@ translation keys. Updating such inputs preserves the renderer type and DOM.
 `FeedbackSummary.label` retains its existing English input default and string
 contract; its unbound visual default is translated. An explicit binding wins even
 when it equals the original English default. Its `labelPath` callback also retains
-priority. Feedback message bodies remain literal in this phase; only the summary's
-headings, source captions, wrappers and navigation result text are translated.
+priority. Feedback bodies without descriptors remain literal. Bodies with explicit
+descriptors are resolved at presentation, along with headings, source captions,
+wrappers and navigation result text.
 
 For example, after `i18n.setLanguage('es')`, register a regional extension:
 
@@ -262,3 +262,88 @@ complete generic "Actions"/"Acciones" message when a heading is blank, without
 exposing its ID or producing a dangling grammatical fragment. Explicitly blank
 FeedbackSummary labels keep their existing priority. Consumers remain responsible
 for meaningful accessible names where they deliberately suppress captions.
+
+## Semantic validation and feedback (AUR-I18N-004)
+
+`ValidationIssue`, `DefinitionDiagnostic`, `PatternDiagnostic`,
+`DocumentStructureDiagnostic`, `DocumentSaveIssue` and `EditorFeedback` accept
+`messageDescriptor?: AurMessageDescriptor`. AUR producers supply explicit, stable
+semantic IDs, parameters when needed, and English fallbacks. Codes are classification
+tokens, not catalog keys: INTEGER, DECIMAL and temporal minimum failures have
+different message IDs even though all use code `minimum`. English strings are
+never searched to discover a translation. The existing `source`, `code`, `path`,
+`message`, state, precedence and issue ordering retain their meanings and values.
+
+Validators create immutable message data and English `message` strings. They do
+not import Angular, inject services, read a language, maintain a catalog registry
+or resolve translations. Pure validation runs without Angular even through document
+validation and definition prevalidation. Pattern validation does not invoke a regex
+engine to construct descriptors. Parameters are ordinary exact primitive values;
+no document values, bounds, private pattern sources or row keys are regionally
+formatted. Existing messages deliberately do not expose bounds or field values.
+
+`AurFeedbackMessage` is a data-only presentation contract containing `message`,
+optional `messageDescriptor` and optional `source`. `AurI18n.feedback(item)` resolves
+the descriptor once (or retains the literal message), then formats an optional
+source using the existing source and wrapper catalogs. The body is a parameter,
+never recursively translated. Internal source tokens remain `local`, `server`,
+`deferred`, `definition`; only their displayed captions change language.
+
+Bindings preserve each descriptor and code in `EditorFeedback`. Field contexts,
+grid rows and detail collections add optional `feedbackMessages` arrays, preserving
+individual semantic messages through aggregation and local-error visibility policy.
+When present, this array is the semantic alternative to `feedback` or `message`;
+an empty array intentionally renders no messages. Existing string arrays and joined
+English strings remain available for pure and legacy consumers. Do not copy resolved
+strings back into descriptors or render both alternatives. Root/object feedback is
+retained in the aggregate snapshot for `FeedbackSummary`; no object editor or new
+object validation rules are introduced. Deferred checks retain their technical
+reason/path contract; the binding attaches the semantic pending message. Detailed
+pattern diagnostic descriptors remain available in validation results.
+
+Form field hosts, selectors, detail grids and `FeedbackSummary` resolve semantic
+messages reactively. Retain the binding snapshot and change `AurI18n.language`;
+do not rerun `bindDocumentEditor` because of a language change. Navigation status
+retains its semantic ID, so a failed reveal can change language without another
+reveal. Language/catalog updates never submit, validate, request server confirmation,
+edit a session, advance revision, mark dirty, emit intents or replace components.
+Existing focus, drafts, errors and pending save state are preserved.
+
+### Generated row labels
+
+`GridRow.labelDescriptor?: AurMessageDescriptor` explicitly identifies semantic
+labels. `bindDocumentEditor` preserves its English `Row {key}` output and attaches
+`aur.grid.generatedRow` with the exact key as a parameter. Presentation resolves
+it to `Fila {key}` in Spanish; keys and event targets are never translated.
+`DocumentBindingOptions.collections[id].rowLabel?: (row: DocumentRow) => string`
+supplies a literal consumer label and suppresses the generated descriptor. A literal
+label equal to `Row {key}` remains literal. There is no text-based origin inference.
+Accessible grid row labels retain their existing nonempty admission requirement;
+empty labels are still allowed only at boundaries that already permit them (for
+example optional captions and field labels). Direct grid producers opt in explicitly
+with `labelDescriptor`; without it, their label always remains literal. A producer
+replacing a generated label with consumer text must omit its generated descriptor.
+
+### External producers and compatibility
+
+External server/adapter/application messages remain literal by default, including
+messages whose codes match AUR codes or whose bodies resemble message IDs. Only
+an explicitly supplied descriptor opts into translation. External descriptors use
+the ordinary catalog, parameter, plural and fallback contract. Save rejection
+snapshots copy and freeze descriptor/parameter data, retaining it through bindings.
+No translation service or language dependency is added to `DocumentSession`.
+
+All additions are optional for external and legacy producers. Existing consumers
+can continue reading English strings. AUR-produced issues now have an additional
+enumerable `messageDescriptor` member; feedback also retains optional codes, and
+binding contexts contain semantic alternatives and generated label descriptors.
+Consequently JSON serialization, exact object-key assertions, deep equality against
+old expected literals and snapshots of whole results observably include more data.
+Update those expectations or explicitly project the legacy fields. Do not hide
+semantic data in non-enumerable properties: spread, aggregation and serialization
+must preserve it. Successful validation envelopes and descriptor-free external
+save issues keep their previous shapes. Descriptors are data, not cached language
+strings, and no versions or dependencies change.
+
+See the [validation and feedback audit](../qa/internationalization-feedback.md) for
+coverage, verification and the residual-text classification.

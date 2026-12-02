@@ -203,6 +203,7 @@ export type {
     AurI18nOptions,
     AurMessage,
     AurMessageDescriptor,
+    AurFeedbackMessage,
     AurMessageParameters,
     AurPluralCategory,
 } from './i18n/contracts.js';

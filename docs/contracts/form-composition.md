@@ -318,3 +318,12 @@ fallback. An explicitly empty label stays empty in both languages and never
 exposes the ID as replacement text. Blank contextual headings use the generic
 translated action-group name. Required form and field labels remain nonempty;
 this distinction does not change identities, ARIA references or visual state.
+
+## Semantic feedback (AUR-I18N-004)
+
+`FieldRendererContext.feedbackMessages` optionally supplies individual message data
+instead of the literal `feedback` string array. Field hosts and selectors resolve
+descriptors and source captions reactively; an explicitly empty array suppresses
+messages. Bindings retain the English string projection for legacy consumers.
+Language changes do not validate or emit field intents. See the
+[semantic message contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004).

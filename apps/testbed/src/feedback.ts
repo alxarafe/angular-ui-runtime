@@ -23,6 +23,7 @@ const path = (name: string): ValuePath => [p(name)];
 const key = 'opaque /?#';
 const row: ValuePath = [p('rows'), { kind: 'row', key }];
 const cell: ValuePath = [...row, p('value')];
+let validationReads = 0;
 const field = (value: string) => ({
     kind: 'field' as const,
     equality: { type: 'exact' as const },
@@ -32,7 +33,10 @@ const text = {
     kind: 'field' as const,
     definition: {
         type: 'STRING' as const,
-        required: true,
+        get required() {
+            validationReads++;
+            return true;
+        },
         nullable: false,
         constraints: { minimumLength: 1 },
     },
@@ -132,6 +136,7 @@ const layout: FormLayout = {
                 edits: edits(),
                 unexpected: unexpected(),
                 refresh: refresh(),
+                validations: validationCount(),
             })
         }}</output>`,
     styles: [
@@ -160,6 +165,7 @@ export class FeedbackTestbed {
     readonly edits = signal(0);
     readonly unexpected = signal(0);
     readonly encode = JSON.stringify;
+    readonly validationCount = () => validationReads;
     readonly definition = definition;
     readonly layout = layout;
     readonly session = new DocumentSession(
