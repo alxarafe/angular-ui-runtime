@@ -1,5 +1,10 @@
 # Angular UI Runtime (AUR)
 
+[![CI](https://github.com/alxarafe/angular-ui-runtime/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/alxarafe/angular-ui-runtime/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
+[![Declared runtime version](https://img.shields.io/github/package-json/v/alxarafe/angular-ui-runtime/main?filename=projects%2Fui-runtime%2Fpackage.json&label=runtime%20%28declared%29)](https://github.com/alxarafe/angular-ui-runtime/blob/main/projects/ui-runtime/package.json)
+[![Angular peer dependency](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Falxarafe%2Fangular-ui-runtime%2Fmain%2Fprojects%2Fui-runtime%2Fpackage.json&query=%24.peerDependencies%5B%22%40angular%2Fcore%22%5D&label=Angular%20peer&color=DD0031)](https://github.com/alxarafe/angular-ui-runtime/blob/main/projects/ui-runtime/package.json)
+[![License](https://img.shields.io/github/license/alxarafe/angular-ui-runtime)](https://github.com/alxarafe/angular-ui-runtime/blob/main/LICENSE)
+
 **Angular UI Runtime (AUR)** is a reusable, backend-agnostic UI toolkit for Angular applications. It provides theme resolution, presentation composition, form and grid primitives, immutable editing state, and local data validation without imposing an application architecture or a transport protocol.
 
 AUR is distributed as an **Angular Package Format (APF)** library. Visual themes are separate, optional APF packages. Applications choose which packages, components, and integrations to use.
