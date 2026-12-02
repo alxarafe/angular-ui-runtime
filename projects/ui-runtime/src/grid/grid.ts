@@ -1,4 +1,4 @@
-import { AurI18n } from '../i18n/i18n.js';
+import { AurI18n, AurFormatter } from '../i18n/i18n.js';
 import {
     validateSelectedKeys,
     validateListPaging,
@@ -42,6 +42,19 @@ import {
     type ListGridContext,
     type GridRow,
 } from './grid-definition.js';
+
+function displayValue(
+    row: GridRow,
+    column: ListGridContext['columns'][number],
+    formatter: AurFormatter,
+): string {
+    if (row.displayValues && Object.hasOwn(row.displayValues, column.field))
+        return row.displayValues[column.field]!;
+    const value = row.values[column.field];
+    return typeof value === 'string' && column.valueFormat
+        ? formatter.format(value, column.valueFormat)
+        : String(value ?? '—');
+}
 
 /** Ordinals describe presentation only; stable keys remain private event targets. */
 function rowLabels(rows: readonly GridRow[], i18n: AurI18n): Map<string, string> {
@@ -119,9 +132,10 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
             <p role="status">
                 {{
                     i18n.translate({
-                        id: 'aur.grid.selection',
+                        id: regionalCounts() ? 'aur.grid.regionalSelection' : 'aur.grid.selection',
                         parameters: {
-                            outside: outsideCount(),
+                            selected: formatCount(selected.length),
+                            outside: formatCount(outsideCount()),
                             anchor: anchorLabel() ?? i18n.translate({ id: 'aur.grid.noAnchor' }),
                         },
                         count: selected.length,
@@ -168,11 +182,7 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                         >
                             @for (column of grid().columns; track column.id) {
                                 <td>
-                                    {{
-                                        row.values[column.field] === null
-                                            ? '—'
-                                            : row.values[column.field]
-                                    }}
+                                    {{ displayCell(row, column) }}
                                 </td>
                             }
                             @if (keys()) {
@@ -245,9 +255,12 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                     i18n.translate({
                         id: 'aur.grid.pageSummary',
                         parameters: {
-                            offset: page.offset,
-                            size: page.pageSize,
-                            total: page.total ?? i18n.translate({ id: 'aur.grid.totalUnknown' }),
+                            offset: formatCount(page.offset),
+                            size: formatCount(page.pageSize),
+                            total:
+                                page.total === undefined
+                                    ? i18n.translate({ id: 'aur.grid.totalUnknown' })
+                                    : formatCount(page.total),
                         },
                     })
                 }}</span>
@@ -263,6 +276,16 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
     </aur-form-frame>`,
 })
 export class ListGrid {
+    readonly regionalCounts = input(false);
+    protected formatCount(count: number): string {
+        return this.regionalCounts()
+            ? this.formatter.format(String(count), { kind: 'integer' })
+            : String(count);
+    }
+    private readonly formatter = inject(AurFormatter);
+    displayCell(row: GridRow, column: ListGridContext['columns'][number]): string {
+        return displayValue(row, column, this.formatter);
+    }
     protected readonly i18n = inject(AurI18n);
     readonly context = input.required<ListGridContext>();
     readonly rowSelected = output<string>();
@@ -534,6 +557,11 @@ export class ListGrid {
                                         (fieldPage)="page(row.key, column.field, $event.direction)"
                                         (fieldTouched)="touch(row.key, column.field)"
                                     />
+                                    @if (regionalCell(row, column)) {
+                                        <span data-aur-regional>{{
+                                            displayCell(row, column)
+                                        }}</span>
+                                    }
                                 </td>
                             }
                             <td>
@@ -610,6 +638,20 @@ export class ListGrid {
     </aur-form-frame>`,
 })
 export class DetailGrid {
+    private readonly formatter = inject(AurFormatter);
+    displayCell(row: GridRow, column: DetailGridColumn): string {
+        return displayValue(row, column, this.formatter);
+    }
+    regionalCell(row: DetailGridRow, column: DetailGridColumn): boolean {
+        const context = row.contexts?.[column.field];
+        if (!(this.blocked() || context?.readOnly)) return false;
+        if (row.displayValues && Object.hasOwn(row.displayValues, column.field)) return true;
+        return (
+            !!column.valueFormat &&
+            typeof row.values[column.field] === 'string' &&
+            (context?.documentInput === undefined || context.documentInput.kind === 'value')
+        );
+    }
     protected readonly collectionMessage = computed(
         () =>
             this.grid()

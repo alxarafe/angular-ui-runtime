@@ -2,6 +2,10 @@ import { VALIDATION_EN_MESSAGES, VALIDATION_ES_MESSAGES } from '../validation/me
 /** SPDX-License-Identifier: Apache-2.0; runtime, validation and theme catalog messages. */
 import type { AurMessage } from './contracts.js';
 export const EN_MESSAGES = {
+    'grid.regionalSelection': {
+        one: '{selected} row selected; {outside} outside this page. Range anchor: {anchor}.',
+        other: '{selected} rows selected; {outside} outside this page. Range anchor: {anchor}.',
+    },
     ...VALIDATION_EN_MESSAGES,
     'i18n.greeting': 'Hello, {name}.',
     'i18n.items': {
@@ -102,6 +106,10 @@ export const EN_MESSAGES = {
     'theme.cyberpunk.tools': 'Optional tools',
 } satisfies Readonly<Record<string, AurMessage>>;
 export const ES_MESSAGES = {
+    'grid.regionalSelection': {
+        one: '{selected} fila seleccionada; {outside} fuera de esta página. Ancla del rango: {anchor}.',
+        other: '{selected} filas seleccionadas; {outside} fuera de esta página. Ancla del rango: {anchor}.',
+    },
     ...VALIDATION_ES_MESSAGES,
     'i18n.greeting': 'Hola, {name}.',
     'i18n.items': {

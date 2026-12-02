@@ -4,7 +4,8 @@ AUR-I18N-002 introduces optional, native internationalization infrastructure.
 AUR-I18N-003 completes English and Spanish catalog coverage for runtime component
 presentation and all five supplied themes. AUR-I18N-004 adds semantic validation,
 diagnostic and feedback-binding messages. Exact values and consumer-owned strings
-remain unchanged. There are no regional formatters or automatic persistence.
+remain unchanged. AUR-I18N-005 adds explicit [regional presentation](regional-formatting.md)
+using the independent locale signal. There is no automatic persistence.
 
 ## Public API and defaults
 
@@ -209,8 +210,9 @@ languages must ensure deployment environments include the corresponding Intl dat
 
 ## Component and theme coverage (AUR-I18N-003)
 
-Both built-in catalogs now contain 182 keys: 89 component/theme presentation keys,
-two infrastructure examples and 91 validation/diagnostic/binding keys.
+Both built-in catalogs now contain 183 keys: 89 original component/theme presentation keys,
+two infrastructure examples, 91 validation/diagnostic/binding keys and one opt-in
+regional selection summary key.
 Key, plural-branch and named-parameter parity are checked automatically. See the
 [coverage audit and exceptions](../qa/internationalization-components.md).
 

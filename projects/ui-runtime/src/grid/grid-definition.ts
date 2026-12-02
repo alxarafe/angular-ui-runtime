@@ -1,5 +1,6 @@
 import type { EditingInput } from '../state/document-state.js';
 import type { AurFeedbackMessage, AurMessageDescriptor } from '../i18n/contracts.js';
+import type { AurValueFormat } from '../i18n/value-format.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormFieldDefinition, ValuePath } from '../form/form-definition.js';
@@ -11,6 +12,8 @@ export interface GridColumn {
     readonly label: string;
     /** Immediate property, never a dotted query or array position. */
     readonly field: string;
+    /** Explicit presentation only; never inferred from field names or values. */
+    readonly valueFormat?: AurValueFormat;
 }
 export interface GridRow {
     readonly key: string;
@@ -18,6 +21,8 @@ export interface GridRow {
     /** Explicit semantic label; omission always preserves the literal label. */
     readonly labelDescriptor?: AurMessageDescriptor;
     readonly values: Readonly<Record<string, FieldValue>>;
+    /** Consumer presentation takes precedence, including an explicit empty string. */
+    readonly displayValues?: Readonly<Record<string, string>>;
     /** Application-owned accessible feedback; no validation is performed. */
     readonly message?: string;
     readonly feedbackMessages?: readonly AurFeedbackMessage[];
@@ -154,6 +159,16 @@ export function validateGrid(context: ListGridContext, detail = false): void {
         gridIdentity(row.label);
         if (keys.has(row.key)) throw new Error('Duplicate grid row key');
         keys.add(row.key);
+        if (
+            row.displayValues !== undefined &&
+            (!row.displayValues ||
+                typeof row.displayValues !== 'object' ||
+                Array.isArray(row.displayValues) ||
+                Object.getOwnPropertyNames(row.displayValues).some(
+                    (field) => typeof row.displayValues![field] !== 'string',
+                ))
+        )
+            throw new Error('Invalid grid display values');
         if (row.message !== undefined && typeof row.message !== 'string')
             throw new Error('Invalid grid row message');
         if (!row.values || typeof row.values !== 'object' || Array.isArray(row.values))

@@ -1,5 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Injectable, computed, signal, type Provider, type Signal } from '@angular/core';
+import { Injectable, computed, inject, signal, type Provider, type Signal } from '@angular/core';
+import { formatAurValue, type AurValueFormat } from './value-format.js';
 
 import type {
     AurCatalog,
@@ -212,6 +213,25 @@ export class AurI18n {
     }
 }
 
+@Injectable({ providedIn: 'root' })
+export class AurFormatter {
+    private readonly i18n = inject(AurI18n);
+    format(value: string, format: AurValueFormat): string {
+        return formatAurValue(value, this.i18n.locale(), format);
+    }
+    value(
+        value: string | (() => string),
+        format: AurValueFormat | (() => AurValueFormat),
+    ): Signal<string> {
+        return computed(() =>
+            this.format(
+                typeof value === 'function' ? value() : value,
+                typeof format === 'function' ? format() : format,
+            ),
+        );
+    }
+}
+
 /** Configuration is copied when the provider is created; instances never share mutable state. */
 export function provideAurI18n(options: AurI18nOptions = {}): Provider[] {
     const language = languageTag(options.language ?? 'en');
@@ -224,6 +244,7 @@ export function provideAurI18n(options: AurI18nOptions = {}): Provider[] {
     )
         throw new Error('Catalog already registered');
     return [
+        AurFormatter,
         {
             provide: AurI18n,
             useFactory: () => {
