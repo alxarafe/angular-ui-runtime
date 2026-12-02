@@ -90,7 +90,7 @@ import {
                                 (click)="selectTab(tab.id)"
                                 (keydown)="tabKey($event, index)"
                             >
-                                {{ tab.label || tab.id }}
+                                {{ tab.label ?? tab.id }}
                             </button>
                         }
                     </div>
@@ -106,8 +106,10 @@ import {
                                 role="group"
                                 [attr.aria-label]="
                                     i18n.translate({
-                                        id: 'aur.form.contextActions',
-                                        parameters: { label: tab.label || tab.id },
+                                        id: (tab.label ?? tab.id).trim()
+                                            ? 'aur.form.contextActions'
+                                            : 'aur.form.unnamedActions',
+                                        parameters: { label: tab.label ?? tab.id },
                                     })
                                 "
                             >
@@ -138,10 +140,10 @@ import {
                                                 "
                                                 (click)="toggleSection(tab.id, section)"
                                             >
-                                                {{ section.label || section.id }}
+                                                {{ section.label ?? section.id }}
                                             </button>
                                         } @else {
-                                            {{ section.label || section.id }}
+                                            {{ section.label ?? section.id }}
                                         }
                                     </h3>
                                     <div
@@ -152,9 +154,11 @@ import {
                                             role="group"
                                             [attr.aria-label]="
                                                 i18n.translate({
-                                                    id: 'aur.form.contextActions',
+                                                    id: (section.label ?? section.id).trim()
+                                                        ? 'aur.form.contextActions'
+                                                        : 'aur.form.unnamedActions',
                                                     parameters: {
-                                                        label: section.label || section.id,
+                                                        label: section.label ?? section.id,
                                                     },
                                                 })
                                             "
@@ -178,7 +182,7 @@ import {
                                         }
                                         @for (group of section.groups; track group.id) {
                                             <fieldset>
-                                                <legend>{{ group.label || group.id }}</legend>
+                                                <legend>{{ group.label ?? group.id }}</legend>
                                                 @for (field of group.fields; track field.id) {
                                                     <aur-form-field
                                                         data-aur-form-field

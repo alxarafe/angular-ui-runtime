@@ -209,7 +209,7 @@ languages must ensure deployment environments include the corresponding Intl dat
 
 ## Component and theme coverage (AUR-I18N-003)
 
-Both built-in catalogs contain 90 keys: 88 component/theme presentation keys and
+Both built-in catalogs contain 91 keys: 89 component/theme presentation keys and
 the two original infrastructure examples. Key, plural-branch and named-parameter
 parity are checked automatically. This is complete coverage for this phase, not for
 validation/diagnostic/feedback-binding messages. See the
@@ -249,3 +249,16 @@ This late regional key updates already mounted pagers. To override an existing
 key in the same language, supply a higher priority and an explicit `overrides`
 list as described above. No theme, document session or component needs rebuilding.
 Do not use a language key as a component/view identity.
+
+### Intentionally empty presentation overrides
+
+Optional `emptyLabel` and `applyLabel` captions and grid row/collection messages
+accept any string, including empty or whitespace-only strings. For captions, only
+omission selects the translated default; empty messages display no feedback. Required
+identities and accessible table/column/row/query-input labels remain nonempty.
+Optional layout tab/section/group headings also preserve an explicit empty string;
+only an absent label falls back to its ID. Generated action-group names use the
+complete generic "Actions"/"Acciones" message when a heading is blank, without
+exposing its ID or producing a dangling grammatical fragment. Explicitly blank
+FeedbackSummary labels keep their existing priority. Consumers remain responsible
+for meaningful accessible names where they deliberately suppress captions.

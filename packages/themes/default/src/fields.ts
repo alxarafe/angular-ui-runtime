@@ -5,7 +5,6 @@ import { FieldRenderer, FieldRendererContext, FieldValue } from '@alxarafe/ui-ru
 
 @Directive()
 export abstract class FieldRendererBase implements FieldRenderer {
-    protected readonly i18n = inject(AurI18n);
     readonly context = input.required<FieldRendererContext>();
     readonly valueChange = output<FieldValue>();
     readonly text = computed(() => {
@@ -64,6 +63,7 @@ export class DefaultTimeRenderer extends FieldRendererBase {
     styles: [':host select { min-height: 2.6em; }'],
 })
 export class DefaultEnumRenderer extends FieldRendererBase {
+    protected readonly i18n = inject(AurI18n);
     outside(): boolean {
         const context = this.context();
         return (

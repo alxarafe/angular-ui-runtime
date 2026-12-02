@@ -190,3 +190,20 @@ test('the canonical INTEGER renderer keeps exact strings and null without numeri
         injector.destroy();
     }
 });
+
+test('number renderers keep their original dependency boundary without an i18n provider', () => {
+    const injector = Injector.create({ providers: [] });
+    try {
+        const renderer = runInInjectionContext(injector, () => new DefaultNumberRenderer());
+        Object.defineProperty(renderer, 'context', {
+            value: () => ({
+                id: 'number',
+                label: 'Number',
+                value: '18446744073709551615.000000001',
+            }),
+        });
+        assert.equal(renderer.text(), '18446744073709551615.000000001');
+    } finally {
+        injector.destroy();
+    }
+});

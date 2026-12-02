@@ -387,3 +387,64 @@ test('optional DocumentControl fallback translates presentation without coercing
     await language(page, 'English', 'en');
     await retained();
 });
+
+test('intentional empty captions stay empty and ARIA identities survive language and late catalog changes', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=i18n&i18n=1&empty-text=1');
+    const form = page.getByRole('form', { name: 'Consumer form', exact: true });
+    const queryButton = page.locator('aur-list-grid .query').getByRole('button');
+    const emptyCell = page
+        .getByRole('table', { name: 'Consumer table', exact: true })
+        .getByRole('cell');
+    const summary = page.locator('aur-feedback-summary').last();
+    const field = page.getByRole('textbox', { name: 'Consumer label', exact: true });
+    await caret(field);
+    const retained = await remember(page);
+    const references = () =>
+        page.evaluate(() =>
+            [
+                ...document
+                    .querySelector('qa-testbed')
+                    .querySelectorAll(
+                        '[id], [aria-labelledby], [aria-describedby], [aria-controls]',
+                    ),
+            ].map((element) => {
+                const attrs = ['id', 'aria-labelledby', 'aria-describedby', 'aria-controls'].map(
+                    (name) => element.getAttribute(name),
+                );
+                for (const attr of attrs.slice(1))
+                    for (const id of (attr ?? '').split(/\s+/).filter(Boolean)) {
+                        if (!document.getElementById(id))
+                            throw new Error('Broken ARIA reference: ' + id);
+                    }
+                return attrs;
+            }),
+        );
+    const originalReferences = await references();
+    for (const [name, tag, actions] of [
+        ['Spanish', 'es', 'Acciones'],
+        ['English', 'en', 'Actions'],
+    ]) {
+        await language(page, name, tag);
+        await expect(form.getByRole('tab').first()).toHaveText('');
+        await expect(form.getByRole('tab').first()).toHaveAccessibleName('');
+        await expect(form.getByRole('tab', { name: 'fallback-tab', exact: true })).toHaveCount(1);
+        await expect(form.getByRole('heading', { level: 3 }).first()).toHaveText('');
+        await expect(form.locator('legend')).toHaveText('');
+        await expect(form.getByRole('group', { name: actions, exact: true })).toHaveCount(2);
+        await expect(queryButton).toHaveText('');
+        await expect(queryButton).toHaveAccessibleName('');
+        await expect(emptyCell).toHaveText('');
+        await expect(summary).toHaveAttribute('aria-label', '');
+        await expect(summary.getByRole('heading', { level: 2 })).toHaveText('');
+        expect(await references()).toEqual(originalReferences);
+        await retained();
+    }
+    await language(page, 'Spanish', 'es');
+    await qa(page, 'late catalog').evaluate((element) => element.click());
+    await expect(queryButton).toHaveText('');
+    await expect(emptyCell).toHaveText('');
+    expect(await references()).toEqual(originalReferences);
+    await retained();
+});

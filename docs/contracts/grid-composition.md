@@ -432,3 +432,13 @@ Coverage is in `tests/list-ports.test.mjs`, the typed consumer fixture, and inst
 APF testbed Chromium scenarios in `tests/browser/specs/list-ports.spec.mjs` for
 both desktop and mobile across the five themes. Existing grid and form regression
 suites remain part of `./bin/check`.
+
+## Optional presentation captions and internationalization
+
+`emptyLabel` and `ListQuery.applyLabel` are presentation strings, not identities.
+Empty and whitespace-only strings are explicit overrides; omission alone selects
+the runtime's translated default. Optional row/collection messages also accept
+empty strings (no message is displayed). Their admission does not relax nonempty IDs,
+required accessible labels, row keys or query input identities. Captions, language
+changes and catalog updates do not alter query values, paging, selected keys or
+range anchors. See [internationalization](internationalization.md).

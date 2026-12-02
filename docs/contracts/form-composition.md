@@ -310,3 +310,11 @@ path may include several object properties and stable row-key segments; it is no
 restricted to a root header property. Independently catalogued nested collections
 can be placed alongside those leaves. See the [nested binding contract](editor-bindings.md#nested-objects-and-explicitly-catalogued-leaves)
 for row removal, inherited restrictions and the immediate-property GRID boundary.
+
+## Optional layout headings
+
+An omitted tab, section or group label uses its stable ID as the legacy display
+fallback. An explicitly empty label stays empty in both languages and never
+exposes the ID as replacement text. Blank contextual headings use the generic
+translated action-group name. Required form and field labels remain nonempty;
+this distinction does not change identities, ARIA references or visual state.

@@ -1,7 +1,7 @@
 # Component and theme internationalization audit
 
 AUR-I18N-003 covers runtime-owned component presentation and the five supplied
-APF themes. Both `AUR_EN_CATALOG` and `AUR_ES_CATALOG` contain **90 keys**: 88
+APF themes. Both `AUR_EN_CATALOG` and `AUR_ES_CATALOG` contain **91 keys**: 89
 presentation keys and the two AUR-I18N-002 infrastructure examples. These catalogs
 are complete for this phase. They do not claim coverage of generated validation,
 diagnostic or feedback-binding messages (AUR-I18N-004).
@@ -72,7 +72,8 @@ classified as follows:
 | Residual category | Files / examples | Disposition |
 | --- | --- | --- |
 | AUR-I18N-004: generated validation/diagnostic messages | `validation/validate-field.ts`, `validation/validate-document.ts`: required/type/constraint/pattern/structural messages | Deliberately unchanged |
-| AUR-I18N-004: feedback bindings | `editor/document-bindings.ts`: `Authoritative check pending.`, `Row {key}`, source/message aggregation | Deliberately unchanged; no binding or EditorFeedback contract change |
+| AUR-I18N-004: feedback bindings | `editor/document-bindings.ts`: `Authoritative check pending.`, source/message aggregation | Deliberately unchanged; no binding or EditorFeedback contract change |
+| Binding-generated row captions | `editor/document-bindings.ts`: `Row {key}` | A final `GridRow.label` produced by a pure projection, not a feedback message. Kept literal at the component boundary; localization needs an explicit binding-presentation contract decision |
 | Developer diagnostics | Exceptions in theme admission, form/grid/selector/menu validation, state, slots and editor bindings | Technical errors, not AUR-rendered component captions |
 | Technical tokens | Selectors, theme/artifact IDs, route/path/row keys, ARIA roles and values (`page`, `true`, `polite`), DOM IDs/references, CSS classes and data attributes | Must remain stable and untranslated |
 | Document values | Exact numeric/temporal/UUID/Base64/ENUM text, raw drafts, `true`/`false` values in typed option descriptions | Preserved verbatim; no regional formatting or coercion |
@@ -102,3 +103,25 @@ browser. Discard dialogs in QA are consumer fixtures, not runtime dialogs.
 - Validation results and message bodies remain English where supplied by the
   existing validators/bindings. Translation of these results is reserved for
   AUR-I18N-004. No versions, dependencies or regional value formatters change.
+
+## Acceptance review additions
+
+The review found that optional empty captions/messages were rejected as identities and
+empty layout headings were replaced through truthiness fallback. Admission now
+checks optional captions as strings, and heading fallback uses omission rather
+than truthiness. A shared unnamed-action message avoids grammar fragments for
+blank contextual headings. Catalog coverage is now 91 keys per language.
+Regression tests cover empty grid/query captions, blank summary/layout headings,
+valid ARIA reference targets, node/focus/selection retention and late catalog
+updates. Nonempty required identities/accessible labels remain enforced.
+
+Default STRING/NUMBER/DATE/TIME/BOOLEAN/BINARY renderers do not need the translation
+service: only DefaultEnumRenderer injects it. A package-level regression preserves
+manual number-renderer construction without an i18n provider.
+
+`Row {key}` is **not** a validation or feedback diagnostic. It cannot be translated
+by a component without guessing whether a final context label came from a binding
+or a consumer. It remains a documented binding-output limitation, requiring an
+explicit pure presentation hook/descriptor decision in later binding work. No
+hidden metadata or Angular dependency is added to the pure projection to disguise
+this boundary. It is not counted as translated component-owned text.

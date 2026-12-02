@@ -16,7 +16,7 @@ const tokens = (text) => [...new Set(text.match(/\{[A-Za-z_][A-Za-z0-9_]*\}/g) ?
 test('component/theme catalogs have equal keys, plural branches and named parameters', () => {
     const en = AUR_EN_CATALOG.messages,
         es = AUR_ES_CATALOG.messages;
-    assert.equal(Object.keys(en).length, 90);
+    assert.equal(Object.keys(en).length, 91);
     assert.deepEqual(Object.keys(en).sort(), Object.keys(es).sort());
     const service = new AurI18n();
     for (const key of Object.keys(en)) {
@@ -98,5 +98,46 @@ test('row ordinals and cell names react without changing range anchors or opaque
         assert.notEqual(list.rowLabel(rows[0]), list.rowLabel(rows[1]));
     } finally {
         injector.destroy();
+    }
+});
+
+test('explicit empty optional grid captions are admitted without becoming defaults', async () => {
+    const { validateGrid } =
+        await import('../out-tsc/tests/projects/ui-runtime/src/grid/grid-definition.js');
+    const { snapshotListQuery } =
+        await import('../out-tsc/tests/projects/ui-runtime/src/grid/list-ports.js');
+    const context = {
+        id: 'empty-caption',
+        label: 'Accessible table',
+        columns: [{ id: 'value', field: 'value', label: 'Value' }],
+        rows: [],
+        emptyLabel: '',
+    };
+    assert.doesNotThrow(() => validateGrid(context));
+    assert.equal(snapshotListQuery({ inputs: [], applyLabel: '' }).applyLabel, '');
+    assert.equal(snapshotListQuery({ inputs: [], applyLabel: '  ' }).applyLabel, '  ');
+    assert.doesNotThrow(() => validateGrid({ ...context, emptyLabel: '  ' }));
+    const detail = {
+        ...context,
+        path: [{ kind: 'property', name: 'rows' }],
+        ordered: false,
+        readOnly: false,
+        allowAdd: false,
+        allowRemove: false,
+        allowReorder: false,
+        message: '',
+        columns: [{ ...context.columns[0], artifact: 'field.STRING' }],
+        rows: [{ key: 'a', label: 'Row', values: { value: 'exact' }, message: '' }],
+    };
+    assert.doesNotThrow(() => validateGrid(detail, true));
+    assert.throws(() => validateGrid({ ...context, label: '' }));
+    assert.throws(() => validateGrid({ ...context, id: '' }));
+    for (const invalid of [null, 0, false, {}]) {
+        assert.throws(() => validateGrid({ ...context, emptyLabel: invalid }));
+        assert.throws(() => snapshotListQuery({ inputs: [], applyLabel: invalid }));
+        assert.throws(() => validateGrid({ ...detail, message: invalid }, true));
+        assert.throws(() =>
+            validateGrid({ ...detail, rows: [{ ...detail.rows[0], message: invalid }] }, true),
+        );
     }
 });

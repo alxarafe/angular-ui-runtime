@@ -5,6 +5,7 @@ import {
     FormComposition,
     FeedbackSummary,
     ListGrid,
+    DetailGrid,
     type AurCatalog,
 } from '@alxarafe/ui-runtime';
 
@@ -40,7 +41,7 @@ class I18nExtensionProbe {
 
 @Component({
     selector: 'qa-testbed',
-    imports: [I18nExtensionProbe, FormComposition, FeedbackSummary, ListGrid],
+    imports: [I18nExtensionProbe, FormComposition, FeedbackSummary, ListGrid, DetailGrid],
     template: `<h1>Reactive internationalization QA</h1>
         <p data-testid="translation">{{ greeting() }}</p>
         <p data-testid="locale">{{ i18n.locale() }}</p>
@@ -51,23 +52,32 @@ class I18nExtensionProbe {
         <button (click)="i18n.setLocale('es-ES')">Spanish locale</button>
         <qa-i18n-extension />
         <button (click)="consumerLabel.set('Etiqueta ñ李🙂')">Update consumer label</button>
-        <aur-form [definition]="definition" [contexts]="contexts()" />
+        <aur-form
+            [definition]="definition"
+            [contexts]="contexts()"
+            [layout]="acceptance ? emptyLayout : undefined"
+        />
         <aur-list-grid [context]="emptyGrid" [query]="customQuery" />
         <aur-feedback-summary [feedback]="[]" />
-        <aur-feedback-summary [feedback]="[]" [label]="'Document feedback'" />`,
+        <aur-feedback-summary [feedback]="[]" [label]="'Document feedback'" />
+        @if (acceptance) {
+            <aur-detail-grid [context]="emptyDetail" />
+            <aur-feedback-summary [feedback]="[]" [label]="''" />
+        }`,
 })
 export class I18nTestbed {
     readonly i18n = inject(AurI18n);
     readonly greeting = this.i18n.message({ id: 'aur.i18n.greeting', parameters: { name: 'Aur' } });
     readonly draft = signal('');
+    readonly acceptance = new URLSearchParams(location.search).has('empty-text');
     readonly emptyGrid = {
         id: 'consumer-empty',
         label: 'Consumer table',
         columns: [{ id: 'value', field: 'value', label: 'Consumer column' }],
         rows: [],
-        emptyLabel: 'Consumer empty ñ',
+        emptyLabel: this.acceptance ? '' : 'Consumer empty ñ',
     };
-    readonly customQuery = { inputs: [], applyLabel: 'Consumer apply ñ' };
+    readonly customQuery = { inputs: [], applyLabel: this.acceptance ? '' : 'Consumer apply ñ' };
     readonly consumerLabel = signal('Consumer label');
     readonly definition = {
         id: 'consumer-form',
@@ -78,6 +88,48 @@ export class I18nTestbed {
                 path: [{ kind: 'property' as const, name: 'value' }],
                 artifact: 'field.STRING' as const,
             },
+        ],
+    };
+    readonly emptyDetail = {
+        id: 'empty-detail',
+        label: 'Consumer detail',
+        path: [{ kind: 'property' as const, name: 'rows' }],
+        ordered: false,
+        readOnly: false,
+        allowAdd: false,
+        allowRemove: false,
+        allowReorder: false,
+        message: '',
+        columns: [
+            { id: 'value', field: 'value', label: 'Value', artifact: 'field.STRING' as const },
+        ],
+        rows: [{ key: 'a', label: 'Consumer row', values: { value: 'exact' }, message: '' }],
+    };
+    readonly emptyLayout = {
+        actions: [],
+        tabs: [
+            {
+                id: 'private-tab',
+                label: '',
+                actions: [],
+                sections: [
+                    {
+                        id: 'private-section',
+                        label: '',
+                        collapsible: true,
+                        initiallyCollapsed: false,
+                        actions: [],
+                        groups: [
+                            {
+                                id: 'private-group',
+                                label: '',
+                                fields: [[{ kind: 'property' as const, name: 'value' }]],
+                            },
+                        ],
+                    },
+                ],
+            },
+            { id: 'fallback-tab', actions: [], sections: [] },
         ],
     };
     readonly contexts = computed(() => ({
