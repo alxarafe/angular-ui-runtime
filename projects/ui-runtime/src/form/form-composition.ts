@@ -1,3 +1,4 @@
+import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
     Component,
@@ -56,7 +57,7 @@ import {
         <aur-form-frame [context]="{ id: definition().id, label: definition().label }">
             <form [attr.aria-labelledby]="domId('heading')" (submit)="$event.preventDefault()">
                 <h2 [id]="domId('heading')">{{ definition().label }}</h2>
-                <div role="group" aria-label="Form actions">
+                <div role="group" [attr.aria-label]="i18n.translate({ id: 'aur.form.actions' })">
                     @for (action of composition().actions; track action.id) {
                         <button
                             type="button"
@@ -68,7 +69,15 @@ import {
                     }
                 </div>
                 @if (composition().tabs.length) {
-                    <div role="tablist" [attr.aria-label]="definition().label + ' tabs'">
+                    <div
+                        role="tablist"
+                        [attr.aria-label]="
+                            i18n.translate({
+                                id: 'aur.form.tabs',
+                                parameters: { label: definition().label },
+                            })
+                        "
+                    >
                         @for (tab of composition().tabs; track tab.id; let index = $index) {
                             <button
                                 type="button"
@@ -95,7 +104,12 @@ import {
                         >
                             <div
                                 role="group"
-                                [attr.aria-label]="(tab.label || tab.id) + ' actions'"
+                                [attr.aria-label]="
+                                    i18n.translate({
+                                        id: 'aur.form.contextActions',
+                                        parameters: { label: tab.label || tab.id },
+                                    })
+                                "
                             >
                                 @for (action of tab.actions; track action.id) {
                                     <button
@@ -108,7 +122,7 @@ import {
                                 }
                             </div>
                             @if (!tab.sections.length && !tab.actions.length) {
-                                <p>No fields in this tab.</p>
+                                <p>{{ i18n.translate({ id: 'aur.form.emptyTab' }) }}</p>
                             }
                             @for (section of tab.sections; track section.id) {
                                 <section
@@ -137,7 +151,12 @@ import {
                                         <div
                                             role="group"
                                             [attr.aria-label]="
-                                                (section.label || section.id) + ' actions'
+                                                i18n.translate({
+                                                    id: 'aur.form.contextActions',
+                                                    parameters: {
+                                                        label: section.label || section.id,
+                                                    },
+                                                })
                                             "
                                         >
                                             @for (action of section.actions; track action.id) {
@@ -151,7 +170,11 @@ import {
                                             }
                                         </div>
                                         @if (!section.groups.length && !section.actions.length) {
-                                            <p>No fields in this section.</p>
+                                            <p>
+                                                {{
+                                                    i18n.translate({ id: 'aur.form.emptySection' })
+                                                }}
+                                            </p>
                                         }
                                         @for (group of section.groups; track group.id) {
                                             <fieldset>
@@ -198,7 +221,13 @@ import {
                                                     !group.fields.length &&
                                                     !group.collections.length
                                                 ) {
-                                                    <p>No fields in this group.</p>
+                                                    <p>
+                                                        {{
+                                                            i18n.translate({
+                                                                id: 'aur.form.emptyGroup',
+                                                            })
+                                                        }}
+                                                    </p>
                                                 }
                                             </fieldset>
                                         }
@@ -240,7 +269,7 @@ import {
                     !composition().unplaced.length &&
                     !composition().unplacedCollections.length
                 ) {
-                    <p>No fields in this form.</p>
+                    <p>{{ i18n.translate({ id: 'aur.form.empty' }) }}</p>
                 }
             </form>
         </aur-form-frame>
@@ -298,6 +327,7 @@ import {
     ],
 })
 export class FormComposition {
+    protected readonly i18n = inject(AurI18n);
     readonly collectionContexts = input<FormCollectionContexts>({});
     readonly collectionChange = output<DetailGridChange>();
     protected readonly boundCollections = computed(() => {

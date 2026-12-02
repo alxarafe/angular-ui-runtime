@@ -1,3 +1,4 @@
+import { provideAurI18n } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ElementRef, Injector, runInInjectionContext, signal } from '@angular/core';
@@ -13,7 +14,7 @@ function fixture(feedback, reveal) {
         },
     };
     const injector = Injector.create({
-        providers: [{ provide: ElementRef, useValue: { nativeElement: root } }],
+        providers: [provideAurI18n(), { provide: ElementRef, useValue: { nativeElement: root } }],
     });
     const summary = runInInjectionContext(injector, () => new FeedbackSummary());
     summary.feedback = signal(feedback);
@@ -142,6 +143,7 @@ test('grid reveal reports real focus and row reveal skips disabled cells without
     };
     const injector = Injector.create({
         providers: [
+            provideAurI18n(),
             { provide: ElementRef, useValue: { nativeElement: root } },
             { provide: ThemeService, useValue: { current: () => ({ cssClass: 'default' }) } },
         ],

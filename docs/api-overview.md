@@ -115,5 +115,6 @@ The runtime intentionally does not own business rules, authorization, HTTP, rout
 
 Native reactive internationalization is available through `AurI18n` and
 `provideAurI18n`. See [the internationalization contract](contracts/internationalization.md)
-for catalogs, fallback, parameters, plural rules and injector isolation. Initial
-catalogs are representative only; existing component texts are not yet extracted.
+for catalogs, fallback, parameters, plural rules and injector isolation. English and Spanish
+catalogs cover runtime component presentation and the five supplied themes.
+Validation, diagnostic and feedback-binding messages remain a separate phase.

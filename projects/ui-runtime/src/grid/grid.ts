@@ -1,3 +1,4 @@
+import { AurI18n } from '../i18n/i18n.js';
 import {
     validateSelectedKeys,
     validateListPaging,
@@ -43,7 +44,7 @@ import {
 } from './grid-definition.js';
 
 /** Ordinals describe presentation only; stable keys remain private event targets. */
-function rowLabels(rows: readonly GridRow[]): Map<string, string> {
+function rowLabels(rows: readonly GridRow[], i18n: AurI18n): Map<string, string> {
     const counts = new Map<string, number>();
     for (const row of rows) counts.set(row.label, (counts.get(row.label) ?? 0) + 1);
     const reserved = new Set(counts.keys()),
@@ -52,9 +53,24 @@ function rowLabels(rows: readonly GridRow[]): Map<string, string> {
         rows.map((row, index) => {
             let label = row.label;
             if (counts.get(label)! > 1) {
-                const suffix = ` (row ${index + 1})`;
-                label += suffix;
-                while (reserved.has(label) || used.has(label)) label += suffix;
+                const next = () =>
+                    i18n.translate({
+                        id: 'aur.grid.rowLabel',
+                        parameters: { label, index: index + 1 },
+                    });
+                label = next();
+                const seen = new Set<string>();
+                while (reserved.has(label) || used.has(label)) {
+                    if (seen.has(label)) {
+                        // Nonlinguistic ordinal fallback if an override drops its label parameter.
+                        do {
+                            label += ` (${index + 1})`;
+                        } while (reserved.has(label) || used.has(label));
+                        break;
+                    }
+                    seen.add(label);
+                    label = next();
+                }
             }
             used.add(label);
             return [row.key, label] as const;
@@ -76,7 +92,13 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
         [context]="{ id: grid().id, label: grid().label }"
     >
         @if (queryContext(); as query) {
-            <div class="query" role="group" [attr.aria-label]="grid().label + ' query'">
+            <div
+                class="query"
+                role="group"
+                [attr.aria-label]="
+                    i18n.translate({ id: 'aur.grid.query', parameters: { label: grid().label } })
+                "
+            >
                 @for (control of query.inputs; track control.id) {
                     <aur-form-field
                         [presentationOnly]="true"
@@ -86,18 +108,26 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                     />
                 }
                 <button type="button" [disabled]="blocked()" (click)="applyQuery()">
-                    {{ query.applyLabel || 'Apply query' }}
+                    {{ query.applyLabel ?? i18n.translate({ id: 'aur.grid.apply' }) }}
                 </button>
             </div>
         }
         @if (keys(); as selected) {
             <p role="status">
-                {{ selected.length }} selected; {{ outsideCount() }} outside this page. Range
-                anchor: {{ anchorLabel() || 'none' }}.
+                {{
+                    i18n.translate({
+                        id: 'aur.grid.selection',
+                        parameters: {
+                            outside: outsideCount(),
+                            anchor: anchorLabel() ?? i18n.translate({ id: 'aur.grid.noAnchor' }),
+                        },
+                        count: selected.length,
+                    })
+                }}
             </p>
         }
         @if (busy()) {
-            <p role="status">Loading rows.</p>
+            <p role="status">{{ i18n.translate({ id: 'aur.grid.loading' }) }}</p>
         }
         <div class="scroll" role="region" [attr.aria-label]="grid().label" tabindex="0">
             <table>
@@ -112,10 +142,14 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                             <th scope="col">{{ column.label }}</th>
                         }
                         @if (keys()) {
-                            <th scope="col">Multiple selection</th>
+                            <th scope="col">
+                                {{ i18n.translate({ id: 'aur.grid.multipleSelection' }) }}
+                            </th>
                         }
                         @if (grid().selectable) {
-                            <th scope="col">Selection</th>
+                            <th scope="col">
+                                {{ i18n.translate({ id: 'aur.grid.singleSelection' }) }}
+                            </th>
                         }
                     </tr>
                 </thead>
@@ -142,7 +176,12 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                                 <td>
                                     <input
                                         type="checkbox"
-                                        [attr.aria-label]="'Include ' + rowLabel(row)"
+                                        [attr.aria-label]="
+                                            i18n.translate({
+                                                id: 'aur.grid.includeRow',
+                                                parameters: { row: rowLabel(row) },
+                                            })
+                                        "
                                         [checked]="isSelected(row.key)"
                                         [disabled]="blocked()"
                                         (change)="selectionEvent(row.key, $event)"
@@ -155,9 +194,14 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                                         type="button"
                                         (click)="selectClick(row.key, $event)"
                                         [disabled]="blocked()"
-                                        [attr.aria-label]="'Select ' + rowLabel(row)"
+                                        [attr.aria-label]="
+                                            i18n.translate({
+                                                id: 'aur.grid.selectRow',
+                                                parameters: { row: rowLabel(row) },
+                                            })
+                                        "
                                     >
-                                        Select
+                                        {{ i18n.translate({ id: 'aur.grid.select' }) }}
                                     </button>
                                 </td>
                             }
@@ -171,7 +215,7 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                                     (keys() ? 1 : 0)
                                 "
                             >
-                                {{ grid().emptyLabel || 'No rows.' }}
+                                {{ grid().emptyLabel ?? i18n.translate({ id: 'aur.grid.empty' }) }}
                             </td>
                         </tr>
                     }
@@ -179,30 +223,44 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
             </table>
         </div>
         @if (page(); as page) {
-            <nav [attr.aria-label]="grid().label + ' pagination'">
+            <nav
+                [attr.aria-label]="
+                    i18n.translate({
+                        id: 'aur.grid.pagination',
+                        parameters: { label: grid().label },
+                    })
+                "
+            >
                 <button
                     type="button"
                     [disabled]="blocked() || !canPage('previous')"
                     (click)="requestPage('previous')"
                 >
-                    Previous page
+                    {{ i18n.translate({ id: 'aur.grid.previous' }) }}
                 </button>
-                <span
-                    >Offset {{ page.offset }} · Page size {{ page.pageSize }} · Total
-                    {{ page.total === undefined ? 'not supplied' : page.total }}</span
-                >
+                <span>{{
+                    i18n.translate({
+                        id: 'aur.grid.pageSummary',
+                        parameters: {
+                            offset: page.offset,
+                            size: page.pageSize,
+                            total: page.total ?? i18n.translate({ id: 'aur.grid.totalUnknown' }),
+                        },
+                    })
+                }}</span>
                 <button
                     type="button"
                     [disabled]="blocked() || !canPage('next')"
                     (click)="requestPage('next')"
                 >
-                    Next page
+                    {{ i18n.translate({ id: 'aur.grid.next' }) }}
                 </button>
             </nav>
         }
     </aur-form-frame>`,
 })
 export class ListGrid {
+    protected readonly i18n = inject(AurI18n);
     readonly context = input.required<ListGridContext>();
     readonly rowSelected = output<string>();
     readonly selectedKeys = input<readonly string[]>();
@@ -411,7 +469,7 @@ export class ListGrid {
         validateGrid(this.context());
         return this.context();
     });
-    private readonly rowLabels = computed(() => rowLabels(this.grid().rows));
+    private readonly rowLabels = computed(() => rowLabels(this.grid().rows, this.i18n));
     protected rowLabel(row: GridRow): string {
         return this.rowLabels().get(row.key)!;
     }
@@ -456,7 +514,7 @@ export class ListGrid {
                         @for (column of grid().columns; track column.id) {
                             <th scope="col">{{ column.label }}</th>
                         }
-                        <th scope="col">Row actions</th>
+                        <th scope="col">{{ i18n.translate({ id: 'aur.grid.rowActions' }) }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -483,27 +541,43 @@ export class ListGrid {
                                     <button
                                         type="button"
                                         [disabled]="blocked()"
-                                        [attr.aria-label]="'Remove ' + rowLabel(row)"
+                                        [attr.aria-label]="
+                                            i18n.translate({
+                                                id: 'aur.grid.removeRow',
+                                                parameters: { row: rowLabel(row) },
+                                            })
+                                        "
                                         (click)="remove(row.key)"
                                     >
-                                        Remove
+                                        {{ i18n.translate({ id: 'aur.grid.remove' }) }}
                                     </button>
                                 }
                                 @if (grid().ordered && grid().allowReorder) {
                                     <button
                                         type="button"
                                         [disabled]="blocked() || index === 0"
-                                        [attr.aria-label]="'Move up ' + rowLabel(row)"
+                                        [attr.aria-label]="
+                                            i18n.translate({
+                                                id: 'aur.grid.moveUpRow',
+                                                parameters: { row: rowLabel(row) },
+                                            })
+                                        "
                                         (click)="step(row.key, -1)"
                                     >
-                                        Move up</button
-                                    ><button
+                                        {{
+                                            i18n.translate({ id: 'aur.grid.moveUp' })
+                                        }}</button><button
                                         type="button"
                                         [disabled]="blocked() || index === grid().rows.length - 1"
-                                        [attr.aria-label]="'Move down ' + rowLabel(row)"
+                                        [attr.aria-label]="
+                                            i18n.translate({
+                                                id: 'aur.grid.moveDownRow',
+                                                parameters: { row: rowLabel(row) },
+                                            })
+                                        "
                                         (click)="step(row.key, 1)"
                                     >
-                                        Move down
+                                        {{ i18n.translate({ id: 'aur.grid.moveDown' }) }}
                                     </button>
                                 }
                             </td>
@@ -511,7 +585,7 @@ export class ListGrid {
                     } @empty {
                         <tr>
                             <td [attr.colspan]="grid().columns.length + 1">
-                                {{ grid().emptyLabel || 'No rows.' }}
+                                {{ grid().emptyLabel ?? i18n.translate({ id: 'aur.grid.empty' }) }}
                             </td>
                         </tr>
                     }
@@ -522,15 +596,18 @@ export class ListGrid {
             <button
                 type="button"
                 [disabled]="blocked()"
-                [attr.aria-label]="'Add row to ' + grid().label"
+                [attr.aria-label]="
+                    i18n.translate({ id: 'aur.grid.addRow', parameters: { label: grid().label } })
+                "
                 (click)="add()"
             >
-                Add row
+                {{ i18n.translate({ id: 'aur.grid.add' }) }}
             </button>
         }
     </aur-form-frame>`,
 })
 export class DetailGrid {
+    protected readonly i18n = inject(AurI18n);
     readonly context = input.required<DetailGridContext>();
     readonly readOnly = input(false);
     readonly gridChange = output<DetailGridChange>();
@@ -547,7 +624,7 @@ export class DetailGrid {
     );
     /** Ordinals describe presentation only; stable keys remain private event targets. */
     private readonly rowLabels = computed(() => {
-        return rowLabels(this.grid().rows);
+        return rowLabels(this.grid().rows, this.i18n);
     });
     protected rowLabel(row: DetailGridRow): string {
         return this.rowLabels().get(row.key)!;
@@ -654,7 +731,10 @@ export class DetailGrid {
             id:
                 'aur-cell-' +
                 encodeURIComponent(JSON.stringify([this.grid().id, row.key, column.id])),
-            label: column.label + ' — ' + this.rowLabel(row),
+            label: this.i18n.translate({
+                id: 'aur.grid.cellLabel',
+                parameters: { column: column.label, row: this.rowLabel(row) },
+            }),
             value: row.values[column.field]!,
             readOnly: this.blocked() || options?.readOnly,
             disabled: this.grid().disabled || options?.disabled,

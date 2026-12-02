@@ -1,3 +1,4 @@
+import { AurI18n } from '../i18n/i18n.js';
 import { MenuView } from '../menu/menu-view.js';
 import {
     composeMenus,
@@ -128,16 +129,18 @@ interface OwnedProjection {
                 [attr.aria-expanded]="overflowOpen()"
                 (click)="overflowOpen.set(!overflowOpen())"
             >
-                More menus
+                {{ i18n.translate({ id: 'aur.menu.more' }) }}
             </button>
         }
         <section
-            aria-label="More menus"
+            [attr.aria-label]="i18n.translate({ id: 'aur.menu.more' })"
             [hidden]="!overflowOpen() || !fallbackCount()"
             (keydown.escape)="closeOverflow($event)"
         >
             @if (menus() !== undefined && fallbackCount()) {
-                <button type="button" (click)="closeOverflow()">Close menus</button>
+                <button type="button" (click)="closeOverflow()">
+                    {{ i18n.translate({ id: 'aur.menu.close' }) }}
+                </button>
             }
             <div #overflow></div>
         </section>`,
@@ -147,6 +150,7 @@ interface OwnedProjection {
     host: { '[class]': 'theme.current().cssClass' },
 })
 export class ThemeShellOutlet {
+    protected readonly i18n = inject(AurI18n);
     readonly heading = input<TemplateRef<unknown>>();
     readonly content = input.required<TemplateRef<unknown>>();
     readonly footer = input<TemplateRef<unknown>>();

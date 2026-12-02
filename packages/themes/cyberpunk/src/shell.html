@@ -22,7 +22,10 @@
             <div><ng-content /></div>
         </main>
     </div>
-    <aside class="aur-cyberpunk-tools" aria-label="Optional tools">
+    <aside
+        class="aur-cyberpunk-tools"
+        [attr.aria-label]="i18n.translate({ id: 'aur.theme.cyberpunk.tools' })"
+    >
         <ng-content select='[aur-theme-region="topbar-actions"]' />
         <ng-content select='[aur-theme-region="floating-actions"]' />
     </aside>

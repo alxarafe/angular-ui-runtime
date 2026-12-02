@@ -1,9 +1,11 @@
+import { AurI18n } from '@alxarafe/ui-runtime';
 /** SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
-import { Component, Directive, computed, input, output } from '@angular/core';
+import { inject, Component, Directive, computed, input, output } from '@angular/core';
 import { FieldRenderer, FieldRendererContext, FieldValue } from '@alxarafe/ui-runtime';
 
 @Directive()
 export abstract class FieldRendererBase implements FieldRenderer {
+    protected readonly i18n = inject(AurI18n);
     readonly context = input.required<FieldRendererContext>();
     readonly valueChange = output<FieldValue>();
     readonly text = computed(() => {
@@ -85,14 +87,17 @@ export class DefaultEnumRenderer extends FieldRendererBase {
     }
     readonly placeholder = computed(() => {
         const input = this.context().documentInput;
-        if (!input) return 'Not set';
-        if (input.kind === 'absent') return 'Absent — choose a value';
-        if (input.kind === 'raw') return 'Draft — choose to replace';
-        if (input.value === null) return 'Null — choose a value';
-        if (this.context().selector && this.context().value !== null) return 'Choose a value';
+        if (!input) return this.i18n.translate({ id: 'aur.value.notSet' });
+        if (input.kind === 'absent')
+            return this.i18n.translate({ id: 'aur.theme.default.enum.absent' });
+        if (input.kind === 'raw')
+            return this.i18n.translate({ id: 'aur.theme.default.enum.draft' });
+        if (input.value === null) return this.i18n.translate({ id: 'aur.theme.default.enum.null' });
+        if (this.context().selector && this.context().value !== null)
+            return this.i18n.translate({ id: 'aur.theme.default.enum.choose' });
         if (typeof input.value === 'string' && this.context().choices?.includes(input.value))
-            return 'Choose a value';
-        return 'Unknown value — choose to replace';
+            return this.i18n.translate({ id: 'aur.theme.default.enum.choose' });
+        return this.i18n.translate({ id: 'aur.theme.default.enum.unknown' });
     });
     selectIndex(index: number): void {
         if (index === 0) {

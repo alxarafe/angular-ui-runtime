@@ -3,6 +3,8 @@ import { Injectable, computed, signal, type Provider, type Signal } from '@angul
 
 import type { AurCatalog, AurI18nOptions, AurMessage, AurMessageDescriptor } from './contracts.js';
 
+import { EN_MESSAGES, ES_MESSAGES } from './catalog-messages.js';
+
 const categories = Object.freeze(['zero', 'one', 'two', 'few', 'many', 'other']);
 const keyPattern = /^[a-zA-Z][a-zA-Z0-9_-]*(?:\.[a-zA-Z][a-zA-Z0-9_-]*)*$/;
 function identifier(value: string): void {
@@ -73,26 +75,20 @@ function snapshot(catalog: AurCatalog): AurCatalog {
     });
 }
 
-/** Representative infrastructure messages only; these catalogs are intentionally incomplete. */
+/** Complete component/theme catalogs; validation messages are a separate phase. */
 export const AUR_EN_CATALOG: AurCatalog = snapshot({
     id: 'aur.en',
     namespace: 'aur',
     language: 'en',
     priority: -100,
-    messages: {
-        'i18n.greeting': 'Hello, {name}.',
-        'i18n.items': { one: '{count} item', other: '{count} items' },
-    },
+    messages: EN_MESSAGES,
 });
 export const AUR_ES_CATALOG: AurCatalog = snapshot({
     id: 'aur.es',
     namespace: 'aur',
     language: 'es',
     priority: -100,
-    messages: {
-        'i18n.greeting': 'Hola, {name}.',
-        'i18n.items': { one: '{count} elemento', other: '{count} elementos' },
-    },
+    messages: ES_MESSAGES,
 });
 
 type Resolved = { readonly message: AurMessage; readonly language: string };

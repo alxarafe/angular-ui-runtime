@@ -1,3 +1,4 @@
+import { provideAurI18n } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Injector, runInInjectionContext, signal } from '@angular/core';
@@ -32,7 +33,9 @@ const context = () => ({
     rows: [row('a'), row('b')],
 });
 function host(Type, initial) {
-    const injector = Injector.create({ providers: provideThemeRuntime([DEFAULT_THEME]) });
+    const injector = Injector.create({
+        providers: [provideAurI18n(), provideThemeRuntime([DEFAULT_THEME])],
+    });
     const instance = runInInjectionContext(injector, () => new Type());
     instance.context = signal(initial);
     instance.readOnly = signal(false);
@@ -335,16 +338,19 @@ test('collection placement is independent, frozen, first-valid, protected and de
 });
 test('optional grid presentation resolves active → default → core without adding mandatory artifacts', () => {
     const injector = Injector.create({
-        providers: provideThemeRuntime([
-            { ...DEFAULT_THEME, components: { listGrid: DefaultFrame } },
-            {
-                id: 'active',
-                cssClass: 'active',
-                overrides: {},
-                components: { detailGrid: AlternateFrame },
-            },
-            { id: 'sparse', cssClass: 'sparse', overrides: {} },
-        ]),
+        providers: [
+            provideAurI18n(),
+            provideThemeRuntime([
+                { ...DEFAULT_THEME, components: { listGrid: DefaultFrame } },
+                {
+                    id: 'active',
+                    cssClass: 'active',
+                    overrides: {},
+                    components: { detailGrid: AlternateFrame },
+                },
+                { id: 'sparse', cssClass: 'sparse', overrides: {} },
+            ]),
+        ],
     });
     try {
         const resolver = injector.get(ThemeResolver),
@@ -361,9 +367,12 @@ test('optional grid presentation resolves active → default → core without ad
     }
     assert.throws(() =>
         Injector.create({
-            providers: provideThemeRuntime([
-                { ...DEFAULT_THEME, components: { detailGrid: InvalidFrame } },
-            ]),
+            providers: [
+                provideAurI18n(),
+                provideThemeRuntime([
+                    { ...DEFAULT_THEME, components: { detailGrid: InvalidFrame } },
+                ]),
+            ],
         }).get(ThemeResolver),
     );
 });

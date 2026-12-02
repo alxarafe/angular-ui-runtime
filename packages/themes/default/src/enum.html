@@ -14,7 +14,10 @@
         {{ placeholder() }}
     </option>
     @if (context().selector; as page) { @if (outside()) {
-    <option [value]="text()" [selected]="true" disabled>Current: {{ page.current?.label }}</option>
+    <option [value]="text()" [selected]="true" disabled>
+        {{ i18n.translate({ id: 'aur.theme.default.enum.current', parameters: { label:
+        page.current?.label ?? '' } }) }}
+    </option>
     } @for (option of page.options; track option.value) {
     <option
         [value]="option.value"
@@ -25,7 +28,7 @@
     </option>
     } } @else { @for (choice of context().choices ?? []; track $index) {
     <option [value]="choice" [selected]="choice === text() && context().value !== null">
-        {{ choice === '' ? '(empty string)' : choice }}
+        {{ choice === '' ? i18n.translate({ id: 'aur.theme.default.enum.empty' }) : choice }}
     </option>
     } }
 </select>

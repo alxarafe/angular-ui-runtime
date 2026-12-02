@@ -1,3 +1,4 @@
+import { AurI18n, AUR_EN_CATALOG } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, DestroyRef, ElementRef, computed, inject, input, signal } from '@angular/core';
 import type { EditorFeedback } from '../editor/document-bindings.js';
@@ -13,12 +14,14 @@ export type FeedbackReveal = (path: ValuePath) => boolean | Promise<boolean>;
     host: {
         role: 'region',
         tabindex: '-1',
-        '[attr.aria-label]': 'label()',
+        '[attr.aria-label]': 'heading()',
         '[attr.aria-busy]': 'busy()',
     },
-    template: `<h2>{{ label() }}</h2>
-        <section aria-label="Errors">
-            <h3>Errors ({{ errors().length }})</h3>
+    template: `<h2>{{ heading() }}</h2>
+        <section [attr.aria-label]="i18n.translate({ id: 'aur.feedback.errors' })">
+            <h3>
+                {{ i18n.translate({ id: 'aur.feedback.errorsCount', count: errors().length }) }}
+            </h3>
             @if (reveal() && errors().length) {
                 <button
                     type="button"
@@ -26,7 +29,7 @@ export type FeedbackReveal = (path: ValuePath) => boolean | Promise<boolean>;
                     [attr.aria-disabled]="busy() || !hasErrorPath()"
                     (click)="focusFirstInvalid()"
                 >
-                    Focus first error
+                    {{ i18n.translate({ id: 'aur.feedback.focusFirst' }) }}
                 </button>
             }
             <ul>
@@ -47,11 +50,13 @@ export type FeedbackReveal = (path: ValuePath) => boolean | Promise<boolean>;
                 }
             </ul>
             @if (!errors().length) {
-                <p>No errors.</p>
+                <p>{{ i18n.translate({ id: 'aur.feedback.noErrors' }) }}</p>
             }
         </section>
-        <section aria-label="Deferred checks">
-            <h3>Deferred checks ({{ deferred().length }})</h3>
+        <section [attr.aria-label]="i18n.translate({ id: 'aur.feedback.deferred' })">
+            <h3>
+                {{ i18n.translate({ id: 'aur.feedback.deferredCount', count: deferred().length }) }}
+            </h3>
             <ul>
                 @for (item of deferred(); track $index) {
                     <li>
@@ -70,7 +75,7 @@ export type FeedbackReveal = (path: ValuePath) => boolean | Promise<boolean>;
                 }
             </ul>
             @if (!deferred().length) {
-                <p>No deferred checks.</p>
+                <p>{{ i18n.translate({ id: 'aur.feedback.noDeferred' }) }}</p>
             }
         </section>
         <p role="status" aria-atomic="true">{{ status() }}</p>`,
@@ -112,11 +117,21 @@ export type FeedbackReveal = (path: ValuePath) => boolean | Promise<boolean>;
     ],
 })
 export class FeedbackSummary {
+    protected readonly i18n = inject(AurI18n);
     readonly feedback = input.required<readonly EditorFeedback[]>();
-    readonly label = input('Document feedback');
+    private readonly labelProvided = signal(false);
+    readonly label = input(AUR_EN_CATALOG.messages['feedback.label'] as string, {
+        transform: (label: string) => {
+            this.labelProvided.set(true);
+            return label;
+        },
+    });
+    protected readonly heading = computed(() =>
+        this.labelProvided() ? this.label() : this.i18n.translate({ id: 'aur.feedback.label' }),
+    );
     /** Optional application labels; raw property names/row keys are never inferred for display. */
     readonly labelPath = input<(path: ValuePath) => string>((path) =>
-        path.length ? '' : 'Document',
+        path.length ? '' : this.i18n.translate({ id: 'aur.feedback.document' }),
     );
     readonly reveal = input<FeedbackReveal>();
     protected readonly errors = computed(() =>
@@ -130,17 +145,30 @@ export class FeedbackSummary {
     );
     protected readonly busy = signal(false);
     private readonly result = signal<
-        { feedback: readonly EditorFeedback[]; message: string } | undefined
+        | {
+              feedback: readonly EditorFeedback[];
+              message: 'feedback.noTarget' | 'feedback.revealFailed';
+          }
+        | undefined
     >(undefined);
     protected readonly status = computed(() => {
         const result = this.result();
-        return result?.feedback === this.feedback() ? result.message : '';
+        return result?.feedback === this.feedback()
+            ? this.i18n.translate({ id: 'aur.' + result.message })
+            : '';
     });
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly owner = inject(DestroyRef);
     protected text(item: EditorFeedback): string {
         const label = this.labelPath()(item.path);
-        return `${item.source}: ${label ? label + ' — ' : ''}${item.message}`;
+        return this.i18n.translate({
+            id: label ? 'aur.feedback.labeledItem' : 'aur.feedback.item',
+            parameters: {
+                source: this.i18n.translate({ id: 'aur.feedback.source.' + item.source }),
+                label,
+                message: item.message,
+            },
+        });
     }
     /** Explicit return target for application correction flows; never called on input refresh. */
     focus(): boolean {
@@ -188,12 +216,11 @@ export class FeedbackSummary {
                 if (document.activeElement !== origin && document.activeElement !== document.body)
                     return false;
             }
-            if (!this.owner.destroyed)
-                this.result.set({ feedback, message: 'No focusable target for this feedback.' });
+            if (!this.owner.destroyed) this.result.set({ feedback, message: 'feedback.noTarget' });
             return false;
         } catch {
             if (!this.owner.destroyed)
-                this.result.set({ feedback, message: 'Feedback could not be revealed.' });
+                this.result.set({ feedback, message: 'feedback.revealFailed' });
             return false;
         } finally {
             if (!this.owner.destroyed) this.busy.set(false);

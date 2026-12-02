@@ -336,3 +336,14 @@ CSS/resource ownership, compatible replacement and model C acquisition/linking/t
 boundaries. Optional form/menu/grid defaults remain the existing 1.0 design proposal.
 None of these choices may weaken protected default, legacy artifact completeness,
 one-hop fallback, boolean activation compatibility or the 53 mandatory criteria.
+
+## Internationalization
+
+Supplied themes use `AurI18n` through `@alxarafe/ui-runtime` public exports.
+Their linguistic presentation updates with the current language; switching language
+does not switch theme or replace renderers. Shared values and states reuse runtime
+catalog keys. Theme-specific text uses `aur.theme.*` keys bundled in the runtime's
+English and Spanish catalogs. External themes can register separate catalog layers
+through the same public service; they must declare overlapping same-language
+replacements explicitly. Consumer text and opaque values are never translated.
+See [internationalization](internationalization.md) for the full contract.

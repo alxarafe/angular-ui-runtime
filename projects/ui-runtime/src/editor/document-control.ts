@@ -1,3 +1,4 @@
+import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
     Component,
@@ -38,8 +39,13 @@ import { retainedFocusWithin } from '../structure/retained-focus.js';
     },
     template: `<ng-container #target />
         @if (!binding().component) {
-            <p role="status">This document input needs the lossless fallback.</p>
-            <label [for]="context().id">{{ context().label + ' exact value' }}</label>
+            <p role="status">{{ i18n.translate({ id: 'aur.editor.losslessFallback' }) }}</p>
+            <label [for]="context().id">{{
+                i18n.translate({
+                    id: 'aur.editor.exactLabel',
+                    parameters: { label: context().label },
+                })
+            }}</label>
             <select
                 [id]="context().id"
                 [value]="binding().index < 0 ? '' : '' + binding().index"
@@ -49,7 +55,7 @@ import { retainedFocusWithin } from '../structure/retained-focus.js';
                 (change)="choose($event)"
             >
                 <option value="" disabled [selected]="binding().index < 0">
-                    Select an exact value
+                    {{ i18n.translate({ id: 'aur.editor.selectExact' }) }}
                 </option>
                 @for (value of binding().request.domain.values; track $index) {
                     <option [value]="'' + $index" [selected]="binding().index === $index">
@@ -69,6 +75,7 @@ import { retainedFocusWithin } from '../structure/retained-focus.js';
     ],
 })
 export class DocumentControl {
+    protected readonly i18n = inject(AurI18n);
     readonly field = input.required<OptionalControlFormField>();
     readonly context = input.required<FieldRendererContext>();
     readonly editChange = output<EditingInput>();
@@ -140,10 +147,13 @@ export class DocumentControl {
     }
     label(value: FieldValue): string {
         return value === null
-            ? 'Null'
+            ? this.i18n.translate({ id: 'aur.value.null' })
             : typeof value === 'boolean'
-              ? `Boolean ${value}`
-              : `Text ${JSON.stringify(value)}`;
+              ? this.i18n.translate({ id: 'aur.editor.booleanValue', parameters: { value } })
+              : this.i18n.translate({
+                    id: 'aur.editor.textValue',
+                    parameters: { value: JSON.stringify(value) },
+                });
     }
     edit(input: EditingInput): void {
         if (!this.context().readOnly && !this.context().disabled) this.editChange.emit(input);
