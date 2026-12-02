@@ -1,4 +1,5 @@
 import type { EditingInput } from '../state/document-state.js';
+import type { AurFeedbackMessage, AurMessageDescriptor } from '../i18n/contracts.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormFieldDefinition, ValuePath } from '../form/form-definition.js';
@@ -14,9 +15,12 @@ export interface GridColumn {
 export interface GridRow {
     readonly key: string;
     readonly label: string;
+    /** Explicit semantic label; omission always preserves the literal label. */
+    readonly labelDescriptor?: AurMessageDescriptor;
     readonly values: Readonly<Record<string, FieldValue>>;
     /** Application-owned accessible feedback; no validation is performed. */
     readonly message?: string;
+    readonly feedbackMessages?: readonly AurFeedbackMessage[];
 }
 export interface ListGridContext {
     readonly id: string;
@@ -47,6 +51,7 @@ export interface DetailGridContext extends Omit<
 > {
     readonly path: ValuePath;
     readonly message?: string;
+    readonly feedbackMessages?: readonly AurFeedbackMessage[];
     readonly columns: readonly DetailGridColumn[];
     readonly rows: readonly DetailGridRow[];
     readonly ordered: boolean;

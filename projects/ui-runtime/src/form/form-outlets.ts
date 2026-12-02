@@ -1,3 +1,4 @@
+import { AurI18n } from '../i18n/i18n.js';
 import { documentNodeProblem } from '../state/document-state.js';
 import { DocumentControl } from '../editor/document-control.js';
 import { DocumentInput } from '../editor/document-input.js';
@@ -111,9 +112,9 @@ export class FormFrame {
         @if (context().help) {
             <p [id]="context().id + '-help'">{{ context().help }}</p>
         }
-        @if (context().feedback?.length && (!context().selector || presentationOnly())) {
+        @if (feedbackText().length && (!context().selector || presentationOnly())) {
             <div [id]="context().id + '-feedback'" aria-live="polite">
-                @for (message of context().feedback; track $index) {
+                @for (message of feedbackText(); track $index) {
                     <p>{{ message }}</p>
                 }
             </div>
@@ -127,6 +128,14 @@ export class FormFrame {
     },
 })
 export class FormFieldOutlet {
+    private readonly i18n = inject(AurI18n);
+    protected readonly feedbackText = computed(
+        () =>
+            this.context().feedbackMessages?.map((item) => this.i18n.feedback(item)) ??
+            this.context().feedback ??
+            [],
+    );
+
     /** Internal list query presentation: reuse scalar theme artifacts without document editing UI. */
     readonly presentationOnly = input(false);
     protected readonly description = computed(
@@ -134,7 +143,7 @@ export class FormFieldOutlet {
             [
                 ...(this.context().describedBy ?? []),
                 ...(this.context().help ? [this.context().id + '-help'] : []),
-                ...(this.presentationOnly() && this.context().feedback?.length
+                ...(this.presentationOnly() && this.feedbackText().length
                     ? [this.context().id + '-feedback']
                     : []),
             ].join(' ') || null,
@@ -164,7 +173,7 @@ export class FormFieldOutlet {
             describedBy: [
                 ...(this.context().describedBy ?? []),
                 ...(this.context().help ? [this.context().id + '-help'] : []),
-                ...(this.context().feedback?.length ? [this.context().id + '-feedback'] : []),
+                ...(this.feedbackText().length ? [this.context().id + '-feedback'] : []),
             ],
         };
         if (context.selector !== undefined && this.field().kind === 'control')

@@ -45,13 +45,16 @@ import {
 
 /** Ordinals describe presentation only; stable keys remain private event targets. */
 function rowLabels(rows: readonly GridRow[], i18n: AurI18n): Map<string, string> {
+    const labels = rows.map((row) =>
+        row.labelDescriptor ? i18n.translate(row.labelDescriptor) : row.label,
+    );
     const counts = new Map<string, number>();
-    for (const row of rows) counts.set(row.label, (counts.get(row.label) ?? 0) + 1);
+    for (const label of labels) counts.set(label, (counts.get(label) ?? 0) + 1);
     const reserved = new Set(counts.keys()),
         used = new Set<string>();
     return new Map(
         rows.map((row, index) => {
-            let label = row.label;
+            let label = labels[index]!;
             if (counts.get(label)! > 1) {
                 const next = () =>
                     i18n.translate({
@@ -493,11 +496,11 @@ export class ListGrid {
         presentation="detailGrid"
         [context]="{ id: grid().id, label: grid().label }"
     >
-        @if (grid().message) {
-            <p [id]="grid().id + '-message'">{{ grid().message }}</p>
+        @if (collectionMessage()) {
+            <p [id]="grid().id + '-message'">{{ collectionMessage() }}</p>
         }
         <div
-            [attr.aria-describedby]="grid().message ? grid().id + '-message' : null"
+            [attr.aria-describedby]="collectionMessage() ? grid().id + '-message' : null"
             class="scroll"
             role="region"
             [attr.aria-label]="grid().label"
@@ -534,8 +537,8 @@ export class ListGrid {
                                 </td>
                             }
                             <td>
-                                @if (row.message) {
-                                    <p [id]="messageId(row.key)">{{ row.message }}</p>
+                                @if (rowMessage(row)) {
+                                    <p [id]="messageId(row.key)">{{ rowMessage(row) }}</p>
                                 }
                                 @if (grid().allowRemove) {
                                     <button
@@ -607,6 +610,21 @@ export class ListGrid {
     </aur-form-frame>`,
 })
 export class DetailGrid {
+    protected readonly collectionMessage = computed(
+        () =>
+            this.grid()
+                .feedbackMessages?.map((item) => this.i18n.feedback(item))
+                .join(' ') ??
+            this.grid().message ??
+            '',
+    );
+    rowMessage(row: GridRow): string {
+        return (
+            row.feedbackMessages?.map((item) => this.i18n.feedback(item)).join(' ') ??
+            row.message ??
+            ''
+        );
+    }
     protected readonly i18n = inject(AurI18n);
     readonly context = input.required<DetailGridContext>();
     readonly readOnly = input(false);
@@ -740,7 +758,7 @@ export class DetailGrid {
             disabled: this.grid().disabled || options?.disabled,
             describedBy: [
                 ...(options?.describedBy ?? []),
-                ...(row.message ? [this.messageId(row.key)] : []),
+                ...(this.rowMessage(row) ? [this.messageId(row.key)] : []),
             ],
         };
     }

@@ -1,3 +1,5 @@
+import type { AurMessageDescriptor } from '../i18n/contracts.js';
+import { validationMessage, validationMessageText } from './messages.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { PathSegment, ValuePath } from '../form/form-definition.js';
 import type { EditingInput, ValueSlot } from '../state/document-state.js';
@@ -146,12 +148,14 @@ export interface ValidationIssue {
     readonly code: LocalValidationCode;
     readonly path: ValuePath;
     readonly message: string;
+    readonly messageDescriptor?: AurMessageDescriptor;
 }
 export interface DefinitionDiagnostic {
     readonly source: 'definition';
     readonly code: DefinitionDiagnosticCode;
     readonly path: ValuePath;
     readonly message: string;
+    readonly messageDescriptor?: AurMessageDescriptor;
 }
 export interface DeferredCheck {
     readonly reason: 'server-pattern';
@@ -170,6 +174,7 @@ export interface PatternDiagnostic {
     readonly code: PatternDiagnosticCode;
     readonly path: ValuePath;
     readonly message: string;
+    readonly messageDescriptor?: AurMessageDescriptor;
 }
 interface DeferredEvidence {
     readonly checks?: readonly [DeferredCheck, ...DeferredCheck[]];
@@ -241,19 +246,25 @@ function schemaPath(path: ValuePath): ValuePath {
 class DefinitionError extends Error {
     constructor(
         readonly code: DefinitionDiagnosticCode,
-        message: string,
+        readonly messageDescriptor: AurMessageDescriptor & { readonly fallback: string },
     ) {
-        super(message);
+        super(validationMessageText(messageDescriptor));
     }
 }
-function definitionError(code: DefinitionDiagnosticCode, message: string): never {
+function definitionError(
+    code: DefinitionDiagnosticCode,
+    message: AurMessageDescriptor & { readonly fallback: string },
+): never {
     throw new DefinitionError(code, message);
 }
 function constraintInteger(value: unknown): bigint {
     if (typeof value === 'string' && value.length > numericTextLimit)
-        definitionError('constraint-limit', 'Integer constraint exceeds 4096 characters.');
+        definitionError(
+            'constraint-limit',
+            validationMessage('definition.integer.constraintLimit'),
+        );
     if (typeof value !== 'string' || !integerMatch(value))
-        definitionError('constraint', 'Integer constraints require signed base-ten integer text.');
+        definitionError('constraint', validationMessage('definition.integer.constraintSyntax'));
     return BigInt(value);
 }
 function resolveInteger(definition: IntegerFieldDefinition) {
@@ -263,10 +274,7 @@ function resolveInteger(definition: IntegerFieldDefinition) {
         typeof definition.required !== 'boolean' ||
         typeof definition.nullable !== 'boolean'
     )
-        definitionError(
-            'definition',
-            'A supported INTEGER definition with explicit presence and nullability is required.',
-        );
+        definitionError('definition', validationMessage('definition.integer.profile'));
     let intrinsicMin: bigint | undefined, intrinsicMax: bigint | undefined;
     if (definition.capacity !== undefined) {
         const c = definition.capacity;
@@ -275,27 +283,21 @@ function resolveInteger(definition: IntegerFieldDefinition) {
             ![8, 16, 32, 64].includes(c.bits) ||
             typeof c.signed !== 'boolean'
         )
-            definitionError(
-                'capacity',
-                'Capacity requires both bits (8, 16, 32 or 64) and signed.',
-            );
+            definitionError('capacity', validationMessage('definition.integer.capacity'));
         const power = 1n << BigInt(c.signed ? c.bits - 1 : c.bits);
         intrinsicMin = c.signed ? -power : 0n;
         intrinsicMax = power - 1n;
     }
     const constraints = definition.constraints;
     if (constraints !== undefined && !shape(constraints, [], ['minimum', 'maximum', 'multipleOf']))
-        definitionError('constraint', 'Unsupported INTEGER constraints.');
+        definitionError('constraint', validationMessage('definition.integer.constraints'));
     function bound(value: IntegerBound | undefined): bigint | undefined {
         if (value === undefined) return undefined;
         if (
             !shape(value, ['value'], ['exclusive']) ||
             (value.exclusive !== undefined && typeof value.exclusive !== 'boolean')
         )
-            definitionError(
-                'constraint',
-                'A bound requires exact value text and an optional exclusive boolean.',
-            );
+            definitionError('constraint', validationMessage('definition.numeric.bound'));
         return constraintInteger(value.value);
     }
     const minimum = bound(constraints?.minimum),
@@ -309,12 +311,18 @@ function resolveInteger(definition: IntegerFieldDefinition) {
     if (min !== undefined && (low === undefined || min > low)) low = min;
     if (max !== undefined && (high === undefined || max < high)) high = max;
     if (low !== undefined && high !== undefined && low > high)
-        definitionError('contradictory-bounds', 'The effective INTEGER interval is empty.');
+        definitionError(
+            'contradictory-bounds',
+            validationMessage('definition.integer.emptyInterval'),
+        );
     let divisor: bigint | undefined;
     if (constraints?.multipleOf !== undefined) {
         divisor = constraintInteger(constraints.multipleOf);
         if (divisor <= 0n)
-            definitionError('multiple-of-definition', 'multipleOf must be a positive integer.');
+            definitionError(
+                'multiple-of-definition',
+                validationMessage('definition.integer.divisor'),
+            );
         // Detect an empty discrete domain without iterating or expanding powers.
         if (low !== undefined && high !== undefined) {
             const remainder = low % divisor;
@@ -323,7 +331,7 @@ function resolveInteger(definition: IntegerFieldDefinition) {
             if (first > high)
                 definitionError(
                     'contradictory-bounds',
-                    'The effective interval contains no multipleOf value.',
+                    validationMessage('definition.numeric.noMultiple'),
                 );
         }
     }
@@ -346,24 +354,21 @@ function resolveDecimal(definition: DecimalFieldDefinition) {
         typeof definition.nullable !== 'boolean' ||
         typeof definition.allowExponent !== 'boolean'
     )
-        definitionError(
-            'definition',
-            'A DECIMAL definition requires explicit presence, nullability and exponent policy.',
-        );
+        definitionError('definition', validationMessage('definition.decimal.profile'));
     const constraints = definition.constraints;
     if (
         constraints !== undefined &&
         !shape(constraints, [], ['minimum', 'maximum', 'multipleOf', 'precision', 'scale'])
     )
-        definitionError('constraint', 'Unsupported DECIMAL constraints.');
+        definitionError('constraint', validationMessage('definition.decimal.constraints'));
     function decimal(value: unknown): ExactNumeric {
         if (typeof value !== 'string')
-            definitionError('constraint', 'DECIMAL constraints require exact text.');
+            definitionError('constraint', validationMessage('definition.decimal.constraintText'));
         const parsed = parseNumeric(value, definition);
         if (!parsed.ok)
             definitionError(
                 parsed.reason === 'limit' ? 'constraint-limit' : 'constraint',
-                'DECIMAL constraint syntax or numeric work limit is unsupported.',
+                validationMessage('definition.decimal.constraintSyntax'),
             );
         return parsed.value;
     }
@@ -373,20 +378,20 @@ function resolveDecimal(definition: DecimalFieldDefinition) {
             !shape(value, ['value'], ['exclusive']) ||
             (value.exclusive !== undefined && typeof value.exclusive !== 'boolean')
         )
-            definitionError(
-                'constraint',
-                'A bound requires exact value text and an optional exclusive boolean.',
-            );
+            definitionError('constraint', validationMessage('definition.numeric.bound'));
         return { value: decimal(value.value), exclusive: value.exclusive === true };
     }
     function counter(value: number | undefined, name: string): bigint | undefined {
         if (value === undefined) return undefined;
         if (!Number.isSafeInteger(value) || value < 0)
-            definitionError('constraint', `${name} must be a nonnegative safe integer counter.`);
+            definitionError(
+                'constraint',
+                validationMessage('definition.numeric.counter', { name }),
+            );
         if (value > numericTextLimit)
             definitionError(
                 'constraint-limit',
-                `${name} exceeds the supported counter limit of 4096.`,
+                validationMessage('definition.numeric.counterLimit', { name }),
             );
         return BigInt(value);
     }
@@ -395,12 +400,15 @@ function resolveDecimal(definition: DecimalFieldDefinition) {
     if (minimum && maximum) {
         const order = compareNumeric(minimum.value, maximum.value);
         if (order > 0 || (order === 0 && (minimum.exclusive || maximum.exclusive)))
-            definitionError('contradictory-bounds', 'The effective DECIMAL interval is empty.');
+            definitionError(
+                'contradictory-bounds',
+                validationMessage('definition.decimal.emptyInterval'),
+            );
     }
     const divisor =
         constraints?.multipleOf === undefined ? undefined : decimal(constraints.multipleOf);
     if (divisor && divisor.sign !== 1)
-        definitionError('multiple-of-definition', 'multipleOf must be a positive decimal.');
+        definitionError('multiple-of-definition', validationMessage('definition.decimal.divisor'));
     return {
         type: 'DECIMAL' as const,
         family: 'numeric' as const,
@@ -419,15 +427,12 @@ function resolvePattern(value: unknown) {
         typeof value['source'] !== 'string' ||
         (value['dialect'] !== 'portable-ascii-v1' && value['dialect'] !== 'server')
     )
-        definitionError(
-            'constraint',
-            'Pattern metadata requires a supported dialect and exact source text.',
-        );
+        definitionError('constraint', validationMessage('definition.pattern.metadata'));
     if (value['dialect'] === 'server')
         return { state: 'deferred' as const, reason: 'server-only' as const };
     const compilation = compilePortable(value['source']);
     if (compilation.state === 'malformed')
-        definitionError('constraint', 'Malformed portable-ascii-v1 pattern declaration.');
+        definitionError('constraint', validationMessage('definition.pattern.malformed'));
     return compilation;
 }
 function resolveScalar(definition: ScalarFieldDefinition) {
@@ -444,35 +449,29 @@ function resolveScalar(definition: ScalarFieldDefinition) {
         typeof definition.required !== 'boolean' ||
         typeof definition.nullable !== 'boolean'
     )
-        definitionError(
-            'definition',
-            'A supported scalar definition with explicit presence and nullability is required.',
-        );
+        definitionError('definition', validationMessage('definition.scalar.profile'));
     if (type === 'BINARY' && definition.format !== 'base64')
-        definitionError('definition', 'BINARY requires the explicit base64 profile.');
+        definitionError('definition', validationMessage('definition.binary.profile'));
     const constraints = 'constraints' in definition ? definition.constraints : undefined;
     if (
         constraints !== undefined &&
         !shape(constraints, [], ['minimumLength', 'maximumLength', 'pattern'])
     )
-        definitionError('constraint', 'Unsupported text constraints.');
+        definitionError('constraint', validationMessage('definition.text.constraints'));
     function counter(value: unknown): number | undefined {
         if (value === undefined) return undefined;
         if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)
-            definitionError(
-                'constraint',
-                'Text lengths must be nonnegative safe integer counters.',
-            );
+            definitionError('constraint', validationMessage('definition.text.counter'));
         return value;
     }
     const minimumLength = counter(constraints?.['minimumLength']),
         maximumLength = counter(constraints?.['maximumLength']);
     if (minimumLength !== undefined && maximumLength !== undefined && minimumLength > maximumLength)
-        definitionError('constraint', 'The minimum text length exceeds the maximum.');
+        definitionError('constraint', validationMessage('definition.text.interval'));
     let choices: Set<string> | undefined;
     if (type === 'ENUM') {
         if (!Array.isArray(definition.choices) || !definition.choices.length)
-            definitionError('definition', 'ENUM requires a nonempty ordered string catalogue.');
+            definitionError('definition', validationMessage('definition.enum.catalogue'));
         choices = new Set<string>();
         for (const choice of definition.choices) {
             if (
@@ -480,10 +479,7 @@ function resolveScalar(definition: ScalarFieldDefinition) {
                 scalarLength(choice) === undefined ||
                 choices.has(choice)
             )
-                definitionError(
-                    'definition',
-                    'ENUM choices must be unique well-formed Unicode strings.',
-                );
+                definitionError('definition', validationMessage('definition.enum.choices'));
             choices.add(choice);
         }
     }
@@ -497,10 +493,7 @@ function resolveUuid(definition: UuidFieldDefinition) {
         typeof definition.nullable !== 'boolean' ||
         (definition.casing !== 'lower' && definition.casing !== 'either')
     )
-        definitionError(
-            'definition',
-            'UUID requires explicit presence, nullability and lower/either casing.',
-        );
+        definitionError('definition', validationMessage('definition.uuid.profile'));
     return { family: 'uuid' as const, type: 'UUID' as const, casing: definition.casing };
 }
 function resolveTemporal(definition: TemporalFieldDefinition) {
@@ -520,25 +513,19 @@ function resolveTemporal(definition: TemporalFieldDefinition) {
         typeof definition.required !== 'boolean' ||
         typeof definition.nullable !== 'boolean'
     )
-        definitionError(
-            'definition',
-            'A temporal definition requires explicit presence, nullability and supported profile members.',
-        );
+        definitionError('definition', validationMessage('definition.temporal.members'));
     const expected =
         type === 'DATE' ? 'gregorian-date' : type === 'TIME' ? 'local-time' : 'offset-instant';
     if (definition.format !== expected)
-        definitionError('definition', 'Unsupported temporal profile.');
+        definitionError('definition', validationMessage('definition.temporal.profile'));
     const fractionalDigits = type === 'DATE' ? 0 : definition.fractionalDigits;
     if (!Number.isSafeInteger(fractionalDigits) || fractionalDigits < 0)
-        definitionError('definition', 'fractionalDigits must be a nonnegative safe integer.');
+        definitionError('definition', validationMessage('definition.temporal.fractionCounter'));
     if (fractionalDigits > 7)
-        definitionError(
-            'constraint-limit',
-            'fractionalDigits supports at most seven input digits.',
-        );
+        definitionError('constraint-limit', validationMessage('definition.temporal.fractionLimit'));
     const constraints = definition.constraints;
     if (constraints !== undefined && !shape(constraints, [], ['minimum', 'maximum']))
-        definitionError('constraint', 'Unsupported temporal constraints.');
+        definitionError('constraint', validationMessage('definition.temporal.constraints'));
     function bound(value: unknown) {
         if (value === undefined) return undefined;
         if (
@@ -546,13 +533,10 @@ function resolveTemporal(definition: TemporalFieldDefinition) {
             typeof value['value'] !== 'string' ||
             (value['exclusive'] !== undefined && typeof value['exclusive'] !== 'boolean')
         )
-            definitionError(
-                'constraint',
-                'A temporal bound requires exact text and an optional exclusive boolean.',
-            );
+            definitionError('constraint', validationMessage('definition.temporal.bound'));
         const parsed = parseTemporal(value['value'], type, fractionalDigits);
         if (parsed === undefined)
-            definitionError('constraint', 'Temporal bound is invalid under the declared profile.');
+            definitionError('constraint', validationMessage('definition.temporal.boundProfile'));
         return { value: parsed, exclusive: value['exclusive'] === true };
     }
     const minimum = bound(constraints?.['minimum']),
@@ -563,7 +547,7 @@ function resolveTemporal(definition: TemporalFieldDefinition) {
     if (low > high)
         definitionError(
             'contradictory-bounds',
-            'The temporal interval has no value at the declared precision.',
+            validationMessage('definition.temporal.emptyInterval'),
         );
     const code =
         type === 'DATE'
@@ -609,6 +593,7 @@ function resolveDefinition(
             code: error.code,
             path,
             message: error.message,
+            messageDescriptor: error.messageDescriptor,
         });
         return { diagnostics: Object.freeze([diagnostic] as const) };
     }
@@ -650,18 +635,35 @@ export function validateField(request: FieldValidationRequest): FieldValidationR
         checks = Object.freeze([
             Object.freeze({ reason: 'server-pattern' as const, path }),
         ] as const);
-        const message =
+        const messageDescriptor =
             reason === 'server-only'
-                ? 'This pattern requires server confirmation.'
+                ? validationMessage('validation.pattern.server')
                 : reason === 'input-limit'
-                  ? 'Local pattern input exceeds 4096 Unicode scalars; server confirmation is required.'
-                  : 'Local pattern execution is unavailable under the supported syntax or work profile; server confirmation is required.';
+                  ? validationMessage('validation.pattern.inputLimit')
+                  : validationMessage('validation.pattern.unavailable');
         patternDiagnostics = Object.freeze([
-            Object.freeze({ source: 'pattern' as const, code: codes[reason], path, message }),
+            Object.freeze({
+                source: 'pattern' as const,
+                code: codes[reason],
+                path,
+                message: validationMessageText(messageDescriptor),
+                messageDescriptor,
+            }),
         ] as const);
     };
-    const issue = (code: LocalValidationCode, message: string) =>
-        issues.push(Object.freeze({ source: 'local', code, path, message }));
+    const issue = (
+        code: LocalValidationCode,
+        messageDescriptor: AurMessageDescriptor & { readonly fallback: string },
+    ) =>
+        issues.push(
+            Object.freeze({
+                source: 'local',
+                code,
+                path,
+                message: validationMessageText(messageDescriptor),
+                messageDescriptor,
+            }),
+        );
     const invalid = (): FieldValidationResult =>
         Object.freeze({
             state: 'invalid',
@@ -680,12 +682,12 @@ export function validateField(request: FieldValidationRequest): FieldValidationR
     const input = request.input;
     if (shape(input, ['kind']) && input.kind === 'absent') {
         if (!request.definition.required) return valid({ kind: 'absent' });
-        issue('required', 'The property must be present.');
+        issue('required', validationMessage('validation.presence.required'));
         return invalid();
     }
     if (shape(input, ['kind', 'value']) && input.kind === 'value' && input.value === null) {
         if (request.definition.nullable) return valid({ kind: 'value', value: null });
-        issue('null-not-allowed', 'Explicit null is not allowed.');
+        issue('null-not-allowed', validationMessage('validation.presence.null'));
         return invalid();
     }
     if (resolved.type === 'BOOLEAN') {
@@ -695,7 +697,7 @@ export function validateField(request: FieldValidationRequest): FieldValidationR
             typeof input.value === 'boolean'
         )
             return valid({ kind: 'value', value: input.value });
-        issue('type', 'BOOLEAN requires a boolean value slot.');
+        issue('type', validationMessage('validation.boolean.slot'));
         return invalid();
     }
     const text =
@@ -705,21 +707,18 @@ export function validateField(request: FieldValidationRequest): FieldValidationR
               ? input.value
               : undefined;
     if (typeof text !== 'string') {
-        issue('type', `${resolved.type} requires exact text.`);
+        issue('type', validationMessage('validation.exactText', { type: resolved.type }));
         return invalid();
     }
     if (resolved.family === 'uuid') {
         if (!canonicalUuid(text, resolved.casing))
-            issue('uuid-format', 'Use a canonical hyphenated UUID with the declared casing.');
+            issue('uuid-format', validationMessage('validation.uuid.format'));
         return issues.length ? invalid() : valid({ kind: 'value', value: text });
     }
     if (resolved.family === 'temporal') {
         const value = parseTemporal(text, resolved.type, resolved.fractionalDigits);
         if (value === undefined) {
-            issue(
-                resolved.code,
-                'Use a valid calendar/time value within the declared temporal profile.',
-            );
+            issue(resolved.code, validationMessage('validation.temporal.format'));
             return invalid();
         }
         if (
@@ -727,39 +726,36 @@ export function validateField(request: FieldValidationRequest): FieldValidationR
             (value < resolved.minimum.value ||
                 (value === resolved.minimum.value && resolved.minimum.exclusive))
         )
-            issue('minimum', 'Temporal value is below the minimum or equals an exclusive minimum.');
+            issue('minimum', validationMessage('validation.temporal.minimum'));
         if (
             resolved.maximum &&
             (value > resolved.maximum.value ||
                 (value === resolved.maximum.value && resolved.maximum.exclusive))
         )
-            issue('maximum', 'Temporal value is above the maximum or equals an exclusive maximum.');
+            issue('maximum', validationMessage('validation.temporal.maximum'));
         return issues.length ? invalid() : valid({ kind: 'value', value: text });
     }
     if (resolved.family === 'scalar') {
         if (resolved.type === 'BINARY') {
             if (!canonicalBase64(text))
-                issue(
-                    'binary-format',
-                    'Use canonical standard Base64 with correct padding and no whitespace.',
-                );
+                issue('binary-format', validationMessage('validation.binary.format'));
         } else {
             if (resolved.pattern?.state === 'deferred') defer(resolved.pattern.reason);
             const length = scalarLength(text);
             if (length === undefined) {
-                issue('invalid-unicode', 'Text contains an isolated Unicode surrogate.');
+                issue('invalid-unicode', validationMessage('validation.text.unicode'));
                 return invalid();
             }
             if (resolved.minimumLength !== undefined && length < resolved.minimumLength)
-                issue('minimum-length', 'Text is shorter than the declared minimum length.');
+                issue('minimum-length', validationMessage('validation.text.minimumLength'));
             if (resolved.maximumLength !== undefined && length > resolved.maximumLength)
-                issue('maximum-length', 'Text is longer than the declared maximum length.');
+                issue('maximum-length', validationMessage('validation.text.maximumLength'));
             if (resolved.type === 'ENUM' && !resolved.choices!.has(text))
-                issue('enum', 'Select a declared choice.');
+                issue('enum', validationMessage('validation.enum.choice'));
             if (resolved.pattern?.state === 'compiled') {
                 if (length > 4096) defer('input-limit');
                 else if (matchPortable(resolved.pattern.program, text) !== 'matched')
-                    issue('pattern', 'Text does not match the required whole-input pattern.');
+                    issue('pattern', validationMessage('validation.pattern.mismatch'));
             }
         }
         return issues.length ? invalid() : valid({ kind: 'value', value: text });
@@ -768,8 +764,8 @@ export function validateField(request: FieldValidationRequest): FieldValidationR
         issue(
             'input-limit',
             resolved.type === 'INTEGER'
-                ? 'Integer input exceeds 4096 characters.'
-                : 'Decimal input exceeds 4096 characters.',
+                ? validationMessage('validation.integer.inputLimit')
+                : validationMessage('validation.decimal.inputLimit'),
         );
         return invalid();
     }
@@ -779,8 +775,8 @@ export function validateField(request: FieldValidationRequest): FieldValidationR
             issue(
                 parsed.reason === 'limit' ? 'input-limit' : 'decimal-syntax',
                 parsed.reason === 'limit'
-                    ? 'Decimal exponent exceeds the supported work limit.'
-                    : 'Use decimal text with integer digits and complete fractional/exponent parts under the declared exponent policy.',
+                    ? validationMessage('validation.decimal.exponentLimit')
+                    : validationMessage('validation.decimal.syntax'),
             );
             return invalid();
         }
@@ -789,35 +785,29 @@ export function validateField(request: FieldValidationRequest): FieldValidationR
         if (minimum) {
             const order = compareNumeric(value, minimum.value);
             if (order < 0 || (order === 0 && minimum.exclusive))
-                issue('minimum', 'Decimal is below the minimum or equals an exclusive minimum.');
+                issue('minimum', validationMessage('validation.decimal.minimum'));
         }
         if (maximum) {
             const order = compareNumeric(value, maximum.value);
             if (order > 0 || (order === 0 && maximum.exclusive))
-                issue('maximum', 'Decimal is above the maximum or equals an exclusive maximum.');
+                issue('maximum', validationMessage('validation.decimal.maximum'));
         }
         const dimensions = numericDimensions(value);
         if (precision !== undefined && dimensions.precision > precision)
-            issue('precision', 'Decimal exceeds the declared normalized precision.');
+            issue('precision', validationMessage('validation.decimal.precision'));
         if (scale !== undefined && dimensions.scale > scale)
-            issue('scale', 'Decimal exceeds the declared normalized scale.');
+            issue('scale', validationMessage('validation.decimal.scale'));
         if (divisor) {
             const multiple = numericMultipleOf(value, divisor);
             if (multiple === undefined)
-                issue(
-                    'work-limit',
-                    'Decimal divisibility exceeds the supported arithmetic work limit.',
-                );
+                issue('work-limit', validationMessage('validation.decimal.workLimit'));
             else if (!multiple)
-                issue('multiple-of', 'Decimal must be an exact multiple of the declared divisor.');
+                issue('multiple-of', validationMessage('validation.decimal.multiple'));
         }
         return issues.length ? invalid() : valid({ kind: 'value', value: text });
     }
     if (!integerMatch(text)) {
-        issue(
-            'integer-syntax',
-            'Use signed base-ten integer text without whitespace, fractions or exponents.',
-        );
+        issue('integer-syntax', validationMessage('validation.integer.syntax'));
         return invalid();
     }
     const value = BigInt(text);
@@ -826,12 +816,12 @@ export function validateField(request: FieldValidationRequest): FieldValidationR
         (intrinsicMin !== undefined && value < intrinsicMin) ||
         (intrinsicMax !== undefined && value > intrinsicMax)
     )
-        issue('integer-range', 'Integer is outside the effective capacity.');
+        issue('integer-range', validationMessage('validation.integer.capacity'));
     if (min !== undefined && value < min)
-        issue('minimum', 'Integer is below the declared minimum or equals an exclusive minimum.');
+        issue('minimum', validationMessage('validation.integer.minimum'));
     if (max !== undefined && value > max)
-        issue('maximum', 'Integer is above the declared maximum or equals an exclusive maximum.');
+        issue('maximum', validationMessage('validation.integer.maximum'));
     if (divisor !== undefined && value % divisor !== 0n)
-        issue('multiple-of', 'Integer must be an exact multiple of the declared divisor.');
+        issue('multiple-of', validationMessage('validation.integer.multiple'));
     return issues.length ? invalid() : valid({ kind: 'value', value: text });
 }

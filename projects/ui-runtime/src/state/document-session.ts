@@ -1,3 +1,4 @@
+import type { AurMessageDescriptor } from '../i18n/contracts.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { ValuePath } from '../form/form-definition.js';
 import {
@@ -21,6 +22,7 @@ export interface DocumentSaveIssue {
     readonly path: ValuePath;
     readonly code: string;
     readonly message: string;
+    readonly messageDescriptor?: AurMessageDescriptor;
 }
 /** The object itself is the attempt token. Never reconstruct it from its display ID. */
 export interface DocumentSubmission {
@@ -136,6 +138,25 @@ function compatible(submitted: DocumentNode, accepted: DocumentNode): boolean {
         (row) => rows.has(row.key) && compatible(row.value, rows.get(row.key)!),
     );
 }
+/** Snapshot named semantic members, including non-enumerable/prototype metadata. */
+function snapshotMessageDescriptor(descriptor: AurMessageDescriptor): AurMessageDescriptor {
+    const { id, count, fallback, parameters } = descriptor;
+    let snapshot: AurMessageDescriptor['parameters'];
+    if (parameters !== undefined) {
+        const properties = Object.getOwnPropertyDescriptors(parameters);
+        // Own parameters are semantic data even when their source property is hidden.
+        // Publish enumerable copies so JSON round trips retain the same meaning.
+        // Accessors are copied without invocation; presentation still rejects them.
+        for (const key of Reflect.ownKeys(properties)) properties[key as string]!.enumerable = true;
+        snapshot = Object.freeze(Object.defineProperties(Object.create(null), properties));
+    }
+    return Object.freeze({
+        id,
+        ...(count !== undefined ? { count } : {}),
+        ...(fallback !== undefined ? { fallback } : {}),
+        ...(snapshot !== undefined ? { parameters: snapshot } : {}),
+    });
+}
 function snapshotIssues(issues: readonly DocumentSaveIssue[]): readonly DocumentSaveIssue[] {
     if (!Array.isArray(issues) || Object.keys(issues).length !== issues.length)
         throw new Error('Invalid save feedback');
@@ -167,7 +188,14 @@ function snapshotIssues(issues: readonly DocumentSaveIssue[]): readonly Document
                     throw new Error('Invalid save feedback path');
                 }),
             );
-            return Object.freeze({ path, code: issue.code, message: issue.message });
+            return Object.freeze({
+                path,
+                code: issue.code,
+                message: issue.message,
+                ...(issue.messageDescriptor
+                    ? { messageDescriptor: snapshotMessageDescriptor(issue.messageDescriptor) }
+                    : {}),
+            });
         }),
     );
 }

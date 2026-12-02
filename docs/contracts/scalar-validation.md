@@ -193,3 +193,16 @@ Adaptation is explicit and repository-local:
 This is field validation evidence, not complete FIELD-003 editor capability.
 Backend/consumer conformance, remaining temporal/UUID types, VALID-009 patterns,
 document aggregation, persistence and navigation protection remain pending.
+
+## Semantic messages (AUR-I18N-004)
+
+Validation and diagnostic messages now carry optional `messageDescriptor` data
+alongside their unchanged English `message`, source, code and path. Pure producers
+remain independent of Angular and language state. Bindings preserve semantics in
+optional `feedbackMessages` arrays while retaining English string projections;
+presentation resolves descriptors reactively without revalidation. Generated grid
+row labels have explicit `labelDescriptor` metadata and a literal consumer override.
+External strings remain literal unless their producer supplies a descriptor.
+See the [semantic message and compatibility contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004)
+for serialization/deep-equality consequences and the
+[coverage audit](../qa/internationalization-feedback.md) for verification.

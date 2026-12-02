@@ -673,3 +673,16 @@ catalogue reconciliation. Existing structural depth limits still apply. Native
 textarea newline handling and third-party control limitations are unchanged.
 The [nested-object audit and evidence](../qa/nested-object-editor.md) records the
 supported scenarios and the intentional GRID boundary.
+
+## Semantic messages (AUR-I18N-004)
+
+Validation and diagnostic messages now carry optional `messageDescriptor` data
+alongside their unchanged English `message`, source, code and path. Pure producers
+remain independent of Angular and language state. Bindings preserve semantics in
+optional `feedbackMessages` arrays while retaining English string projections;
+presentation resolves descriptors reactively without revalidation. Generated grid
+row labels have explicit `labelDescriptor` metadata and a literal consumer override.
+External strings remain literal unless their producer supplies a descriptor.
+See the [semantic message and compatibility contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004)
+for serialization/deep-equality consequences and the
+[coverage audit](../qa/internationalization-feedback.md) for verification.

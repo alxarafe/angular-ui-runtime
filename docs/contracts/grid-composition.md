@@ -442,3 +442,14 @@ empty strings (no message is displayed). Their admission does not relax nonempty
 required accessible labels, row keys or query input identities. Captions, language
 changes and catalog updates do not alter query values, paging, selected keys or
 range anchors. See [internationalization](internationalization.md).
+
+## Semantic row labels and feedback (AUR-I18N-004)
+
+Rows accept an optional `labelDescriptor`; without it, their label remains literal.
+Bindings attach `aur.grid.generatedRow` to the compatible English `Row {key}` label,
+unless a consumer `rowLabel` callback supplies the literal accessible name. Keys
+remain exact technical identities. Rows and detail collections also accept optional
+`feedbackMessages` arrays as semantic alternatives to their English `message`
+projection. These are resolved at presentation, preserving individual descriptors
+through aggregation. See the [semantic message contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004)
+for consumer priority, serialization and reactive state guarantees.

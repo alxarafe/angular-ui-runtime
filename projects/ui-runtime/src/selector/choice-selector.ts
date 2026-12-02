@@ -1,5 +1,6 @@
+import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { EditingInput } from '../state/document-state.js';
 import { documentNodeProblem } from '../state/document-state.js';
@@ -24,9 +25,9 @@ export interface ChoiceSelectorContext extends FieldRendererContext {
             (editChange)="edit($event)"
             (pageChange)="pageChange.emit($event)"
         />
-        @if (context().feedback?.length) {
+        @if (feedbackText().length) {
             <div [id]="context().id + '-feedback'" aria-live="polite">
-                @for (message of context().feedback; track $index) {
+                @for (message of feedbackText(); track $index) {
                     <p>{{ message }}</p>
                 }
             </div>
@@ -34,6 +35,14 @@ export interface ChoiceSelectorContext extends FieldRendererContext {
     styles: [':host{display:block;min-width:0}'],
 })
 export class ChoiceSelector {
+    private readonly i18n = inject(AurI18n);
+    protected readonly feedbackText = computed(
+        () =>
+            this.context().feedbackMessages?.map((item) => this.i18n.feedback(item)) ??
+            this.context().feedback ??
+            [],
+    );
+
     readonly context = input.required<ChoiceSelectorContext>();
     readonly editChange = output<EditingInput>();
     readonly valueChange = output<FieldValue>();
@@ -63,7 +72,7 @@ export class ChoiceSelector {
             describedBy: [
                 ...new Set([
                     ...(this.context().describedBy ?? []),
-                    ...(this.context().feedback?.length ? [this.context().id + '-feedback'] : []),
+                    ...(this.feedbackText().length ? [this.context().id + '-feedback'] : []),
                     ...(this.context().selector.error
                         ? [this.context().id + '-choices-error']
                         : []),

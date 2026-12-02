@@ -1,3 +1,5 @@
+import type { AurMessageDescriptor } from '../i18n/contracts.js';
+import { validationMessage, validationMessageText } from './messages.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { PathSegment, ValuePath } from '../form/form-definition.js';
 import { documentNodeProblem } from '../state/document-state.js';
@@ -73,6 +75,7 @@ export interface DocumentStructureDiagnostic {
     readonly code: DocumentStructureDiagnosticCode;
     readonly path: ValuePath;
     readonly message: string;
+    readonly messageDescriptor?: AurMessageDescriptor;
 }
 
 export type DocumentDiagnostic = DefinitionDiagnostic | DocumentStructureDiagnostic;
@@ -152,30 +155,41 @@ function structure(
     context: Context,
     code: DocumentStructureDiagnosticCode,
     path: ValuePath,
-    message: string,
+    messageDescriptor: AurMessageDescriptor & { readonly fallback: string },
 ): void {
-    diagnostic(context, Object.freeze({ source: 'definition' as const, code, path, message }));
+    diagnostic(
+        context,
+        Object.freeze({
+            source: 'definition' as const,
+            code,
+            path,
+            message: validationMessageText(messageDescriptor),
+            messageDescriptor,
+        }),
+    );
 }
-function documentProblemMessage(problem: DocumentNodeProblem): string {
+function documentProblemMessage(
+    problem: DocumentNodeProblem,
+): AurMessageDescriptor & { readonly fallback: string } {
     switch (problem) {
         case 'not-record':
-            return 'A document node must be a plain object.';
+            return validationMessage('structure.document.record');
         case 'unsupported-kind':
-            return 'The document node kind is unsupported.';
+            return validationMessage('structure.document.kind');
         case 'members':
-            return 'The document node contains missing or unsupported members.';
+            return validationMessage('structure.document.members');
         case 'flags':
-            return 'Document capability flags must be booleans.';
+            return validationMessage('structure.document.flags');
         case 'equality':
-            return 'The document field equality metadata is invalid.';
+            return validationMessage('structure.document.equality');
         case 'input':
-            return 'The document field input is not a supported editing slot.';
+            return validationMessage('structure.document.input');
         case 'properties':
-            return 'A document object requires an unambiguous properties map.';
+            return validationMessage('structure.document.properties');
         case 'collection':
-            return 'A document collection requires boolean capability flags and a rows array.';
+            return validationMessage('structure.document.collection');
         case 'row':
-            return 'A document collection row requires a nonempty unique key and an object value.';
+            return validationMessage('structure.document.row');
     }
 }
 function inspectPlanNode(
@@ -187,32 +201,17 @@ function inspectPlanNode(
     context: Context,
 ): void {
     if (!isPlainRecord(value)) {
-        structure(
-            context,
-            'malformed-plan',
-            path,
-            'The validation plan node must be a plain object.',
-        );
+        structure(context, 'malformed-plan', path, validationMessage('structure.plan.record'));
         return;
     }
     if (depth > MAX_DEPTH) {
-        structure(
-            context,
-            'depth-limit',
-            path,
-            'The document or validation plan exceeds the supported structural depth.',
-        );
+        structure(context, 'depth-limit', path, validationMessage('structure.depth'));
         return;
     }
     const kind = value['kind'];
     if (kind === 'field') {
         if (!exactKeys(value, ['kind', 'definition'])) {
-            structure(
-                context,
-                'malformed-plan',
-                path,
-                'A field validation plan requires only kind and definition.',
-            );
+            structure(context, 'malformed-plan', path, validationMessage('structure.plan.field'));
             return;
         }
         const diagnostics = validateFieldDefinition(
@@ -228,17 +227,12 @@ function inspectPlanNode(
     }
     if (kind === 'object') {
         if (!exactKeys(value, ['kind', 'properties']) || !propertyMap(value['properties'])) {
-            structure(
-                context,
-                'malformed-plan',
-                path,
-                'An object validation plan requires an unambiguous properties map.',
-            );
+            structure(context, 'malformed-plan', path, validationMessage('structure.plan.object'));
             return;
         }
         if (ancestors.has(value)) {
             context.cyclicPlans.add(value);
-            structure(context, 'plan-cycle', path, 'The validation plan contains a cycle.');
+            structure(context, 'plan-cycle', path, validationMessage('structure.plan.cycle'));
             return;
         }
         context.admittedPlans.add(value);
@@ -266,7 +260,7 @@ function inspectPlanNode(
                 context,
                 'malformed-plan',
                 path,
-                'A collection validation plan requires only kind and a reusable row schema.',
+                validationMessage('structure.plan.collection'),
             );
             return;
         }
@@ -281,13 +275,13 @@ function inspectPlanNode(
                 context,
                 'malformed-row-schema',
                 path,
-                'A collection validation plan row schema must be an object plan.',
+                validationMessage('structure.plan.rowSchema'),
             );
             return;
         }
         if (ancestors.has(value)) {
             context.cyclicPlans.add(value);
-            structure(context, 'plan-cycle', path, 'The validation plan contains a cycle.');
+            structure(context, 'plan-cycle', path, validationMessage('structure.plan.cycle'));
             return;
         }
         context.admittedPlans.add(value);
@@ -299,7 +293,7 @@ function inspectPlanNode(
         }
         return;
     }
-    structure(context, 'malformed-plan', path, 'The validation plan node kind is unsupported.');
+    structure(context, 'malformed-plan', path, validationMessage('structure.plan.kind'));
 }
 function walkField(
     document: DocumentField,
@@ -348,7 +342,7 @@ function walkObject(
                 context,
                 'missing-definition',
                 childPath,
-                'The document node has no validation definition.',
+                validationMessage('structure.plan.missing'),
             );
             continue;
         }
@@ -357,7 +351,7 @@ function walkObject(
                 context,
                 'unknown-definition',
                 childPath,
-                'The validation plan defines a nonexistent document property.',
+                validationMessage('structure.plan.unknown'),
             );
             continue;
         }
@@ -392,25 +386,15 @@ function walkNode(
     }
     const kind = (document as { readonly kind: 'field' | 'object' | 'collection' }).kind;
     if (kind !== planNode.kind) {
-        structure(
-            context,
-            'kind-mismatch',
-            path,
-            'The validation plan kind does not match the document node kind.',
-        );
+        structure(context, 'kind-mismatch', path, validationMessage('structure.plan.kindMismatch'));
         return;
     }
     if (path.length > MAX_DEPTH) {
-        structure(
-            context,
-            'depth-limit',
-            path,
-            'The document or validation plan exceeds the supported structural depth.',
-        );
+        structure(context, 'depth-limit', path, validationMessage('structure.depth'));
         return;
     }
     if ((planNode.kind === 'object' || planNode.kind === 'collection') && ancestors.has(plan)) {
-        structure(context, 'plan-cycle', path, 'The validation plan contains a cycle.');
+        structure(context, 'plan-cycle', path, validationMessage('structure.plan.cycle'));
         return;
     }
     if (planNode.kind === 'field') {
@@ -452,12 +436,7 @@ export function validateDocument(request: DocumentValidationRequest): DocumentVa
         cyclicPlans: new WeakSet(),
     };
     if (!isPlainRecord(request) || !exactKeys(request, ['document', 'plan'])) {
-        structure(
-            context,
-            'invalid-request',
-            ROOT_PATH,
-            'Document validation requires exactly one document tree and one validation plan.',
-        );
+        structure(context, 'invalid-request', ROOT_PATH, validationMessage('structure.request'));
     } else {
         const document = request['document'];
         const plan = request['plan'];
@@ -467,7 +446,7 @@ export function validateDocument(request: DocumentValidationRequest): DocumentVa
                 context,
                 'invalid-document',
                 ROOT_PATH,
-                'The root document node must be an object.',
+                validationMessage('structure.document.root'),
             );
         } else {
             walkNode(document, plan, ROOT_PATH, new Set(), context);

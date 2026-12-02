@@ -1,6 +1,8 @@
-/** SPDX-License-Identifier: Apache-2.0; component/theme messages, not validation results. */
+import { VALIDATION_EN_MESSAGES, VALIDATION_ES_MESSAGES } from '../validation/messages.js';
+/** SPDX-License-Identifier: Apache-2.0; runtime, validation and theme catalog messages. */
 import type { AurMessage } from './contracts.js';
 export const EN_MESSAGES = {
+    ...VALIDATION_EN_MESSAGES,
     'i18n.greeting': 'Hello, {name}.',
     'i18n.items': {
         one: '{count} item',
@@ -100,6 +102,7 @@ export const EN_MESSAGES = {
     'theme.cyberpunk.tools': 'Optional tools',
 } satisfies Readonly<Record<string, AurMessage>>;
 export const ES_MESSAGES = {
+    ...VALIDATION_ES_MESSAGES,
     'i18n.greeting': 'Hola, {name}.',
     'i18n.items': {
         one: '{count} elemento',

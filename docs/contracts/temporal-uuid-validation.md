@@ -184,3 +184,16 @@ instant cases generated from known day anchors and clock tick arithmetic. A test
 temporarily makes JavaScript Date unusable while validation runs. Existing seven-type
 and STATE regression suites remain mandatory. Backend serialization, broad consumer
 temporal parity, patterns and document-wide validation are not certified here.
+
+## Semantic messages (AUR-I18N-004)
+
+Validation and diagnostic messages now carry optional `messageDescriptor` data
+alongside their unchanged English `message`, source, code and path. Pure producers
+remain independent of Angular and language state. Bindings preserve semantics in
+optional `feedbackMessages` arrays while retaining English string projections;
+presentation resolves descriptors reactively without revalidation. Generated grid
+row labels have explicit `labelDescriptor` metadata and a literal consumer override.
+External strings remain literal unless their producer supplies a descriptor.
+See the [semantic message and compatibility contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004)
+for serialization/deep-equality consequences and the
+[coverage audit](../qa/internationalization-feedback.md) for verification.

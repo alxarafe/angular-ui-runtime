@@ -1,3 +1,5 @@
+import type { AurMessageDescriptor } from '../i18n/contracts.js';
+import { validationMessage } from '../validation/messages.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { FieldRendererContext } from '../field-types/renderer-context.js';
 import type {
@@ -28,6 +30,8 @@ export interface EditorFeedback {
     readonly source: 'local' | 'deferred' | 'server' | 'definition';
     readonly path: ValuePath;
     readonly message: string;
+    readonly code?: string;
+    readonly messageDescriptor?: AurMessageDescriptor;
 }
 export interface DocumentBindingOptions {
     readonly definition: FormDefinition;
@@ -47,6 +51,8 @@ export interface DocumentBindingOptions {
             {
                 readonly label: string;
                 readonly columns: readonly DetailGridColumn[];
+                /** Explicit accessible row labels remain literal. Omission selects the generated descriptor. */
+                readonly rowLabel?: (row: DocumentRow) => string;
                 /** Per-property presentation only; document identity/input remain session-owned. */
                 readonly fields?: Readonly<
                     Record<
@@ -105,13 +111,21 @@ export function bindDocumentEditor(
     const validation = validateDocument({ document: root, plan: options.plan });
     const feedback: readonly EditorFeedback[] = Object.freeze([
         ...validation.issues.map((issue) =>
-            Object.freeze({ source: 'local' as const, path: issue.path, message: issue.message }),
+            Object.freeze({
+                source: 'local' as const,
+                path: issue.path,
+                message: issue.message,
+                ...('code' in issue ? { code: issue.code } : {}),
+                ...(issue.messageDescriptor ? { messageDescriptor: issue.messageDescriptor } : {}),
+            }),
         ),
         ...validation.diagnostics.map((issue) =>
             Object.freeze({
                 source: 'definition' as const,
                 path: issue.path,
                 message: issue.message,
+                ...('code' in issue ? { code: issue.code } : {}),
+                ...(issue.messageDescriptor ? { messageDescriptor: issue.messageDescriptor } : {}),
             }),
         ),
         ...validation.checks.map((check) =>
@@ -119,6 +133,7 @@ export function bindDocumentEditor(
                 source: 'deferred' as const,
                 path: check.path,
                 message: 'Authoritative check pending.',
+                messageDescriptor: validationMessage('feedback.authoritativePending'),
             }),
         ),
         ...(session.save.kind === 'idle' ? (session.save.rejection?.issues ?? []) : []).map(
@@ -127,6 +142,10 @@ export function bindDocumentEditor(
                     source: 'server' as const,
                     path: issue.path,
                     message: issue.message,
+                    ...('code' in issue ? { code: issue.code } : {}),
+                    ...(issue.messageDescriptor
+                        ? { messageDescriptor: issue.messageDescriptor }
+                        : {}),
                 }),
         ),
     ]);
@@ -160,6 +179,7 @@ export function bindDocumentEditor(
             readOnly: !!base.readOnly || result.readOnly,
             disabled: session.locked || !!base.disabled || result.disabled,
             invalid: messages.some((item) => item.source !== 'deferred'),
+            feedbackMessages: Object.freeze(messages),
             feedback: Object.freeze(messages.map((item) => `${item.source}: ${item.message}`)),
         });
     }
@@ -193,7 +213,10 @@ export function bindDocumentEditor(
             allowRemove: node.allowRemove,
             allowReorder: node.allowReorder,
             ...(messages.length
-                ? { message: messages.map((item) => `${item.source}: ${item.message}`).join(' ') }
+                ? {
+                      feedbackMessages: Object.freeze(messages),
+                      message: messages.map((item) => `${item.source}: ${item.message}`).join(' '),
+                  }
                 : {}),
             rows: Object.freeze(
                 node.rows.map((row) => {
@@ -212,7 +235,14 @@ export function bindDocumentEditor(
                     const rowMessages = messages.filter((item) => below(item.path, path));
                     return Object.freeze({
                         key: row.key,
-                        label: 'Row ' + row.key,
+                        label: base.rowLabel ? base.rowLabel(row) : 'Row ' + row.key,
+                        ...(!base.rowLabel
+                            ? {
+                                  labelDescriptor: validationMessage('grid.generatedRow', {
+                                      key: row.key,
+                                  }),
+                              }
+                            : {}),
                         values: Object.freeze(
                             Object.fromEntries(
                                 cells.map(([name, context]) => [name, context.value]),
@@ -223,6 +253,7 @@ export function bindDocumentEditor(
                         ),
                         ...(rowMessages.length
                             ? {
+                                  feedbackMessages: Object.freeze(rowMessages),
                                   message: rowMessages
                                       .map((item) => `${item.source}: ${item.message}`)
                                       .join(' '),
@@ -269,6 +300,7 @@ export function presentDocumentEditor(
         return Object.freeze({
             ...context,
             interaction: Object.freeze({ touched: touched.has(formPathKey(path)), submitted }),
+            feedbackMessages: Object.freeze(shown.filter((item) => same(item.path, path))),
             feedback: Object.freeze(
                 shown
                     .filter((item) => same(item.path, path))
@@ -289,24 +321,28 @@ export function presentDocumentEditor(
         const source = snapshot.collectionContexts[descriptor.id];
         if (!source || !same(source.path, descriptor.path))
             throw new Error('Missing presentation collection context');
-        const { message: _message, ...collection } = source;
+        const { message: _message, feedbackMessages: _feedbackMessages, ...collection } = source;
         const messages = shown.filter(
             (item) => below(item.path, source.path) && item.source !== 'deferred',
         );
         collectionContexts[descriptor.id] = Object.freeze({
             ...collection,
             ...(messages.length
-                ? { message: messages.map((item) => `${item.source}: ${item.message}`).join(' ') }
+                ? {
+                      feedbackMessages: Object.freeze(messages),
+                      message: messages.map((item) => `${item.source}: ${item.message}`).join(' '),
+                  }
                 : {}),
             rows: Object.freeze(
                 source.rows.map((row) => {
                     const rowPath: ValuePath = [...source.path, { kind: 'row', key: row.key }];
-                    const { message: _message, ...base } = row;
+                    const { message: _message, feedbackMessages: _feedbackMessages, ...base } = row;
                     const rowMessages = messages.filter((item) => below(item.path, rowPath));
                     return Object.freeze({
                         ...base,
                         ...(rowMessages.length
                             ? {
+                                  feedbackMessages: Object.freeze(rowMessages),
                                   message: rowMessages
                                       .map((item) => `${item.source}: ${item.message}`)
                                       .join(' '),

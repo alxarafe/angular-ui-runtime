@@ -20,10 +20,11 @@ export class I18nControls {
             namespace: 'aur',
             language: 'es',
             priority: 10,
-            overrides: ['menu.more', 'grid.next'],
+            overrides: ['menu.more', 'grid.next', 'validation.text.minimumLength'],
             messages: {
                 'menu.more': 'Más menús — catálogo tardío',
                 'grid.next': 'Página siguiente — catálogo tardío',
+                'validation.text.minimumLength': 'Texto demasiado corto — catálogo tardío.',
             },
         });
     }

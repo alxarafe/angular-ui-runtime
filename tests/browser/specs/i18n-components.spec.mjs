@@ -225,7 +225,7 @@ test('installed themes translate navigation, ENUM placeholders and BOOLEAN prese
     }
 });
 
-test('document editing states and feedback static text translate without altering session snapshots or validation messages', async ({
+test('document editing states and feedback translate without altering session snapshots or validation results', async ({
     page,
 }) => {
     await page.goto('/default-theme/?scenario=editor&i18n=1');
@@ -265,6 +265,57 @@ test('document editing states and feedback static text translate without alterin
             .getByRole('combobox', { name: 'Status', exact: true })
             .getByRole('option', { name: 'Borrador — seleccione para reemplazarlo', exact: true }),
     ).toHaveCount(1);
+});
+
+test('existing validation and aggregate feedback translate in five themes without validators, events, requests or identity changes', async ({
+    page,
+}) => {
+    const failures = [];
+    page.on('pageerror', (error) => failures.push(error.message));
+    await page.goto('/default-theme/?scenario=feedback&i18n=1');
+    let requests = 0;
+    page.on('request', () => requests++);
+    for (const theme of themes) {
+        await page.getByRole('button', { name: theme, exact: true }).click();
+        const summary = page.locator('aur-feedback-summary');
+        // Reveal a row and its aggregate messages through the actual summary navigation.
+        await summary.getByRole('button', { name: /local: Keyed cell — Text is shorter/ }).click();
+        await expect(page.getByRole('textbox', { name: /Editable cell — Row/ })).toBeFocused();
+        const draft = page.getByRole('textbox', { name: /Editable cell — Row/ });
+        await draft.fill('');
+        const retained = await remember(page, ['feedback-state', 'feedback-events']);
+        const beforeRequests = requests;
+        await language(page, 'Spanish', 'es');
+        await expect(summary).toContainText(
+            'El texto es más corto que la longitud mínima declarada.',
+        );
+        await expect(summary).toContainText('Comprobación del servidor pendiente.');
+        await expect(summary).toContainText('servidor: Document — Root failure one');
+        await expect(
+            page.getByRole('textbox', { name: /Editable cell — Fila opaque/ }),
+        ).toBeFocused();
+        await expect(page.locator('aur-detail-grid')).toContainText(
+            'El texto es más corto que la longitud mínima declarada.',
+        );
+        await retained();
+        await language(page, 'English', 'en');
+        await expect(summary).toContainText('Text is shorter than the declared minimum length.');
+        await retained();
+        expect(requests).toBe(beforeRequests);
+    }
+    await language(page, 'Spanish', 'es');
+    const retained = await remember(page, ['feedback-state', 'feedback-events']);
+    await qa(page, 'late catalog').evaluate((element) => element.click());
+    await expect(page.locator('aur-feedback-summary')).toContainText(
+        'Texto demasiado corto — catálogo tardío.',
+    );
+    await retained();
+    await language(page, 'fallback', 'fr-CA');
+    await expect(page.locator('aur-feedback-summary')).toContainText(
+        'Text is shorter than the declared minimum length.',
+    );
+    await retained();
+    expect(failures).toEqual([]);
 });
 
 test('consumer labels update reactively and explicit feedback labels outrank translated defaults', async ({
