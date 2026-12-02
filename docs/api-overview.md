@@ -112,3 +112,8 @@ The runtime intentionally does not own business rules, authorization, HTTP, rout
 - [Installation and verification](getting-started.md)
 - The installed package public declarations (`@alxarafe/ui-runtime`) define the current TypeScript contract.
 - Repository maintainers should distinguish implemented APIs from proposed requirements when updating technical design documents.
+
+Native reactive internationalization is available through `AurI18n` and
+`provideAurI18n`. See [the internationalization contract](contracts/internationalization.md)
+for catalogs, fallback, parameters, plural rules and injector isolation. Initial
+catalogs are representative only; existing component texts are not yet extracted.

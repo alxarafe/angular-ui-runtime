@@ -1,0 +1,175 @@
+# Reactive internationalization
+
+AUR-I18N-002 introduces optional, native internationalization infrastructure.
+It does not translate existing components yet. The initial English and Spanish
+catalogs contain representative infrastructure messages only and are incomplete.
+Validation, EditorFeedback, DocumentSession, exact values and existing labels are
+unchanged. There are no regional formatters or automatic persistence.
+
+## Public API and defaults
+
+Import `AurI18n`, `provideAurI18n`, `AurCatalog`, `AurMessage`,
+`AurMessageDescriptor`, `AurMessageParameters`, `AurPluralCategory`,
+`AurI18nOptions`, `AUR_EN_CATALOG` and `AUR_ES_CATALOG` from
+`@alxarafe/ui-runtime`. Themes and applications must not import repository source
+paths. Angular remains a peer dependency; no translation package is required.
+
+`AurI18n` is provided in the application root. Existing applications need no new
+providers. Its readonly `language` and `locale` signals initially contain `en`
+and `en-GB`. `setLanguage(tag)` and `setLocale(tag)` are independent: neither
+setter changes the other signal, even when the locale was not configured.
+
+```ts
+const i18n = inject(AurI18n);
+const greeting = i18n.message({
+    id: 'aur.i18n.greeting',
+    parameters: { name: 'Ada' },
+});
+i18n.setLanguage('es'); // greeting() becomes "Hola, Ada."
+i18n.setLocale('es-ES');
+```
+
+`translate(descriptor)` reads signals, so calls in templates or `computed` are
+reactive. A previously returned string is a snapshot. `message(descriptor)`
+returns a computed readonly signal. Pass `message(() => descriptor)` when the
+descriptor itself depends on signals. Plain descriptor objects remain caller-owned;
+replace them reactively rather than mutating them in place.
+
+## Configuration and isolation
+
+```ts
+providers: provideAurI18n({ language: 'es-MX', locale: 'en-GB' });
+```
+
+Use these providers at an application or child injector boundary to create an
+independent instance. Without local providers, children inherit their parent's
+service. Language, locale and catalog changes do not cross independent instances.
+There is no global mutable registry. Configuration catalogs are copied when the
+provider is created; their contents cannot subsequently be altered by the caller.
+
+Tags are validated with `Intl.getCanonicalLocales`. Locale retains the canonical
+tag, including Unicode extensions. Language uses `Intl.Locale.baseName` (language,
+script and region, without extensions). Invalid tags throw before state changes;
+a valid tag without a catalog is allowed. No locale is guessed from the browser.
+
+## Catalog ownership, namespaces and precedence
+
+```ts
+const catalog: AurCatalog = {
+    id: 'application.en',
+    namespace: 'application.orders',
+    language: 'en',
+    messages: {
+        welcome: 'Welcome, {name}.',
+        selected: { one: '{count} order', other: '{count} orders' },
+    },
+};
+i18n.registerCatalog(catalog);
+```
+
+Registration IDs identify owners and are unique within an instance. A catalog
+contains one namespace and one language; use separate IDs for each language.
+Namespaces, IDs and local keys consist of dot-separated segments starting with an
+ASCII letter, followed by ASCII letters, digits, underscores or hyphens. The full
+message ID is `namespace + '.' + localKey`. Runtime messages use `aur.*`; themes,
+external components and applications should use their own namespaces.
+
+`registerCatalog` adds a new registration. `updateCatalog` requires an existing
+ID and replaces the entire registration, including its language and namespace.
+To extend partially, register a separate layer containing only additional keys.
+Replacement removes omitted keys from that registration. There is no removal API
+in this phase. Messages and plural branches are defensively copied and frozen.
+
+Priority defaults to zero and must be a safe integer. Built-in catalogs have
+priority -100. For the same full message ID and normalized language:
+
+- Disjoint keys coexist and provide partial extensions.
+- Equal-priority overlapping keys always fail, even with an override declaration.
+- A higher-priority layer wins only when its `overrides` explicitly lists the
+  overlapping local key. Otherwise the collision fails.
+- Override entries must be unique and name a message supplied by that layer.
+- A declaration may precede the lower layer; resolution is independent of
+  registration or import order. Collision checks also apply when lower layers
+  are registered later.
+
+For example, an application can override a representative runtime greeting with
+`namespace: 'aur'`, `messages: { 'i18n.greeting': 'Welcome, {name}.' }`,
+`priority: 10`, and `overrides: ['i18n.greeting']`.
+
+All registration and replacement operations validate the resulting registry before
+publishing a change. Failed changes leave previous translations intact. An
+existing message signal reacts to successful registration and updates. Configuration
+rejects duplicate IDs, including built-in IDs; override built-ins using a separate
+registration ID rather than replacing their registration implicitly.
+
+## Fallback
+
+Resolution checks the full message ID in this order:
+
+1. Exact normalized language variant, such as `es-MX`.
+2. Base language, such as `es` (script-specific intermediate fallbacks are not added).
+3. English (`en`).
+4. The descriptor's explicit English `fallback`, if supplied.
+5. The deterministic marker `[full.message.id]`.
+
+Duplicate candidates are skipped. Catalog priority is evaluated within each
+language; an English override never outranks an available Spanish translation.
+Fallback is per message, so partial catalogs work. English source strings are
+never translation identifiers. Invalid semantic IDs throw instead of rendering a
+marker. An intentionally empty translation or fallback remains empty.
+
+## Parameters and plurals
+
+Parameters are named string, number or boolean values. `{name}` placeholders may
+be reordered and repeated. Unicode values pass through unchanged. Missing named
+parameters remain visibly unresolved (`{name}`); inherited properties are ignored.
+Substitution is one pass, so parameter contents are not recursively interpreted.
+There is no code evaluation, HTML parsing or sanitization bypass. Render results
+through Angular text interpolation; consumers remain responsible for any explicit
+HTML sinks they introduce.
+
+A plural message is an object requiring `other` and optionally containing `zero`,
+`one`, `two`, `few`, and `many`. Unknown categories or non-string branches fail
+registration. The descriptor's finite numeric `count` is the cardinal plural
+operand and is also interpolated as `{count}`, taking precedence over a parameter
+of that name. Missing count selects `other`; missing selected category also uses
+`other`. Counts and numeric parameters use ordinary string conversion, not regional
+number formatting. Negative and fractional finite counts are accepted by
+`Intl.PluralRules`; non-finite plural counts throw.
+
+Rules use the language of the catalog that actually supplied the message, not the
+active locale or the originally requested language. Thus an Arabic request falling
+back to an English message uses English plural rules. The explicit English text
+fallback is a plain string, not an ICU expression or plural object.
+
+```ts
+const text = i18n.message({ id: 'application.orders.selected', count: 2 });
+```
+
+## External integration and responsibilities
+
+A consumer can call `setLanguage` when its own translation system changes and
+independently call `setLocale` when regional preferences change. Its own labels,
+help, server messages and projected content remain final strings managed by the
+consumer. AUR does not reinterpret these strings as keys or translate opaque
+values. External systems may also supply AUR catalogs through the public API.
+
+The runtime owns catalog validation, deterministic resolution and reactive state.
+The consumer owns synchronization, loading/order of asynchronous requests,
+application text, document `lang`/`dir`, persistence and locale preferences. This
+phase adds no async loading, automatic language detection or persistence.
+
+Changing these signals does not activate a theme, change component identities or
+emit document edits. Future component extraction must read translations in place
+and preserve focus, component instances and visual state. The repository-local
+`/default-theme/?scenario=i18n` APF probe demonstrates translation changes while retaining its
+component-owned draft, input DOM and focus without i18n providers.
+
+## Verification
+
+Unit tests cover defaults, independent locale, normalization, fallback, partial
+catalogs, dynamic updates, atomic collisions, overrides, snapshots, interpolation,
+English/Spanish/Arabic plurals, fallback plural rules and injector isolation.
+The browser probe verifies the root-provided service through the installed APF
+package. Existing disposable consumers and regression suites remain unchanged.
+Run `./bin/test` and `./bin/check` using the repository's ephemeral Docker workflow.

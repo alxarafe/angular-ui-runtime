@@ -1,3 +1,4 @@
+import { I18nTestbed } from './i18n';
 import {
     OptionalEditorTestbed,
     OPTIONAL_EDITOR_THEMES,
@@ -80,7 +81,10 @@ bootstrapApplication(
                                     : new URLSearchParams(location.search).get('scenario') ===
                                         'navigation'
                                       ? NavigationTestbed
-                                      : DefaultThemeTestbed,
+                                      : new URLSearchParams(location.search).get('scenario') ===
+                                          'i18n'
+                                        ? I18nTestbed
+                                        : DefaultThemeTestbed,
     {
         providers: provideThemeRuntime(
             optionalEditor

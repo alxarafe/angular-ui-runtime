@@ -196,3 +196,13 @@ export type {
     ListQuery,
     ListQueryChange,
 } from './grid/list-ports.js';
+
+export { AurI18n, provideAurI18n, AUR_EN_CATALOG, AUR_ES_CATALOG } from './i18n/i18n.js';
+export type {
+    AurCatalog,
+    AurI18nOptions,
+    AurMessage,
+    AurMessageDescriptor,
+    AurMessageParameters,
+    AurPluralCategory,
+} from './i18n/i18n.js';
