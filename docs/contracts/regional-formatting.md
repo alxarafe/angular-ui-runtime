@@ -63,6 +63,8 @@ padding, currency symbol, long Gregorian month and the explicit locale's hour cy
 fraction, significant-digit, compact/scientific-notation or rounding option is
 exposed. Unknown options, malformed locales, invalid currencies, ambiguous percent
 semantics, absent datetime policies and invalid zones are programming errors.
+The pure API requires one primitive locale string, not an Intl locale-preference
+array; it never silently chooses one element from an array.
 
 INTEGER uses BigInt, including all 4096-character admitted inputs. Negative zero
 is retained separately. Plus signs and redundant integer leading zeros are lexical
@@ -118,6 +120,12 @@ the exactly representable whole milliseconds within the admitted year range, nev
 the original sub-millisecond precision. If the necessary fractional slot is absent
 or unsupported, AUR returns the canonical value instead of truncating it. Gregorian
 calendar is explicit even when the locale carries another calendar extension.
+Internal offset-label or parts capabilities that are absent also select canonical
+fallback; a requested hour cycle must be honored. Invalid consumer zone identifiers
+still reject as configuration errors. Engines must provide baseline Intl support.
+Repeated local hours are disambiguated by the source offset. A clock falling in an
+IANA spring gap is not parsed as a wall time in that zone: its explicit source offset
+already defines the instant. Conversion displays the corresponding valid local clock.
 
 ## Resource bounds and fallback
 
@@ -141,10 +149,14 @@ consumer text per immediate field, with priority even for empty strings. No name
 labels or values are inspected to infer semantic types.
 
 DetailGrid preserves its canonical editor. For explicitly formatted read-only
-cells it adds a separate regional text surface. Absent/null/raw document slots do
-not gain a formatted value, and editable cells stay canonical. Formatting never
-feeds back into field intents, values, comparison, sorting, paging or filtering.
-Custom read-only display text has the same priority as in a list.
+cells it adds a separate regional text surface. Without a consumer override,
+absent/null/raw document slots do not gain a formatted value. An own `displayValues`
+entry explicitly supplies a literal read-only presentation independently of
+`valueFormat` and the underlying slot type, including boolean, null, absent, raw and
+empty values. It is not parsed or formatted, and an empty string remains empty.
+Admission checks all own string-keyed entries, including non-enumerable entries.
+Editable cells stay canonical. Neither regional nor custom display text feeds back
+into field intents, values, comparison, sorting, paging or filtering.
 
 `ListGrid.regionalCounts` defaults to false. When enabled it formats selection and
 paging integers with the shared locale; plural selection still uses the original
@@ -173,3 +185,22 @@ Standards: [ECMA-402 exact mathematical values](https://tc39.es/ecma402/#sec-toi
 and [DateTimeFormat](https://tc39.es/ecma402/#datetimeformat-objects). Supported
 Node and Chromium behavior is measured by the tests, rather than inferred from
 TypeScript's narrower numeric overload declarations.
+
+## Final contractual and precision review
+
+Review of `1d26b30` against `main` reproduced three defects before correction:
+DetailGrid suppressed explicit custom read-only text without format metadata or
+for non-string slots; custom display admission ignored non-enumerable entries;
+and unavailable internal temporal Intl capabilities could throw instead of returning
+the original value. Regression tests cover each case. The fixes preserve canonical
+editors and functional state and add no new public options or document metadata.
+Locale validation also rejects non-string inputs consistently with its public type.
+
+Additional independent cases cross-check negative zero, exponent scale, high-precision
+currency and ratio/percentage equivalence in four locales and four numbering systems,
+including astral digits. Separate UTC instant anchors verify leap-day, month/year and
+offset rollovers, DST gaps/overlaps and seven fractional digits. Extreme-input probes
+check bounded operands before Intl calls. The APF browser fixture now verifies actual
+list/detail formatted output and explicit custom null/absent/raw/empty presentations,
+along with unchanged list values/paging, canonical inputs, DOM, focus, selection,
+validation reads, subscriptions, requests and pending saves across the five themes.

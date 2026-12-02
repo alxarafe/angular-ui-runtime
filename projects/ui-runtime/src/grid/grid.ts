@@ -644,9 +644,10 @@ export class DetailGrid {
     }
     regionalCell(row: DetailGridRow, column: DetailGridColumn): boolean {
         const context = row.contexts?.[column.field];
+        if (!(this.blocked() || context?.readOnly)) return false;
+        if (row.displayValues && Object.hasOwn(row.displayValues, column.field)) return true;
         return (
             !!column.valueFormat &&
-            !!(this.blocked() || context?.readOnly) &&
             typeof row.values[column.field] === 'string' &&
             (context?.documentInput === undefined || context.documentInput.kind === 'value')
         );

@@ -14,6 +14,7 @@ import {
     type ObjectValidationPlan,
     type FormDefinition,
     type AurValueFormat,
+    type DetailGridContext,
 } from '@alxarafe/ui-runtime';
 let reads = 0;
 const plan: ObjectValidationPlan = {
@@ -100,6 +101,14 @@ const exact = '9007199254740993.1234567890123456789000';
             (fieldChange)="events.update(increment)"
             (collectionChange)="events.update(increment)"
         />
+        <aur-detail-grid
+            data-testid="custom-grid"
+            [context]="customGrid"
+            (gridChange)="events.update(increment)"
+            (gridEdit)="events.update(increment)"
+            (gridPage)="events.update(increment)"
+            (gridTouched)="events.update(increment)"
+        />
         <output data-testid="regional-state">{{ state() }}</output>
         <output data-testid="regional-counters">{{ counters() }}</output>
     `,
@@ -137,6 +146,46 @@ export class RegionalTestbed {
     readonly tick = signal(0);
     readonly increment = (n: number) => n + 1;
     readonly paging = { offset: 10000, pageSize: 100, total: 123456, previous: true, next: true };
+    readonly customGrid: DetailGridContext = {
+        id: 'custom-display',
+        label: 'Consumer displays',
+        path: [{ kind: 'property', name: 'custom' }],
+        columns: [{ id: 'value', field: 'value', label: 'Custom value', artifact: 'field.STRING' }],
+        ordered: false,
+        readOnly: true,
+        allowAdd: false,
+        allowRemove: false,
+        allowReorder: false,
+        rows: [
+            {
+                key: 'null',
+                label: 'Null row',
+                values: { value: null },
+                displayValues: { value: 'Consumer null' },
+                contexts: { value: { documentInput: { kind: 'value', value: null } } },
+            },
+            {
+                key: 'absent',
+                label: 'Absent row',
+                values: { value: '' },
+                displayValues: { value: 'Consumer absent' },
+                contexts: { value: { documentInput: { kind: 'absent' } } },
+            },
+            {
+                key: 'raw',
+                label: 'Draft row',
+                values: { value: '1e-' },
+                displayValues: { value: 'Consumer raw' },
+                contexts: { value: { documentInput: { kind: 'raw', text: '1e-' } } },
+            },
+            {
+                key: 'empty',
+                label: 'Empty row',
+                values: { value: 'Canonical value' },
+                displayValues: { value: '' },
+            },
+        ],
+    };
     readonly list = {
         id: 'regional-list',
         label: 'Exact list',

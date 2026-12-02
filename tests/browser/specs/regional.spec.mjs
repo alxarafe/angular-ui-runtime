@@ -25,6 +25,7 @@ async function remember(page) {
             active: document.activeElement,
             start: document.activeElement.selectionStart,
             end: document.activeElement.selectionEnd,
+            list: JSON.stringify({ list: owner.list, paging: owner.paging }),
         };
     });
     return async () => {
@@ -42,7 +43,8 @@ async function remember(page) {
                     nodes.every((node, i) => node === old.nodes[i]) &&
                     document.activeElement === old.active &&
                     old.active.selectionStart === old.start &&
-                    old.active.selectionEnd === old.end
+                    old.active.selectionEnd === old.end &&
+                    JSON.stringify({ list: owner.list, paging: owner.paging }) === old.list
                 );
             }),
         ).toBe(true);
@@ -81,7 +83,22 @@ test('APF exact regional presentation retains document, validation, DOM, focus, 
             expect(text).toContain(
                 tag === 'ar-EG' ? '١٢٣٤٥٦٧٨٩٠١٢٣٤٥٦٧٨٩٠٠٠' : '1234567890123456789000',
             );
-            await expect(page.locator('[data-aur-regional]')).toHaveCount(1);
+            await expect(page.locator('aur-form [data-aur-regional]')).toHaveCount(1);
+            const grouped = await page.evaluate(() => {
+                const owner = document.querySelector('qa-i18n-controls').runtimeOwner;
+                return owner.formatter.format(owner.exact, { kind: 'decimal' });
+            });
+            await expect(page.locator('aur-form [data-aur-regional]')).toHaveText(grouped);
+            await expect(
+                page.locator('aur-list-grid tbody tr').first().locator('td').first(),
+            ).toHaveText(grouped);
+            const custom = page.getByTestId('custom-grid').locator('[data-aur-regional]');
+            await expect(custom).toHaveText([
+                'Consumer null',
+                'Consumer absent',
+                'Consumer raw',
+                '',
+            ]);
             await expect(page.locator('aur-list-grid')).toContainText('Consumer representation');
             await expect(input).toHaveValue('9007199254740993.1234567890123456789000');
             await expect(page.getByRole('textbox', { name: /Canonical draft/ })).toHaveValue(

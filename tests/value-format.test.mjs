@@ -12,6 +12,7 @@ import {
     provideThemeRuntime,
 } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import { DEFAULT_THEME } from '../out-tsc/tests/tests/fixtures/theme-components.js';
+import { validateGrid } from '../out-tsc/tests/projects/ui-runtime/src/grid/grid-definition.js';
 const decimal = { kind: 'decimal' };
 const locales = ['en-GB', 'es-ES', 'hi-IN', 'ar-EG'];
 const numericParts = (locale, text) => {
@@ -198,6 +199,8 @@ test('bounded fallback is canonical and options reject ambiguity instead of enab
         for (const locale of ['en-GB', 'zz-ZZ'])
             assert.throws(() => format('1', locale, spec), RangeError);
     assert.throws(() => format('1', 'invalid_locale', decimal), RangeError);
+    for (const locale of [undefined, null, [], ['es-ES'], ['zz-ZZ', 'en-GB'], {}, 42])
+        assert.throws(() => format('1', locale, decimal), RangeError);
 });
 test('reactive locale, language independence and child injector isolation reuse AurI18n configuration', () => {
     const parent = Injector.create({ providers: provideAurI18n() });
@@ -283,4 +286,322 @@ test('pure formatting loads without Angular and never depends on the host timezo
             encoding: 'utf8',
         });
     assert.equal(run('Pacific/Kiritimati'), run('America/Los_Angeles'));
+});
+
+test('read-only explicit grid presentation wins independently of formatting metadata and slot type', () => {
+    const injector = Injector.create({
+        providers: [provideAurI18n(), provideThemeRuntime([DEFAULT_THEME])],
+    });
+    try {
+        const detail = runInInjectionContext(injector, () => new DetailGrid());
+        const list = runInInjectionContext(injector, () => new ListGrid());
+        const column = { id: 'value', field: 'value', label: 'Value', artifact: 'field.STRING' };
+        const base = {
+            id: 'custom',
+            label: 'Custom',
+            path: [{ kind: 'property', name: 'rows' }],
+            columns: [column],
+            ordered: false,
+            readOnly: true,
+            allowAdd: false,
+            allowRemove: false,
+            allowReorder: false,
+        };
+        detail.context = signal({ ...base, rows: [] });
+        for (const [value, input] of [
+            ['12.5000', { kind: 'value', value: '12.5000' }],
+            [null, { kind: 'value', value: null }],
+            [false, { kind: 'value', value: false }],
+            ['', { kind: 'value', value: '' }],
+            ['', { kind: 'absent' }],
+            ['1e-', { kind: 'raw', text: '1e-' }],
+        ]) {
+            for (const text of ['Literal ñ李🙂', '']) {
+                const row = {
+                    key: 'a',
+                    label: 'Row',
+                    values: { value },
+                    displayValues: { value: text },
+                    contexts: { value: { documentInput: input } },
+                };
+                detail.context.set({ ...base, rows: [row] });
+                for (const locale of locales) {
+                    injector.get(AurI18n).setLocale(locale);
+                    assert.equal(detail.regionalCell(row, column), true);
+                    assert.equal(detail.displayCell(row, column), text);
+                    assert.equal(list.displayCell(row, column), text);
+                    assert.equal(detail.cell(row, column).value, value);
+                    assert.equal(detail.cell(row, column).documentInput, input);
+                }
+                detail.context.set({ ...base, readOnly: false, rows: [row] });
+                assert.equal(
+                    detail.regionalCell(row, column),
+                    false,
+                    'custom presentation does not replace an editable cell',
+                );
+            }
+        }
+    } finally {
+        injector.destroy();
+    }
+});
+
+test('grid admission checks non-enumerable own custom display values', () => {
+    const context = {
+        id: 'grid',
+        label: 'Grid',
+        columns: [{ id: 'value', field: 'value', label: 'Value' }],
+        rows: [],
+    };
+    for (const value of [null, undefined, 0, false, {}]) {
+        const displayValues = Object.create(null, { value: { value } });
+        assert.throws(() =>
+            validateGrid({
+                ...context,
+                rows: [{ key: 'a', label: 'Row', values: { value: 'canonical' }, displayValues }],
+            }),
+        );
+    }
+    for (const text of ['', 'Literal']) {
+        const displayValues = Object.create(null, { value: { value: text } });
+        assert.doesNotThrow(() =>
+            validateGrid({
+                ...context,
+                rows: [{ key: 'a', label: 'Row', values: { value: null }, displayValues }],
+            }),
+        );
+    }
+});
+
+test('unsupported internal Intl offset-label and parts capabilities fall back without masking invalid zones', () => {
+    const Native = Intl.DateTimeFormat;
+    const value = '2024-01-01T00:00:00.1234567Z';
+    const spec = { kind: 'datetime', zone: 'convert', timeZone: 'UTC' };
+    try {
+        Intl.DateTimeFormat = class extends Native {
+            constructor(locale, options) {
+                if (options?.timeZoneName === 'shortOffset')
+                    throw new RangeError('Unsupported shortOffset');
+                super(locale, options);
+            }
+        };
+        assert.equal(format(value, 'en-GB', spec), value);
+        assert.throws(
+            () => format(value, 'en-GB', { ...spec, timeZone: 'invalid zone' }),
+            RangeError,
+        );
+        Intl.DateTimeFormat = class extends Native {
+            formatToParts() {
+                throw new TypeError('Parts unavailable');
+            }
+        };
+        assert.equal(format(value, 'en-GB', spec), value);
+        assert.equal(format('2024-02-29', 'es-ES', { kind: 'date' }), '2024-02-29');
+        assert.equal(format('23:59:59.1234567', 'es-ES', { kind: 'time' }), '23:59:59.1234567');
+        Intl.DateTimeFormat = class extends Native {
+            formatToParts() {
+                return [];
+            }
+        };
+        assert.equal(format('2024-02-29', 'es-ES', { kind: 'date' }), '2024-02-29');
+        Intl.DateTimeFormat = class extends Native {
+            constructor(locale, options) {
+                super(locale, { ...options, hourCycle: 'h12' });
+            }
+        };
+        assert.equal(
+            format('23:59:59.1234567', 'es-ES', { kind: 'time', hourCycle: 'h23' }),
+            '23:59:59.1234567',
+        );
+    } finally {
+        Intl.DateTimeFormat = Native;
+    }
+});
+
+test('precision review cross-checks signed decimals and percent meanings across decimal numbering systems', () => {
+    function decode(text, locale, numberingSystem) {
+        const nf = new Intl.NumberFormat(locale, { numberingSystem, useGrouping: false });
+        const alphabet = Array.from({ length: 10 }, (_, n) => nf.format(n));
+        const separator = nf.formatToParts(1.1).find((p) => p.type === 'decimal').value;
+        const minus = nf.formatToParts(-1).find((p) => p.type === 'minusSign').value;
+        const percent = new Intl.NumberFormat(locale, { numberingSystem, style: 'percent' })
+            .formatToParts(1)
+            .find((p) => p.type === 'percentSign').value;
+        return [...text]
+            .map((char) => (alphabet.includes(char) ? String(alphabet.indexOf(char)) : char))
+            .join('')
+            .replaceAll(separator, '.')
+            .replaceAll(minus, '-')
+            .replaceAll(percent, '')
+            .replace(/[\s\u061c\u200e\u200f]/g, '');
+    }
+    for (const locale of locales)
+        for (const numberingSystem of ['latn', 'arab', 'fullwide', 'mathsans']) {
+            for (const [value, expected] of [
+                ['-0.0000', '-0.0000'],
+                [
+                    '-9007199254740993.00000000000000000001',
+                    '-9007199254740993.00000000000000000001',
+                ],
+                ['+000001.2300e+2', '123.00'],
+                ['-001.2300e-2', '-0.012300'],
+            ])
+                assert.equal(
+                    decode(
+                        format(value, locale, {
+                            kind: 'decimal',
+                            allowExponent: true,
+                            useGrouping: false,
+                            numberingSystem,
+                        }),
+                        locale,
+                        numberingSystem,
+                    ),
+                    expected,
+                );
+            for (const [ratio, percentage] of [
+                ['0.1250', '12.50'],
+                ['-0.0000', '-0.00'],
+                ['0.1234567890123456789000', '12.34567890123456789000'],
+            ]) {
+                const a = format(ratio, locale, {
+                    kind: 'percent',
+                    input: 'ratio',
+                    numberingSystem,
+                    useGrouping: false,
+                });
+                const b = format(percentage, locale, {
+                    kind: 'percent',
+                    input: 'percentage',
+                    numberingSystem,
+                    useGrouping: false,
+                });
+                assert.equal(a, b);
+                assert.equal(decode(a, locale, numberingSystem), percentage);
+            }
+            for (const currency of ['JPY', 'EUR', 'KWD'])
+                for (const value of [
+                    '-0.0000',
+                    '-1234.0001',
+                    '-9007199254740993.1234567890123456789000',
+                ]) {
+                    const output = format(value, locale, {
+                        kind: 'currency',
+                        currency,
+                        currencyDisplay: 'code',
+                        numberingSystem,
+                        useGrouping: false,
+                    });
+                    assert(output.includes(currency));
+                    assert.equal(
+                        decode(output, locale, numberingSystem).replace(currency, ''),
+                        value,
+                    );
+                }
+        }
+});
+
+test('precision review uses independent instant anchors for civil rollovers and DST overlap/gap semantics', () => {
+    for (const [value, milliseconds, timeZone, fraction] of [
+        [
+            '2024-02-29T23:59:59.9999999Z',
+            Date.UTC(2024, 1, 29, 23, 59, 59, 999),
+            'Asia/Tokyo',
+            '9999999',
+        ],
+        [
+            '2025-01-01T00:15:00.0000001+14:00',
+            Date.UTC(2024, 11, 31, 10, 15, 0, 0),
+            'UTC',
+            '0000001',
+        ],
+        [
+            '2024-12-31T23:59:59.9999999-14:00',
+            Date.UTC(2025, 0, 1, 13, 59, 59, 999),
+            'UTC',
+            '9999999',
+        ],
+        [
+            '2024-02-29T00:15:00.1000000+13:45',
+            Date.UTC(2024, 1, 28, 10, 30, 0, 100),
+            'UTC',
+            '1000000',
+        ],
+    ]) {
+        const native = new Intl.DateTimeFormat('en-GB', {
+            calendar: 'gregory',
+            year: 'numeric',
+            month: '2-digit',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hourCycle: 'h23',
+            fractionalSecondDigits: 3,
+            timeZone,
+            timeZoneName: 'shortOffset',
+        });
+        const expected = native
+            .formatToParts(new Date(milliseconds))
+            .map((p) => (p.type === 'fractionalSecond' ? fraction : p.value))
+            .join('');
+        assert.equal(
+            format(value, 'en-GB', {
+                kind: 'datetime',
+                zone: 'convert',
+                timeZone,
+                hourCycle: 'h23',
+                month: '2-digit',
+            }),
+            expected,
+        );
+    }
+    const spec = {
+        kind: 'datetime',
+        zone: 'convert',
+        timeZone: 'America/New_York',
+        hourCycle: 'h23',
+    };
+    const earlier = format('2024-11-03T01:30:00.1234567-04:00', 'en-GB', spec);
+    const later = format('2024-11-03T01:30:00.1234567-05:00', 'en-GB', spec);
+    assert(earlier.includes('01:30:00.1234567'));
+    assert(later.includes('01:30:00.1234567'));
+    assert.notEqual(earlier, later, 'explicit input offsets disambiguate the repeated local hour');
+    const gap = '2024-03-10T02:30:00.0000001-05:00';
+    assert(format(gap, 'en-GB', spec).includes('03:30:00.0000001'));
+    assert(
+        format(gap, 'en-GB', {
+            kind: 'datetime',
+            zone: 'preserve-offset',
+            hourCycle: 'h23',
+        }).includes('02:30:00.0000001'),
+    );
+    assert.equal(format('2024-03-10T02:30:00', 'en-GB', spec), '2024-03-10T02:30:00');
+});
+
+test('precision review bounds operands before calling Intl and retains extreme inputs verbatim', () => {
+    const native = Intl.NumberFormat.prototype.formatToParts;
+    let longest = 0;
+    try {
+        Intl.NumberFormat.prototype.formatToParts = function (value) {
+            if (typeof value === 'string') {
+                longest = Math.max(longest, value.length);
+                assert(value.length <= 8195);
+            }
+            return native.call(this, value);
+        };
+        for (const text of [
+            '9'.repeat(1000000),
+            '1e1000000000',
+            '1e-1000000000',
+            '0.' + '0'.repeat(4090) + '1',
+            '1e4096',
+            '1e-4096',
+        ]) {
+            assert.equal(format(text, 'es-ES', { kind: 'decimal', allowExponent: true }), text);
+        }
+        assert(longest <= 8195);
+    } finally {
+        Intl.NumberFormat.prototype.formatToParts = native;
+    }
 });

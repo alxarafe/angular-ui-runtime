@@ -230,9 +230,11 @@ function temporal(
             second: '2-digit',
             hourCycle: format.hourCycle,
         });
+    new Intl.DateTimeFormat(locale, config); // Invalid zones/options are programming errors.
+    // This label is an internal presentation capability, not a consumer option.
+    // Unsupported engines must fall back while invalid consumer zones still reject.
     if (format.kind === 'datetime' && format.zone === 'convert')
         config.timeZoneName = 'shortOffset';
-    new Intl.DateTimeFormat(locale, config); // Invalid zones/options are programming errors.
     if (text.length > 33) return text;
     const ticks = parseTemporal(text, kind, 7);
     if (ticks === undefined) return text;
@@ -247,6 +249,12 @@ function temporal(
     if (
         format.numberingSystem !== undefined &&
         formatter.resolvedOptions().numberingSystem !== format.numberingSystem
+    )
+        return text;
+    if (
+        format.kind !== 'date' &&
+        format.hourCycle !== undefined &&
+        formatter.resolvedOptions().hourCycle !== format.hourCycle
     )
         return text;
     const date = new Date(0);
@@ -268,42 +276,59 @@ function temporal(
             Number(fraction.slice(0, 3).padEnd(3, '0')),
         );
     }
-    if (format.kind === 'datetime' && format.zone === 'convert') {
-        const bounds = new Intl.DateTimeFormat('en-GB', {
-            calendar: 'gregory',
-            numberingSystem: 'latn',
-            timeZone: config.timeZone,
-            year: 'numeric',
-            era: 'short',
-        });
-        const local = bounds.formatToParts(date);
-        const era = (parts: Intl.DateTimeFormatPart[]) =>
-            parts.find((part) => part.type === 'era')?.value;
-        const year = Number(local.find((part) => part.type === 'year')?.value);
-        if (era(local) !== era(bounds.formatToParts(new Date(0))) || year < 1 || year > 9999)
-            return text;
-    }
-    const parts = formatter.formatToParts(date);
-    if (fraction && parts.filter((p) => p.type === 'fractionalSecond').length !== 1) return text;
-    const alphabet = digits(locale, formatter.resolvedOptions().numberingSystem);
-    const result = parts
-        .map((part) =>
-            part.type === 'fractionalSecond'
-                ? Array.from(fraction, (digit) => alphabet[Number(digit)]!).join('')
-                : part.value,
+    try {
+        if (format.kind === 'datetime' && format.zone === 'convert') {
+            const bounds = new Intl.DateTimeFormat('en-GB', {
+                calendar: 'gregory',
+                numberingSystem: 'latn',
+                timeZone: config.timeZone,
+                year: 'numeric',
+                era: 'short',
+            });
+            const local = bounds.formatToParts(date);
+            const era = (parts: Intl.DateTimeFormatPart[]) =>
+                parts.find((part) => part.type === 'era')?.value;
+            const year = Number(local.find((part) => part.type === 'year')?.value);
+            if (
+                !era(local) ||
+                !Number.isInteger(year) ||
+                era(local) !== era(bounds.formatToParts(new Date(0))) ||
+                year < 1 ||
+                year > 9999
+            )
+                return text;
+        }
+        const parts = formatter.formatToParts(date);
+        if (
+            !parts.length ||
+            (fraction && parts.filter((p) => p.type === 'fractionalSecond').length !== 1)
         )
-        .join('');
-    return (
-        result +
-        (format.kind === 'datetime' && format.zone === 'preserve-offset'
-            ? ' ' + /(Z|[+-]\d{2}:\d{2})$/.exec(text)![0]
-            : '')
-    );
+            return text;
+        const alphabet = fraction
+            ? digits(locale, formatter.resolvedOptions().numberingSystem)
+            : [];
+        const result = parts
+            .map((part) =>
+                part.type === 'fractionalSecond'
+                    ? Array.from(fraction, (digit) => alphabet[Number(digit)]!).join('')
+                    : part.value,
+            )
+            .join('');
+        return (
+            result +
+            (format.kind === 'datetime' && format.zone === 'preserve-offset'
+                ? ' ' + /(Z|[+-]\d{2}:\d{2})$/.exec(text)![0]
+                : '')
+        );
+    } catch {
+        return text;
+    }
 }
 
 /** Never parses regional input. Invalid canonical values and unsupported exact representations retain the original text. */
 export function formatAurValue(value: string, locale: string, format: AurValueFormat): string {
     options(format);
+    if (typeof locale !== 'string') throw new RangeError('Explicit locale required');
     const canonical = Intl.getCanonicalLocales(locale)[0];
     if (!canonical) throw new RangeError('Explicit locale required');
     if (typeof value !== 'string') throw new TypeError('Canonical text required');

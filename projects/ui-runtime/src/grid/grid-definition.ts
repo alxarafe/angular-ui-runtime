@@ -164,7 +164,9 @@ export function validateGrid(context: ListGridContext, detail = false): void {
             (!row.displayValues ||
                 typeof row.displayValues !== 'object' ||
                 Array.isArray(row.displayValues) ||
-                Object.values(row.displayValues).some((value) => typeof value !== 'string'))
+                Object.getOwnPropertyNames(row.displayValues).some(
+                    (field) => typeof row.displayValues![field] !== 'string',
+                ))
         )
             throw new Error('Invalid grid display values');
         if (row.message !== undefined && typeof row.message !== 'string')
