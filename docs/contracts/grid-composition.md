@@ -453,3 +453,14 @@ remain exact technical identities. Rows and detail collections also accept optio
 projection. These are resolved at presentation, preserving individual descriptors
 through aggregation. See the [semantic message contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004)
 for consumer priority, serialization and reactive state guarantees.
+
+## Explicit regional presentation (AUR-I18N-005)
+
+Columns may opt into `valueFormat`; rows may supply literal `displayValues` which
+take precedence, including empty strings. ListGrid formats text only. DetailGrid
+adds a separate regional surface for formatted read-only scalar cells and retains
+the canonical editor. Raw, absent and null slots are not formatted. The optional
+`ListGrid.regionalCounts` input formats paging and selection counts, retaining
+numeric operands for plural rules. All additions default to legacy behavior.
+See [regional formatting](regional-formatting.md) for the public API, exactness,
+zone policies, injector isolation and resource limits.

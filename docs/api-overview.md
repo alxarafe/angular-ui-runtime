@@ -120,4 +120,10 @@ catalogs cover runtime component presentation and the five supplied themes.
 Validation, diagnostic and feedback-binding messages carry optional semantic
 descriptors and resolve reactively at presentation. Legacy and external strings
 remain literal unless their producer explicitly supplies a descriptor. Both
-catalogs contain 182 keys; see the [feedback audit](qa/internationalization-feedback.md).
+catalogs contain 183 keys; see the [feedback audit](qa/internationalization-feedback.md).
+
+AUR-I18N-005 adds exact regional presentation through `formatAurValue`,
+`AurFormatter`, `AurValueFormat` and `AurFormattedValue`. Grid columns can explicitly
+opt into presentation with `valueFormat`; canonical editors and document state
+remain unchanged. See [regional formatting](contracts/regional-formatting.md) for
+scale preservation, currency/percent semantics, temporal zone policies and fallbacks.

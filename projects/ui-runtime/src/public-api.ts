@@ -1,5 +1,9 @@
 /** Technical bootstrap marker. No business or metadata API is defined yet. */
 export const UI_RUNTIME_VERSION = '0.3.0-alpha.3';
+export { formatAurValue } from './i18n/value-format.js';
+export type { AurValueFormat } from './i18n/value-format.js';
+export { AurFormatter } from './i18n/i18n.js';
+export { AurFormattedValue } from './i18n/value-formatter.js';
 
 export * from './theme/theme-definition.js';
 export * from './theme/theme-runtime.js';

@@ -1,6 +1,7 @@
 import { createComponent } from '@angular/core';
 import { I18nControls } from './i18n-controls';
 import { I18nTestbed } from './i18n';
+import { RegionalTestbed } from './regional';
 import {
     OptionalEditorTestbed,
     OPTIONAL_EDITOR_THEMES,
@@ -44,56 +45,60 @@ const optionalEditor = new URLSearchParams(location.search).get('scenario') === 
 const scalarEditor = new URLSearchParams(location.search).get('scenario') === 'scalar-editor';
 const integrated = new URLSearchParams(location.search).get('scenario') === 'integrated';
 const nestedEditor = new URLSearchParams(location.search).get('scenario') === 'nested-editor';
+const regional = new URLSearchParams(location.search).get('scenario') === 'regional';
 bootstrapApplication(
-    nestedEditor
-        ? NestedEditorTestbed
-        : integrated
-          ? IntegratedTestbed
-          : listPorts
-            ? ListPortsTestbed
-            : feedback
-              ? FeedbackTestbed
-              : slots
-                ? FormSlotsTestbed
-                : selector
-                  ? SelectorTestbed
-                  : editor || scalarEditor || optionalEditor
-                    ? optionalEditor
-                        ? OptionalEditorTestbed
-                        : scalarEditor
-                          ? ScalarEditorTestbed
-                          : EditorTestbed
-                    : menus
-                      ? MenusTestbed
-                      : new URLSearchParams(location.search).get('scenario') ===
-                          'document-protection'
-                        ? DocumentProtectionTestbed
-                        : save
-                          ? DocumentSaveTestbed
-                          : documentValidation
-                            ? DocumentValidationTestbed
-                            : validation
-                              ? ValidationTestbed
-                              : state
-                                ? StateTestbed
-                                : grid
-                                  ? GridTestbed
-                                  : form
-                                    ? FormTestbed
-                                    : new URLSearchParams(location.search).get('scenario') ===
-                                        'navigation'
-                                      ? NavigationTestbed
+    regional
+        ? RegionalTestbed
+        : nestedEditor
+          ? NestedEditorTestbed
+          : integrated
+            ? IntegratedTestbed
+            : listPorts
+              ? ListPortsTestbed
+              : feedback
+                ? FeedbackTestbed
+                : slots
+                  ? FormSlotsTestbed
+                  : selector
+                    ? SelectorTestbed
+                    : editor || scalarEditor || optionalEditor
+                      ? optionalEditor
+                          ? OptionalEditorTestbed
+                          : scalarEditor
+                            ? ScalarEditorTestbed
+                            : EditorTestbed
+                      : menus
+                        ? MenusTestbed
+                        : new URLSearchParams(location.search).get('scenario') ===
+                            'document-protection'
+                          ? DocumentProtectionTestbed
+                          : save
+                            ? DocumentSaveTestbed
+                            : documentValidation
+                              ? DocumentValidationTestbed
+                              : validation
+                                ? ValidationTestbed
+                                : state
+                                  ? StateTestbed
+                                  : grid
+                                    ? GridTestbed
+                                    : form
+                                      ? FormTestbed
                                       : new URLSearchParams(location.search).get('scenario') ===
-                                          'i18n'
-                                        ? I18nTestbed
-                                        : DefaultThemeTestbed,
+                                          'navigation'
+                                        ? NavigationTestbed
+                                        : new URLSearchParams(location.search).get('scenario') ===
+                                            'i18n'
+                                          ? I18nTestbed
+                                          : DefaultThemeTestbed,
     {
         providers: provideThemeRuntime(
             optionalEditor
                 ? OPTIONAL_EDITOR_THEMES
                 : menus
                   ? MENU_THEMES
-                  : grid ||
+                  : regional ||
+                      grid ||
                       state ||
                       validation ||
                       documentValidation ||
@@ -112,7 +117,8 @@ bootstrapApplication(
                       : DEFAULT_PACKAGE_THEMES,
             optionalEditor
                 ? OPTIONAL_EDITOR_CONTROLS
-                : grid ||
+                : regional ||
+                    grid ||
                     form ||
                     state ||
                     validation ||
