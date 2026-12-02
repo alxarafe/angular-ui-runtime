@@ -1,3 +1,4 @@
+import { provideAurI18n } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import { ElementRef, Injector, runInInjectionContext, signal } from '@angular/core';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -367,6 +368,7 @@ test('keyed reveal compares canonical typed paths; lossless cells emit one chann
     };
     const injector = Injector.create({
         providers: [
+            provideAurI18n(),
             { provide: ElementRef, useValue: { nativeElement: root } },
             { provide: ThemeService, useValue: { current: () => ({ cssClass: 'default' }) } },
         ],

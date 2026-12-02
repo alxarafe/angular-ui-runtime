@@ -1,3 +1,4 @@
+import { provideAurI18n } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Injector, runInInjectionContext, signal } from '@angular/core';
@@ -36,7 +37,9 @@ const query = {
 };
 const page = { offset: 0, pageSize: 2, previous: true, next: true };
 function fixture() {
-    const injector = Injector.create({ providers: provideThemeRuntime([DEFAULT_THEME]) });
+    const injector = Injector.create({
+        providers: [provideAurI18n(), provideThemeRuntime([DEFAULT_THEME])],
+    });
     const list = runInInjectionContext(injector, () => new ListGrid());
     list.context = signal(context);
     list.selectedKeys = signal(['outside']);

@@ -1,3 +1,4 @@
+import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
     Component,
@@ -24,7 +25,12 @@ import { selectedTime, timeInputBounds } from './native-time.js';
     template: `<ng-container #selection />
         @if (!enumeration() || draft()) {
             <label [for]="textId()">{{
-                enumeration() || draftLabel() ? context().label + ' draft' : context().label
+                enumeration() || draftLabel()
+                    ? i18n.translate({
+                          id: 'aur.editor.draftLabel',
+                          parameters: { label: context().label },
+                      })
+                    : context().label
             }}</label>
             @if (checkbox()) {
                 <input
@@ -60,7 +66,12 @@ import { selectedTime, timeInputBounds } from './native-time.js';
             }
         }
         @if (date()) {
-            <label [for]="context().id + '-date'">{{ context().label + ' date selection' }}</label>
+            <label [for]="context().id + '-date'">{{
+                i18n.translate({
+                    id: 'aur.editor.dateSelection',
+                    parameters: { label: context().label },
+                })
+            }}</label>
             <input
                 type="date"
                 [id]="context().id + '-date'"
@@ -75,7 +86,12 @@ import { selectedTime, timeInputBounds } from './native-time.js';
             />
         }
         @if (time() && timeBounds(); as bounds) {
-            <label [for]="context().id + '-time'">{{ context().label + ' time selection' }}</label>
+            <label [for]="context().id + '-time'">{{
+                i18n.translate({
+                    id: 'aur.editor.timeSelection',
+                    parameters: { label: context().label },
+                })
+            }}</label>
             <input
                 type="time"
                 [id]="context().id + '-time'"
@@ -94,7 +110,12 @@ import { selectedTime, timeInputBounds } from './native-time.js';
         @if (context().selector; as page) {
             <div
                 role="group"
-                [attr.aria-label]="context().label + ' pages'"
+                [attr.aria-label]="
+                    i18n.translate({
+                        id: 'aur.editor.choicePages',
+                        parameters: { label: context().label },
+                    })
+                "
                 [attr.aria-busy]="page.busy || null"
             >
                 <button
@@ -102,20 +123,22 @@ import { selectedTime, timeInputBounds } from './native-time.js';
                     [disabled]="blocked() || !page.previous"
                     (click)="pageRequest('previous')"
                 >
-                    Previous choices
+                    {{ i18n.translate({ id: 'aur.editor.previousChoices' }) }}
                 </button>
                 <button
                     type="button"
                     [disabled]="blocked() || !page.next"
                     (click)="pageRequest('next')"
                 >
-                    Next choices
+                    {{ i18n.translate({ id: 'aur.editor.nextChoices' }) }}
                 </button>
                 @if (page.pageLabel) {
                     <span>{{ page.pageLabel }}</span>
                 }
                 @if (page.busy) {
-                    <span role="status">Loading choices</span>
+                    <span role="status">{{
+                        i18n.translate({ id: 'aur.editor.loadingChoices' })
+                    }}</span>
                 }
                 @if (page.error) {
                     <p role="alert" [id]="context().id + '-choices-error'">{{ page.error }}</p>
@@ -127,32 +150,48 @@ import { selectedTime, timeInputBounds } from './native-time.js';
                 type="button"
                 [disabled]="blocked()"
                 (click)="emit({ kind: 'absent' })"
-                [attr.aria-label]="'Unset ' + context().label"
+                [attr.aria-label]="
+                    i18n.translate({
+                        id: 'aur.editor.unsetLabel',
+                        parameters: { label: context().label },
+                    })
+                "
             >
-                Unset
+                {{ i18n.translate({ id: 'aur.editor.unset' }) }}
             </button>
         }
         <button
             type="button"
             [disabled]="blocked()"
             (click)="emit({ kind: 'value', value: null })"
-            [attr.aria-label]="'Set null ' + context().label"
+            [attr.aria-label]="
+                i18n.translate({
+                    id: 'aur.editor.setNullLabel',
+                    parameters: { label: context().label },
+                })
+            "
         >
-            Set null
+            {{ i18n.translate({ id: 'aur.editor.setNull' }) }}
         </button>
         <button
             type="button"
             [disabled]="blocked()"
             (click)="emit({ kind: 'value', value: '' })"
-            [attr.aria-label]="'Set empty text ' + context().label"
+            [attr.aria-label]="
+                i18n.translate({
+                    id: 'aur.editor.emptyTextLabel',
+                    parameters: { label: context().label },
+                })
+            "
         >
-            Empty text
+            {{ i18n.translate({ id: 'aur.editor.emptyText' }) }}
         </button>`,
     styles: [
         ':host{display:block;min-width:0}label{display:block}input,textarea,button{font:inherit;max-width:100%;box-sizing:border-box}button{margin:.2rem;padding:.35rem}span{margin:.3rem}input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:2px}',
     ],
 })
 export class DocumentInput {
+    protected readonly i18n = inject(AurI18n);
     readonly context = input.required<FieldRendererContext>();
     readonly date = input(false);
     readonly dateBounds = computed(() => dateInputBounds(this.context().dateConstraints));
@@ -231,14 +270,14 @@ export class DocumentInput {
     status(): string {
         const input = this.context().documentInput;
         return input?.kind === 'absent'
-            ? 'Absent'
+            ? this.i18n.translate({ id: 'aur.value.absent' })
             : input?.kind === 'raw'
-              ? 'Draft'
+              ? this.i18n.translate({ id: 'aur.value.draft' })
               : input?.kind === 'value' && input.value === null
-                ? 'Null'
+                ? this.i18n.translate({ id: 'aur.value.null' })
                 : this.enumeration() && this.draft()
-                  ? 'Unknown value'
-                  : 'Value';
+                  ? this.i18n.translate({ id: 'aur.value.unknown' })
+                  : this.i18n.translate({ id: 'aur.value.present' });
     }
     checkbox(): boolean {
         const input = this.context().documentInput;

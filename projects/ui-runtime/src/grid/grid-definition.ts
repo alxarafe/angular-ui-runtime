@@ -123,7 +123,8 @@ export function validateGrid(context: ListGridContext, detail = false): void {
     gridIdentity(context.label);
     if (!Array.isArray(context.columns) || !context.columns.length || !Array.isArray(context.rows))
         throw new Error('Invalid grid collections');
-    if (context.emptyLabel !== undefined) gridIdentity(context.emptyLabel);
+    if (context.emptyLabel !== undefined && typeof context.emptyLabel !== 'string')
+        throw new Error('Invalid empty grid caption');
     if (context.selectable !== undefined && typeof context.selectable !== 'boolean')
         throw new Error('Invalid selection flag');
     const ids = new Set<string>(),
@@ -148,7 +149,8 @@ export function validateGrid(context: ListGridContext, detail = false): void {
         gridIdentity(row.label);
         if (keys.has(row.key)) throw new Error('Duplicate grid row key');
         keys.add(row.key);
-        if (row.message !== undefined) gridIdentity(row.message);
+        if (row.message !== undefined && typeof row.message !== 'string')
+            throw new Error('Invalid grid row message');
         if (!row.values || typeof row.values !== 'object' || Array.isArray(row.values))
             throw new Error('Invalid grid row values');
         const contexts = (row as DetailGridRow).contexts;
@@ -199,7 +201,8 @@ export function validateGrid(context: ListGridContext, detail = false): void {
     }
     if (detail) {
         const collection = context as DetailGridContext;
-        if (collection.message !== undefined) gridIdentity(collection.message);
+        if (collection.message !== undefined && typeof collection.message !== 'string')
+            throw new Error('Invalid grid collection message');
         snapshotGridPath(collection.path);
         for (const flag of [
             collection.ordered,

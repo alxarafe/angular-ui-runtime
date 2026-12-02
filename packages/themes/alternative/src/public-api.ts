@@ -1,5 +1,6 @@
+import { AurI18n } from '@alxarafe/ui-runtime';
 /** SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
-import { Component, input, output } from '@angular/core';
+import { inject, Component, input, output } from '@angular/core';
 import {
     ThemeArtifact,
     type ThemeDefinition,
@@ -16,6 +17,7 @@ export const BOOLEAN_CHOICES = Object.freeze({ yes: 'yes', no: 'no', unset: '' }
     host: { class: 'aur-alternative-boolean' },
 })
 export class AlternativeBooleanRenderer implements FieldRenderer {
+    protected readonly i18n = inject(AurI18n);
     readonly context = input.required<FieldRendererContext>();
     readonly valueChange = output<FieldValue>();
     readonly choices = BOOLEAN_CHOICES;

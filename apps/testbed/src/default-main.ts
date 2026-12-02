@@ -1,3 +1,5 @@
+import { createComponent } from '@angular/core';
+import { I18nControls } from './i18n-controls';
 import { I18nTestbed } from './i18n';
 import {
     OptionalEditorTestbed,
@@ -128,7 +130,22 @@ bootstrapApplication(
                   : [],
         ),
     },
-).catch((error) => {
-    console.error(error);
-    throw error;
-});
+)
+    .then((application) => {
+        if (new URLSearchParams(location.search).get('i18n') === '1') {
+            const host = document.createElement('qa-i18n-controls');
+            Object.defineProperty(host, 'runtimeOwner', {
+                get: () => application.components[0]?.instance,
+            });
+            document.body.append(host);
+            const controls = createComponent(I18nControls, {
+                environmentInjector: application.injector,
+                hostElement: host,
+            });
+            application.attachView(controls.hostView);
+        }
+    })
+    .catch((error) => {
+        console.error(error);
+        throw error;
+    });

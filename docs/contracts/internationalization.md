@@ -1,10 +1,10 @@
 # Reactive internationalization
 
 AUR-I18N-002 introduces optional, native internationalization infrastructure.
-It does not translate existing components yet. The initial English and Spanish
-catalogs contain representative infrastructure messages only and are incomplete.
-Validation, EditorFeedback, DocumentSession, exact values and existing labels are
-unchanged. There are no regional formatters or automatic persistence.
+AUR-I18N-003 completes English and Spanish catalog coverage for runtime component
+presentation and all five supplied themes. Validation, diagnostic and feedback-binding
+messages remain reserved for AUR-I18N-004. EditorFeedback, DocumentSession, exact
+values and consumer-owned text contracts are unchanged. There are no regional formatters or automatic persistence.
 
 ## Public API and defaults
 
@@ -160,8 +160,8 @@ application text, document `lang`/`dir`, persistence and locale preferences. Thi
 phase adds no async loading, automatic language detection or persistence.
 
 Changing these signals does not activate a theme, change component identities or
-emit document edits. Future component extraction must read translations in place
-and preserve focus, component instances and visual state. The repository-local
+emit document edits. Runtime components and themes read translations in place,
+preserving focus, component instances and visual state. The repository-local
 `/default-theme/?scenario=i18n` APF probe demonstrates translation changes while retaining its
 component-owned draft, input DOM and focus without i18n providers.
 
@@ -206,3 +206,59 @@ catalog data, plain-string translation and selecting `other` without a count do
 not require that language's plural data. A valid active language without a catalog
 still uses the normal fallback chain. Applications targeting additional plural
 languages must ensure deployment environments include the corresponding Intl data.
+
+## Component and theme coverage (AUR-I18N-003)
+
+Both built-in catalogs contain 91 keys: 89 component/theme presentation keys and
+the two original infrastructure examples. Key, plural-branch and named-parameter
+parity are checked automatically. This is complete coverage for this phase, not for
+validation/diagnostic/feedback-binding messages. See the
+[coverage audit and exceptions](../qa/internationalization-components.md).
+
+The runtime catalogs include shared `aur.value.*` states and `aur.menu.*`,
+`aur.form.*`, `aur.grid.*`, `aur.editor.*`, `aur.feedback.*` presentation messages.
+Theme-only meanings use `aur.theme.default.*` and `aur.theme.cyberpunk.*`. The
+alternative BOOLEAN renderer reuses common state/yes/no keys. Vintage and High
+Contrast have no linguistic literals of their own and inherit translated default
+artifacts. Keeping these messages in the runtime's default catalogs avoids a new
+provider requirement or a registration side effect when a theme is selected.
+Themes inject `AurI18n` exclusively from the runtime's public APF entry point.
+
+Explicit consumer labels, action captions, empty labels, query apply labels,
+messages and projected content remain final strings. They are never treated as
+translation keys. Updating such inputs preserves the renderer type and DOM.
+`FeedbackSummary.label` retains its existing English input default and string
+contract; its unbound visual default is translated. An explicit binding wins even
+when it equals the original English default. Its `labelPath` callback also retains
+priority. Feedback message bodies remain literal in this phase; only the summary's
+headings, source captions, wrappers and navigation result text are translated.
+
+For example, after `i18n.setLanguage('es')`, register a regional extension:
+
+```ts
+i18n.registerCatalog({
+    id: 'application.es-MX',
+    namespace: 'aur',
+    language: 'es-MX',
+    messages: { 'grid.next': 'Página siguiente de resultados' },
+});
+i18n.setLanguage('es-MX');
+```
+
+This late regional key updates already mounted pagers. To override an existing
+key in the same language, supply a higher priority and an explicit `overrides`
+list as described above. No theme, document session or component needs rebuilding.
+Do not use a language key as a component/view identity.
+
+### Intentionally empty presentation overrides
+
+Optional `emptyLabel` and `applyLabel` captions and grid row/collection messages
+accept any string, including empty or whitespace-only strings. For captions, only
+omission selects the translated default; empty messages display no feedback. Required
+identities and accessible table/column/row/query-input labels remain nonempty.
+Optional layout tab/section/group headings also preserve an explicit empty string;
+only an absent label falls back to its ID. Generated action-group names use the
+complete generic "Actions"/"Acciones" message when a heading is blank, without
+exposing its ID or producing a dangling grammatical fragment. Explicitly blank
+FeedbackSummary labels keep their existing priority. Consumers remain responsible
+for meaningful accessible names where they deliberately suppress captions.

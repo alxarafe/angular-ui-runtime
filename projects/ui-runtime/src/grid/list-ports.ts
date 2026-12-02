@@ -72,7 +72,8 @@ export function validateListPaging(page: ListPaging): void {
 }
 export function snapshotListQuery(query: ListQuery): ListQuery {
     if (!query || !Array.isArray(query.inputs)) throw new Error('Invalid list query inputs');
-    if (query.applyLabel !== undefined) gridIdentity(query.applyLabel);
+    if (query.applyLabel !== undefined && typeof query.applyLabel !== 'string')
+        throw new Error('Invalid query apply caption');
     const ids = new Set<string>();
     return Object.freeze({
         ...query,

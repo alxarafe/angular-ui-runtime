@@ -1,10 +1,11 @@
+import { provideAurI18n } from '@alxarafe/ui-runtime';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Injector, runInInjectionContext } from '@angular/core';
 import { AlternativeBooleanRenderer, BOOLEAN_CHOICES } from '../out-tests/src/public-api.js';
 
 test('independent BOOLEAN preserves true, false and null and ignores unknown tokens', () => {
-    const injector = Injector.create({ providers: [] });
+    const injector = Injector.create({ providers: [provideAurI18n()] });
     try {
         const renderer = runInInjectionContext(injector, () => new AlternativeBooleanRenderer());
         const context = { id: 'boolean', label: 'Boolean', value: null };

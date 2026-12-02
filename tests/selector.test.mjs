@@ -1,3 +1,4 @@
+import { provideAurI18n } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Injector, ElementRef, runInInjectionContext, signal } from '@angular/core';
@@ -14,7 +15,7 @@ const options = [
 ];
 const page = { options, previous: false, next: true };
 function fixture(documentInput) {
-    const injector = Injector.create({ providers: [] });
+    const injector = Injector.create({ providers: [provideAurI18n()] });
     const control = runInInjectionContext(injector, () => new ChoiceSelector());
     const context = signal({
         id: 'selection',
@@ -116,6 +117,7 @@ test('legacy selector emits only scalars and explicitly rejects optional-control
 test('grid paging uses keyed paths without changing document values or emitting cell edits', () => {
     const injector = Injector.create({
         providers: [
+            provideAurI18n(),
             { provide: ElementRef, useValue: { nativeElement: {} } },
             { provide: ThemeService, useValue: { current: () => ({ cssClass: 'default' }) } },
         ],

@@ -1,5 +1,6 @@
+import { AurI18n } from '@alxarafe/ui-runtime';
 /** SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
-import { Component, input, output } from '@angular/core';
+import { inject, Component, input, output } from '@angular/core';
 import {
     ThemeNavigationOutlet,
     ThemePanelOutlet,
@@ -56,10 +57,16 @@ class NavigationTree {
 @Component({
     selector: 'aur-default-navigation',
     imports: [NavigationTree],
-    template:
-        '<nav aria-label="Application sections"><aur-default-navigation-tree [items]="items()" [linkActivation]="linkActivation()" (selected)="selected.emit($event)" /></nav>',
+    template: `<nav [attr.aria-label]="i18n.translate({ id: 'aur.theme.default.navigation' })">
+        <aur-default-navigation-tree
+            [items]="items()"
+            [linkActivation]="linkActivation()"
+            (selected)="selected.emit($event)"
+        />
+    </nav>`,
 })
 export class DefaultNavigation implements ThemeNavigationComponent {
+    protected readonly i18n = inject(AurI18n);
     readonly items = input<readonly ThemeNavigationItem[]>([]);
     readonly linkActivation = input<ThemeLinkActivationHandler>();
     readonly selected = output<ThemeNavigationSelection>();

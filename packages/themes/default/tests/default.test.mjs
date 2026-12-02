@@ -1,3 +1,4 @@
+import { provideAurI18n } from '@alxarafe/ui-runtime';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Injector, runInInjectionContext, reflectComponentType } from '@angular/core';
@@ -19,10 +20,10 @@ test('independent compiled default is complete and backs sparse and unknown sele
     assert.equal(new ThemeRegistry([DEFAULT_THEME]).all.length, 1);
     assert.deepEqual(Object.keys(DEFAULT_ARTIFACTS).sort(), [...THEME_ARTIFACTS].sort());
     const injector = Injector.create({
-        providers: provideThemeRuntime([
-            DEFAULT_THEME,
-            { id: 'empty', cssClass: 'empty', overrides: {} },
-        ]),
+        providers: [
+            provideAurI18n(),
+            provideThemeRuntime([DEFAULT_THEME, { id: 'empty', cssClass: 'empty', overrides: {} }]),
+        ],
     });
     try {
         const service = injector.get(ThemeService),
@@ -45,7 +46,7 @@ test('independent compiled default is complete and backs sparse and unknown sele
 });
 
 test('ENUM distinguishes null, empty and sentinel-looking strings and rejects invalid indexes', () => {
-    const injector = Injector.create({ providers: [] });
+    const injector = Injector.create({ providers: [provideAurI18n()] });
     try {
         const renderer = runInInjectionContext(injector, () => new DefaultEnumRenderer());
         // Unit seam for method semantics; real Angular context bindings are tested in Chromium.
@@ -67,7 +68,7 @@ test('ENUM distinguishes null, empty and sentinel-looking strings and rejects in
 });
 
 test('lossless ENUM placeholder never emits and explicit indexed choices retain exact text', () => {
-    const injector = Injector.create({ providers: [] });
+    const injector = Injector.create({ providers: [provideAurI18n()] });
     try {
         for (const input of [
             { kind: 'absent' },
@@ -105,7 +106,7 @@ test('lossless ENUM placeholder never emits and explicit indexed choices retain 
     }
 });
 test('paged choices use exact IDs, ignore stale DOM options and suppress busy or blocked edits', () => {
-    const injector = Injector.create({ providers: [] });
+    const injector = Injector.create({ providers: [provideAurI18n()] });
     try {
         const renderer = runInInjectionContext(injector, () => new DefaultEnumRenderer());
         const context = {
@@ -146,7 +147,7 @@ test('paged choices use exact IDs, ignore stale DOM options and suppress busy or
 });
 
 test('the canonical INTEGER renderer keeps exact strings and null without numeric coercion', () => {
-    const injector = Injector.create({ providers: [] });
+    const injector = Injector.create({ providers: [provideAurI18n()] });
     try {
         const renderer = runInInjectionContext(injector, () => new DefaultNumberRenderer());
         const context = { id: 'n', label: 'Number', value: null };
@@ -185,6 +186,23 @@ test('the canonical INTEGER renderer keeps exact strings and null without numeri
         context.readOnly = true;
         renderer.update('999');
         assert.deepEqual(received, values);
+    } finally {
+        injector.destroy();
+    }
+});
+
+test('number renderers keep their original dependency boundary without an i18n provider', () => {
+    const injector = Injector.create({ providers: [] });
+    try {
+        const renderer = runInInjectionContext(injector, () => new DefaultNumberRenderer());
+        Object.defineProperty(renderer, 'context', {
+            value: () => ({
+                id: 'number',
+                label: 'Number',
+                value: '18446744073709551615.000000001',
+            }),
+        });
+        assert.equal(renderer.text(), '18446744073709551615.000000001');
     } finally {
         injector.destroy();
     }

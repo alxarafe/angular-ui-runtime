@@ -1,5 +1,6 @@
+import { AurI18n } from '@alxarafe/ui-runtime';
 /** SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
-import { Component, input, output } from '@angular/core';
+import { inject, Component, input, output } from '@angular/core';
 import {
     ThemeArtifact,
     ThemeNavigationOutlet,
@@ -24,6 +25,7 @@ export class CyberpunkPanel {}
     templateUrl: './shell.html',
 })
 export class CyberpunkShell implements ThemeShellComponent {
+    protected readonly i18n = inject(AurI18n);
     readonly navigation = input<readonly ThemeNavigationItem[]>([]);
     readonly linkActivation = input<ThemeLinkActivationHandler>();
     readonly navigationSelected = output<ThemeNavigationSelection>();
