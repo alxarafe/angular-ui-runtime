@@ -78,3 +78,24 @@ There is no new object-rule engine, translator for arbitrary exception text,
 asynchronous catalog loader or regional document-value formatter. Custom external
 producers must supply descriptors explicitly. Direct readers of English compatibility
 strings must opt into semantic presentation to react to language changes.
+
+## Final contractual review
+
+Review of `d7be815` against `main` found two related snapshot defects: object spread
+discarded non-enumerable/inherited descriptor metadata, and non-enumerable own
+parameters disappeared from JSON. Rejection snapshots now explicitly copy named
+metadata and publish enumerable parameter copies, without invoking parameter
+accessors or retaining parameter prototypes. Regression cases cover plural counts
+(including zero), empty and parameterized fallbacks, hidden/inherited metadata,
+exact Unicode/numeric text, JSON round trips and unchanged rejection state.
+
+Additional regressions reject Angular imports while loading pure bindings, sessions
+and grid admission as well as field/document validators; compare all 89 original
+English validation/diagnostic templates with an independent fixture extracted from
+`main`; preserve literal consumer row labels equal to the generated English label;
+and check definition-diagnostic deduplication, blocked submissions and committed
+reconciliation across languages. The Spanish pending-check caption now uses the
+natural wording "Comprobación del servidor pendiente." Catalog counts remain 182
+per language. Presentation metadata does not participate in validation precedence,
+save eligibility, authoritative confirmation, topology reconciliation or the existing
+source/code/path/English-message diagnostic deduplication predicate.

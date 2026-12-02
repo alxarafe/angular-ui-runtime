@@ -253,7 +253,7 @@ export const VALIDATION_ES_MESSAGES = Object.freeze({
     'definition.numeric.counter': '{name} debe ser un contador entero seguro no negativo.',
     'definition.numeric.counterLimit': '{name} supera el límite compatible de 4096.',
     'validation.exactText': '{type} requiere texto exacto.',
-    'feedback.authoritativePending': 'Comprobación autoritativa pendiente.',
+    'feedback.authoritativePending': 'Comprobación del servidor pendiente.',
     'grid.generatedRow': 'Fila {key}',
 } satisfies Readonly<Record<keyof typeof VALIDATION_EN_MESSAGES, string>>);
 /** A producer selects the meaning explicitly; English is never used as an identifier. */

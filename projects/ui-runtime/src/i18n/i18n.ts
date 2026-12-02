@@ -81,7 +81,7 @@ function snapshot(catalog: AurCatalog): AurCatalog {
     });
 }
 
-/** Complete component/theme catalogs; validation messages are a separate phase. */
+/** Complete runtime, validation, diagnostic, binding and theme catalogs. */
 export const AUR_EN_CATALOG: AurCatalog = snapshot({
     id: 'aur.en',
     namespace: 'aur',

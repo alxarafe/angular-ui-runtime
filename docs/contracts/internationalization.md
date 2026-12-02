@@ -331,6 +331,11 @@ messages whose codes match AUR codes or whose bodies resemble message IDs. Only
 an explicitly supplied descriptor opts into translation. External descriptors use
 the ordinary catalog, parameter, plural and fallback contract. Save rejection
 snapshots copy and freeze descriptor/parameter data, retaining it through bindings.
+They read the named descriptor members even when non-enumerable or inherited,
+and normalize own parameter copies to enumerable data so JSON round trips retain
+the same meaning, plural count and exact values. Inherited parameter entries are
+still ignored, as in ordinary interpolation; parameter accessors remain unsupported
+and are never invoked by snapshot copying.
 No translation service or language dependency is added to `DocumentSession`.
 
 All additions are optional for external and legacy producers. Existing consumers

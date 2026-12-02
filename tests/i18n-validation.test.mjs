@@ -155,6 +155,13 @@ test('definition, document, row schema and deferred diagnostics carry descriptor
 });
 
 test('every validation catalog entry preserves fallback and is serializable; no English text dispatch', () => {
+    // Independent compatibility baseline extracted from main before AUR-I18N-004.
+    const baseline = JSON.parse(readFileSync('tests/fixtures/validation-english.json', 'utf8'));
+    const templates = Object.entries(VALIDATION_EN_MESSAGES)
+        .filter(([id]) => !['feedback.authoritativePending', 'grid.generatedRow'].includes(id))
+        .map(([, text]) => text)
+        .sort();
+    assert.deepEqual(templates, baseline);
     for (const id of Object.keys(VALIDATION_EN_MESSAGES)) {
         const parameters = {
             name: 'precision',
@@ -193,6 +200,10 @@ test('pure validation executes in a Node process without loading Angular or a tr
         }});
         const { validateField } = await import('./out-tsc/tests/projects/ui-runtime/src/validation/validate-field.js');
         const { validateDocument } = await import('./out-tsc/tests/projects/ui-runtime/src/validation/validate-document.js');
+        const { DocumentSession } = await import('./out-tsc/tests/projects/ui-runtime/src/state/document-session.js');
+        const { bindDocumentEditor, presentDocumentEditor } = await import('./out-tsc/tests/projects/ui-runtime/src/editor/document-bindings.js');
+        const { validateGrid } = await import('./out-tsc/tests/projects/ui-runtime/src/grid/grid-definition.js');
+        if (![DocumentSession, bindDocumentEditor, presentDocumentEditor, validateGrid].every(value => typeof value === 'function')) throw Error('Missing pure producer');
         const result = validateField({ definition: { type: 'INTEGER', required: true, nullable: false }, input: { kind: 'raw', text: '-' }, path: [{ kind: 'property', name: 'value' }] });
         if (!result.issues[0].messageDescriptor) throw Error('Missing descriptor');
         if (!validateDocument({}).diagnostics[0].messageDescriptor) throw Error('Missing structural descriptor');
@@ -200,6 +211,146 @@ test('pure validation executes in a Node process without loading Angular or a tr
         ],
         { stdio: 'pipe' },
     );
+});
+
+test('external descriptor snapshots preserve hidden and inherited metadata, plural counts and JSON parameters', () => {
+    const service = new AurI18n();
+    service.registerCatalog({
+        id: 'snapshot.en',
+        namespace: 'adapter',
+        language: 'en',
+        messages: {
+            plural: { one: '{count} item: {exact}', other: '{count} items: {exact}' },
+        },
+    });
+    service.registerCatalog({
+        id: 'snapshot.es',
+        namespace: 'adapter',
+        language: 'es',
+        messages: {
+            plural: { one: '{count} elemento: {exact}', other: '{count} elementos: {exact}' },
+        },
+    });
+    const parameters = Object.create(null);
+    Object.defineProperty(parameters, 'exact', {
+        value: '+00018446744073709551615 {exact} ñ李🙂',
+        configurable: true,
+    });
+    const metadata = {
+        id: 'adapter.plural',
+        count: 2,
+        fallback: 'Fallback {count}: {exact}',
+        parameters,
+    };
+    const hidden = Object.create(
+        null,
+        Object.fromEntries(Object.entries(metadata).map(([key, value]) => [key, { value }])),
+    );
+    const inherited = Object.create(metadata);
+    for (const descriptor of [
+        hidden,
+        inherited,
+        Object.create({ ...metadata, count: 0, fallback: '' }),
+    ]) {
+        const document = { kind: 'object', properties: {} };
+        const session = new DocumentSession(createDocumentState(document));
+        const plan = { kind: 'object', properties: {} };
+        const submission = session.submit(plan).submission;
+        const state = session.state;
+        assert(
+            session.resolve(submission, {
+                kind: 'rejected',
+                reason: 'validation',
+                issues: [
+                    {
+                        path: [],
+                        code: 'required',
+                        message: 'Literal fallback',
+                        messageDescriptor: descriptor,
+                    },
+                ],
+            }),
+        );
+        assert.equal(session.state, state);
+        assert.equal(session.save.kind, 'idle');
+        const bound = bindDocumentEditor(session, {
+            definition: { id: 'form', label: 'Form', fields: [] },
+            plan,
+            fields: {},
+            collections: {},
+        });
+        const snapshot = bound.feedback[0].messageDescriptor;
+        assert.equal(snapshot.id, metadata.id);
+        assert.equal(snapshot.count, descriptor.count);
+        assert.equal(snapshot.fallback, descriptor.fallback);
+        assert.notEqual(snapshot.parameters, parameters);
+        const json = JSON.parse(JSON.stringify(bound.feedback))[0];
+        for (const language of ['en', 'es', 'fr-CA', 'en']) {
+            service.setLanguage(language);
+            assert.equal(service.translate(snapshot), service.translate(descriptor));
+            assert.equal(service.translate(json.messageDescriptor), service.translate(descriptor));
+            assert.match(service.feedback(json), /\+00018446744073709551615 \{exact\} ñ李🙂/);
+        }
+        assert.equal(
+            service.translate({ ...json.messageDescriptor, id: 'adapter.missing' }),
+            descriptor.fallback === '' ? '' : 'Fallback 2: +00018446744073709551615 {exact} ñ李🙂',
+        );
+        assert(Object.isFrozen(snapshot));
+        assert(Object.isFrozen(snapshot.parameters));
+    }
+});
+
+test('semantic metadata does not change validation deduplication, save admission or reconciliation', () => {
+    const invalid = {
+        type: 'INTEGER',
+        required: true,
+        nullable: false,
+        capacity: { bits: 3, signed: true },
+    };
+    const document = {
+        kind: 'object',
+        properties: {
+            value: {
+                kind: 'field',
+                equality: { type: 'exact' },
+                input: { kind: 'value', value: '1' },
+            },
+        },
+    };
+    const plan = { kind: 'object', properties: { value: { kind: 'field', definition: invalid } } };
+    const session = new DocumentSession(createDocumentState(document));
+    const service = new AurI18n();
+    const validation = validateDocument({ document: session.state.current, plan });
+    // Definition prevalidation and field validation report the same diagnostic once.
+    assert.equal(validation.diagnostics.length, 1);
+    assert(validation.diagnostics[0].messageDescriptor);
+    const before = JSON.stringify(validation);
+    for (const language of ['en', 'es', 'en']) {
+        service.setLanguage(language);
+        validation.diagnostics.forEach((item) => service.translate(item.messageDescriptor));
+        assert.equal(
+            JSON.stringify(validateDocument({ document: session.state.current, plan })),
+            before,
+        );
+        assert.equal(session.submit(plan).kind, 'blocked');
+        assert.equal(session.save.kind, 'idle');
+    }
+    const validPlan = {
+        kind: 'object',
+        properties: { value: { kind: 'field', definition: definition('INTEGER') } },
+    };
+    const submission = session.submit(validPlan).submission;
+    assert(submission);
+    assert(session.resolve(submission, { kind: 'committed' }));
+    const save = session.save;
+    for (const language of ['es', 'en']) {
+        service.setLanguage(language);
+        assert.equal(session.save, save);
+        assert.equal(session.state.revision, 0);
+    }
+    assert(session.recover(submission, document));
+    assert.equal(session.save.kind, 'idle');
+    assert.equal(session.state.revision, 1);
 });
 
 test('external bodies are literal unless explicitly semantic; late catalogs, fallback and interpolation are single pass', () => {
@@ -372,12 +523,12 @@ test('bindings, nested objects, row/collection aggregates and visibility preserv
         assert.equal(JSON.stringify(bound.feedback), before.feedback);
         const explicit = bindDocumentEditor(session, {
             ...options,
-            collections: { rows: { ...options.collections.rows, rowLabel: () => 'Row consumer' } },
+            collections: { rows: { ...options.collections.rows, rowLabel: () => row.label } },
         });
         assert.equal(explicit.collectionContexts.rows.rows[0].labelDescriptor, undefined);
         grid.context.set(explicit.collectionContexts.rows);
         i18n.setLanguage('es');
-        assert.equal(grid.rowLabel(explicit.collectionContexts.rows.rows[0]), 'Row consumer');
+        assert.equal(grid.rowLabel(explicit.collectionContexts.rows.rows[0]), row.label);
     } finally {
         injector.destroy();
     }

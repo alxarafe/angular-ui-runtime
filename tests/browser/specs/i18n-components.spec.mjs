@@ -289,7 +289,7 @@ test('existing validation and aggregate feedback translate in five themes withou
         await expect(summary).toContainText(
             'El texto es más corto que la longitud mínima declarada.',
         );
-        await expect(summary).toContainText('Comprobación autoritativa pendiente.');
+        await expect(summary).toContainText('Comprobación del servidor pendiente.');
         await expect(summary).toContainText('servidor: Document — Root failure one');
         await expect(
             page.getByRole('textbox', { name: /Editable cell — Fila opaque/ }),

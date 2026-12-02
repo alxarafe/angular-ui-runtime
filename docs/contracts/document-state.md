@@ -381,6 +381,11 @@ adapters, not real Angular Router/history interception or guaranteed native prom
 `DocumentSaveIssue.messageDescriptor` optionally carries explicit external semantic
 data. Rejection snapshots preserve the literal message/code/path and copy/freeze the
 descriptor and its own parameter properties, including non-enumerable parameters.
+Named descriptor members are read explicitly, so non-enumerable or inherited
+`id`, `count`, `fallback` and `parameters` retain their meaning. Snapshot members
+and own parameter copies are enumerable, preserving semantic data through JSON
+serialization; parameter prototypes are not retained. Empty fallbacks and zero
+plural counts remain explicit values.
 STATE and DocumentSession do not resolve translations or read a language. Bindings
 preserve the descriptor for reactive presentation; descriptor-free adapter messages
 remain literal. See the [semantic message contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004)
