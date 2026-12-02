@@ -173,3 +173,36 @@ English/Spanish/Arabic plurals, fallback plural rules and injector isolation.
 The browser probe verifies the root-provided service through the installed APF
 package. Existing disposable consumers and regression suites remain unchanged.
 Run `./bin/test` and `./bin/check` using the repository's ephemeral Docker workflow.
+
+## Data boundary guarantees
+
+Message maps, plural branches and parameter maps are read as own data properties,
+including non-enumerable properties. Symbol keys and accessors are rejected before
+publication (or before interpolation for parameters); getters are not invoked.
+Snapshots of message maps and plural branches have null prototypes, so inherited
+properties cannot supply plural categories or retain mutable hidden references.
+Parameters must contain only primitive strings, numbers or booleans. Objects and
+functions are rejected rather than coerced through user-defined `toString` methods.
+Placeholder names follow `[A-Za-z_][A-Za-z0-9_]*`; own `__proto__`, `constructor`
+and `toString` parameters are ordinary data, while inherited properties are ignored.
+Replacement values such as `$&` and `$1` remain literal.
+
+Message data contracts live in a framework-independent module. Pure validators
+can use `import type { AurMessageDescriptor } from '@alxarafe/ui-runtime'` without
+loading Angular at runtime; they must not inject or call the translation service.
+The descriptor carries data only, and presentation resolves it later. Existing
+validation and feedback contracts remain unchanged.
+
+The APF browser probe also includes an external component that registers its own
+English namespace and loads a Spanish catalog after the active language changes.
+This verifies late fallback replacement through public APIs without modifying a
+theme package or recreating the editor component.
+
+Selecting a plural category for a supplied count requires language data supported
+by the host's `Intl.PluralRules`. Resolution throws explicitly when those rules
+are unavailable instead of silently using the host's default language. This check
+runs only when plural rules are actually needed: importing AUR, registering valid
+catalog data, plain-string translation and selecting `other` without a count do
+not require that language's plural data. A valid active language without a catalog
+still uses the normal fallback chain. Applications targeting additional plural
+languages must ensure deployment environments include the corresponding Intl data.

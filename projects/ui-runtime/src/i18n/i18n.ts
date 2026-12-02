@@ -1,38 +1,12 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Injectable, computed, signal, type Provider, type Signal } from '@angular/core';
 
-export type AurPluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
-export type AurMessage =
-    string | Readonly<Partial<Record<AurPluralCategory, string>> & { other: string }>;
-export type AurMessageParameters = Readonly<Record<string, string | number | boolean>>;
-export interface AurMessageDescriptor {
-    readonly id: string;
-    readonly parameters?: AurMessageParameters;
-    /** Cardinal plural operand; also available as the named parameter "count". */
-    readonly count?: number;
-    /** English plain-text fallback, used only after the English catalog. */
-    readonly fallback?: string;
-}
-export interface AurCatalog {
-    /** Stable owner identity; update replaces this registration atomically. */
-    readonly id: string;
-    readonly namespace: string;
-    readonly language: string;
-    readonly messages: Readonly<Record<string, AurMessage>>;
-    readonly priority?: number;
-    /** Local message keys this layer explicitly permits itself to override. */
-    readonly overrides?: readonly string[];
-}
-export interface AurI18nOptions {
-    readonly language?: string;
-    readonly locale?: string;
-    readonly catalogs?: readonly AurCatalog[];
-}
+import type { AurCatalog, AurI18nOptions, AurMessage, AurMessageDescriptor } from './contracts.js';
 
-const categories = new Set(['zero', 'one', 'two', 'few', 'many', 'other']);
+const categories = Object.freeze(['zero', 'one', 'two', 'few', 'many', 'other']);
 const keyPattern = /^[a-zA-Z][a-zA-Z0-9_-]*(?:\.[a-zA-Z][a-zA-Z0-9_-]*)*$/;
 function identifier(value: string): void {
-    if (typeof value !== 'string' || !keyPattern.test(value))
+    if (typeof value !== 'string' || keyPattern.exec(value)?.[0] !== value)
         throw new Error('Invalid i18n identifier');
 }
 function canonical(value: string): string {
@@ -42,46 +16,57 @@ function canonical(value: string): string {
 function languageTag(value: string): string {
     return new Intl.Locale(canonical(value)).baseName;
 }
+/** Copy own data, including non-enumerable entries, without invoking accessors. */
+function dataEntries(value: unknown): [string, unknown][] {
+    if (!value || typeof value !== 'object' || Array.isArray(value))
+        throw new Error('Invalid i18n data record');
+    return Reflect.ownKeys(value).map((key) => {
+        const property = Object.getOwnPropertyDescriptor(value, key)!;
+        if (typeof key !== 'string' || !Object.hasOwn(property, 'value'))
+            throw new Error('I18n data records cannot contain symbols or accessors');
+        return [key, property.value];
+    });
+}
 function snapshot(catalog: AurCatalog): AurCatalog {
-    identifier(catalog.id);
-    identifier(catalog.namespace);
-    const priority = catalog.priority ?? 0;
+    // Read metadata once so admission and publication use the same identity.
+    const {
+        id,
+        namespace,
+        language,
+        priority = 0,
+        messages: source,
+        overrides: supplied = [],
+    } = catalog;
+    identifier(id);
+    identifier(namespace);
+    const normalizedLanguage = languageTag(language);
     if (!Number.isSafeInteger(priority)) throw new Error('Invalid catalog priority');
-    if (
-        !catalog.messages ||
-        typeof catalog.messages !== 'object' ||
-        Array.isArray(catalog.messages)
-    )
-        throw new Error('Invalid catalog messages');
     const messages: Record<string, AurMessage> = Object.create(null);
-    for (const [key, message] of Object.entries(catalog.messages)) {
+    for (const [key, message] of dataEntries(source)) {
         identifier(key);
         if (typeof message === 'string') messages[key] = message;
         else {
-            if (
-                !message ||
-                typeof message !== 'object' ||
-                Array.isArray(message) ||
-                !Object.hasOwn(message, 'other') ||
-                typeof message.other !== 'string' ||
-                Object.entries(message).some(
-                    ([category, text]) => !categories.has(category) || typeof text !== 'string',
-                )
-            )
-                throw new Error('Invalid plural message');
-            messages[key] = Object.freeze({ ...message });
+            const branches: Partial<Record<string, string>> = Object.create(null);
+            for (const [category, text] of dataEntries(message)) {
+                if (!categories.includes(category) || typeof text !== 'string')
+                    throw new Error('Invalid plural message');
+                branches[category] = text;
+            }
+            if (!Object.hasOwn(branches, 'other')) throw new Error('Invalid plural message');
+            messages[key] = Object.freeze(branches) as Exclude<AurMessage, string>;
         }
     }
-    const overrides = [...(catalog.overrides ?? [])];
+    if (!Array.isArray(supplied)) throw new Error('Invalid catalog overrides');
+    const overrides = [...supplied];
     if (new Set(overrides).size !== overrides.length) throw new Error('Duplicate override key');
     for (const key of overrides) {
         identifier(key);
         if (!Object.hasOwn(messages, key)) throw new Error('Override must name a supplied message');
     }
     return Object.freeze({
-        id: catalog.id,
-        namespace: catalog.namespace,
-        language: languageTag(catalog.language),
+        id,
+        namespace,
+        language: normalizedLanguage,
         priority,
         messages: Object.freeze(messages),
         overrides: Object.freeze(overrides),
@@ -149,15 +134,17 @@ export class AurI18n {
         this.activeLocale.set(canonical(locale));
     }
     registerCatalog(catalog: AurCatalog): void {
-        if (this.catalogs().some((item) => item.id === catalog.id))
+        const registration = snapshot(catalog);
+        if (this.catalogs().some((item) => item.id === registration.id))
             throw new Error('Catalog already registered');
-        this.commit([...this.catalogs(), snapshot(catalog)]);
+        this.commit([...this.catalogs(), registration]);
     }
     updateCatalog(catalog: AurCatalog): void {
-        if (!this.catalogs().some((item) => item.id === catalog.id))
+        const registration = snapshot(catalog);
+        if (!this.catalogs().some((item) => item.id === registration.id))
             throw new Error('Unknown catalog registration');
         this.commit(
-            this.catalogs().map((item) => (item.id === catalog.id ? snapshot(catalog) : item)),
+            this.catalogs().map((item) => (item.id === registration.id ? registration : item)),
         );
     }
     private commit(catalogs: readonly AurCatalog[]): void {
@@ -178,14 +165,24 @@ export class AurI18n {
         }
         let text = resolved?.message ?? descriptor.fallback ?? `[${descriptor.id}]`;
         if (typeof text !== 'string') {
+            if (
+                descriptor.count !== undefined &&
+                Intl.PluralRules.supportedLocalesOf(resolved!.language).length === 0
+            )
+                throw new Error('Plural rules unavailable for catalog language');
             const category =
                 descriptor.count === undefined
                     ? 'other'
                     : new Intl.PluralRules(resolved!.language).select(descriptor.count);
-            text = text[category] ?? text.other;
+            text = Object.hasOwn(text, category) ? text[category]! : text.other;
         }
-        const parameters = descriptor.parameters ?? {};
-        return text.replace(/\{([a-zA-Z][a-zA-Z0-9_]*)\}/g, (token, key: string) => {
+        const parameters: Record<string, string | number | boolean> = Object.create(null);
+        for (const [key, value] of dataEntries(descriptor.parameters ?? {})) {
+            if (!['string', 'number', 'boolean'].includes(typeof value))
+                throw new Error('Invalid message parameter');
+            parameters[key] = value as string | number | boolean;
+        }
+        return text.replace(/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/g, (token, key: string) => {
             if (key === 'count' && descriptor.count !== undefined) return String(descriptor.count);
             return Object.hasOwn(parameters, key) ? String(parameters[key]) : token;
         });

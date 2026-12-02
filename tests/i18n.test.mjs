@@ -317,3 +317,251 @@ test('invalid configuration and registrations fail without publishing partial st
         injector.destroy();
     }
 });
+
+test('plural snapshots retain non-enumerable data and never read inherited branches', () => {
+    const { injector, service } = instance();
+    const previous = Object.getOwnPropertyDescriptor(Object.prototype, 'one');
+    try {
+        const plural = Object.defineProperty({}, 'other', { value: 'safe other' });
+        service.registerCatalog(catalog('hidden', 'en', { hidden: plural }));
+        assert.equal(service.translate({ id: 'test.hidden', count: 2 }), 'safe other');
+        Object.defineProperty(Object.prototype, 'one', {
+            value: 'inherited poison',
+            configurable: true,
+        });
+        assert.equal(service.translate({ id: 'test.hidden', count: 1 }), 'safe other');
+    } finally {
+        if (previous) Object.defineProperty(Object.prototype, 'one', previous);
+        else delete Object.prototype.one;
+        injector.destroy();
+    }
+});
+
+test('catalog symbols and accessor messages reject atomically without evaluating getters', () => {
+    const { injector, service } = instance();
+    let reads = 0;
+    try {
+        service.registerCatalog(catalog('stable', 'en', { text: 'stable' }));
+        const text = service.message({ id: 'test.text' });
+        assert.equal(text(), 'stable');
+        const accessor = Object.defineProperty({}, 'other', {
+            enumerable: true,
+            get() {
+                reads++;
+                return 'unsafe';
+            },
+        });
+        for (const messages of [
+            { text: { other: 'bad', [Symbol('hidden')]: { mutable: true } } },
+            { text: accessor },
+            Object.defineProperty({}, 'text', {
+                enumerable: true,
+                get() {
+                    reads++;
+                    return 'unsafe';
+                },
+            }),
+        ]) {
+            assert.throws(() => service.updateCatalog(catalog('stable', 'en', messages)));
+            assert.equal(text(), 'stable');
+        }
+        assert.equal(reads, 0);
+    } finally {
+        injector.destroy();
+    }
+});
+
+test('special named parameters are own primitive data and replacement syntax stays literal', () => {
+    const { injector, service } = instance({
+        catalogs: [
+            catalog('special', 'en', {
+                special: '{__proto__}|{constructor}|{toString}|{_name}|{name}|{count}',
+            }),
+        ],
+    });
+    try {
+        const parameters = Object.assign(Object.create(null), {
+            constructor: 'constructor',
+            toString: '$&',
+            _name: 'ñ',
+            name: '$1',
+        });
+        parameters.__proto__ = 'prototype';
+        assert.equal(
+            service.translate({ id: 'test.special', parameters, count: 0 }),
+            'prototype|constructor|$&|ñ|$1|0',
+        );
+        let executed = false;
+        assert.throws(() =>
+            service.translate({
+                id: 'test.special',
+                parameters: {
+                    name: {
+                        toString() {
+                            executed = true;
+                            return 'bad';
+                        },
+                    },
+                },
+            }),
+        );
+        assert.equal(executed, false);
+        const accessor = Object.defineProperty({}, 'name', {
+            get() {
+                executed = true;
+                return 'bad';
+            },
+        });
+        assert.throws(() => service.translate({ id: 'test.special', parameters: accessor }));
+        assert.equal(executed, false);
+    } finally {
+        injector.destroy();
+    }
+});
+
+test('late script-region catalogs reactively replace fallbacks and failed relocation preserves all keys', () => {
+    const { injector, service } = instance({
+        language: 'ZH-hant-tw',
+        locale: 'EN-gb-u-nu-latn',
+        catalogs: [catalog('fallback', 'en', { text: 'English' })],
+    });
+    try {
+        assert.equal(service.language(), 'zh-Hant-TW');
+        const text = service.message({ id: 'test.text' });
+        assert.equal(text(), 'English');
+        service.registerCatalog(catalog('base', 'zh', { text: '中文' }));
+        assert.equal(text(), '中文');
+        service.registerCatalog(catalog('script', 'zh-Hant', { text: 'script only' }));
+        assert.equal(text(), '中文'); // Contract: exact variant, then bare language.
+        service.registerCatalog(catalog('region', 'zh-hant-tw', { text: '繁體中文' }));
+        assert.equal(text(), '繁體中文');
+        assert.throws(() =>
+            service.updateCatalog(
+                catalog('region', 'zh', { text: 'collision', added: 'must not leak' }),
+            ),
+        );
+        assert.equal(text(), '繁體中文');
+        assert.equal(service.translate({ id: 'test.added' }), '[test.added]');
+        assert.equal(service.locale(), 'en-GB-u-nu-latn');
+    } finally {
+        injector.destroy();
+    }
+});
+
+test('dynamic precedence is independent of registration order, including namespace boundaries', () => {
+    const lower = catalog('lower', 'en', { 'nested.text': 'lower' });
+    const higher = catalog(
+        'higher',
+        'en',
+        { text: 'higher' },
+        { namespace: 'test.nested', priority: 10, overrides: ['text'] },
+    );
+    for (const sequence of [
+        [lower, higher],
+        [higher, lower],
+    ]) {
+        const { injector, service } = instance();
+        try {
+            for (const entry of sequence) service.registerCatalog(entry);
+            assert.equal(service.translate({ id: 'test.nested.text' }), 'higher');
+            assert.throws(() =>
+                service.registerCatalog(
+                    catalog(
+                        'tie',
+                        'en',
+                        { 'nested.text': 'tie' },
+                        { priority: 10, overrides: ['nested.text'] },
+                    ),
+                ),
+            );
+            assert.equal(service.translate({ id: 'test.nested.text' }), 'higher');
+        } finally {
+            injector.destroy();
+        }
+    }
+});
+
+test('pure descriptor producers have no Angular runtime imports and retain public compatibility', async () => {
+    const { readFileSync } = await import('node:fs');
+    const emitted = readFileSync('out-tsc/tests/tests/fixtures/i18n-descriptor.js', 'utf8');
+    assert.doesNotMatch(emitted, /\bimport\b/);
+    const { validationMessage } =
+        await import('../out-tsc/tests/tests/fixtures/i18n-descriptor.js');
+    const { injector, service } = instance();
+    try {
+        assert.equal(service.translate(validationMessage(3)), 'Minimum 3 for Quantity.');
+        const contracts = readFileSync('projects/ui-runtime/src/i18n/contracts.ts', 'utf8');
+        assert.doesNotMatch(contracts, /@angular|from\s+['"]/);
+    } finally {
+        injector.destroy();
+    }
+});
+
+test('unsupported plural languages never silently adopt the host language rules', () => {
+    assert.deepEqual(Intl.PluralRules.supportedLocalesOf('zz'), []);
+    const { injector, service } = instance({ language: 'zz' });
+    try {
+        service.registerCatalog(catalog('unknown', 'zz', { text: 'Valid plain text' }));
+        const text = service.message({ id: 'test.text' });
+        assert.equal(text(), 'Valid plain text');
+        service.updateCatalog(catalog('unknown', 'zz', { text: { other: 'Explicit other' } }));
+        assert.equal(text(), 'Explicit other');
+        assert.throws(
+            () => service.translate({ id: 'test.text', count: 2 }),
+            /Plural rules unavailable/,
+        );
+        assert.equal(service.translate({ id: 'aur.i18n.items', count: 2 }), '2 items');
+    } finally {
+        injector.destroy();
+    }
+});
+
+test('semantic identifiers reject terminal line breaks rather than accepting a partial regex match', () => {
+    const { injector, service } = instance();
+    try {
+        for (const suffix of ['\n', '\r', '\r\n', '\u2028', '\u2029']) {
+            assert.throws(() =>
+                service.registerCatalog(catalog('invalid' + suffix, 'en', { text: 'bad' })),
+            );
+            assert.throws(() =>
+                service.registerCatalog(
+                    catalog('invalid', 'en', { text: 'bad' }, { namespace: 'test' + suffix }),
+                ),
+            );
+            assert.throws(() =>
+                service.registerCatalog(catalog('invalid', 'en', { ['text' + suffix]: 'bad' })),
+            );
+            assert.throws(() => service.translate({ id: 'test.text' + suffix }));
+        }
+        service.registerCatalog(catalog('invalid', 'en', { text: 'valid after rejection' }));
+        assert.equal(service.translate({ id: 'test.text' }), 'valid after rejection');
+    } finally {
+        injector.destroy();
+    }
+});
+
+test('limited Intl data never prevents importing AUR or translating plain text', async () => {
+    const supported = Intl.PluralRules.supportedLocalesOf;
+    try {
+        Intl.PluralRules.supportedLocalesOf = () => [];
+        const { AurI18n: IsolatedI18n } =
+            await import('../out-tsc/tests/projects/ui-runtime/src/i18n/i18n.js?limited-intl');
+        const service = new IsolatedI18n();
+        assert.equal(
+            service.translate({ id: 'aur.i18n.greeting', parameters: { name: 'Ada' } }),
+            'Hello, Ada.',
+        );
+        service.setLanguage('es');
+        assert.equal(
+            service.translate({ id: 'aur.i18n.greeting', parameters: { name: 'Ada' } }),
+            'Hola, Ada.',
+        );
+        assert.equal(service.translate({ id: 'aur.i18n.items' }), '{count} elementos');
+        assert.throws(
+            () => service.translate({ id: 'aur.i18n.items', count: 2 }),
+            /Plural rules unavailable/,
+        );
+    } finally {
+        Intl.PluralRules.supportedLocalesOf = supported;
+    }
+});

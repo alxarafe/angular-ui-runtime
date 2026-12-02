@@ -205,4 +205,4 @@ export type {
     AurMessageDescriptor,
     AurMessageParameters,
     AurPluralCategory,
-} from './i18n/i18n.js';
+} from './i18n/contracts.js';
