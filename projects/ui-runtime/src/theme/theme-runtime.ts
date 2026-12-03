@@ -31,7 +31,12 @@ const STYLE_ID = /^[a-z][a-z0-9-]*$/;
 /** Omission is valid; malformed supplied collections must not become empty maps. */
 function optionalCollection<T extends object>(value: T | undefined): T | Record<string, never> {
     if (value === undefined) return {};
-    if (value === null || typeof value !== 'object' || Array.isArray(value))
+    if (
+        value === null ||
+        typeof value !== 'object' ||
+        Array.isArray(value) ||
+        Object.prototype.toString.call(value) !== '[object Object]'
+    )
         throw new Error('Invalid theme collection');
     return value;
 }

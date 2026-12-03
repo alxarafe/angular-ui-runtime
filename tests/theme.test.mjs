@@ -235,3 +235,54 @@ test('each artifact override is independent, including Navigation without a repl
         }
     }
 });
+
+test('explicit non-record collections cannot silently normalize to empty maps', () => {
+    for (const key of ['overrides', 'components', 'controls']) {
+        for (const invalid of [
+            new Map([['shell', OverrideProbe]]),
+            new Set([OverrideProbe]),
+            new Date('2026-01-01T00:00:00Z'),
+            /shell/,
+            new String(''),
+            new Number(0),
+            new Boolean(false),
+        ]) {
+            assert.throws(
+                () => new ThemeRegistry([DEFAULT_THEME, { ...CSS_ONLY, [key]: invalid }]),
+                /Invalid theme collection/,
+                `${key}: ${Object.prototype.toString.call(invalid)}`,
+            );
+        }
+    }
+});
+
+test('record collections preserve structural compatibility and detached normalized snapshots', () => {
+    class Overrides {
+        shell = OverrideProbe;
+    }
+    const overrides = new Overrides();
+    const components = Object.create(null);
+    const controls = Object.create(null);
+    const registry = new ThemeRegistry([
+        DEFAULT_THEME,
+        { ...CSS_ONLY, overrides, components, controls },
+        {
+            id: 'undefined-maps',
+            cssClass: 'theme-css-only',
+            overrides: undefined,
+            components: undefined,
+            controls: undefined,
+        },
+    ]);
+    overrides.shell = StructureProbe;
+    components.form = StructureProbe;
+    controls.injected = {};
+    const registered = registry.require('css-only');
+    assert.equal(registered.overrides.shell, OverrideProbe);
+    assert.deepEqual(registered.components, {});
+    assert.deepEqual(registered.controls, {});
+    for (const key of ['overrides', 'components', 'controls']) {
+        assert(Object.isFrozen(registered[key]));
+        assert.deepEqual(registry.require('undefined-maps')[key], {});
+    }
+});

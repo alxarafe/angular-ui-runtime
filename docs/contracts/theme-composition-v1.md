@@ -356,8 +356,12 @@ fail through the existing contract instead of being invented or coerced.
 `ThemeDefinition` now requires only `id` and `cssClass`. Its `overrides`,
 `components` and `controls` maps are optional. `ThemeRegistry` snapshots all three
 into detached frozen maps, using empty maps for omitted or `undefined` values.
-Malformed supplied collections (including `null`, arrays and primitives) and
-invalid entries still throw. Omissions do not produce warnings. The Default
+Collections are object records of own enumerable entries, not JavaScript `Map`
+or `Set` instances. Null-prototype records and class instances with ordinary own
+entries remain supported and are copied into detached frozen maps. Malformed
+supplied collections (including `null`, arrays, primitives, dates, regular
+expressions and boxed primitives) and invalid entries throw rather than silently
+becoming empty maps. Omissions do not produce warnings. The Default
 identity must still provide all fourteen artifacts, including when every other
 theme omits its maps.
 
