@@ -20,8 +20,16 @@ export class I18nControls {
             namespace: 'aur',
             language: 'es',
             priority: 10,
-            overrides: ['menu.more', 'grid.next', 'validation.text.minimumLength'],
+            overrides: [
+                'menu.more',
+                'grid.next',
+                'validation.text.minimumLength',
+                'form.fields',
+                'form.additionalFields',
+            ],
             messages: {
+                'form.fields': 'Campos propios',
+                'form.additionalFields': 'Campos adicionales propios',
                 'menu.more': 'Más menús — catálogo tardío',
                 'grid.next': 'Página siguiente — catálogo tardío',
                 'validation.text.minimumLength': 'Texto demasiado corto — catálogo tardío.',

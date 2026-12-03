@@ -499,3 +499,73 @@ test('intentional empty captions stay empty and ARIA identities survive language
     expect(await references()).toEqual(originalReferences);
     await retained();
 });
+
+test('unplaced field legends translate in place with external overrides and preserve exclusions', async ({
+    page,
+}) => {
+    for (const ordered of [false, true]) {
+        await page.goto('/default-theme/?scenario=form&i18n=1');
+        if (ordered)
+            await page.getByRole('button', { name: 'Use ordered layout', exact: true }).click();
+        const form = page.locator('aur-form').first();
+        const group = form.getByRole('group', {
+            name: ordered ? 'Additional fields' : 'Fields',
+            exact: true,
+        });
+        await expect(group).toBeVisible();
+        const draft = form.getByRole('textbox', { name: 'Omitted field', exact: true });
+        await draft.fill('ñ李🙂 exact draft');
+        await caret(draft);
+        const retained = await remember(page, [
+            'form-values',
+            'form-state',
+            'form-event',
+            'form-action',
+        ]);
+        const references = () =>
+            form
+                .locator('*')
+                .evaluateAll((elements) =>
+                    elements.map((element) =>
+                        ['id', 'aria-labelledby', 'aria-describedby', 'aria-controls'].map((name) =>
+                            element.getAttribute(name),
+                        ),
+                    ),
+                );
+        const before = await references();
+        for (const [name, tag, label] of [
+            ['Spanish', 'es', ordered ? 'Campos adicionales' : 'Campos'],
+            ['English', 'en', ordered ? 'Additional fields' : 'Fields'],
+            ['Spanish', 'es', ordered ? 'Campos adicionales' : 'Campos'],
+        ]) {
+            await language(page, name, tag);
+            await expect(form.getByRole('group', { name: label, exact: true })).toBeVisible();
+            await expect(draft).toHaveValue('ñ李🙂 exact draft');
+            await expect(form.locator('[data-aur-field="aur-private-field-token"]')).toHaveCount(0);
+            expect(await references()).toEqual(before);
+            await retained();
+        }
+        await qa(page, 'late catalog').evaluate((element) => element.click());
+        await expect(
+            form.getByRole('group', {
+                name: ordered ? 'Campos adicionales propios' : 'Campos propios',
+                exact: true,
+            }),
+        ).toBeVisible();
+        await retained();
+        expect(await references()).toEqual(before);
+        await expect(page.locator('aur-form').last().locator('legend')).toHaveCount(0);
+    }
+    // The existing fully placed fixture has a layout but no additional fieldset.
+    await page.goto('/default-theme/?scenario=i18n&i18n=1&empty-text=1');
+    for (const [name, tag] of [
+        ['Spanish', 'es'],
+        ['English', 'en'],
+    ]) {
+        await language(page, name, tag);
+        await expect(page.locator('aur-form > fieldset')).toHaveCount(0);
+        await expect(
+            page.getByRole('group', { name: /^(Additional fields|Campos adicionales)$/ }),
+        ).toHaveCount(0);
+    }
+});

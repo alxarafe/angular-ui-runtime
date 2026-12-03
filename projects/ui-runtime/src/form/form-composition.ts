@@ -243,7 +243,13 @@ import {
                 }
                 @if (composition().unplaced.length) {
                     <fieldset>
-                        <legend>{{ layout() ? 'Additional fields' : 'Fields' }}</legend>
+                        <legend>
+                            {{
+                                i18n.translate({
+                                    id: layout() ? 'aur.form.additionalFields' : 'aur.form.fields',
+                                })
+                            }}
+                        </legend>
                         @for (field of composition().unplaced; track field.id) {
                             <aur-form-field
                                 data-aur-form-field

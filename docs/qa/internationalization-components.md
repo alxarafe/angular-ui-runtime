@@ -1,6 +1,6 @@
 # Component and theme internationalization audit
 
-> Historical phase audit. Current consolidated coverage is 183 keys per official
+> Historical phase audit. Current consolidated coverage is 185 keys per official
 > language; see the [AUR-I18N-006 readiness audit](internationalization-readiness.md).
 
 AUR-I18N-003 covers runtime-owned component presentation and the five supplied
