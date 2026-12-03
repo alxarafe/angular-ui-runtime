@@ -1,5 +1,8 @@
 # Component and theme internationalization audit
 
+> Historical phase audit. Current consolidated coverage is 183 keys per official
+> language; see the [AUR-I18N-006 readiness audit](internationalization-readiness.md).
+
 AUR-I18N-003 covers runtime-owned component presentation and the five supplied
 APF themes. Both `AUR_EN_CATALOG` and `AUR_ES_CATALOG` contain **91 keys**: 89
 presentation keys and the two AUR-I18N-002 infrastructure examples at that point.

@@ -204,3 +204,10 @@ check bounded operands before Intl calls. The APF browser fixture now verifies a
 list/detail formatted output and explicit custom null/absent/raw/empty presentations,
 along with unchanged list values/paging, canonical inputs, DOM, focus, selection,
 validation reads, subscriptions, requests and pending saves across the five themes.
+
+## Consumer integration evidence (AUR-I18N-006)
+
+See the [consumer guide](../internationalization-guide.md) for executable public-API
+patterns and the [readiness audit](../qa/internationalization-readiness.md) for
+consolidated coverage and accepted limits. External adapters, French examples and
+asynchronous transport remain consumer-owned; this consolidation adds no API.

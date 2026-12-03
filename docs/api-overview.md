@@ -127,3 +127,6 @@ AUR-I18N-005 adds exact regional presentation through `formatAurValue`,
 opt into presentation with `valueFormat`; canonical editors and document state
 remain unchanged. See [regional formatting](contracts/regional-formatting.md) for
 scale preservation, currency/percent semantics, temporal zone policies and fallbacks.
+
+See the [consumer internationalization guide](internationalization-guide.md) for external integration,
+additional languages and asynchronous catalogs, and the [0.9 internationalization readiness audit](qa/internationalization-readiness.md) for consolidated evidence.

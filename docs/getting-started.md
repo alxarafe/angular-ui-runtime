@@ -143,3 +143,6 @@ Do not treat `validateField()` or `validateDocument()` as server authorization o
 | Tests pass but visual output is poor | Browser assertions are not a substitute for reviewing screenshots and layout at desktop/mobile widths |
 
 For technical details, consult [API overview](api-overview.md) and the public declarations shipped in the installed APF package.
+
+See the [consumer internationalization guide](internationalization-guide.md) for external integration,
+additional languages and asynchronous catalogs, and the [0.9 internationalization readiness audit](qa/internationalization-readiness.md) for consolidated evidence.
