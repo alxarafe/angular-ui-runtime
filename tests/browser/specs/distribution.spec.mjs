@@ -27,6 +27,11 @@ test('registry-installed facade consumers resolve original CSS and retain exact 
         );
         await expect(page.getByTestId('edits')).toHaveText('0');
         const value = page.getByRole('textbox', { name: 'Exact value', exact: true });
+        if (id === 'A') {
+            // This consumer declares only the facade, installed by name from the isolated registry.
+            await expect(value).toHaveCSS('padding-top', '12px');
+            await expect(value).toHaveCSS('border-radius', '9px');
+        }
         await value.fill('9223372036854775807.000000001e- ñ');
         const edits = await page.getByTestId('edits').textContent();
         const owned = page.getByRole('textbox', { name: 'Owned draft', exact: true });

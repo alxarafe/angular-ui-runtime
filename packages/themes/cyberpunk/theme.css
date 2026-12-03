@@ -1,10 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes.
    Rail is reserved grid space, then normal flow on narrow screens, never fixed. */
-aur-theme-shell.theme-cyberpunk {
-    display: block;
-    background: #15142b;
-}
-.aur-cyberpunk-shell {
+.theme-cyberpunk:not(:where(.theme-cyberpunk .theme-cyberpunk)) {
+    color: var(--aur-text, var(--theme-text, #f0edf8));
     --theme-background: #15142b;
     --theme-surface: #242139;
     --theme-text: #f0edf8;
@@ -15,11 +12,44 @@ aur-theme-shell.theme-cyberpunk {
     --theme-link: #b9e9ef;
     --theme-code: #39324c;
     --theme-focus: #f3ed6e;
+}
+.theme-cyberpunk {
     color-scheme: dark;
-    color: var(--theme-text);
-    background: var(--theme-background);
-    font-family: system-ui, sans-serif;
-    line-height: 1.5;
+    display: block;
+    background: var(--aur-background, var(--theme-background, #15142b));
+}
+/* Capture inherited legacy inputs on the host before exposing defaults on its
+   owned root. Separate elements avoid cycles and preserve inherited overrides. */
+aur-cyberpunk-shell {
+    --_aur-cyberpunk-legacy-background: var(--theme-background, #15142b);
+    --_aur-cyberpunk-legacy-surface: var(--theme-surface, #242139);
+    --_aur-cyberpunk-legacy-text: var(--theme-text, #f0edf8);
+    --_aur-cyberpunk-legacy-muted: var(--theme-muted, #bdb5d3);
+    --_aur-cyberpunk-legacy-border: var(--theme-border, #645b7b);
+    --_aur-cyberpunk-legacy-accent: var(--theme-accent, #dbdb61);
+    --_aur-cyberpunk-legacy-on-accent: var(--theme-on-accent, #15142b);
+    --_aur-cyberpunk-legacy-link: var(--theme-link, #b9e9ef);
+    --_aur-cyberpunk-legacy-code: var(--theme-code, #39324c);
+    --_aur-cyberpunk-legacy-focus: var(--theme-focus, #f3ed6e);
+}
+.aur-cyberpunk-shell {
+    --theme-background: var(--_aur-cyberpunk-legacy-background, #15142b);
+    --theme-surface: var(--_aur-cyberpunk-legacy-surface, #242139);
+    --theme-text: var(--_aur-cyberpunk-legacy-text, #f0edf8);
+    --theme-muted: var(--_aur-cyberpunk-legacy-muted, #bdb5d3);
+    --theme-border: var(--_aur-cyberpunk-legacy-border, #645b7b);
+    --theme-accent: var(--_aur-cyberpunk-legacy-accent, #dbdb61);
+    --theme-on-accent: var(--_aur-cyberpunk-legacy-on-accent, #15142b);
+    --theme-link: var(--_aur-cyberpunk-legacy-link, #b9e9ef);
+    --theme-code: var(--_aur-cyberpunk-legacy-code, #39324c);
+    --theme-focus: var(--_aur-cyberpunk-legacy-focus, #f3ed6e);
+
+    color-scheme: dark;
+    color: var(--aur-text, var(--theme-text, #f0edf8));
+    background: var(--aur-background, var(--theme-background, #15142b));
+    font-family: var(--aur-font-family, system-ui, sans-serif);
+    font-size: var(--aur-font-size, inherit);
+    line-height: var(--aur-line-height, 1.5);
     display: grid;
     grid-template-columns: minmax(0, 1fr) 12rem;
     gap: 24px;
@@ -55,8 +85,8 @@ aur-theme-shell.theme-cyberpunk {
     flex-direction: column;
     gap: 12px;
     min-width: 0;
-    padding: 12px;
-    background: var(--theme-surface);
+    padding: var(--aur-space-3, 12px);
+    background: var(--aur-surface, var(--theme-surface, #242139));
 }
 .aur-cyberpunk-tools input:not([type='checkbox']),
 .aur-cyberpunk-tools textarea,
@@ -71,15 +101,15 @@ aur-theme-shell.theme-cyberpunk {
     grid-template-columns: minmax(0, 1fr);
 }
 .aur-cyberpunk-panel {
-    border-left: 2px solid var(--theme-accent, #dbdb61);
-    padding-left: 12px;
+    border-left: var(--aur-border-width, 2px) solid var(--aur-accent, var(--theme-accent, #dbdb61));
+    padding-left: var(--aur-space-3, 12px);
 }
 .aur-cyberpunk-shell :focus-visible {
-    outline: 3px solid var(--theme-focus);
-    outline-offset: 3px;
+    outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, var(--theme-focus, #f3ed6e));
+    outline-offset: var(--aur-focus-offset, 3px);
 }
 .aur-cyberpunk-footer {
-    color: var(--theme-muted);
+    color: var(--aur-text-secondary, var(--theme-muted, #bdb5d3));
 }
 @media (max-width: 680px) {
     .aur-cyberpunk-shell {
@@ -107,4 +137,9 @@ aur-theme-shell.theme-cyberpunk {
     .aur-cyberpunk-navigation {
         margin-bottom: 24px;
     }
+}
+
+.aur-cyberpunk-panel {
+    box-shadow: var(--aur-surface-shadow, none);
+    background: var(--aur-surface, transparent);
 }

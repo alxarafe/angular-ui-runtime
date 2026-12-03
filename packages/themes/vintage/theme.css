@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
-aur-theme-shell.theme-vintage > aur-default-shell > .aur-default-shell {
+.theme-vintage:not(:where(.theme-vintage .theme-vintage)) {
+    color: var(--aur-text, var(--theme-text, #4e342e));
     --theme-background: #f4ecd8;
     --theme-surface: #fff9f0;
     --theme-text: #4e342e;
@@ -9,5 +10,6 @@ aur-theme-shell.theme-vintage > aur-default-shell > .aur-default-shell {
     --theme-link: #5d4037;
     --theme-code: #e8dfc4;
     --theme-focus: #5d4037;
-    font-family: Georgia, 'Times New Roman', serif;
+    --_aur-theme-font: Georgia, 'Times New Roman', serif;
+    font-family: var(--aur-font-family, Georgia, 'Times New Roman', serif);
 }

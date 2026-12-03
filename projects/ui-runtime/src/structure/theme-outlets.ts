@@ -1,3 +1,4 @@
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 import { MenuView } from '../menu/menu-view.js';
 import {
@@ -145,7 +146,9 @@ interface OwnedProjection {
             <div #overflow></div>
         </section>`,
     styles: [
-        ':host{display:block;min-width:0;overflow-wrap:anywhere}button{font:inherit;min-height:2.75rem;max-width:100%;white-space:normal;padding:.5rem}button:focus-visible{outline:3px solid currentColor;outline-offset:2px}[hidden]{display:none!important}section{min-width:0;max-width:100%}',
+        ':host{display:block;min-width:0;overflow-wrap:anywhere}button{font:inherit;min-height:var(--aur-control-min-height,2.75rem);max-width:100%;white-space:normal;padding:var(--aur-control-padding,.5rem)}button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}[hidden]{display:none!important}section{min-width:0;max-width:100%}',
+        visualScopeStyles,
+        visualControlStyles,
     ],
     host: { '[class]': 'theme.current().cssClass' },
 })

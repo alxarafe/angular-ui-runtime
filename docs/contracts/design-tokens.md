@@ -1,0 +1,306 @@
+# Semantic CSS design tokens (AUR-THEME-TOKENS-001)
+
+## Contract and cascade
+
+Tokens are optional CSS custom properties with the public `--aur-` prefix. There
+is no TypeScript token catalog, provider, warning or mandatory declaration. All
+48 implemented tokens have effective consumers. The seven APF packages, versions,
+dependencies, CSS exports and explicit CSS loading contract are unchanged.
+
+Install/register using the usual `provideAur()` or advanced `provideThemeRuntime`
+composition, and load `@alxarafe/aur/theme.css`. Default needs no token declarations.
+Order: Default CSS, additional theme CSS, consumer CSS. Installation does not
+configure Angular or load styles. This contract does not certify pnpm/Yarn, SSR
+or hydration.
+
+Tokens are read at the element/property where used. No public `--aur-*` defaults
+are declared by runtime or official theme CSS. Missing tokens use nested `var()`
+fallbacks: control-specific token, general semantic token, corresponding legacy
+palette input if any, literal/system/inherited original value. Consequently a
+consumer token on an ancestor is not hidden by a component declaring a default.
+The ordinary cascade resolves declarations of the *same* custom property: a local
+instance declaration wins over inheritance, then specificity/order apply locally.
+CSS-wide values and invalid CSS values obey browser rules; `var()` cannot repair
+a supplied value that is invalid for its consuming property.
+
+The five official palettes keep `--theme-*` as compatibility inputs, scoped to
+`.theme-alternative`, `.theme-cyberpunk`, `.theme-vintage`, `.theme-high-contrast`.
+Repeated nested classes of the same theme do not redeclare the palette: the outermost
+scope supplies it, preserving legacy overrides on an intermediate ancestor.
+Default and Cyberpunk preserve the ten legacy palette outputs on their owned shell
+roots for external CSS that reads them without a fallback. Private host properties
+capture inherited legacy inputs before root defaults are supplied. The capture and
+alias live on separate elements, so inherited consumer overrides survive without
+circular aliases. No new public token is defaulted on a component. Theme scopes
+therefore work without the Default shell DOM. In an effective
+scope a supplied new token takes precedence over its corresponding legacy input,
+even when that legacy input is declared lower in the tree. A more specific control
+token takes precedence over a general new token. There are no aliases pointing
+from legacy properties to new properties, and no circular alias chains.
+
+Runtime CSS is Angular-encapsulated; theme styles target AUR classes/components.
+No body/html or unrelated input/button rules are introduced. Multiple visual
+scopes can coexist, independently of theme service selection. Use a wrapper for
+an application-wide scope or an instance host for a local override. A component
+outside a shell reads its inherited tokens and then its own fallbacks. External
+shells can consume these same public properties; no deep Default selectors are
+necessary. CSS layers were evaluated but not adopted: fallback-at-consumption
+already preserves inheritance and existing unlayered consumer rules/order.
+
+## Implemented catalog
+
+Fallbacks below are contextual to existing consumers: `inherit`, `currentColor`,
+`transparent`, browser/system values and different existing lengths intentionally
+preserve component-specific presentation. Palette values replace the listed
+Default literals in the four optional official themes. Use root-relative lengths for base text sizing (for example `1.125rem`); percentages
+and em units can compound at nested consumption points under ordinary CSS rules.
+Spacing steps are lengths,
+not a global density multiplier. The concrete independent consumer/property used
+for every token is also recorded in `tests/browser/tokens.json`; browser tests
+set each property alone, assert its real computed effect, and restore its fallback.
+
+### Color (8)
+
+| Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
+| --- | --- | --- | --- | --- | --- | --- |
+| `--aur-text` | Primary text | `#172c46 / inherit` | `<color>` | Shells, fields, panels and encapsulated runtime hosts | `--theme-text` | `--aur-text: rgb(31, 63, 95);` |
+| `--aur-text-secondary` | Secondary text | `#52647b` | `<color>` | Default footer, navigation spans and native placeholders | `--theme-muted` | `--aur-text-secondary: rgb(31, 63, 95);` |
+| `--aur-link` | Navigation link | `#164e9a` | `<color>` | DefaultNavigation links and buttons | `--theme-link` | `--aur-link: rgb(31, 63, 95);` |
+| `--aur-accent` | Selected navigation emphasis | `#173e70` | `<color>` | DefaultNavigation selection, Cyberpunk panel edge, explicitly themed native checks | `--theme-accent` | `--aur-accent: rgb(31, 63, 95);` |
+| `--aur-background` | Shell background | `#f3f6fa` | `<color>` | Default/Cyberpunk shells and navigation hover fallback | `--theme-background` | `--aur-background: rgb(31, 63, 95);` |
+| `--aur-surface` | Panel/control surface | `#fff / transparent` | `<color>` | Shell heading/navigation/tools, panels, form frames and native controls | `--theme-surface` | `--aur-surface: rgb(31, 63, 95);` |
+| `--aur-surface-secondary` | Secondary selected surface | `#edf2f8` | `<color>` | DefaultNavigation selected link | `--theme-code` | `--aur-surface-secondary: rgb(31, 63, 95);` |
+| `--aur-border` | Control/form/grid borders | `#dce3ed / currentColor` | `<color>` | Default shell separators, fields, runtime frames/grids/feedback and High Contrast panel | `--theme-border` | `--aur-border: rgb(31, 63, 95);` |
+
+### Typography (8)
+
+| Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
+| --- | --- | --- | --- | --- | --- | --- |
+| `--aur-font-family` | Primary font | `system-ui, sans-serif / inherit` | `font-family list` | Shells, Default/Alternative fields and encapsulated runtime hosts | — | `--aur-font-family: monospace;` |
+| `--aur-font-mono` | Exact binary output font | `inherit` | `font-family list` | DefaultBinaryRenderer output | — | `--aur-font-mono: monospace;` |
+| `--aur-font-size` | Base text size | `inherit / native browser size` | `length, percentage or font-size keyword` | Shells, fields and encapsulated runtime hosts | — | `--aur-font-size: 19px;` |
+| `--aur-label-size` | Label size | `.875rem / inherit` | `length, percentage or font-size keyword` | Default/Alternative field labels and runtime native-control labels | — | `--aur-label-size: 18px;` |
+| `--aur-secondary-size` | Status text size | `inherit` | `length, percentage or font-size keyword` | Runtime status and small text, including DocumentControl fallback | — | `--aur-secondary-size: 17px;` |
+| `--aur-label-weight` | Label emphasis | `600 / inherit` | `font-weight number or keyword` | Default/Alternative field labels and runtime native-control labels | — | `--aur-label-weight: 500;` |
+| `--aur-strong-weight` | Selected and heading emphasis | `700 / 650 / UA` | `font-weight number or keyword` | Default/High Contrast navigation and runtime h2/h3/legend text | — | `--aur-strong-weight: 800;` |
+| `--aur-line-height` | Text line height | `1.5 / inherit` | `number, length, percentage or normal` | Shells, fields and runtime text (native select remains platform-controlled) | — | `--aur-line-height: 31px;` |
+
+### Spacing (11)
+
+| Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
+| --- | --- | --- | --- | --- | --- | --- |
+| `--aur-space-1` | Spacing step 1 | `.25rem` | `<length>` | ListGrid/DetailGrid scroll gutter | — | `--aur-space-1: 13px;` |
+| `--aur-space-2` | Spacing step 2 | `.5rem` | `<length>` | FormComposition tab gap and narrow Default navigation gap | — | `--aur-space-2: 13px;` |
+| `--aur-space-3` | Spacing step 3 | `.75rem / 12px` | `<length>` | FeedbackSummary padding, form gap fallback, nested navigation indent, optional panel/tools padding | — | `--aur-space-3: 13px;` |
+| `--aur-space-4` | Spacing step 4 | `1rem` | `<length>` | Default shell spacing and DefaultFormPresentation padding | — | `--aur-space-4: 13px;` |
+| `--aur-space-5` | Spacing step 5 | `1.5rem` | `<length>` | Default shell heading/navigation/content/footer padding | — | `--aur-space-5: 13px;` |
+| `--aur-space-6` | Spacing step 6 | `2rem` | `<length>` | Wide Default shell content inline padding | — | `--aur-space-6: 13px;` |
+| `--aur-field-gap` | Vertical field separation | `1.25rem / .75rem` | `<length>` | Default/Alternative renderer margins and FormComposition field separation | — | `--aur-field-gap: 11px;` |
+| `--aur-group-gap` | Group separation | `.75rem` | `<length>` | FormComposition fieldsets | — | `--aur-group-gap: 11px;` |
+| `--aur-control-padding` | Control internal padding | `8px / .5rem` | `one to four lengths/percentages` | Default/Alternative controls and runtime control/menu/action padding | — | `--aur-control-padding: 11px;` |
+| `--aur-cell-padding` | Grid cell padding | `.5rem` | `one to four lengths/percentages` | ListGrid/DetailGrid cells and captions | — | `--aur-cell-padding: 11px;` |
+| `--aur-action-gap` | Tab action separation | `.5rem` | `<length>` | FormComposition tablist | — | `--aur-action-gap: 11px;` |
+
+### Geometry (5)
+
+| Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
+| --- | --- | --- | --- | --- | --- | --- |
+| `--aur-control-min-height` | Minimum control height | `2.6rem / 2.6em / auto` | `length` | Text/select fields, native lossless controls, form/grid/menu/feedback/selector/overflow buttons and Default navigation | — | `--aur-control-min-height: 49px;` |
+| `--aur-field-max-width` | Maximum renderer width | `42rem` | `length, percentage or none` | Default/Alternative renderer hosts | — | `--aur-field-max-width: 335px;` |
+| `--aur-radius` | Control/surface corners | `.3rem / .35rem / .25rem / UA` | `border-radius lengths/percentages` | Default/Alternative controls, Default navigation, runtime controls and form surfaces | — | `--aur-radius: 7px;` |
+| `--aur-border-width` | Ordinary border thickness | `1px / 2px / 3px / UA` | `length or thin/medium/thick` | Shell separators, fields, form/grid/feedback borders and optional panel edges | — | `--aur-border-width: 3px;` |
+| `--aur-surface-shadow` | Panel/form elevation | `none` | `box-shadow list or none` | Default/Cyberpunk/High Contrast panels and DefaultFormPresentation | — | `--aur-surface-shadow: rgb(31, 63, 95) 0px 2px 4px 0px;` |
+
+### State (9)
+
+| Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
+| --- | --- | --- | --- | --- | --- | --- |
+| `--aur-hover-surface` | Navigation/button hover | `background / UA` | `color` | Default navigation and runtime buttons/summary | — | `--aur-hover-surface: rgb(31, 63, 95);` |
+| `--aur-selected-surface` | Selected navigation/tab | `secondary surface / UA` | `color` | Default navigation and runtime current/selected controls | — | `--aur-selected-surface: rgb(31, 63, 95);` |
+| `--aur-selected-text` | Selected navigation/tab text | `accent / inherit` | `color` | Default navigation and runtime current/selected controls | — | `--aur-selected-text: rgb(31, 63, 95);` |
+| `--aur-active-surface` | Pressed navigation/button | `UA / transparent` | `color` | Runtime native buttons (form, grid, menus, feedback and overflow) | — | `--aur-active-surface: rgb(31, 63, 95);` |
+| `--aur-disabled-opacity` | Disabled control opacity | `1` | `number from 0 to 1` | Default/Alternative disabled fields and runtime disabled/aria-disabled controls | — | `--aur-disabled-opacity: 0.65;` |
+| `--aur-read-only-surface` | Readonly input surface | `transparent / control surface / Field` | `color` | Default fields and native lossless inputs/textarea | — | `--aur-read-only-surface: rgb(31, 63, 95);` |
+| `--aur-focus-color` | Keyboard focus color | `#bb7b00 / currentColor` | `color` | Default/Alternative/Cyberpunk and runtime focus indicators | `--theme-focus` | `--aur-focus-color: rgb(31, 63, 95);` |
+| `--aur-focus-width` | Keyboard focus thickness | `3px` | `length` | Default/Alternative/Cyberpunk and runtime focus indicators | — | `--aur-focus-width: 5px;` |
+| `--aur-focus-offset` | Keyboard focus distance | `3px / 2px` | `length` | Default/Alternative/Cyberpunk and runtime focus indicators | — | `--aur-focus-offset: 4px;` |
+
+### Feedback (2)
+
+| Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
+| --- | --- | --- | --- | --- | --- | --- |
+| `--aur-error-color` | Feedback section text (labelled in addition to color) | `inherit` | `<color>` | FeedbackSummary error section | — | `--aur-error-color: rgb(31, 63, 95);` |
+| `--aur-info-color` | Feedback section text (labelled in addition to color) | `inherit` | `<color>` | FeedbackSummary deferred section | — | `--aur-info-color: rgb(31, 63, 95);` |
+
+### Control (5)
+
+| Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
+| --- | --- | --- | --- | --- | --- | --- |
+| `--aur-control-surface` | Control fill | `surface / Field` | `<color>` | Default/Alternative text/select controls and native lossless text/select controls | — | `--aur-control-surface: rgb(31, 63, 95);` |
+| `--aur-control-text` | Control text | `text / inherit` | `<color>` | Default/Alternative controls and runtime native controls/menu controls | — | `--aur-control-text: rgb(31, 63, 95);` |
+| `--aur-control-border` | Control outline | `border / UA` | `<color>` | Default/Alternative inputs/selects and native lossless inputs/selects | — | `--aur-control-border: rgb(31, 63, 95);` |
+| `--aur-control-placeholder` | Placeholder text | `control text / UA` | `<color>` | DocumentControl and disabled-choice select placeholders; native placeholder pseudo-elements when present | — | `--aur-control-placeholder: rgb(31, 63, 95);` |
+| `--aur-control-accent` | Native checkbox accent | `accent / auto` | `<color>` | Default/native checkboxes | — | `--aur-control-accent: rgb(31, 63, 95);` |
+
+## Existing palette and literal inventory
+
+The original effective shell palettes are retained as contextual compatibility
+fallbacks (Alternative inherits the unspecified Default channels):
+
+| Legacy input | Default | Alternative | Cyberpunk | Vintage | High Contrast |
+| --- | --- | --- | --- | --- | --- |
+| `--theme-background` | #f3f6fa | #f2f7f2 | #15142b | #f4ecd8 | #000 |
+| `--theme-surface` | #fff | #fffff6 | #242139 | #fff9f0 | #000 |
+| `--theme-text` | #172c46 | #172c46 | #f0edf8 | #4e342e | #ffff00 |
+| `--theme-muted` | #52647b | #52647b | #bdb5d3 | #5d4037 | #ffff00 |
+| `--theme-border` | #dce3ed | #dce3ed | #645b7b | #8d6e63 | #fff |
+| `--theme-accent` | #173e70 | #245b36 | #dbdb61 | #5d4037 | #ffff00 |
+| `--theme-on-accent` | #fff | #fff | #15142b | #fff | #000 |
+| `--theme-link` | #164e9a | #245b36 | #b9e9ef | #5d4037 | #40e0d0 |
+| `--theme-code` | #edf2f8 | #edf2f8 | #39324c | #e8dfc4 | #000 |
+| `--theme-focus` | #bb7b00 | #bb7b00 | #f3ed6e | #5d4037 | #ff00ff |
+
+Common original literals: Default field margin 1.25rem, maximum width 42rem,
+label .875rem/600, control minimum 2.6rem (Enum 2.6em), padding 8px, border 1px,
+radius .3rem; navigation radius .35rem, selected weight 700, secondary weight 650.
+Runtime form/group gaps .75rem, tab/action gap .5rem, cell padding .5rem, form
+surface padding 1rem and radius .25rem; menu targets 2.75rem. Original focus is
+3px with 3px offsets in theme CSS and 2px in encapsulated runtime CSS. Surface
+shadows default to none. Native browser geometry and system colors remain fallback
+inputs rather than fabricated fixed values.
+
+Structural literals retained: Default columns 15rem/12rem, heading/footer padding
+1rem 1.5rem, navigation 1.5rem 1rem, content 1.5rem 2rem; Cyberpunk 1000px max width,
+140px inner navigation, 12rem rail, 24px gaps and 48px/24px padding. High Contrast
+keeps its 3px panel frame and 1.1em emphasis; Cyberpunk keeps its 2px panel edge.
+The ordinary border-width token can override those contextual widths explicitly.
+There were no existing theme animations; no animation system is introduced.
+
+## Examples
+
+Default without customization requires only the normal stylesheet import. To
+personalize Default without registering another theme:
+
+```css
+@import '@alxarafe/aur/theme.css';
+.my-aur-app {
+  --aur-accent: #305080;
+  --aur-text: #183048;
+  --aur-background: #f0f3f8;
+  --aur-font-family: system-ui, sans-serif;
+}
+```
+
+A CSS-only independent theme still has the minimal definition
+`{ id: 'corporate', cssClass: 'theme-corporate' }`. Its CSS can contain only:
+
+```css
+.theme-corporate { --aur-accent: #305080; --aur-surface: #f8fbff; }
+```
+
+Partial density customization keeps a separate minimum interactive target:
+
+```css
+.compact-aur {
+  --aur-field-gap: .5rem;
+  --aur-cell-padding: .25rem;
+  --aur-control-padding: .25rem .5rem;
+  --aur-control-min-height: 2.75rem;
+}
+aur-form.order-editor { --aur-radius: 0; --aur-surface-shadow: none; }
+```
+
+Legacy-only consumers remain supported:
+
+```css
+.legacy-scope { --theme-text: #183048; --theme-surface: #fff; }
+.mixed-scope { --theme-text: red; --aur-text: #183048; } /* new wins */
+```
+
+All tokens can be customized individually using the same scope/instance pattern.
+Control color channels can override general palette channels for a single instance.
+`--_aur-theme-font` is a private Vintage fallback, not an additional public token.
+The `--_aur-default-legacy-*` and `--_aur-cyberpunk-legacy-*` properties are also
+private host captures, not consumer configuration. Additional themes may define private variables; they are not added to this catalog.
+
+## Inventory and migration boundaries
+
+Before migration the runtime had no visual custom properties. It used encapsulated
+styles in DocumentInput, DocumentControl, FormComposition, DefaultFormPresentation,
+ListGrid/DetailGrid, FeedbackSummary, menu views, ChoiceSelector and ThemeShellOutlet:
+currentColor borders/focus, native colors, direct paddings, wrapping, hidden rules,
+and scrolling. These components now read optional tokens through encapsulated CSS;
+no template, event, validation, focus algorithm or documentary contract is changed.
+DocumentInput/DocumentControl edits are strictly their CSS plus the CSS imports.
+Their existing ownership/lossless limitations remain unchanged.
+
+Default had ten shell-local legacy palette declarations; colors/borders/focus used
+those properties, while fonts, field width, corner radii, paddings and shell grid
+sizes were literal. Its global rules are AUR-specific, including renderer hosts,
+recursive navigation and shell-owned wrappers. It now consumes semantic tokens
+with legacy/literal fallbacks. Its two responsive shell breakpoints remain 800px
+and 680px. The internal navigation flex layout remains a structural Default rule.
+
+Alternative replaces only Boolean. Its select and field spacing now consume the
+same optional tokens; the green palette moves from the deep shell selector to
+`.theme-alternative`. Vintage remains CSS-only, with its cream/brown palette and
+private serif fallback on `.theme-vintage`. High Contrast retains its distinct
+panel renderer, black/yellow palette, underlined links and dark color scheme.
+Cyberpunk retains its own shell/panel, rail, max width, structural 24/48px spaces,
+680px flow change and dark scheme. Theme-specific compositions and structural
+geometry are not forced onto a common layout. Theme globals remain scoped to AUR
+or the explicit visual theme class. No runtime branches on official theme IDs.
+
+Without new tokens, existing consumers retain their original contextual fallbacks,
+including native/system colors where previously used. Legacy palette variables
+continue at their historical theme-package consumers; they are not newly imposed
+on unrelated native runtime controls. New semantic properties can style those
+controls explicitly, without TypeScript or presentation adapters. Newly supported
+scopes outside the Default shell can supply inherited text/font presentation.
+There is no new filled navigation state. Palettes, component structures, official
+shell dimensions and responsive ordering are retained.
+Before/after screenshots use equivalent historical optional-theme documents;
+computed and visual evidence is stored under `artifacts/tokens/` and the existing
+testbed optional-theme evidence directories. A token override is allowed to change
+appearance intentionally; untouched contextual defaults are retained where possible.
+
+## Accessibility and limits
+
+WCAG 2.2 AA is the design reference, not a certification claim. Text contrast,
+focus visibility, control dimensions, 320px reflow, enlarged text, forced colors,
+and existing interaction semantics are checked in browser. Existing explicit
+labels, selected markers and feedback section headings remain; color is additional
+presentation, never the sole state signal. Forced-colors focus uses system
+Highlight and does not disable automatic color adjustment. Native select line-height remains platform-controlled in Chromium (`normal`),
+even though surrounding text and other controls consume the line-height token.
+Use the independent minimum-height/padding channels for native control geometry;
+this task does not remove native appearance to force an incompatible property.
+No new animation is
+introduced; existing reduced-motion browser runs are retained.
+
+The existing light Default decorative borders are not all 3:1 control boundaries;
+this migration does not claim to resolve every historical contrast/target-size
+limitation or redesign the themes. Consumer CSS may introduce insufficient contrast,
+small targets, clipping or invalid values. Consumers remain responsible for their
+chosen palette, dimensions and accessibility checks. Density does not automatically
+scale targets; set a suitable minimum height independently.
+
+References: [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and
+[non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast).
+Focus Appearance (2.4.13) is AAA, not an AA certification requirement.
+
+Native checkbox accent remains browser-managed until `--aur-control-accent` or
+`--aur-accent` is supplied. Legacy `--theme-accent` continues to affect navigation
+and panels, without newly recoloring the checkbox.
+
+The existing `--theme-on-accent` remains an external-theme input: no current
+AUR filled-accent consumer read it before migration. Its future semantic
+counterpart `--aur-on-accent` is deliberately outside this implemented catalog, rather than
+inventing a new default pressed navigation appearance to consume it.
+
+Warning/success feedback colors, icon size/color and elevated-surface subdivisions
+remain future proposals outside this implemented contract: there are no corresponding
+semantic consumers today. This task adds no replaceable icon system, presentation
+ports, new packages, providers, dependencies or version changes.
+
+The [QA matrix](../qa/design-tokens.md) maps acceptance A–K to concrete probes.

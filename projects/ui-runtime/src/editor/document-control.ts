@@ -1,3 +1,4 @@
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
@@ -71,7 +72,9 @@ import { retainedFocusWithin } from '../structure/retained-focus.js';
             (editChange)="edit($event)"
         />`,
     styles: [
-        ':host{display:block;min-width:0}label{display:block}select{font:inherit;max-width:100%;box-sizing:border-box}select:focus-visible{outline:3px solid currentColor;outline-offset:2px}',
+        ':host{display:block;min-width:0}label{display:block}select{font:inherit;max-width:100%;box-sizing:border-box}select:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
+        visualScopeStyles,
+        visualControlStyles,
     ],
 })
 export class DocumentControl {

@@ -36,3 +36,11 @@ body {
     padding: 8px;
     font: inherit;
 }
+
+/* CSS-only and external-shell test scopes: no extra provider configuration. */
+.theme-token-css,
+.theme-token-external {
+    --aur-background: #eef4fa;
+    --aur-text: #183048;
+    --aur-control-surface: #e2effa;
+}

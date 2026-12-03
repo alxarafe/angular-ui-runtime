@@ -130,7 +130,8 @@ export, but do not load both. Order: Default, additional theme styles, consumer
 styles. Existing theme CSS exports remain unchanged. The facade marks its CSS as
 a side effect and keeps JavaScript free of global style injection. Installing or
 registering packages never configures the consumer's styles or Angular project.
-No postinstall, ng add, new tokens or DOM initializer is provided.
+The distribution provides no postinstall, ng add or DOM initializer. Optional
+semantic CSS customization is defined by the design-token contract below.
 
 ## Build and evidence
 
@@ -216,3 +217,11 @@ using its pinned six archives and its customized Default/control composition.
 A separate authorized migration can update its inventory and installation path;
 this repository never modifies it. The new distribution does not authorize public
 publication, tags or replacement of immutable published versions.
+
+## Semantic CSS customization
+
+Optional `--aur-*` properties customize existing presentation without additional
+TypeScript configuration. Missing properties keep contextual fallbacks; legacy
+`--theme-*` inputs remain supported. New properties win at consumption, with no
+shell-specific DOM dependency. See the [design-token contract](design-tokens.md)
+for the 48 implemented tokens, scope/precedence, partial density and local examples.
