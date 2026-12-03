@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-case "${1:-}" in test|check|pack|theme-default|theme-pack|testbed-preview|format|format-check) task="$1" ;; *) echo 'Usage: bin/run {test|check|pack|theme-default|theme-pack|testbed-preview|format|format-check}' >&2; exit 2 ;; esac
+case "${1:-}" in test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check) task="$1" ;; *) echo 'Usage: bin/run {test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check}' >&2; exit 2 ;; esac
 mkdir -p "$root/artifacts"
 if [[ "$task" == format ]]; then
   docker run --rm --init --user "$(id -u):$(id -g)" \

@@ -12,7 +12,13 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { THEME_IDS, runtimePackage, themePackage, archivePath } from './package-metadata.mjs';
+import {
+    THEME_IDS,
+    runtimePackage,
+    aurPackage,
+    themePackage,
+    archivePath,
+} from './package-metadata.mjs';
 import { assertConsumerLockPreserved } from './consumer-lock.mjs';
 
 const workspace = mkdtempSync(join(tmpdir(), 'aur-testbed-'));
@@ -28,6 +34,8 @@ try {
         writeFileSync(join(workspace, `${id}.tgz`), bytes);
         return { id, bytes, name: metadata.name, version: metadata.version };
     });
+    const facadeBytes = readFileSync(archivePath(aurPackage));
+    cpSync(archivePath(aurPackage), join(workspace, 'aur.tgz'));
     const lockfile = readFileSync(join(workspace, 'package-lock.json'), 'utf8');
     const locked = JSON.parse(lockfile).packages;
     const tree = () =>
@@ -41,6 +49,7 @@ try {
         '--no-audit',
         '--no-fund',
         './runtime.tgz',
+        './aur.tgz',
         ...themeArchives.map((theme) => `./${theme.id}.tgz`),
     ]);
     assert.equal(
@@ -48,17 +57,20 @@ try {
         lockfile,
         'Testbed lockfile must remain unchanged',
     );
-    const dependencies = assertConsumerLockPreserved(
-        locked,
-        before,
-        tree(),
-        themeArchives.map((theme) => theme.name),
-    );
+    const dependencies = assertConsumerLockPreserved(locked, before, tree(), [
+        aurPackage.name,
+        ...themeArchives.map((theme) => theme.name),
+    ]);
     const installed = realpathSync(join(workspace, 'node_modules/@alxarafe/ui-runtime'));
     assert(
         installed.startsWith(`${workspace}/node_modules/`),
         'Testbed must use an installed package, not repository sources',
     );
+    const facadePath = realpathSync(join(workspace, 'node_modules', aurPackage.name));
+    assert(facadePath.startsWith(`${workspace}/node_modules/`));
+    const facadeManifest = JSON.parse(readFileSync(join(facadePath, 'package.json'), 'utf8'));
+    assert.equal(facadeManifest.version, aurPackage.version);
+    assert.equal(facadeManifest.private, true);
     const pkg = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
     assert.equal(pkg.name, '@alxarafe/ui-runtime');
     assert.equal(pkg.version, runtimePackage.version);
@@ -99,6 +111,14 @@ try {
                 visualBaselineApproved: false,
                 defaultTheme: themeEvidence[0],
                 optionalThemes: themeEvidence.slice(1),
+                facade: {
+                    name: aurPackage.name,
+                    version: aurPackage.version,
+                    installedPath: facadePath,
+                    archiveSha256: createHash('sha256').update(facadeBytes).digest('hex'),
+                    integrity:
+                        'sha512-' + createHash('sha512').update(facadeBytes).digest('base64'),
+                },
             },
             null,
             2,

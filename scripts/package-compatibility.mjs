@@ -138,6 +138,10 @@ for (const id of THEME_IDS) {
         const manifest = JSON.parse(readFileSync(manifestPath));
         manifest.dependencies[runtimePackage.name] = 'file:runtime.tgz';
         manifest.dependencies[themePackage(id).name] = 'file:theme.tgz';
+        if (id !== 'default') {
+            cpSync(archivePath(themePackage('default')), join(workspace, 'default.tgz'));
+            manifest.dependencies[themePackage('default').name] = 'file:default.tgz';
+        }
         writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
         const result = spawnSync(
             'npm',

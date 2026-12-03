@@ -26,6 +26,7 @@ test('QA testbed is private, has independent dependencies and no library source 
                         '@angular/core',
                         '@angular/platform-browser',
                         '@alxarafe/ui-runtime',
+                        '@alxarafe/aur',
                         '@alxarafe/ui-theme-default',
                         '@alxarafe/ui-theme-alternative',
                         '@alxarafe/ui-theme-cyberpunk',

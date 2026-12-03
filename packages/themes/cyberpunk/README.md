@@ -6,7 +6,10 @@ a complete `DEFAULT_THEME` using `provideThemeRuntime`. Installation does not
 select it. Include the default CSS and this package's `theme.css` export once.
 The identity is `cyberpunk`; overrides are shell, panel.
 All missing artifacts resolve directly to default, never through another theme.
-The package has no dependency on the default package or any consumer code.
+The package has no ordinary dependency on another AUR package or any consumer code.
+Default `0.1.0-alpha.3` is a mandatory peer alongside runtime `0.3.0-alpha.3`.
+Supported npm 11 strict-peer installations automatically resolve both missing peers;
+this does not register themes or load their CSS. Other managers are not certified.
 
 The only non-peer dependency is tslib. Angular Core and UI Runtime are peers.
 The exact runtime peer is `@alxarafe/ui-runtime@0.3.0-alpha.3`. Historical

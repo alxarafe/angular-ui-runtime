@@ -27,6 +27,7 @@ These capabilities are building blocks, not a complete save-and-reconcile workfl
 
 | Package | Purpose | Declared version |
 | --- | --- | --- |
+| `@alxarafe/aur` | Normal presentation distribution with runtime and Default | `0.1.0-alpha.1` |
 | `@alxarafe/ui-runtime` | UI runtime and public APIs | `0.3.0-alpha.3` |
 | `@alxarafe/ui-theme-default` | Complete default presentation | `0.1.0-alpha.3` |
 | `@alxarafe/ui-theme-alternative` | Optional field presentation | `0.1.0-alpha.3` |
@@ -47,7 +48,7 @@ From the repository root:
 ```bash
 ./bin/test       # Unit/contract tests in Docker
 ./bin/check      # Full build, package, consumer and Chromium verification
-./bin/pack       # Produce the core and five theme APF archives
+./bin/pack       # Produce seven APF archives, including the facade
 ./bin/testbed    # Open the local QA preview on http://127.0.0.1:4173
 ```
 
@@ -55,24 +56,29 @@ From the repository root:
 
 For installation in your own Angular 22 project, see [Getting started](docs/getting-started.md). The current package installation route is through locally built `.tgz` archives, not `npm install` from a public registry.
 
+The target registry install is `npm install @alxarafe/aur`: runtime and Default are
+mandatory dependencies; no other theme is required. Private local-archive usage
+and the ephemeral registry verification are explained in the
+[distribution contract](docs/contracts/aur-distribution.md). Installing a facade
+tarball alone does not supply unavailable registry dependencies.
+
 ## Minimal application configuration
 
-After installing the runtime and default theme archives:
+After installing the facade from an authorized registry (all packages remain private):
 
 ```ts
 import { ApplicationConfig } from '@angular/core';
-import { provideThemeRuntime } from '@alxarafe/ui-runtime';
-import { DEFAULT_THEME } from '@alxarafe/ui-theme-default';
+import { provideAur } from '@alxarafe/aur';
 
 export const appConfig: ApplicationConfig = {
-    providers: [...provideThemeRuntime([DEFAULT_THEME])],
+    providers: [provideAur()],
 };
 ```
 
 Load the default theme stylesheet once in the application's global styles:
 
 ```css
-@import '@alxarafe/ui-theme-default/theme.css';
+@import '@alxarafe/aur/theme.css';
 ```
 
 This registers the theme infrastructure; it does not automatically create an application screen. Render UI through the public AUR outlets and components, and connect their inputs/events to your own application state. See the [installation and composition guide](docs/getting-started.md).

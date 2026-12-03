@@ -35,6 +35,11 @@ published packages obey the same component and fallback rules. Multiple packages
 may supply multiple identities, but an application catalog MUST resolve identity
 collisions explicitly before constructing the registry; never use last-writer wins.
 
+Normal distribution now uses the independent APF facade with mandatory runtime
+and Default dependencies; the four official additional themes require both as
+exact peers. This does not add runtime-to-theme dependencies or theme inheritance.
+See [AUR distribution](aur-distribution.md) for install/provider/CSS distinctions.
+
 ## Identity, metadata and manifest
 
 The public `ThemeDefinition` requires only `id` and `cssClass`; `overrides`,

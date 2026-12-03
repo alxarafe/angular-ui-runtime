@@ -22,11 +22,14 @@ const server = createServer(async (request, response) => {
                 .end('Neutral navigation QA');
             return;
         }
+        const distribution = url.pathname.startsWith('/distribution/');
+        const base = distribution ? resolve('/artifacts/distribution/site') : root;
+        const pathname = distribution ? url.pathname.slice('/distribution'.length) : url.pathname;
         const file = resolve(
-            root,
-            `.${decodeURIComponent(url.pathname.endsWith('/') ? `${url.pathname}index.html` : url.pathname)}`,
+            base,
+            `.${decodeURIComponent(pathname.endsWith('/') ? `${pathname}index.html` : pathname)}`,
         );
-        if (!file.startsWith(`${root}${sep}`)) {
+        if (!file.startsWith(`${base}${sep}`)) {
             response.writeHead(403).end();
             return;
         }

@@ -31,9 +31,10 @@ Only the explicit testbed preview publishes a local listening port. Verification
 ./bin/pack
 ```
 
-The command creates six archives in `artifacts/`:
+The command creates seven archives in `artifacts/`:
 
 ```text
+alxarafe-aur-0.1.0-alpha.1.tgz
 alxarafe-ui-runtime-0.3.0-alpha.3.tgz
 alxarafe-ui-theme-default-0.1.0-alpha.3.tgz
 alxarafe-ui-theme-alternative-0.1.0-alpha.3.tgz
@@ -45,6 +46,35 @@ alxarafe-ui-theme-high-contrast-0.1.0-alpha.3.tgz
 These filenames reflect the **currently declared** package versions, not a stable published release. Rebuilds from different commits can currently have the same filename/version; keep the source commit and archive checksums with any evaluation or distribution.
 
 ## 4. Install in an Angular application
+
+The normal distribution is the private APF facade. Once an authorized registry
+serves its packages:
+
+```sh
+npm install @alxarafe/aur
+```
+
+This resolves runtime and Default without installing any other theme. Configure
+`providers: [provideAur()]`, importing `provideAur` and runtime APIs from
+`@alxarafe/aur`. Load `@alxarafe/aur/theme.css` once in global styles. The explicit
+CSS order is Default (facade or original export), additional themes, consumer CSS.
+No customization/tokens are needed. Installation does not register providers,
+render components, activate themes or edit the application's Angular configuration.
+For additional themes use `provideAur({ themes: [CYBERPUNK_THEME] })`, importing the
+theme from its separately installed public package. A CSS-only theme requires
+only id/cssClass. Call once per EnvironmentInjector; parent/child configurations
+are independent. Do not also configure provideThemeRuntime in that injector.
+
+The [distribution contract](contracts/aur-distribution.md) documents exact peers,
+public reexports, optional controls, scope/conflict rules and the real registry
+acceptance matrix. Supported npm 11 strict-peer installations also resolve runtime
+and Default when directly installing one official additional theme. This is not a
+pnpm/Yarn guarantee. No public publication or dist-tag has been authorized. Use an
+explicit version/tag when appropriate for the registry's prerelease policy.
+
+The following explicit archive route remains available for advanced/private
+consumers; installing the facade tgz alone cannot resolve unavailable transitives.
+
 
 Use an Angular 22 application with a compatible compiler/build toolchain. Copy the required AUR archive files into a local directory belonging to that application, such as `vendor/aur/`. The example below assumes you copied the runtime and default theme archives there.
 
