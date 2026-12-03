@@ -354,3 +354,10 @@ strings, and no versions or dependencies change.
 
 See the [validation and feedback audit](../qa/internationalization-feedback.md) for
 coverage, verification and the residual-text classification.
+
+## Consumer integration evidence (AUR-I18N-006)
+
+See the [consumer guide](../internationalization-guide.md) for executable public-API
+patterns and the [readiness audit](../qa/internationalization-readiness.md) for
+consolidated coverage and accepted limits. External adapters, French examples and
+asynchronous transport remain consumer-owned; this consolidation adds no API.

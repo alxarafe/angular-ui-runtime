@@ -18,6 +18,7 @@ AUR is distributed as an **Angular Package Format (APF)** library. Visual themes
 - **Exact field semantics.** Eleven scalar types: `BOOLEAN`, `STRING`, `TEXT`, `INTEGER`, `DECIMAL`, `UUID`, `DATE`, `TIME`, `DATETIME`, `ENUM`, and `BINARY`. Numeric and temporal values can be handled without lossy JavaScript number/date conversion.
 - **Immutable document editing core.** Snapshots, dirty-state comparison, keyed nested collections, and add/edit/remove/reorder operations.
 - **Local validation.** Field validation, exact numeric and temporal constraints, bounded pattern checks, deferred server checks, and recursive document-level validation.
+- **Internationalization.** Reactive English/Spanish messages, consumer-owned catalogs and independent exact regional presentation.
 - **Consumer-controlled integration.** Applications retain ownership of authorization, routing, API calls, persistence, server-side validation, business rules, and user workflows.
 
 These capabilities are building blocks, not a complete save-and-reconcile workflow. See [API and feature status](docs/api-overview.md) for implemented behavior and known gaps.
@@ -81,6 +82,8 @@ This registers the theme infrastructure; it does not automatically create an app
 - [Getting started: prerequisites, packaging, installation, and local QA](docs/getting-started.md)
 - [Public API overview and current limitations](docs/api-overview.md)
 - [Guía rápida en español](docs/es/inicio-rapido.md)
+- [Consumer internationalization guide](docs/internationalization-guide.md)
+- [0.9 internationalization readiness audit](docs/qa/internationalization-readiness.md)
 
 ## Design boundaries
 

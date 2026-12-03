@@ -565,3 +565,42 @@ test('limited Intl data never prevents importing AUR or translating plain text',
         Intl.PluralRules.supportedLocalesOf = supported;
     }
 });
+
+test('consumer French configuration is partial, isolated and uses named French plural messages', () => {
+    const { injector, service } = instance({
+        language: 'fr',
+        locale: 'fr-FR',
+        catalogs: [
+            catalog('consumer.fr', 'fr', {
+                selected: { one: '{name}: {count} commande', other: '{name}: {count} commandes' },
+            }),
+        ],
+    });
+    const other = instance();
+    try {
+        assert.equal(
+            service.translate({ id: 'test.selected', count: 0, parameters: { name: 'Ada' } }),
+            'Ada: 0 commande',
+        );
+        assert.equal(
+            service.translate({ id: 'test.selected', count: 2, parameters: { name: 'Ada' } }),
+            'Ada: 2 commandes',
+        );
+        assert.equal(service.translate({ id: 'aur.menu.more' }), 'More menus');
+        assert.equal(other.service.translate({ id: 'test.selected' }), '[test.selected]');
+        for (const [language, locale] of [
+            ['en', 'es-ES'],
+            ['es', 'en-GB'],
+            ['fr', 'fr-FR'],
+            ['en', 'hi-IN'],
+        ]) {
+            service.setLanguage(language);
+            service.setLocale(locale);
+            assert.equal(service.language(), language);
+            assert.equal(service.locale(), locale);
+        }
+    } finally {
+        injector.destroy();
+        other.injector.destroy();
+    }
+});

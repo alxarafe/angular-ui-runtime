@@ -1,5 +1,6 @@
 /** Repository-local installed-APF regional formatting acceptance fixture. */
 import { Component, computed, inject, signal } from '@angular/core';
+import { ExternalI18nProbe } from './external-i18n';
 import {
     AurI18n,
     AurFormatter,
@@ -62,9 +63,10 @@ const definition: FormDefinition = {
 const exact = '9007199254740993.1234567890123456789000';
 @Component({
     selector: 'qa-testbed',
-    imports: [AurFormattedValue, ListGrid, DetailGrid, FormComposition],
+    imports: [AurFormattedValue, ListGrid, DetailGrid, FormComposition, ExternalI18nProbe],
     template: `
         <h1>Exact regional presentation</h1>
+        <qa-external-i18n />
         @for (id of themes; track id) {
             <button (click)="theme.activate(id)">{{ id }}</button>
         }
@@ -88,6 +90,7 @@ const exact = '9007199254740993.1234567890123456789000';
         <aur-list-grid
             [context]="list"
             [regionalCounts]="true"
+            [selectedKeys]="selectedKeys"
             [paging]="paging"
             (pageChange)="events.update(increment)"
             (selectionChange)="events.update(increment)"
@@ -145,6 +148,7 @@ export class RegionalTestbed {
     readonly requests = signal(0);
     readonly tick = signal(0);
     readonly increment = (n: number) => n + 1;
+    readonly selectedKeys = ['a'];
     readonly paging = { offset: 10000, pageSize: 100, total: 123456, previous: true, next: true };
     readonly customGrid: DetailGridContext = {
         id: 'custom-display',
