@@ -257,3 +257,145 @@ package all 14 default artifacts plus CSS/assets. Package compatibility,
 separation of consumer-targeted CSS (such as resource-screen selectors),
 licensing/provenance, five-theme consumer/browser evidence and human visual review
 remain required; this task does not automatically adapt or migrate application themes.
+
+## Minimal configuration and progressive resolution (AUR-THEME-BASE-001)
+
+Zero configuration means **no additional presentation configuration beyond the
+usual AUR installation**. Install the runtime and a complete Default theme, load
+Default CSS, register Default with `provideThemeRuntime([DEFAULT_THEME])`, and use
+AUR's public components with application-owned inputs and event handling. This
+change does not introduce automatic package registration or CSS loading.
+
+### Consumer CSS without another theme
+
+Load consumer styles after the package CSS. Existing selectors and custom
+properties can customize Default without registering anything else:
+
+```css
+@import '@alxarafe/ui-theme-default/theme.css';
+
+/* Consumer-owned rule; existing Default variables, no new token contract. */
+.theme-default .aur-default-shell {
+  --theme-accent: #305080;
+  --theme-background: #f0f3f8;
+}
+```
+
+### An independent CSS-only theme
+
+```ts
+import { provideThemeRuntime, type ThemeDefinition } from '@alxarafe/ui-runtime';
+import { DEFAULT_THEME } from '@alxarafe/ui-theme-default';
+
+const CORPORATE_THEME: ThemeDefinition = {
+  id: 'corporate',
+  cssClass: 'theme-corporate',
+};
+const providers = provideThemeRuntime([DEFAULT_THEME, CORPORATE_THEME]);
+// Add these providers to the application's usual Angular configuration.
+// ThemeService.activate('corporate') selects it within that injector.
+```
+
+```css
+/* Also load the Default CSS above, even when using only fallback components. */
+.theme-corporate .aur-default-shell {
+  --theme-accent: #305080;
+}
+```
+
+No overrides, presentation components, optional controls, catalogs or adapters are
+required on the new definition. Each of the fourteen artifacts resolves directly
+from the selected theme to Default: Shell, Navigation, Panel and eleven field
+artifacts. Each `components` slot (`form`, `listGrid`, `detailGrid`) independently
+resolves selected → Default → the runtime's existing `DefaultFormPresentation`.
+Replacing Navigation does not require replacing Shell. Themes are not parents of
+other themes; there is no previous-theme fallback or second registry.
+
+### Replace just one piece
+
+With independently authored, compiled standalone components conforming to their
+existing public ports:
+
+```ts
+const oneRenderer = {
+  id: 'one-renderer',
+  cssClass: 'theme-corporate',
+  overrides: { 'field.STRING': CorporateStringRenderer },
+} satisfies ThemeDefinition;
+const oneNavigation = {
+  id: 'one-navigation',
+  cssClass: 'theme-corporate',
+  overrides: { navigation: CorporateNavigation },
+} satisfies ThemeDefinition;
+const oneFrame = {
+  id: 'one-frame',
+  cssClass: 'theme-corporate',
+  components: { form: CorporateFormFrame },
+} satisfies ThemeDefinition;
+// Register any of these alongside DEFAULT_THEME; all other pieces fall back.
+// Use components.listGrid or components.detailGrid for one grid frame instead.
+```
+
+The renderer must implement the existing `context`/`valueChange` bindings;
+Navigation must implement its existing items/selection and link-activation obligations;
+a presentation frame accepts `context` and one ordinary catch-all `<ng-content />`.
+No new presentation port is introduced. Renderer replacement reaches scalar
+outlets, plain form fields without `documentInput`, editable legacy grid cells
+and list query inputs. Lossless fields and cells retain the existing
+DocumentInput boundary, and selectors retain ChoiceSelector. This task does not
+make DocumentInput themeable, expand lossless editing or modify DocumentControl.
+
+Optional controls remain separately registered, optional capabilities. Their
+existing ordered active/Default resolution, alternatives, semantic compatibility,
+exact domain coverage and instance presentation checks remain unchanged. A CSS-only
+theme can use compatible Default renderers; absent or incompatible controls still
+fail through the existing contract instead of being invented or coerced.
+
+### Input definitions and normalized reads
+
+`ThemeDefinition` now requires only `id` and `cssClass`. Its `overrides`,
+`components` and `controls` maps are optional. `ThemeRegistry` snapshots all three
+into detached frozen maps, using empty maps for omitted or `undefined` values.
+Collections are object records of own enumerable entries, not JavaScript `Map`
+or `Set` instances. Null-prototype records and class instances with ordinary own
+entries remain supported and are copied into detached frozen maps. Malformed
+supplied collections (including `null`, arrays, primitives, dates, regular
+expressions and boxed primitives) and invalid entries throw rather than silently
+becoming empty maps. Omissions do not produce warnings. The Default
+identity must still provide all fourteen artifacts, including when every other
+theme omits its maps.
+
+The public `RegisteredThemeDefinition extends ThemeDefinition` requires all three
+readonly maps. `ThemeRegistry.all`, `find`, `require` and `ThemeService.current`
+expose this normalized representation. `find` still returns `undefined` for an
+unknown ID; `require` throws. `activate(unknown)` still returns `false` and selects
+Default. Snapshots, sorting and independent injector selection remain unchanged.
+
+Existing input definitions still compile and behave the same. There is an
+unavoidable TypeScript source compatibility change for code that reads
+`definition.overrides[key]` from a value explicitly typed as `ThemeDefinition`:
+that input can now omit the map. Use `definition.overrides?.[key]`,
+`definition.overrides ?? {}`, or read a normalized registry/service value. For a
+concrete literal that supplies overrides, `satisfies ThemeDefinition` retains its
+inferred required map. Do not annotate an unnormalized input as
+`RegisteredThemeDefinition`. Direct reads from the registry/service keep their
+required-map guarantee; individual sparse entries remain optional. No dependency
+or package version changes are included here.
+
+### Verification and limits
+
+`tests/fixtures/theme-base.type-test.ts` checks minimal/legacy inputs, the explicit
+input-read incompatibility and normalized output types. The disposable APF
+consumer compiles a minimal theme using only public package imports. Unit tests
+cover normalization, immutability, invalid inputs, complete Default, fourteen-way
+resolution, independent frame slots, optional-control fallback and isolation.
+The installed-APF browser tests exercise the CSS/renderer/navigation/frame cases,
+retain exact state/focus/drafts/feedback, and change language and locale under a
+minimal CSS theme without new functional intents or validation runs.
+
+All five official themes remain unchanged. Theme-local renderer state may be
+recreated when its component type changes; only retained application-owned DOM
+and externally owned document state have the existing preservation guarantees.
+The DocumentInput limitations recorded by AUR-THEME-DESIGN-002 remain pending.
+No new design tokens, presentation ports, framework or document lifecycle API is
+introduced by this task.

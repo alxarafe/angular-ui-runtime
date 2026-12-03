@@ -38,7 +38,14 @@ export const ThemeId = {
 export interface ThemeDefinition {
     readonly id: string;
     readonly cssClass: string;
-    readonly overrides: Partial<ThemeArtifacts>;
+    readonly overrides?: Partial<ThemeArtifacts>;
     readonly components?: Partial<ThemeComponents>;
     readonly controls?: Readonly<Record<string, OptionalControlRenderer>>;
+}
+
+/** Registry-owned immutable snapshot; omitted input collections are always present. */
+export interface RegisteredThemeDefinition extends ThemeDefinition {
+    readonly overrides: Partial<ThemeArtifacts>;
+    readonly components: Partial<ThemeComponents>;
+    readonly controls: Readonly<Record<string, OptionalControlRenderer>>;
 }

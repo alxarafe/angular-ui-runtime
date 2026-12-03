@@ -19,6 +19,7 @@ import {
     OverrideProbe,
     NonStandaloneProbe,
     FieldProbe,
+    OptionalAlternativeProbe,
     MissingInputProbe,
     MissingOutputProbe,
     AliasedFieldProbe,
@@ -27,7 +28,7 @@ import {
     EXACT_CONTEXT,
 } from '../out-tsc/tests/tests/fixtures/theme-components.js';
 
-const CSS_ONLY = { id: 'css-only', cssClass: 'theme-css-only', overrides: {} };
+const CSS_ONLY = { id: 'css-only', cssClass: 'theme-css-only' };
 const OVERLAY = {
     id: 'overlay',
     cssClass: 'theme-overlay',
@@ -89,6 +90,11 @@ test('provider compositions keep theme selection isolated', () => {
     try {
         first.get(ThemeService).activate('overlay');
         assert.equal(second.get(ThemeService).current().id, 'default');
+        assert.notEqual(
+            first.get(ThemeRegistry).require('css-only').overrides,
+            second.get(ThemeRegistry).require('css-only').overrides,
+        );
+        assert.deepEqual(second.get(ThemeRegistry).require('css-only').overrides, {});
         assert.equal(first.get(ThemeResolver).resolve(ThemeArtifact.Panel), OverrideProbe);
         assert.equal(second.get(ThemeResolver).resolve(ThemeArtifact.Panel), StructureProbe);
     } finally {
@@ -175,5 +181,108 @@ test('renderer contract preserves exact strings, booleans, null and context with
         subscription.unsubscribe();
     } finally {
         injector.destroy();
+    }
+});
+
+test('minimal definitions normalize omitted collections exactly like explicit empty maps without warnings', (t) => {
+    const warn = t.mock.method(console, 'warn');
+    const registry = new ThemeRegistry([
+        DEFAULT_THEME,
+        CSS_ONLY,
+        { id: 'empty', cssClass: CSS_ONLY.cssClass, overrides: {}, components: {}, controls: {} },
+    ]);
+    const minimal = registry.require(CSS_ONLY.id);
+    const empty = registry.require('empty');
+    for (const key of ['overrides', 'components', 'controls']) {
+        assert.deepEqual(minimal[key], empty[key]);
+        assert(Object.isFrozen(minimal[key]));
+        assert.throws(() => {
+            minimal[key].injected = StructureProbe;
+        }, TypeError);
+    }
+    assert.equal(warn.mock.callCount(), 0);
+    assert.throws(
+        () => new ThemeRegistry([{ id: 'default', cssClass: 'theme-default' }]),
+        /every artifact/,
+    );
+    for (const key of ['overrides', 'components', 'controls'])
+        for (const invalid of [null, false, 0, '', [], () => {}])
+            assert.throws(
+                () => new ThemeRegistry([DEFAULT_THEME, { ...CSS_ONLY, [key]: invalid }]),
+                /Invalid theme collection/,
+            );
+});
+
+test('each artifact override is independent, including Navigation without a replacement Shell', () => {
+    assert.equal(THEME_ARTIFACTS.length, 14);
+    for (const chosen of THEME_ARTIFACTS) {
+        const replacement = chosen.startsWith('field.') ? OptionalAlternativeProbe : OverrideProbe;
+        const injector = Injector.create({
+            providers: provideThemeRuntime([
+                DEFAULT_THEME,
+                { id: 'single', cssClass: 'single', overrides: { [chosen]: replacement } },
+            ]),
+        });
+        try {
+            injector.get(ThemeService).activate('single');
+            for (const key of THEME_ARTIFACTS)
+                assert.equal(
+                    injector.get(ThemeResolver).resolve(key),
+                    key === chosen ? replacement : DEFAULT_ARTIFACTS[key],
+                );
+        } finally {
+            injector.destroy();
+        }
+    }
+});
+
+test('explicit non-record collections cannot silently normalize to empty maps', () => {
+    for (const key of ['overrides', 'components', 'controls']) {
+        for (const invalid of [
+            new Map([['shell', OverrideProbe]]),
+            new Set([OverrideProbe]),
+            new Date('2026-01-01T00:00:00Z'),
+            /shell/,
+            new String(''),
+            new Number(0),
+            new Boolean(false),
+        ]) {
+            assert.throws(
+                () => new ThemeRegistry([DEFAULT_THEME, { ...CSS_ONLY, [key]: invalid }]),
+                /Invalid theme collection/,
+                `${key}: ${Object.prototype.toString.call(invalid)}`,
+            );
+        }
+    }
+});
+
+test('record collections preserve structural compatibility and detached normalized snapshots', () => {
+    class Overrides {
+        shell = OverrideProbe;
+    }
+    const overrides = new Overrides();
+    const components = Object.create(null);
+    const controls = Object.create(null);
+    const registry = new ThemeRegistry([
+        DEFAULT_THEME,
+        { ...CSS_ONLY, overrides, components, controls },
+        {
+            id: 'undefined-maps',
+            cssClass: 'theme-css-only',
+            overrides: undefined,
+            components: undefined,
+            controls: undefined,
+        },
+    ]);
+    overrides.shell = StructureProbe;
+    components.form = StructureProbe;
+    controls.injected = {};
+    const registered = registry.require('css-only');
+    assert.equal(registered.overrides.shell, OverrideProbe);
+    assert.deepEqual(registered.components, {});
+    assert.deepEqual(registered.controls, {});
+    for (const key of ['overrides', 'components', 'controls']) {
+        assert(Object.isFrozen(registered[key]));
+        assert.deepEqual(registry.require('undefined-maps')[key], {});
     }
 });

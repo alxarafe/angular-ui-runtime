@@ -462,3 +462,38 @@ test('programmatic diagnostics retain protected reference identity and frozen pa
     assert(Object.isFrozen(result.diagnostics));
     assert(Object.isFrozen(result.diagnostics[1].path[0]));
 });
+
+test('each partial presentation resolves independently of artifacts and other presentation slots', () => {
+    for (const chosen of ['form', 'listGrid', 'detailGrid']) {
+        const source = { [chosen]: AlternateFrame };
+        const injector = Injector.create({
+            providers: provideThemeRuntime([
+                {
+                    ...DEFAULT_THEME,
+                    components: {
+                        form: DefaultFrame,
+                        listGrid: DefaultFrame,
+                        detailGrid: DefaultFrame,
+                    },
+                },
+                { id: 'partial', cssClass: 'partial', components: source },
+            ]),
+        });
+        try {
+            const registry = injector.get(ThemeRegistry);
+            source[chosen] = DefaultFrame;
+            const service = injector.get(ThemeService);
+            service.activate('partial');
+            for (const key of ['form', 'listGrid', 'detailGrid'])
+                assert.equal(
+                    injector.get(ThemeResolver).resolveComponent(key),
+                    key === chosen ? AlternateFrame : DefaultFrame,
+                );
+            assert(Object.isFrozen(registry.require('partial').components));
+            assert.deepEqual(service.current().overrides, {});
+            assert.deepEqual(service.current().controls, {});
+        } finally {
+            injector.destroy();
+        }
+    }
+});

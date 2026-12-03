@@ -17,6 +17,7 @@ import {
     type DetailGridChange,
     type ThemeDefinition,
     type ThemeArtifacts,
+    type RegisteredThemeDefinition,
     type StructureArtifact,
     type FieldArtifact,
     type FieldRenderer,
@@ -83,7 +84,10 @@ class Consumer {
         const structure: StructureArtifact = ThemeArtifact.Shell;
         const decimal: FieldArtifact = ThemeArtifact.FieldDecimal;
         const integer: FieldArtifact = ThemeArtifact.FieldInteger;
-        this.registry.require(ThemeId.Default);
+        const registered: RegisteredThemeDefinition = this.registry.require(ThemeId.Default);
+        Object.keys(registered.overrides);
+        Object.keys(this.theme.current().components);
+        Object.keys(this.theme.current().controls);
         this.theme.activate('css-only');
         this.resolver.resolve(structure);
         this.resolver.resolve(decimal);
@@ -100,7 +104,7 @@ const defaults: ThemeArtifacts = Object.fromEntries(
 ) as ThemeArtifacts;
 const themes: readonly ThemeDefinition[] = [
     { id: ThemeId.Default, cssClass: 'theme-default', overrides: defaults },
-    { id: 'css-only', cssClass: 'theme-css-only', overrides: {} },
+    { id: 'css-only', cssClass: 'theme-css-only' },
 ];
 bootstrapApplication(Consumer, { providers: provideThemeRuntime(themes) }).catch(
     (error: unknown) => {

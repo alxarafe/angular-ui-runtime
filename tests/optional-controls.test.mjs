@@ -386,3 +386,37 @@ test('sparse range positions resolve to numeric alternative, full positions reta
         injector.destroy();
     }
 });
+
+test('minimal CSS themes inherit only compatible registered Default controls and alternatives', () => {
+    const injector = Injector.create({
+        providers: provideThemeRuntime(
+            [theme('default', { numeric: renderer() }), { id: 'minimal', cssClass: 'minimal' }],
+            [...controls, { id: 'unavailable', domain }],
+        ),
+    });
+    try {
+        const service = injector.get(ThemeService),
+            resolver = injector.get(ThemeResolver);
+        service.activate('minimal');
+        assert.deepEqual(resolver.resolveControl('rating'), {
+            component: FieldProbe,
+            control: 'numeric',
+            theme: 'default',
+        });
+        assert.throws(() => resolver.resolveControl('unknown'), /Unknown optional/);
+        assert.throws(() => resolver.resolveControl('unavailable'), /No compatible/);
+        assert.throws(
+            () =>
+                resolver.resolveControl('rating', {
+                    domain: { ...domain, values: ['incompatible'] },
+                }),
+            /No compatible/,
+        );
+        assert.throws(
+            () => resolver.resolveControl('rating', { domain, presentation: { stars: 5 } }),
+            /No compatible/,
+        );
+    } finally {
+        injector.destroy();
+    }
+});

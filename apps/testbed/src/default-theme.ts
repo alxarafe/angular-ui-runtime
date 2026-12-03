@@ -18,6 +18,7 @@ import { VINTAGE_THEME } from '@alxarafe/ui-theme-vintage';
 import { HIGH_CONTRAST_THEME } from '@alxarafe/ui-theme-high-contrast';
 import { QaFieldOutlet } from './outlets';
 import { COMPOSITION_THEMES } from './composition';
+import { PROGRESSIVE_THEMES } from './theme-base';
 
 export const PACKAGED_THEMES: readonly ThemeDefinition[] = [
     DEFAULT_THEME,
@@ -28,14 +29,15 @@ export const PACKAGED_THEMES: readonly ThemeDefinition[] = [
 ];
 export const DEFAULT_PACKAGE_THEMES: readonly ThemeDefinition[] = [
     ...PACKAGED_THEMES,
+    ...PROGRESSIVE_THEMES,
     {
         id: 'independent-structure',
         cssClass: 'qa-alternative',
         overrides: {
-            [ThemeArtifact.Shell]: COMPOSITION_THEMES[1]!.overrides.shell,
+            [ThemeArtifact.Shell]: COMPOSITION_THEMES[1]!.overrides?.shell,
         },
     },
-    { id: 'css-only', cssClass: 'theme-default', overrides: {} },
+    { id: 'css-only', cssClass: 'theme-default' },
 ];
 const initial: Readonly<Record<string, FieldValue>> = {
     BOOLEAN: null,
