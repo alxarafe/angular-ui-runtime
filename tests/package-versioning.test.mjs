@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
     THEME_IDS,
     runtimePackage,
+    aurPackage,
     themePackage,
     archiveName,
 } from '../scripts/package-metadata.mjs';
@@ -37,4 +38,42 @@ test('archive naming permits independent theme version increments', () => {
         'alxarafe-ui-theme-vintage-0.1.1-alpha.2.tgz',
     );
     assert.throws(() => themePackage('unreviewed'));
+});
+
+test('distribution pins only runtime and Default ordinary edges; optional themes require both peers', () => {
+    assert.equal(aurPackage.name, '@alxarafe/aur');
+    assert.equal(aurPackage.version, '0.1.0-alpha.1');
+    assert.equal(aurPackage.private, true);
+    assert.deepEqual(Object.keys(aurPackage.dependencies).sort(), [
+        '@alxarafe/ui-runtime',
+        '@alxarafe/ui-theme-default',
+        'tslib',
+    ]);
+    assert.equal(THEME_IDS.includes('aur'), false);
+    assert.deepEqual(
+        Object.keys(aurPackage.dependencies)
+            .filter((name) => name.startsWith('@alxarafe/'))
+            .sort(),
+        [runtimePackage.name, themePackage('default').name].sort(),
+    );
+    assert.equal(aurPackage.dependencies[runtimePackage.name], runtimePackage.version);
+    assert.equal(
+        aurPackage.dependencies[themePackage('default').name],
+        themePackage('default').version,
+    );
+    assert.equal(aurPackage.peerDependencies['@angular/core'], '^22.0.0');
+    for (const id of THEME_IDS) {
+        const pkg = themePackage(id);
+        assert.deepEqual(Object.keys(pkg.dependencies), ['tslib']);
+        if (id !== 'default') {
+            assert.equal(
+                pkg.peerDependencies[themePackage('default').name],
+                themePackage('default').version,
+            );
+            assert.equal(
+                json(`packages/themes/${id}/theme-package.json`).compatibility.defaultTheme,
+                themePackage('default').version,
+            );
+        } else assert.equal(pkg.peerDependencies[pkg.name], undefined);
+    }
 });

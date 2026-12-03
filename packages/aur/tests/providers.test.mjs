@@ -1,0 +1,92 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Injector, createEnvironmentInjector } from '@angular/core';
+import * as facade from '../out-tests/src/public-api.js';
+import * as runtime from '@alxarafe/ui-runtime';
+import * as defaults from '@alxarafe/ui-theme-default';
+const root = Injector.create({ providers: [runtime.provideAurI18n()] });
+const css = { id: 'corporate', cssClass: 'theme-corporate' };
+
+test('all public reexports preserve identity without colliding or embedding implementations', () => {
+    assert.deepEqual(
+        Object.keys(runtime).filter((key) => key in defaults),
+        [],
+    );
+    for (const api of [runtime, defaults])
+        for (const key of Object.keys(api)) assert.equal(facade[key], api[key], key);
+});
+test('Default, CSS fallback, unknown activation and inherited i18n use the original services', () => {
+    const injector = createEnvironmentInjector([facade.provideAur({ themes: [css] })], root);
+    try {
+        const service = injector.get(runtime.ThemeService),
+            resolver = injector.get(runtime.ThemeResolver);
+        assert.equal(service.current().id, 'default');
+        assert.equal(injector.get(runtime.AurI18n), root.get(runtime.AurI18n));
+        assert.equal(service.activate(css.id), true);
+        for (const key of runtime.THEME_ARTIFACTS)
+            assert.equal(resolver.resolve(key), defaults.DEFAULT_ARTIFACTS[key]);
+        assert.equal(service.activate('unknown'), false);
+        assert.equal(service.current().id, 'default');
+    } finally {
+        injector.destroy();
+    }
+});
+test('repeated calls and duplicate identities, including Default, fail locally', () => {
+    for (const providers of [
+        [facade.provideAur(), facade.provideAur()],
+        [facade.provideAur({ themes: [defaults.DEFAULT_THEME] })],
+        [facade.provideAur({ themes: [css, css] })],
+    ])
+        assert.throws(() => createEnvironmentInjector(providers, root), /once per|duplicate/);
+    for (const invalid of [null, [], false])
+        assert.throws(() => facade.provideAur(invalid), /options/);
+    for (const key of ['themes', 'controls'])
+        assert.throws(() => facade.provideAur({ [key]: null }), /collection/);
+});
+test('independent siblings and parent/child configurations share code, never selection state', () => {
+    const parent = createEnvironmentInjector([facade.provideAur({ themes: [css] })], root);
+    const child = createEnvironmentInjector([facade.provideAur({ themes: [css] })], parent);
+    const sibling = createEnvironmentInjector([facade.provideAur()], root);
+    try {
+        parent.get(runtime.ThemeService).activate(css.id);
+        assert.equal(child.get(runtime.ThemeService).current().id, 'default');
+        assert.equal(sibling.get(runtime.ThemeService).current().id, 'default');
+        child.get(runtime.ThemeService).activate(css.id);
+        parent.get(runtime.ThemeService).activate('default');
+        assert.equal(child.get(runtime.ThemeService).current().id, css.id);
+        assert.notEqual(parent.get(runtime.ThemeRegistry), child.get(runtime.ThemeRegistry));
+    } finally {
+        child.destroy();
+        sibling.destroy();
+        parent.destroy();
+    }
+});
+test('optional controls keep Default unavailable behavior and compatible active renderers', () => {
+    const domain = { semantic: 'flag', values: [true, false] };
+    const injector = createEnvironmentInjector(
+        [
+            facade.provideAur({
+                controls: [{ id: 'flag', domain }],
+                themes: [
+                    {
+                        ...css,
+                        controls: { flag: { component: defaults.DefaultBooleanRenderer, domain } },
+                    },
+                ],
+            }),
+        ],
+        root,
+    );
+    try {
+        const resolver = injector.get(runtime.ThemeResolver);
+        assert.throws(() => resolver.resolveControl('flag'), /No compatible/);
+        injector.get(runtime.ThemeService).activate(css.id);
+        assert.equal(resolver.resolveControl('flag').component, defaults.DefaultBooleanRenderer);
+        assert.throws(
+            () => resolver.resolveControl('flag', { domain: { ...domain, values: [null] } }),
+            /No compatible/,
+        );
+    } finally {
+        injector.destroy();
+    }
+});

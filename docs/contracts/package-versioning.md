@@ -1,7 +1,7 @@
 # Private APF package versions and compatibility
 
 AUR-VERSION-001 establishes distinct version contracts after the extraction in
-merged PR #11. All six packages retain `private: true`. Publication, tags and
+merged PR #11. The original six packages retain `private: true`. Publication, tags and
 external distribution require separate authorization. AUR-NAVIGATION-001 adds the
 optional synchronous link-activation capability in runtime `0.3.0-alpha.3`.
 Default navigation and Default/Cyberpunk shells forward the port; their alpha.3
@@ -24,8 +24,9 @@ changes. See [the link contract](theme-composition-v1.md#optional-synchronous-li
 
 Angular Core remains a `^22.0.0` peer. Tests use locked Angular 22.2.5 with the
 existing compiler/build toolchain; no additional Angular versions are certified.
-Angular and runtime peers remain external to theme bundles. Only tslib is a
-non-peer runtime dependency. No theme depends on another theme or on a consumer.
+Angular and runtime peers remain external to theme bundles. For the original six packages, only tslib is a
+non-peer runtime dependency. No theme has an ordinary dependency on another AUR package or on a consumer.
+The four optional official themes additionally peer on Default `0.1.0-alpha.3`.
 The runtime has no dependency on any theme. There are no cyclic package edges.
 
 Each package's `package.json` owns its version and peers. Theme manifests repeat
@@ -107,7 +108,7 @@ and npm publication remain deferred.
 ## Reproducible evidence and limits
 
 `./bin/test` covers metadata agreement and independent archive naming.
-`./bin/check` builds/inspects six actual APF archives, preserves installed lock
+`./bin/check` builds/inspects seven actual APF archives, preserves installed lock
 entries and validates runtime alone, Default, each optional independently with
 Default, and all five themes together in disposable Angular 22 consumers.
 Installed imports use public exports exclusively, with no source aliases.
@@ -130,3 +131,25 @@ not replace archive provenance or grant visual approval. Screenshots remain
 pending human review. Logical-focus mapping to replaced controls, full UI Runtime 1.0
 validation/editing/menu/form/grid capabilities, dynamic theme installation and
 consumer adoption remain outside this task.
+
+
+## Mandatory normal distribution (AUR-THEME-PACKAGING-001)
+
+The seventh package, `@alxarafe/aur@0.1.0-alpha.1`, requires runtime
+`0.3.0-alpha.3` and Default `0.1.0-alpha.3` as exact ordinary dependencies.
+Those are the only ordinary AUR-to-AUR edges allowed. Angular remains a peer.
+All seven remain private; the original versions are unchanged. The facade is not
+a theme or a member of THEME_IDS. Default has no self/facade peer.
+
+Alternative, Cyberpunk, Vintage and High Contrast now require exact Default
+`0.1.0-alpha.3` as well as their existing runtime peer. Their visual implementations
+are unchanged. Pinned npm 11 strict-peer tests directly install each optional theme
+by name, without root runtime/Default declarations, and verify both auto-installed
+peers, unique module identity and fresh-cache npm ci. Other managers are not
+certified. The historical offline runtime rejection fixtures explicitly include
+Default so missing peers cannot mask the intended version conflict.
+
+See the [distribution contract](aur-distribution.md) for facade API/CSS, compatibility,
+seven-package SHA/SRI inventory, provenance and real transitive-install matrix.
+The legacy explicit-archive combinations above remain supported. No consumers,
+including aur-showcase, are migrated by this task.

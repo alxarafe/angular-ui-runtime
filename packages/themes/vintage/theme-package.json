@@ -11,7 +11,8 @@
       "ThemeShellOutlet",
       "ThemeNavigationOutlet",
       "ThemePanelOutlet"
-    ]
+    ],
+    "defaultTheme": "0.1.0-alpha.3"
   },
   "themes": [
     {

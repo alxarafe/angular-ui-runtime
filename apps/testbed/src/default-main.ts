@@ -24,7 +24,19 @@ import { DocumentValidationTestbed } from './document-validation';
 import { FormTestbed, FORM_THEMES, FORM_CONTROLS } from './form';
 import { GridTestbed, GRID_THEMES } from './grid';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideThemeRuntime } from '@alxarafe/ui-runtime';
+import {
+    provideThemeRuntime,
+    provideAur,
+    type ThemeDefinition,
+    type OptionalControlDefinition,
+} from '@alxarafe/aur';
+const composePresentation = (
+    themes: readonly ThemeDefinition[],
+    controls: readonly OptionalControlDefinition[],
+) =>
+    new URLSearchParams(location.search).has('facade')
+        ? [provideAur({ themes: themes.filter((theme) => theme.id !== 'default'), controls })]
+        : provideThemeRuntime(themes, controls);
 import { NavigationTestbed } from './navigation';
 import { DefaultThemeTestbed, DEFAULT_PACKAGE_THEMES } from './default-theme';
 
@@ -92,7 +104,7 @@ bootstrapApplication(
                                           ? I18nTestbed
                                           : DefaultThemeTestbed,
     {
-        providers: provideThemeRuntime(
+        providers: composePresentation(
             optionalEditor
                 ? OPTIONAL_EDITOR_THEMES
                 : menus

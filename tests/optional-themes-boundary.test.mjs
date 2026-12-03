@@ -20,6 +20,7 @@ for (const [id, keys] of Object.entries(expected))
         assert.deepEqual(Object.keys(pkg.dependencies), ['tslib']);
         assert.deepEqual(Object.keys(pkg.peerDependencies).sort(), [
             '@alxarafe/ui-runtime',
+            '@alxarafe/ui-theme-default',
             '@angular/core',
         ]);
         assert.equal(manifest.compatibility.runtimeSnapshotOnly, undefined);
