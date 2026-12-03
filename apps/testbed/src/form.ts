@@ -22,6 +22,7 @@ import { DEFAULT_PACKAGE_THEMES } from './default-theme';
 import { RATING_THEMES, RATING_CONTROLS } from './rating';
 import { ratingRequest } from './rating-configuration';
 import { QaAlternativeField } from './fixtures';
+import { PROGRESSIVE_THEMES } from './theme-base';
 @Component({
     host: { '[attr.data-frame-context]': 'encode(context())' },
     template: '<aside class="qa-form-frame"><p>Optional form frame</p><ng-content /></aside>',
@@ -36,15 +37,16 @@ export const FORM_CONTROLS = [...RATING_CONTROLS, { id: 'form-flag', domain: fla
 const controls = (defaultTheme: boolean) => ({
     ...RATING_THEMES[defaultTheme ? 0 : 1]!.controls,
     'form-flag': {
-        component: DEFAULT_PACKAGE_THEMES[0]!.overrides[ThemeArtifact.FieldBoolean]!,
+        component: DEFAULT_PACKAGE_THEMES[0]!.overrides![ThemeArtifact.FieldBoolean]!,
         domain: flagDomain,
     },
 });
 export const FORM_THEMES: readonly ThemeDefinition[] = [
-    ...DEFAULT_PACKAGE_THEMES.map((theme) => ({
-        ...theme,
-        controls: controls(theme.id === 'default'),
-    })),
+    ...DEFAULT_PACKAGE_THEMES.map((theme) =>
+        PROGRESSIVE_THEMES.includes(theme)
+            ? theme
+            : { ...theme, controls: controls(theme.id === 'default') },
+    ),
     {
         id: 'form-frame',
         cssClass: 'theme-default',

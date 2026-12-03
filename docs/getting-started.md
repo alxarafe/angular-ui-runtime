@@ -107,6 +107,10 @@ themeService.activate('high-contrast');
 
 `activate()` returns `false` and restores `default` for unknown IDs. The `current` property is a readonly Angular signal. Registration does not render the UI: the application must instantiate AUR's public outlets/components and connect them to its own inputs, events, and view data. See [API overview](api-overview.md) for the available public components and integration boundary. For concrete outlet bindings, use the public Angular/TypeScript declarations in the installed package.
 
+For consumer-only CSS, minimal CSS theme definitions and single-component overrides,
+see [minimal configuration and progressive resolution](contracts/theme-composition-v1.md#minimal-configuration-and-progressive-resolution-aur-theme-base-001).
+No additional presentation configuration is required beyond the usual installation above.
+
 ## 6. Try AUR without building your own application
 
 From the AUR repository root:

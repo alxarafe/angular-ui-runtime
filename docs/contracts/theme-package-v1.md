@@ -37,7 +37,9 @@ collisions explicitly before constructing the registry; never use last-writer wi
 
 ## Identity, metadata and manifest
 
-The public `ThemeDefinition` remains exactly `id`, `cssClass` and `overrides`.
+The public `ThemeDefinition` requires only `id` and `cssClass`; `overrides`,
+`components` and `controls` are optional. See the [minimal configuration and normalized
+read contract](theme-composition-v1.md#minimal-configuration-and-progressive-resolution-aur-theme-base-001).
 Both identity strings follow the existing `/^[a-z][a-z0-9-]*$/` rule. `id` is stable
 within the application catalog, distinct from npm package name, display name and
 package version. `default` is reserved for the protected fallback. No application identity
@@ -156,7 +158,7 @@ replacement; it is not permission to uninstall the protected identity.
 
 For each legacy artifact resolution is exactly selected override → default.
 There is no parent identity, chained inheritance or previous-theme fallback.
-Missing overrides in sparse or empty maps are expected and MUST NOT trigger
+Omitted overrides and missing entries in sparse or empty maps are expected and MUST NOT trigger
 failure notifications. Invalid supplied overrides are rejected, not treated as
 intentional omissions. A complete optional theme can replace all 14 components;
 CSS-only themes replace none. A structural theme replaces any of shell,

@@ -8,6 +8,7 @@ import {
     ThemeArtifact,
     ThemeArtifacts,
     ThemeDefinition,
+    RegisteredThemeDefinition,
     ThemeId,
     THEME_ARTIFACTS,
 } from './theme-definition.js';
@@ -27,9 +28,16 @@ import { DefaultFormPresentation } from '../form/default-form-presentation.js';
 import type { ThemeComponents } from '../form/form-definition.js';
 
 const STYLE_ID = /^[a-z][a-z0-9-]*$/;
+/** Omission is valid; malformed supplied collections must not become empty maps. */
+function optionalCollection<T extends object>(value: T | undefined): T | Record<string, never> {
+    if (value === undefined) return {};
+    if (value === null || typeof value !== 'object' || Array.isArray(value))
+        throw new Error('Invalid theme collection');
+    return value;
+}
 export class ThemeRegistry {
-    readonly all: readonly ThemeDefinition[];
-    private readonly themes = new Map<string, ThemeDefinition>();
+    readonly all: readonly RegisteredThemeDefinition[];
+    private readonly themes = new Map<string, RegisteredThemeDefinition>();
     readonly controls: readonly OptionalControlDefinition[];
     constructor(
         definitions: readonly ThemeDefinition[],
@@ -65,7 +73,7 @@ export class ThemeRegistry {
                 this.themes.has(definition.id)
             )
                 throw new Error('Invalid or duplicate theme identity');
-            const overrides = { ...definition.overrides };
+            const overrides = { ...optionalCollection(definition.overrides) };
             for (const [key, component] of Object.entries(overrides)) {
                 if (
                     !THEME_ARTIFACTS.includes(key as ThemeArtifact) ||
@@ -86,7 +94,7 @@ export class ThemeRegistry {
                 )
                     throw new Error('Invalid field renderer contract');
             }
-            const components = { ...definition.components };
+            const components = { ...optionalCollection(definition.components) };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
                     typeof component === 'function' ? reflectComponentType(component) : null;
@@ -100,7 +108,7 @@ export class ThemeRegistry {
                     throw new Error('Invalid form presentation contract');
             }
             const optional = Object.fromEntries(
-                Object.entries(definition.controls ?? {}).map(([id, renderer]) => {
+                Object.entries(optionalCollection(definition.controls)).map(([id, renderer]) => {
                     if (!ids.has(id)) throw new Error('Unknown optional control');
                     const mirror =
                         typeof renderer?.component === 'function'
@@ -150,10 +158,10 @@ export class ThemeRegistry {
             [...this.themes.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
         );
     }
-    find(id: string): ThemeDefinition | undefined {
+    find(id: string): RegisteredThemeDefinition | undefined {
         return this.themes.get(id);
     }
-    require(id: string): ThemeDefinition {
+    require(id: string): RegisteredThemeDefinition {
         const theme = this.find(id);
         if (!theme) throw new Error('Unknown theme');
         return theme;
@@ -178,8 +186,8 @@ export class ThemeResolver {
     resolveComponent<K extends keyof ThemeComponents>(key: K): NonNullable<ThemeComponents[K]> {
         if (!['form', 'listGrid', 'detailGrid'].includes(key))
             throw new Error('Unknown theme component');
-        return (this.service.current().components?.[key] ??
-            this.registry.require(ThemeId.Default).components?.[key] ??
+        return (this.service.current().components[key] ??
+            this.registry.require(ThemeId.Default).components[key] ??
             DefaultFormPresentation) as NonNullable<ThemeComponents[K]>;
     }
     resolveControl(id: string, instance?: ControlRequest): ControlResolution {
@@ -202,10 +210,9 @@ export class ThemeResolver {
         for (const theme of [this.service.current(), this.registry.require(ThemeId.Default)]) {
             for (const key of ordered) {
                 const definition = this.registry.controls.find((control) => control.id === key)!;
-                const renderer =
-                    theme.controls && Object.hasOwn(theme.controls, key)
-                        ? theme.controls[key]
-                        : undefined;
+                const renderer = Object.hasOwn(theme.controls, key)
+                    ? theme.controls[key]
+                    : undefined;
                 if (
                     !renderer ||
                     definition.domain.semantic !== request.domain.semantic ||
