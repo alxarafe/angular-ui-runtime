@@ -23,7 +23,7 @@ test('registry-installed facade consumers resolve original CSS and retain exact 
         await expect(page.getByTestId('theme')).toHaveText('default');
         await expect(page.locator('.aur-default-shell')).toHaveCSS(
             'background-color',
-            'rgb(243, 246, 250)',
+            id === 'E' ? 'rgb(231, 232, 233)' : 'rgb(243, 246, 250)',
         );
         await expect(page.getByTestId('edits')).toHaveText('0');
         const value = page.getByRole('textbox', { name: 'Exact value', exact: true });
@@ -43,6 +43,11 @@ test('registry-installed facade consumers resolve original CSS and retain exact 
             await expect(page.getByTestId('theme')).toHaveText(
                 theme === 'Default' ? 'default' : theme,
             );
+            if (id === 'E')
+                await expect(page.locator('.aur-default-shell')).toHaveCSS(
+                    'background-color',
+                    'rgb(231, 232, 233)',
+                );
             await nextRender(page);
             await expect(value).toHaveValue('9223372036854775807.000000001e- ñ');
             await expect(page.getByTestId('edits')).toHaveText(edits);

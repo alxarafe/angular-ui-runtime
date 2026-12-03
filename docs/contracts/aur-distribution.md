@@ -99,6 +99,10 @@ including a Default supplied again, throw instead of being silently merged or
 replaced. Arrays of additional themes are copied; registry-owned snapshots retain
 the established runtime immutability guarantees.
 
+Omitted options, empty options and empty collections are equivalent. Invalid
+non-record options (including Date, Map and Set) and malformed supplied collections
+are rejected rather than silently interpreted as an empty configuration.
+
 Optional controls remain explicit definitions. Their active/Default fallback,
 ordered alternatives, domain semantics, exact value coverage and capabilities
 are unchanged; a definition does not invent an unavailable renderer. Default has
@@ -196,6 +200,8 @@ Browser checks cover effective Default/external CSS, exact edits, feedback,
 owned draft/focus/caret, dynamic theme switching, language/locale, authoritative
 session identity, validation/event counters and no new functional intents.
 Historical browser regressions still run against the original public APIs.
+The external CSS-only case also loads consumer CSS last and verifies an existing
+Default CSS variable overrides the original stylesheet, without adding tokens.
 
 ## Limits and consumer migration
 

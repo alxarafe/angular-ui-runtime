@@ -7,6 +7,38 @@ import * as defaults from '@alxarafe/ui-theme-default';
 const root = Injector.create({ providers: [runtime.provideAurI18n()] });
 const css = { id: 'corporate', cssClass: 'theme-corporate' };
 
+test('omitted options, empty options and empty collections have identical normalized configuration', () => {
+    class EmptyOptions {
+        themes = [];
+        controls = [];
+    }
+    for (const options of [
+        undefined,
+        {},
+        { themes: [], controls: [] },
+        Object.create(null),
+        new EmptyOptions(),
+    ]) {
+        const injector = createEnvironmentInjector([facade.provideAur(options)], root);
+        try {
+            const registry = injector.get(runtime.ThemeRegistry);
+            assert.deepEqual(
+                registry.all.map((theme) => theme.id),
+                ['default'],
+            );
+            assert.deepEqual(registry.controls, []);
+            assert.equal(injector.get(runtime.ThemeService).current().id, 'default');
+            for (const key of runtime.THEME_ARTIFACTS)
+                assert.equal(
+                    injector.get(runtime.ThemeResolver).resolve(key),
+                    defaults.DEFAULT_ARTIFACTS[key],
+                );
+        } finally {
+            injector.destroy();
+        }
+    }
+});
+
 test('all public reexports preserve identity without colliding or embedding implementations', () => {
     assert.deepEqual(
         Object.keys(runtime).filter((key) => key in defaults),
@@ -38,7 +70,7 @@ test('repeated calls and duplicate identities, including Default, fail locally',
         [facade.provideAur({ themes: [css, css] })],
     ])
         assert.throws(() => createEnvironmentInjector(providers, root), /once per|duplicate/);
-    for (const invalid of [null, [], false])
+    for (const invalid of [null, [], false, new Date(), new Map(), new Set()])
         assert.throws(() => facade.provideAur(invalid), /options/);
     for (const key of ['themes', 'controls'])
         assert.throws(() => facade.provideAur({ [key]: null }), /collection/);

@@ -298,6 +298,12 @@ export const EXTERNAL_THEME: ThemeDefinition={id:'qa-override',cssClass:'theme-q
                     [
                         "@import '@alxarafe/aur/theme.css';",
                         ...scenario.themes.map(([name]) => `@import '${name}/theme.css';`),
+                        ...(scenario.id === 'E'
+                            ? [
+                                  '/* Consumer CSS comes last, using an existing Default variable. */',
+                                  '.aur-default-shell { --theme-background: rgb(231, 232, 233); }',
+                              ]
+                            : []),
                     ].join('\n'),
                 );
                 const config = JSON.parse(readFileSync(join(dir, 'angular.json')));

@@ -22,7 +22,12 @@ const AUR_CONFIGURATIONS = new InjectionToken<readonly boolean[]>('AUR local con
 
 /** Configure presentation once per EnvironmentInjector; CSS loading remains explicit. */
 export function provideAur(options: AurOptions = {}): EnvironmentProviders {
-    if (!options || typeof options !== 'object' || Array.isArray(options))
+    if (
+        !options ||
+        typeof options !== 'object' ||
+        Array.isArray(options) ||
+        Object.prototype.toString.call(options) !== '[object Object]'
+    )
         throw new Error('Invalid AUR options');
     for (const entries of [options.themes, options.controls])
         if (entries !== undefined && !Array.isArray(entries))
