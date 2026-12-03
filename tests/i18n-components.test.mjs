@@ -16,7 +16,7 @@ const tokens = (text) => [...new Set(text.match(/\{[A-Za-z_][A-Za-z0-9_]*\}/g) ?
 test('component/theme catalogs have equal keys, plural branches and named parameters', () => {
     const en = AUR_EN_CATALOG.messages,
         es = AUR_ES_CATALOG.messages;
-    assert.equal(Object.keys(en).length, 183);
+    assert.equal(Object.keys(en).length, 185);
     assert.deepEqual(Object.keys(en).sort(), Object.keys(es).sort());
     const service = new AurI18n();
     for (const key of Object.keys(en)) {

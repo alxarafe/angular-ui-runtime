@@ -210,9 +210,9 @@ languages must ensure deployment environments include the corresponding Intl dat
 
 ## Component and theme coverage (AUR-I18N-003)
 
-Both built-in catalogs now contain 183 keys: 89 original component/theme presentation keys,
+Both built-in catalogs now contain 185 keys: 89 original component/theme presentation keys,
 two infrastructure examples, 91 validation/diagnostic/binding keys and one opt-in
-regional selection summary key.
+regional selection summary key, plus two unplaced-field group legends.
 Key, plural-branch and named-parameter parity are checked automatically. See the
 [coverage audit and exceptions](../qa/internationalization-components.md).
 

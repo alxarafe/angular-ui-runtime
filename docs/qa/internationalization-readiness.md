@@ -16,10 +16,10 @@ API, DocumentSession, validation semantics or official catalog changes.
 
 ## Consolidated capabilities and API
 
-English and Spanish have **183 matching keys each**, including runtime, five-theme,
+English and Spanish have **185 matching keys each**, including runtime, five-theme,
 validation, diagnostic and feedback messages. Earlier audits' 91/182 counts describe
 their historical phase, not current coverage. The regional selection message added
-by AUR-I18N-005 accounts for the current total. Parity tests compare keys, plural
+by AUR-I18N-005 and the two AUR-I18N-UNPLACED-001 legends account for the current total. Parity tests compare keys, plural
 branches and placeholders and resolve all messages with Unicode parameters.
 Spanish uses complete messages, named parameters and cardinal plurals; the existing
 Spanish server-pending wording is retained. English pure/legacy messages remain
@@ -119,3 +119,19 @@ French AUR-caption assertion was added to the browser test only; the two externa
 scenarios were rerun against the same built APFs in Docker and passed all four
 desktop/mobile cases without rebuilding the packages. `git diff --check` and the
 complete diff review passed. No publication is implied.
+
+## Unplaced field legends (AUR-I18N-UNPLACED-001)
+
+Resolves the two FormComposition literals identified by AUR-THEME-DESIGN-002.
+`aur.form.fields` retains "Fields" in English and uses "Campos" in Spanish;
+`aur.form.additionalFields` retains "Additional fields" and uses "Campos adicionales".
+Both official catalogs now contain 185 keys. The existing fieldset and legend
+resolve these messages through AurI18n without changing placement, exclusions,
+IDs, accessible references or DocumentSession.
+
+The APF browser regression covers absent layouts, partially placed fields, fully
+placed layouts, empty forms and excluded fields; default English, Spanish, dynamic
+language changes and consumer catalog overrides. It retains DOM identity, focus,
+selection, exact drafts, values and field/action/visual-state event outputs.
+Existing document/feedback regressions additionally retain session snapshots and
+validation counters across language changes. Catalog parity checks cover both keys.
