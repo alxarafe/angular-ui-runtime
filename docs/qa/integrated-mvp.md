@@ -31,7 +31,8 @@ The list view reuses ListGrid's controlled keys, scalar/choice query inputs and
 pager. Synthetic page supply and response buttons are application adapters in the
 fixture, not HTTP, query execution or a data-source framework.
 
-Run `./bin/test`, `./bin/check` and `git diff --check` in the repository. All installs,
+Follow the [verification policy](verification-policy.md): focused Docker tests,
+applicable final `./bin/check`, and `git diff --check`. All installs,
 builds, servers and Chromium run through the existing ephemeral Docker workflow.
 The complete Chromium suite, not only the integrated spec, is applicable. The
 integrated tests run at 1280×800 and 390×844 with five reference themes. Save,

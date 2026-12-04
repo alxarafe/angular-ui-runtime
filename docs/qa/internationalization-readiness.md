@@ -106,8 +106,9 @@ pending-state scenarios. No other repository was modified.
 
 ## Verification
 
-Required commands: `./bin/test`, `./bin/check`, and `git diff --check`.
-Both scripts run installation, compilation and execution in ephemeral Docker only.
+Current verification follows the [verification policy](verification-policy.md):
+focused Docker tests, applicable final `./bin/check`, and `git diff --check`.
+The historical results below record the commands actually run at the time.
 The full check also verifies formatting, production APF build, archive contents,
 disposable Angular consumer, package compatibility and Chromium desktop/mobile QA.
 Results: `./bin/test` passed all 410 unit/contract tests. `./bin/check` passed

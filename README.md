@@ -53,6 +53,12 @@ From the repository root:
 ./bin/testbed    # Open the local QA preview on http://127.0.0.1:4173
 ```
 
+These are separate entry points, not a required sequence. Use focused Docker tests
+during development and `./bin/check` for a final functional/infrastructure acceptance.
+It already runs the Node suite and packaging; do not repeat `test` or `pack` unless
+an invalidated check or an explicit independent reproducibility build requires it.
+See the [verification policy](docs/qa/verification-policy.md).
+
 `./bin/testbed` runs until interrupted with Ctrl+C. It is a repository-local QA fixture, **not** a distributed demo or an application runtime. Each command prints its isolated evidence directory under `artifacts/runs/`; successful APF exports remain available by exact filename under `artifacts/` and are not published automatically. See [verification executions](docs/qa/verification-runs.md) for snapshot, manifest, external visual-input and consumer compatibility rules.
 
 For installation in your own Angular 22 project, see [Getting started](docs/getting-started.md). The current package installation route is through locally built `.tgz` archives, not `npm install` from a public registry.

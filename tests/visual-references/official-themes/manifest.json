@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "id": "official-themes-pre-icons",
+  "provenance": {
+    "captureSourceCommit": "4f34b20bc01db38a45f76ab9dccc6621de2e28eb",
+    "captureGitTree": "01aa69b75baa89e0b312ef8c6dfdedb1ff528c61",
+    "legacySourceTreeSha256": "cb1118634a49011774bc273ab1e98679081e47c75f7b427ecfb1290c0953ec44",
+    "preservedFrom": "QA-001A run 20261204T173912Z-check-utFCaj external/icons/before; byte hashes checked against its manifest",
+    "previousLocation": "artifacts/icons/before",
+    "note": "Historical regression samples preserved verbatim. Versioning does not regenerate references or approve theme visuals."
+  },
+  "environment": {
+    "image": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0",
+    "platform": "linux/amd64",
+    "browser": "145.0.7632.6"
+  },
+  "visualApproval": "pending human review",
+  "comparedImages": 20,
+  "files": [
+    {
+      "path": "desktop/alternative/evidence.json",
+      "bytes": 17886,
+      "sha256": "a60722c630f578d463cdf1f9c46facff72332750bec98bdfe1bb0bef1211f451"
+    },
+    {
+      "path": "desktop/alternative/full-page.png",
+      "bytes": 313090,
+      "sha256": "4aef5771c3121c2d7125f29db5d2478c727e4ae3809038b027629d74f2a019f0"
+    },
+    {
+      "path": "desktop/alternative/viewport.png",
+      "bytes": 65757,
+      "sha256": "2a64b0a7e82cc963340c446cd6d3529161e55cea566db37744a8bb819c0789ba"
+    },
+    {
+      "path": "desktop/cyberpunk/date-control.png",
+      "bytes": 7849,
+      "sha256": "d69030b3f23fc66cbe1bcb155c7c4ae8b17db1607ba57656265f050e95707161"
+    },
+    {
+      "path": "desktop/cyberpunk/evidence.json",
+      "bytes": 18179,
+      "sha256": "3ee5b011e6ea021aa1aa6e3f25886ee5cf09bfbcd31d7267e6bc7434beb14908"
+    },
+    {
+      "path": "desktop/cyberpunk/full-page.png",
+      "bytes": 324146,
+      "sha256": "92a6825e8a85cac165a527c03bf226d07f5d59f40d15c8a13a82d94028f058b2"
+    },
+    {
+      "path": "desktop/cyberpunk/time-control.png",
+      "bytes": 7194,
+      "sha256": "f82db2ac93865b007e5d3d9835f3c00016381dd7dadcf9452a35c39be9409123"
+    },
+    {
+      "path": "desktop/cyberpunk/viewport.png",
+      "bytes": 69671,
+      "sha256": "58b3db35d29d36a9a885d84d3897f609f16339c4a670e10194236024d3fdba2a"
+    },
+    {
+      "path": "desktop/default/evidence.json",
+      "bytes": 18134,
+      "sha256": "7eb97af21a1909660f3ba67434f689b0f8c8c604a327f68306762d3351ad3841"
+    },
+    {
+      "path": "desktop/default/full-page.png",
+      "bytes": 320589,
+      "sha256": "64b9697248df09862c3f572ebafe1be4f830c2b1f2d21496b7d1a274097b2603"
+    },
+    {
+      "path": "desktop/default/viewport.png",
+      "bytes": 65014,
+      "sha256": "70bcdb7b9eaaccddb43035c9be8481e862c16d876b3a21701346990575071e11"
+    },
+    {
+      "path": "desktop/high-contrast/date-control.png",
+      "bytes": 6453,
+      "sha256": "dea303883e4a2990c0098a9457419f7b4bc04299624f38b1c2e9ab7e815c3641"
+    },
+    {
+      "path": "desktop/high-contrast/evidence.json",
+      "bytes": 18164,
+      "sha256": "538d2d78e60d5599b714091c1d7f28785f7ab252a28d2fa35e02412815890651"
+    },
+    {
+      "path": "desktop/high-contrast/full-page.png",
+      "bytes": 285829,
+      "sha256": "62e25b5303318298e7988bfdeefcb0d56bbef65f0c00ea4f8d11d0c2e4567171"
+    },
+    {
+      "path": "desktop/high-contrast/time-control.png",
+      "bytes": 7149,
+      "sha256": "03ab8c2bf4555ad091465ac6fd36941fcfdc60d2bb6c41db58b76929b2fe1307"
+    },
+    {
+      "path": "desktop/high-contrast/viewport.png",
+      "bytes": 55578,
+      "sha256": "d694c83f4fcb295e80215c8d8396501d59aabc6b7df934234da620045258cf9d"
+    },
+    {
+      "path": "desktop/vintage/evidence.json",
+      "bytes": 17857,
+      "sha256": "39a8cfdc25586eb9a93976a1296af46ecc8b6e802a7518252c5632777bc8ced7"
+    },
+    {
+      "path": "desktop/vintage/full-page.png",
+      "bytes": 286770,
+      "sha256": "92bc3dc70cfadcc7d7622a48c4dd02e3c374c371b6c05ec568c7de1942df77e4"
+    },
+    {
+      "path": "desktop/vintage/viewport.png",
+      "bytes": 61027,
+      "sha256": "3d8760f0dca5e4ddbfc4890e4600490a3cc72ba083cc116e115a0fe1d2c3eea7"
+    },
+    {
+      "path": "mobile/alternative/evidence.json",
+      "bytes": 17885,
+      "sha256": "118070007837c56fef8117d1a3bd830c43fc76e405fe635c57452f7067b765f5"
+    },
+    {
+      "path": "mobile/alternative/full-page.png",
+      "bytes": 300043,
+      "sha256": "dbdf06dd1edec173a9f318b2f62f9ca9059a7e7eac060ececae2a7c7c93ed504"
+    },
+    {
+      "path": "mobile/alternative/viewport.png",
+      "bytes": 40675,
+      "sha256": "50e7ef5f32168f2d2c8209c6df9f6a6ade5a9c0d1db7ff9a3f2d8030f5de33f9"
+    },
+    {
+      "path": "mobile/cyberpunk/date-control.png",
+      "bytes": 7531,
+      "sha256": "389be734766495350a132f60d1fa9229e66fe556dc487e28f3665776384e04cb"
+    },
+    {
+      "path": "mobile/cyberpunk/evidence.json",
+      "bytes": 18178,
+      "sha256": "2cb1a2ac2aec8f279e03850c74ad0ff6db44b61730343c8212d32c28fdc240cf"
+    },
+    {
+      "path": "mobile/cyberpunk/full-page.png",
+      "bytes": 304188,
+      "sha256": "d4d7e11019675fd094a1b53a5e0ae4ce75b6035207a152c510b1027d1e00dcaa"
+    },
+    {
+      "path": "mobile/cyberpunk/time-control.png",
+      "bytes": 6893,
+      "sha256": "94871af70561e636aeab0669ae02032a5a5339b3ea0e6fe7e7853f345df8fa1f"
+    },
+    {
+      "path": "mobile/cyberpunk/viewport.png",
+      "bytes": 42276,
+      "sha256": "e6dd2f5734a43627f09c55b48659550e2a17530da1d5e911d1eecc18d74b4673"
+    },
+    {
+      "path": "mobile/default/evidence.json",
+      "bytes": 18133,
+      "sha256": "53ae1cedd5bcc9aa6d0323d160ef50324c942587b507cb93ed2b96689e7c0f58"
+    },
+    {
+      "path": "mobile/default/full-page.png",
+      "bytes": 305874,
+      "sha256": "33e79011d1a86e8c1eb2706d1c10f806c3281fd1f801954b39008379635ecc14"
+    },
+    {
+      "path": "mobile/default/viewport.png",
+      "bytes": 42175,
+      "sha256": "91002340008e7d93477864ae6611406f4a4356acd8c11e6ac1ee82f59bee2364"
+    },
+    {
+      "path": "mobile/high-contrast/date-control.png",
+      "bytes": 5803,
+      "sha256": "129e15d1667b98a43af29416254c0edc1e4b3e6963f36adb70fe5a6efd8e5b52"
+    },
+    {
+      "path": "mobile/high-contrast/evidence.json",
+      "bytes": 18163,
+      "sha256": "12dd68e0116e26d196badf0fbad24a31e3348e825e0e501afec0abbe290c4d7a"
+    },
+    {
+      "path": "mobile/high-contrast/full-page.png",
+      "bytes": 270934,
+      "sha256": "4e7f6f554bcabdb7394c2540a7797ccf69a34ddd2ba683416ece611c6d7c134f"
+    },
+    {
+      "path": "mobile/high-contrast/time-control.png",
+      "bytes": 6420,
+      "sha256": "ec0e5192b53c76fc1705bacdeb82693c1e425e1fab5854f1b6a82f2f29992981"
+    },
+    {
+      "path": "mobile/high-contrast/viewport.png",
+      "bytes": 33997,
+      "sha256": "2a94b968ef0b65ff1500728e316412eb8082c738fb085a0a897cb4aad85423bf"
+    },
+    {
+      "path": "mobile/vintage/evidence.json",
+      "bytes": 17856,
+      "sha256": "1c70c19448e24f4aeea150a68e4e0d28ae18895b76290fb8dd1928b8a41045a8"
+    },
+    {
+      "path": "mobile/vintage/full-page.png",
+      "bytes": 274945,
+      "sha256": "589d3dd37d3b762a29148633f079ef72e3f6837d7ec8d203b06d63ebbd21bb38"
+    },
+    {
+      "path": "mobile/vintage/viewport.png",
+      "bytes": 39316,
+      "sha256": "bd0bbf38ef5fd00a4a8e185c9428627eb3c483046e7880e2f0f412e44fc4b1ce"
+    }
+  ]
+}

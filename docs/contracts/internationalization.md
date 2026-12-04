@@ -173,7 +173,8 @@ catalogs, dynamic updates, atomic collisions, overrides, snapshots, interpolatio
 English/Spanish/Arabic plurals, fallback plural rules and injector isolation.
 The browser probe verifies the root-provided service through the installed APF
 package. Existing disposable consumers and regression suites remain unchanged.
-Run `./bin/test` and `./bin/check` using the repository's ephemeral Docker workflow.
+Follow the [verification policy](../qa/verification-policy.md): focused Docker tests
+and applicable final `./bin/check`, which includes the Node suite and packaging.
 
 ## Data boundary guarantees
 

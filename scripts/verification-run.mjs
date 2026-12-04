@@ -20,6 +20,7 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const schemaVersion = 1;
+export const visualReferencePath = 'tests/visual-references/official-themes';
 const now = () => new Date().toISOString();
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 export function atomicJSON(path, value) {
@@ -55,6 +56,74 @@ function safePath(path) {
     if (!path || path.startsWith('/') || path.split('/').some((part) => part === '..'))
         throw new Error(`Invalid snapshot path: ${path}`);
     return path;
+}
+/** Validate retained inputs only. Never capture, repair or approve reference images. */
+export function verifyVisualReferences(root, browserImage) {
+    const missing = (detail) =>
+        Object.assign(
+            new Error(
+                `Missing visual references at ${root}: ${detail}. Restore ${visualReferencePath} from Git or set AUR_VISUAL_REFERENCES_DIR to a complete reference bundle. Comparisons are not skipped.`,
+            ),
+            { code: 'VISUAL_REFERENCES_MISSING' },
+        );
+    if (!existsSync(join(root, 'manifest.json'))) throw missing('manifest.json is required');
+    try {
+        const bytes = readFileSync(join(root, 'manifest.json'));
+        const receipt = JSON.parse(bytes);
+        if (
+            receipt.schemaVersion !== 1 ||
+            !receipt.id ||
+            receipt.comparedImages !== 20 ||
+            !/^[a-f0-9]{40}$/.test(receipt.provenance?.captureSourceCommit ?? '') ||
+            receipt.environment?.platform !== 'linux/amd64' ||
+            !receipt.environment?.image ||
+            !receipt.environment?.browser ||
+            !Array.isArray(receipt.files)
+        )
+            throw new Error('Invalid reference manifest');
+        if (browserImage && receipt.environment.image !== browserImage)
+            throw new Error('Reference browser image differs from the verification image');
+        const files = inventory(root).filter((file) => file.path !== 'manifest.json');
+        const paths = new Set(receipt.files.map((file) => safePath(file.path)));
+        if (paths.size !== receipt.files.length) throw new Error('Duplicate reference paths');
+        for (const file of receipt.files) {
+            const actual = files.find((item) => item.path === file.path);
+            if (!actual) throw missing(file.path);
+            if (actual.bytes !== file.bytes || actual.sha256 !== file.sha256)
+                throw new Error(`Reference integrity mismatch: ${file.path}`);
+        }
+        if (files.length !== receipt.files.length) throw new Error('Undeclared reference files');
+        for (const viewport of ['desktop', 'mobile'])
+            for (const theme of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'])
+                for (const capture of ['viewport', 'full-page']) {
+                    const path = `${viewport}/${theme}/${capture}.png`;
+                    if (!paths.has(path)) throw missing(path);
+                    const png = readFileSync(join(root, path));
+                    const width = viewport === 'desktop' ? 1280 : 390;
+                    const height = viewport === 'desktop' ? 800 : 844;
+                    if (
+                        png.length < 24 ||
+                        png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' ||
+                        png.readUInt32BE(16) !== width ||
+                        (capture === 'viewport'
+                            ? png.readUInt32BE(20) !== height
+                            : png.readUInt32BE(20) < height)
+                    )
+                        throw new Error(`Invalid reference PNG or dimensions: ${path}`);
+                }
+        return {
+            id: receipt.id,
+            manifestSha256: sha(bytes),
+            provenance: receipt.provenance,
+            environment: receipt.environment,
+            visualApproval: receipt.visualApproval,
+        };
+    } catch (error) {
+        if (error.code === 'VISUAL_REFERENCES_MISSING') throw error;
+        throw Object.assign(new Error(`Invalid visual references at ${root}: ${error.message}`), {
+            code: 'VISUAL_REFERENCES_INVALID',
+        });
+    }
 }
 export function prepare(run, source, paths, metadata, external = []) {
     mkdirSync(run, { recursive: true });
@@ -108,19 +177,37 @@ export function prepare(run, source, paths, metadata, external = []) {
     for (const entry of external) {
         safePath(entry.destination);
         const target = join(run, 'external', entry.destination);
-        if (existsSync(target)) throw new Error('Duplicate external input');
-        mkdirSync(dirname(target), { recursive: true });
-        // External inputs are copied once; later commands only see this frozen copy.
-        cpSync(entry.from, target, { recursive: true, dereference: true });
-        if (entry.expectedSha256 && sha(readFileSync(target)) !== entry.expectedSha256)
-            throw new Error(`Selected export integrity mismatch: ${entry.destination}`);
-        manifest.external.entries.push({
-            role: entry.role,
-            origin: entry.origin,
-            destination: entry.destination,
-            producerRunId: entry.producerRunId ?? null,
-            expectedSha256: entry.expectedSha256 ?? null,
-        });
+        try {
+            const visual = ['versioned-visual-reference', 'external-visual-reference'].includes(
+                entry.role,
+            );
+            if (visual && !existsSync(entry.from)) verifyVisualReferences(entry.from);
+            if (existsSync(target)) throw new Error('Duplicate external input');
+            mkdirSync(dirname(target), { recursive: true });
+            // External inputs are copied once; later commands only see this frozen copy.
+            cpSync(entry.from, target, { recursive: true, dereference: true });
+            if (entry.expectedSha256 && sha(readFileSync(target)) !== entry.expectedSha256)
+                throw new Error(`Selected export integrity mismatch: ${entry.destination}`);
+            const referenceBundle = visual
+                ? verifyVisualReferences(target, metadata.environment?.browserImage)
+                : undefined;
+            manifest.external.entries.push({
+                role: entry.role,
+                origin: entry.origin,
+                destination: entry.destination,
+                producerRunId: entry.producerRunId ?? null,
+                expectedSha256: entry.expectedSha256 ?? null,
+                ...(referenceBundle ? { referenceBundle } : {}),
+            });
+        } catch (error) {
+            manifest.preparationError = {
+                code: error.code ?? 'INPUT_PREPARATION_FAILED',
+                message: error.message,
+                origin: entry.origin,
+            };
+            save(run, manifest);
+            throw error;
+        }
     }
     manifest.external.files = inventory(join(run, 'external'));
     manifest.external.sha256 = fingerprint(manifest.external.files);
@@ -417,10 +504,14 @@ async function main() {
         const external = [];
         if (metadata.task === 'check')
             external.push({
-                from: '/visual',
+                from: process.env.AUR_VISUAL_INPUT
+                    ? '/visual'
+                    : join(run, 'source', visualReferencePath),
                 destination: 'icons/before',
-                role: 'external-visual-reference',
-                origin: process.env.AUR_VISUAL_INPUT,
+                role: process.env.AUR_VISUAL_INPUT
+                    ? 'external-visual-reference'
+                    : 'versioned-visual-reference',
+                origin: process.env.AUR_VISUAL_INPUT ?? `source:${visualReferencePath}`,
             });
         if (process.env.AUR_PACKAGE_INPUT) {
             const source = '/packages';

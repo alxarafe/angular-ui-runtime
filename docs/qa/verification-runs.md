@@ -78,19 +78,24 @@ receipt to establish activation. No automatic retry or acceptance is inferred fr
 an orphan prepared export. Cancellation remains active during the finalization
 container; it cannot undo verification evidence already committed before the signal.
 
-## External inputs and visual evidence
+## Reference inputs and visual evidence
 
-`check` copies historical references from `AUR_VISUAL_REFERENCES_DIR`. For existing
-local workflows the default is `artifacts/icons/before/`; the chosen location is
-printed and recorded as an **external visual reference**, with every copied file's
-hash. Only that reference directory is imported, never old candidate captures or
-old successful test reports. Missing inputs fail rather than silently skipping the
-comparison. No references are regenerated, replaced or approved by this workflow.
+`check` uses the versioned historical bundle in
+`tests/visual-references/official-themes/`. Preparation copies it from the fixed
+source snapshot into `external/icons/before/` and the run's `artifacts/icons/before/`.
+Its manifest records capture provenance and hashes; validation requires every
+declared file and all 20 real comparison PNGs, correct dimensions and the pinned
+browser image. The execution records role `versioned-visual-reference`, the
+snapshot-relative origin and bundle receipt. No ignored artifact directory or
+network download supplies the default references. See [policy and provenance](verification-policy.md).
 
-Reproducible preparation/transport and authoritative reference provenance remain
-QA-001B work. A clean CI checkout still needs those external inputs supplied; this
-task deliberately does not manufacture them. Hashes identify the supplied bytes,
-but cannot certify their historical origin or visual approval.
+An explicit `AUR_VISUAL_REFERENCES_DIR` override remains available for an external
+bundle in the same manifest format. It is printed, copied, validated and recorded
+as `external-visual-reference`; there is no fallback to another directory. Missing
+or invalid inputs produce `VISUAL_REFERENCES_MISSING`/`VISUAL_REFERENCES_INVALID`
+and a persisted `preparationError` before dependency installation. Comparisons are
+never skipped. No references are regenerated, repaired, replaced or approved by
+preparation. Hashes identify supplied bytes, not human visual approval.
 
 Chromium first runs `optional-themes.spec.mjs` in both existing viewport projects,
 then the remaining suite in both projects. Every existing test runs once, with
@@ -143,14 +148,17 @@ Do not edit the same target files concurrently with formatting.
 ## Review, CI and remaining limits
 
 Use the execution path printed by the command, not legacy shared testbed paths.
-CI uploads `artifacts/runs/` on success or failure, retaining snapshots, logs, APFs,
-distribution evidence and browser reports for the existing 14-day period. Missing
-external references remain visible failures/incomplete evidence, not green CI.
+CI uploads `artifacts/runs/` and compatibility export receipts on success or failure,
+including hidden files, retaining snapshots, reference inputs, logs, APFs,
+distribution evidence and both browser reports for the existing 14-day period.
+Missing references remain visible failures/incomplete evidence, not green CI.
 Previous execution directories and existing historical evidence are never cleaned
 by a subsequent task. Storage growth requires an explicit future retention policy.
 
-This task does not reduce required checks or change AGENTS.md. Run `./bin/test`,
-then `./bin/check`, and review `git diff --check`. Reproducibility still requires
+Follow AGENTS.md and the [verification policy](verification-policy.md): focused
+tests during development and one applicable complete `./bin/check` of the final
+state. It includes Node tests and packaging; no redundant `test`/`pack` is required.
+Review valid existing evidence before repeating checks. Reproducibility still requires
 two independent builds with identical recorded inputs/provenance. Neither a copied
 archive nor two manifests from one build constitutes that check. No automatic
 evidence reuse, visual approval, publication, cross-browser certification or

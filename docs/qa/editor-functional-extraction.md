@@ -55,8 +55,9 @@ the editor extraction semantics.
   exact strings, retained nodes, focus and compatible caret survive a theme change.
 
 Existing scalar, optional, selector, form/grid, nested-document, touched, save,
-feedback, regional and five-theme suites remain required. Run `./bin/test` then
-`./bin/check` exclusively through Docker. Review the complete diff and run
+feedback, regional and five-theme suites remain required. Use focused Docker tests
+and the applicable final `./bin/check` under the [verification policy](verification-policy.md).
+Review the complete diff and run
 `git diff --check` against main. Preserve existing visual references.
 
 ## Remaining boundary for EDITOR-001C

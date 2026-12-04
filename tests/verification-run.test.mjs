@@ -3,6 +3,7 @@ import test from 'node:test';
 import { spawn } from 'node:child_process';
 import {
     chmodSync,
+    cpSync,
     existsSync,
     mkdirSync,
     mkdtempSync,
@@ -22,6 +23,7 @@ import {
     inventory,
     prepare,
     verifyInputs,
+    visualReferencePath,
 } from '../scripts/verification-run.mjs';
 
 function fixture(t, task = 'test') {
@@ -74,24 +76,25 @@ test('verification: executions preserve independent snapshots and never inherit 
 
 test('verification: external references and package inputs are copied and hashed, not followed live', (t) => {
     const f = fixture(t);
-    const input = join(f.root, 'external.png');
-    writeFileSync(input, 'retained reference');
+    const input = join(f.root, 'external');
+    cpSync(visualReferencePath, input, { recursive: true });
+    const original = readFileSync(join(input, 'desktop/default/viewport.png'));
     const run = join(f.root, 'external-run');
     prepare(run, f.source, ['input.txt'], { ...f.metadata, id: 'external' }, [
         {
             from: input,
-            destination: 'icons/before/reference.png',
+            destination: 'icons/before',
             role: 'external-visual-reference',
             origin: input,
         },
     ]);
-    writeFileSync(input, 'external changed');
+    writeFileSync(join(input, 'desktop/default/viewport.png'), 'external changed');
     verifyInputs(run);
-    assert.equal(
-        readFileSync(join(run, 'artifacts/icons/before/reference.png'), 'utf8'),
-        'retained reference',
+    assert.deepEqual(
+        readFileSync(join(run, 'artifacts/icons/before/desktop/default/viewport.png')),
+        original,
     );
-    assert.equal(read(run).external.files.length, 1);
+    assert.equal(read(run).external.files.length, 39);
     assert.equal(read(run).external.entries[0].role, 'external-visual-reference');
 });
 
