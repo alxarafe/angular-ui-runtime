@@ -1,5 +1,10 @@
 # Independent structural theme composition
 
+The [theme presentation architecture](../architecture/theme-presentation.md)
+consolidates approved ownership principles and future work. This specialized
+contract describes existing structural ports; its public frames do not imply
+replaceable internal editor, menu, form, grid or feedback compositions.
+
 AUR-THEME-PORTS-001 adds opt-in presentation ports on the existing engine, refining
 the [theme package contract](theme-package-v1.md). No package installation, remote
 loading or proposed 1.0 widgets are implemented.

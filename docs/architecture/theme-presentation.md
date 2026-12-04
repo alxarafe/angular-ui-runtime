@@ -1,0 +1,432 @@
+# Theme presentation architecture
+
+This is the permanent architectural reference for AUR presentation work
+(AUR-THEME-DOCS-001). It consolidates the approved direction without introducing
+APIs, changing runtime behavior, approving visual designs or authorizing publication.
+The inspected baseline is `9509fb2a5551ec4ac808814960ae2341c8edee39`.
+
+AUR-THEME-DESIGN-001 and AUR-THEME-DESIGN-002 were earlier conversational audits;
+there are no corresponding report files in this repository. This document does
+not reconstruct their wording or attribute additional findings to them. Its
+approved decisions come from the AUR-THEME-DOCS-001 brief; implementation claims
+are checked against the public exports, implementation and specialized contracts.
+
+## Contents
+
+1. [Status and authority](#status-and-authority)
+2. [Implemented foundation](#implemented-foundation)
+3. [Approved architectural principles](#approved-architectural-principles)
+4. [Behavior and presentation ownership](#behavior-and-presentation-ownership)
+5. [Editing and presence](#editing-and-presence)
+6. [Reusable presentations](#reusable-presentations)
+7. [Semantic iconography](#semantic-iconography)
+8. [Extension-point inventory](#extension-point-inventory)
+9. [Official theme identities](#official-theme-identities)
+10. [Accessibility](#accessibility)
+11. [External theme conformance](#external-theme-conformance)
+12. [Roadmap](#roadmap)
+13. [Deferred decisions](#deferred-decisions)
+14. [Maintenance and evidence](#maintenance-and-evidence)
+
+## Status and authority
+
+Four kinds of statements must remain distinguishable:
+
+- **Implemented:** available in the inspected code through existing public exports.
+- **Approved direction:** a requirement for future design and implementation, not
+  a claim that the necessary public port exists today.
+- **Illustrative proposal:** an example to explore, not an approved API or design.
+- **Pending:** work whose implementation or acceptance evidence is incomplete.
+
+The specialized contracts linked below remain authoritative for their current
+types, algorithms, domains, lifecycle guarantees and compatibility rules. This
+document governs their architectural evolution; it does not silently revise them.
+Future tasks must explicitly identify any contract changes and obtain their own
+scope and acceptance. A roadmap identifier is not implementation authorization.
+
+## Implemented foundation
+
+### Registration and independent resolution
+
+[`ThemeDefinition` and `RegisteredThemeDefinition`](../../projects/ui-runtime/src/theme/theme-definition.ts)
+provide the input and normalized read contracts. A non-default input needs only
+`id` and `cssClass`; `overrides`, `components` and `controls` are optional.
+`RegisteredThemeDefinition` exposes detached, frozen maps for all three collections.
+Valid omissions are silent. Supplied malformed collections, invalid identities,
+duplicate theme IDs and invalid component contracts are rejected explicitly.
+
+[`ThemeRegistry`, `ThemeService` and `ThemeResolver`](../../projects/ui-runtime/src/theme/theme-runtime.ts)
+validate registration, expose reactive theme selection and resolve artifacts.
+Default must supply all fourteen base artifacts: shell, navigation, panel and the
+eleven field types. Each omitted artifact resolves directly to Default, independently
+of other overrides. There is no arbitrary theme-parent chain. Unknown activation
+returns `false` and selects Default; `require` and invalid resolution requests
+throw. This existing activation policy is distinct from malformed registration.
+
+The separate `components` map supplies `form`, `listGrid` and `detailGrid` frames:
+active override, then Default override, then the runtime's neutral default frame.
+Frames receive the narrow presentation context and project host-owned content.
+That final frame fallback is not another theme inheritance root.
+
+See [structural composition](../contracts/theme-composition-v1.md) and
+[form composition](../contracts/form-composition.md) for precise obligations.
+
+### Optional controls
+
+Control definitions are separately registered only when needed. Theme renderers
+advertise compatible semantic domains and, where applicable, instance capabilities.
+Resolution checks ordered alternatives in the active theme before compatible
+Default representations. Unknown controls, semantic mismatches, malformed requests
+and unavailable compatible representations follow explicit failure rules; no base
+field artifact is silently substituted or exact value coerced.
+
+The lossless optional-control adapter has its own documented neutral representation
+for valid requests with no compatible scalar renderer. It does not redefine the
+resolver's failure contract. Preserve existing controls, domains, capability
+negotiation and alternative ordering; see [optional controls](../contracts/optional-controls.md),
+[choice selection](../contracts/choice-selector.md) and
+[editor bindings](../contracts/editor-bindings.md).
+
+### Distribution and configuration
+
+The normal distribution is the private APF facade `@alxarafe/aur`.
+`provideAur()` supplies the packaged complete Default and delegates to the existing
+theme runtime. It accepts optional themes/controls, is configured once per
+EnvironmentInjector and supports independent parent/child configurations.
+Do not combine it with another `provideThemeRuntime` configuration in that injector.
+
+The advanced public `provideThemeRuntime` route remains available: callers supply
+a complete `default` definition explicitly. The runtime package itself does not
+depend on a visual theme. This advanced ability to provide a complete Default
+does not make the packaged Default optional in the normal facade distribution.
+
+There are seven private packages: facade, runtime and five official theme packages.
+Default remains independent; additional themes are separately installable and
+do not depend on one another. Angular remains a peer where required. Consumers
+use APF public exports, never repository-private imports. Installation does not
+configure Angular, load CSS or render an application screen. Stylesheet loading
+is explicit: Default/facade CSS, additional theme CSS, consumer CSS.
+See [distribution](../contracts/aur-distribution.md),
+[theme packages](../contracts/theme-package-v1.md) and
+[getting started](../getting-started.md).
+
+### CSS tokens, compatibility and scopes
+
+The implemented public catalog has **48 optional `--aur-*` properties**:
+8 color, 8 typography, 11 spacing, 5 geometry, 9 state, 2 feedback and 5 control
+tokens. The [design-token contract](../contracts/design-tokens.md) owns the full
+catalog, accepted values, contextual fallbacks and examples. Do not copy that
+catalog into a second maintained source.
+
+Tokens are consumed at the CSS property that needs them, with contextual fallbacks;
+official component hosts do not declare public token defaults that mask inheritance.
+Default can be customized directly through consumer CSS without registering a theme,
+adding providers or declaring the complete catalog. Ancestor and per-instance
+overrides, isolated components and separate visual scopes are supported. A
+control-specific token precedes its general semantic fallback; a supplied semantic
+token precedes the corresponding legacy input, even if the legacy input is lower
+in the tree. Customization does not require `!important`.
+
+The ten `--theme-*` palette variables remain compatible. Nine have historical
+internal consumers; `--theme-on-accent` remains an external CSS input without an
+invented internal filled-accent consumer. Declarations of the same legacy property
+still obey ordinary CSS cascade: an optional official theme's local palette
+declaration wins over a higher inherited legacy value. Override that property on
+the active scope or lower, or use an inherited semantic token to cross those
+palette defaults. Private `--_aur-*` captures/font values are not consumer contracts.
+
+Tokens customize existing presentation, not arbitrary composition or behavior.
+Official shells still contain their own structural/responsive selectors; token
+consumers need not know Default's internal DOM. External shell components already
+use public ports rather than reproducing that DOM.
+
+### Internationalization
+
+`AurI18n` provides reactive messages, English/Spanish official catalogs, consumer
+catalogs and per-message fallback. Language and regional locale are independent;
+exact regional formatting is a presentation operation, not a document conversion.
+Consumer text and legacy strings remain literal unless explicitly described for
+translation. Themes must preserve semantic identities and accessible labels when
+language changes. There is no mandatory per-theme catalog declaration for a theme
+that changes no messages. Consult [internationalization](../contracts/internationalization.md),
+[regional formatting](../contracts/regional-formatting.md) and the
+[consumer guide](../internationalization-guide.md).
+
+## Approved architectural principles
+
+### Zero configuration
+
+Default must provide complete, usable presentation without customization. The
+normal installation/provider/CSS setup is still required; zero configuration means
+no additional theme-specific customization is necessary. A theme must declare no
+components, controls, tokens or catalogs it does not need to modify. Valid omission
+must not generate warnings; incorrect configuration must be rejected explicitly.
+Do not turn silence on valid omission into silent acceptance of invalid inputs.
+
+### Progressive customization
+
+Three levels must coexist without duplicating functional behavior:
+
+1. **CSS customization:** inherited tokens and consumer styles over Default or
+   another existing presentation.
+2. **Reusable presentation selection:** select/combine existing compatible
+   representations rather than implementing each variant from scratch.
+3. **External implementations:** replace supported presentation units using
+   public contracts and consumer-owned components.
+
+CSS customization and several partial component substitutions are implemented.
+A comprehensive library of reusable variants and fully replaceable internal
+presentations remain future work; current override maps are not proof of either.
+
+### Structural independence and Default as root
+
+A theme may change visual composition as well as color. No common theme DOM or
+knowledge of Default internals may be required by a future public presentation
+contract. Existing public shell/navigation/panel contracts demonstrate this
+direction; they do not imply that every runtime component is already replaceable.
+
+Default stays a separate mandatory package in the normal distribution and the
+only implicit theme fallback root. Do not introduce arbitrary inheritance chains
+between themes. Each omitted element must retain its default presentation;
+reusable variants must not introduce a second functional engine or registry.
+
+## Behavior and presentation ownership
+
+**Approved direction:** the runtime retains ownership of document sessions, exact
+values, drafts, validation, editing rules, functional navigation, selection,
+intent/action semantics, semantic feedback and internationalization. Applications
+continue to own authorization, routing, transport, persistence and business policy;
+runtime ownership does not transfer those application responsibilities into AUR.
+
+Presentations control appearance, distribution, visual composition, control/state
+representation, iconography, visual organization of actions and responsive adaptation.
+They must not duplicate validation algorithms, editing rules or business logic.
+Changing presentation must not lose document content, emit duplicate intentions or
+trigger spurious validation. Obsolete presentation events must be rejected where
+they could affect a newer binding or editing lifetime.
+
+Focus must ultimately be associated with stable functional field/path/row/action
+identities and explicit public interaction contracts, not consumer knowledge of
+private selectors. Preserve compatible caret state where the native control and
+editing lifetime survive; do not promise implementation-specific popup/caret state
+when a component is replaced.
+
+**Current guarantees are narrower:** outlets retain application-owned projected
+views across shell/panel replacement. Form/grid frames retain host-owned content.
+Field and optional-control hosts implement scoped focus restoration and stale-output
+guards in documented paths. Some reveal/focus logic still uses internal native
+control lookup and retained DOM identities; there is no universal public functional
+focus protocol for arbitrary third-party presentations. Theme-local component
+state can be recreated when its type changes. These mechanisms and their limits
+are specified in [structural composition](../contracts/theme-composition-v1.md),
+[forms](../contracts/form-composition.md), [grids](../contracts/grid-composition.md)
+and [editor bindings](../contracts/editor-bindings.md).
+
+## Editing and presence
+
+Future editor/presence ports must preserve absent, null, empty and present values,
+raw text, incomplete/invalid drafts and exact lexical values during editing. Never
+route exact numbers through inexact JavaScript numeric representations as a visual
+convenience. Keep consumer permissions, functional availability and presentation
+choice separate. Replacing a visual representation must not remove functional
+operations, accessibility, semantic feedback or valid correction paths.
+
+There is already a lossless `EditingInput` channel beside legacy scalar outputs,
+using the same `DocumentSession`. Presence operations remain explicit and one edit
+uses one outward channel. The implementation is **not** a general themeable editor
+or presence-presentation contract:
+
+- Internal `DocumentInput` owns native lossless controls, presence captions/actions
+  and draft composition. ENUM delegates selection to its field artifact, and other
+  documented adapters exist, but replacing `field.STRING`, for example, does not
+  replace the lossless STRING editor. `ChoiceSelector` also retains its own boundary.
+- Internal `DocumentControl` can mount compatible public scalar optional renderers,
+  but owns its neutral indexed fallback, always-available lossless draft surface
+  and surrounding state operations. Scalar renderer substitution does not replace
+  that composition or expose a general presence UI port.
+- Native textarea newline handling can display normalized CR/CRLF while retaining
+  the exact session slot until an explicit edit records the native value.
+  Implementation-specific popup/caret state and arbitrary third-party control
+  behavior have no universal preservation guarantee.
+
+These components are not exported as replaceable presentation ports by the
+[runtime public entry point](../../projects/ui-runtime/src/public-api.ts).
+CSS tokens style them but do not resolve these ownership limits. Future
+AUR-THEME-EDITOR-001 and AUR-THEME-PRESENCE-001 must address the missing boundaries
+without replacing the existing state/validation engines or coercing control domains.
+The [editor contract](../contracts/editor-bindings.md) remains the detailed source
+for currently implemented scalar, optional-control and presence behavior.
+
+## Reusable presentations
+
+**Approved direction:** provide compatible reusable choices that a theme can
+select without writing new components. Preserve existing controls and domains.
+**Illustrative proposals only:** checkbox/switch/segmented controls; explicit,
+compact or grouped presence states; side/horizontal/hierarchical navigation;
+horizontal/vertical tabs; groups/cards; table/list/editable-card collections; and
+alternative feedback arrangements. These examples approve neither component names,
+configuration keys, token additions nor definitive APIs. Availability depends on
+the future public ports and separate acceptance tasks.
+
+## Semantic iconography
+
+**Approved direction, not implemented:** develop iconography independently of a
+particular presentation technology, with semantic identifiers, a complete Default
+catalog, individual/collection replacement, consumer-defined identifiers and
+independent fallback. Basic usage must require no extra configuration or mandatory
+icon library. Different rendering technologies must be possible without unsafe
+insertion of arbitrary HTML/SVG. Accessible labels must remain independent of icons;
+an icon must not become the sole functional or state description.
+
+The definitive API belongs to **AUR-THEME-ICONS-001**. No icon registry, identifier
+type, collection format, rendering component or trusted-markup escape hatch is
+defined here. Current text/symbol usage is not an implemented semantic icon system.
+
+## Extension-point inventory
+
+“Public component” and “public replaceable presentation” are different claims.
+In particular, a frame around projected content cannot replace its internal layout.
+
+| Area                       | Implemented public boundary                                                                           | Current limit and future objective                                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Shell, navigation, panel   | Fourteen-artifact registry includes these three structural ports and public outlets                   | Own structures are possible with their projection/event obligations; complete end-to-end theme conformance is still pending                                  |
+| Editors                    | Eleven field artifacts, renderer contexts/events and compatible optional scalar controls              | Partial: internal lossless `DocumentInput`/`DocumentControl` compositions are not general replaceable editor ports; expose them without losing exact editing |
+| Presence states            | Public input/state semantics and explicit editing intents                                             | Representation remains inside editor implementations; add independent compatible presence presentations                                                      |
+| Menus and actions          | Typed definitions, placement, selection/link-activation ports and shell contributions                 | Partial: menu item/tree/overflow rendering remains runtime-owned; a navigation artifact does not replace every typed menu/action surface                     |
+| Forms                      | Public `FormComposition`, definitions/layouts/events, `FormSlot` and `components.form` frame          | Partial: frame projects runtime-owned fields/actions; full internal composition replacement is not exposed                                                   |
+| Groups, tabs, sections     | Public layout/view-state descriptions and interaction/reveal behavior                                 | Internal rendering belongs to `FormComposition`; no independent replaceable renderer per group/tab/section                                                   |
+| ListGrid                   | Public controlled selection/range/paging/query ports, contexts/events and `components.listGrid` frame | Partial: wrapping is replaceable; internal table/query/selection composition is not a general theme port                                                     |
+| DetailGrid                 | Public keyed editing/structural/reveal ports and `components.detailGrid` frame                        | Partial: wrapping does not replace internal cells, editing controls or row-action layout                                                                     |
+| FeedbackSummary            | Exported reusable summary with semantic feedback and public reveal/focus interaction                  | Direct composition is possible; no registry slot substitutes its internal grouping/actions/status presentation                                               |
+| Iconography                | No dedicated semantic presentation contract                                                           | Design an independent, safe, accessible system in AUR-THEME-ICONS-001                                                                                        |
+| External theme conformance | Registry validation, public APF fixtures and partial composition/browser evidence                     | Not full behavioral/visual certification; progressively cover fully external presentations and their functional obligations                                  |
+
+See [menus](../contracts/menus.md), [forms](../contracts/form-composition.md),
+[grids](../contracts/grid-composition.md) and
+[summary/reveal behavior](../contracts/editor-bindings.md) before extending these
+areas. Future replacement must preserve the capabilities of the replaced unit,
+not merely approximate its appearance or hide unsupported operations.
+
+## Official theme identities
+
+The following are **approved future redesign directions**, not descriptions of
+completed redesigns or approval of concrete visuals. Each of the five official
+themes requires separate human approval of its visual proposal before implementation.
+
+| Theme         | Future identity                                                                                                                                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default       | Professional, productive, functional ERP presentation, with lateral navigation and everyday work-oriented organization; the shared library remains independent of ERP business logic                                 |
+| Alternative   | Modern, spacious SaaS presentation with cards, differentiated composition and mobile adaptation                                                                                                                      |
+| Cyberpunk     | Retrofuturistic computing as imagined in the 1980s/1990s: CRT displays, electronic panels, pronounced geometry and luminous elements; neither a contemporary operations center nor a historical desktop reproduction |
+| Vintage       | Classic 1980s/1990s desktop computing: traditional menus, toolbars, relief and period control aesthetics; clearly distinct from Cyberpunk                                                                            |
+| High Contrast | Reinforced accessibility, legibility, visible focus, contrast and clear interaction; more than color inversion                                                                                                       |
+| Custom        | An external demonstration of independent customization/extensibility; not a sixth mandatory distributed official theme                                                                                               |
+
+Current implementations remain different in scope: Default supplies all fourteen
+artifacts; Alternative replaces BOOLEAN; Cyberpunk supplies its own shell/panel;
+Vintage is CSS-only; High Contrast replaces its panel and supplies scoped styles.
+The token migration preserved those existing structures and palettes. It did not
+implement the future identities above or authorize a visual redesign.
+
+## Accessibility
+
+**Design objective:** WCAG 2.2 AA. Future presentations must address contrast,
+keyboard operation, focus visibility/order/restoration, accessible names/labels,
+reflow, zoom, interactive target sizes and forced colors. States must not rely on
+color alone. Consumer labels and semantic feedback remain available independently
+of icons and decorative effects. Density options must not indiscriminately shrink
+targets or remove focus indicators.
+
+**Existing checks:** installed-APF Chromium desktop/mobile scenarios cover selected
+keyboard/focus behavior, text/control contrast, 320 CSS pixel reflow, enlarged root
+text, independently controlled minimum heights and forced-colors adjustment.
+The token [contract](../contracts/design-tokens.md) and
+[QA procedure](../qa/design-tokens.md) record the scope and historical border/target
+limitations. Enlarged text/reflow samples are not exhaustive browser zoom testing.
+
+**No certification claim:** passing current automated checks or naming a theme
+High Contrast does not establish full WCAG conformity. Consumer palettes, external
+controls, assistive technology, browsers, states and concrete visual designs need
+their own acceptance. Future accessibility work must distinguish measured evidence,
+manual review and any independently established normative conformance.
+
+## External theme conformance
+
+All scenarios must preserve runtime behavior for the capabilities they use;
+permission enforcement, exact values, valid editing operations, semantic feedback,
+single-channel intents and accessible interaction cannot disappear with a visual
+substitution. Pure rendering/theme/language changes must not edit documents or
+invent validation runs. Tests must exercise behavior as well as CSS declarations.
+
+| Scenario                                | Existing basis and remaining acceptance                                                                                                                         |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Default without customization        | Complete Default and normal facade setup are implemented; no extra token/control/catalog configuration                                                          |
+| B. Direct Default CSS customization     | Implemented inherited tokens and local overrides without registering another theme                                                                              |
+| C. External CSS-only theme              | Implemented minimal id/cssClass definition and independent per-artifact Default fallback                                                                        |
+| D. One renderer replacement             | Implemented scalar artifact/compatible optional-control cases; does not imply replacement of every lossless editor                                              |
+| E. One navigation structure replacement | Public navigation artifact supports external implementations subject to native-link/intent/accessibility obligations                                            |
+| F. Combined partial replacements        | Existing independent artifacts and frames can be combined; host-owned document/view guarantees and component-local state limits still apply                     |
+| G. Entirely own external presentation   | **Future objective:** shell ownership alone is insufficient; progressively complete editor, presence, menu, form, grid, feedback, icon and conformance coverage |
+
+Registry admission verifies specific structural contracts, not every behavioral or
+accessibility obligation of arbitrary external implementations. Do not certify G
+from an external shell fixture or a projected wrapper alone.
+
+## Roadmap
+
+Completed foundations:
+
+- **AUR-THEME-BASE-001:** minimal theme definitions, normalized registered reads
+  and progressive independent resolution using the existing ports.
+- **AUR-THEME-PACKAGING-001:** normal facade distribution and separate public APF
+  packages; installation and verification do not constitute public publication.
+- **AUR-THEME-TOKENS-001:** the 48 optional semantic tokens, legacy compatibility
+  and contextual fallback-at-consumption model.
+
+Pending tasks, in the intended order (each needs separately authorized scope):
+
+1. AUR-THEME-ICONS-001.
+2. AUR-THEME-EDITOR-001.
+3. AUR-THEME-PRESENCE-001.
+4. AUR-THEME-MENU-001.
+5. AUR-THEME-FORM-001.
+6. AUR-THEME-GRID-001.
+7. AUR-THEME-FEEDBACK-001.
+8. AUR-THEME-CONFORMANCE-001.
+9. AUR-THEME-DEFAULT-001.
+10. AUR-THEME-ALTERNATIVE-001.
+11. AUR-THEME-CYBERPUNK-001.
+12. AUR-THEME-VINTAGE-001.
+13. AUR-THEME-ACCESSIBILITY-001.
+14. AUR-SHOWCASE-THEMES-001.
+15. AUR-RELEASE-009.
+16. AUR-NPM-001.
+17. AUR-NPM-002.
+18. AUR-SHOWCASE-NPM-001.
+
+Public publication targets **0.9.0**, subject to later acceptance and explicit
+authorization. This document changes no version, manifest or lockfile and prepares
+no publication. Showcase work belongs to its own later task and repository scope.
+
+## Deferred decisions
+
+RTL, dynamic loading of new theme packages, docking, a command palette, global
+shortcuts, an `ng add` schematic, pnpm/Yarn certification and SSR/hydration
+certification are outside the current scope. They must not become implicit
+requirements of the next tasks. Deferral is not a claim that these capabilities
+are implemented or permanently rejected.
+
+## Maintenance and evidence
+
+Future presentation tasks must consult this architecture and the specialized
+contracts before proposing public ports or changing ownership. Keep approved
+requirements, measured implementation, illustrative options and pending work
+explicit. Update implementation status only when supported by code and evidence;
+do not backfill nonexistent audit files or infer guarantees from roadmap names.
+
+The authoritative architecture is written in English. The existing Spanish quick
+guide provides a navigation entry to it; this does not establish a second, divergent
+normative contract. Keep bilingual entry points consistent when their linked
+capabilities change. Documentation checks must verify relative links, Markdown,
+scope and factual consistency; a documentation-only change does not itself require
+new packages, consumer changes or visual baseline regeneration.

@@ -8,6 +8,11 @@ AUR contains presentation components, theme resolution, layout composition, docu
 
 ## Theme and presentation
 
+See [theme presentation architecture](architecture/theme-presentation.md) for the
+approved evolution, ownership boundaries and the distinction between implemented
+extension points and future replaceable presentations. Current API details below
+do not imply that every internal visual composition can be replaced.
+
 | Public API | Use |
 | --- | --- |
 | `provideThemeRuntime()` | Register a complete default theme and any optional themes in Angular providers |

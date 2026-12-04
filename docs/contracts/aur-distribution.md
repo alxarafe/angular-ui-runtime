@@ -1,5 +1,9 @@
 # Mandatory Default distribution (AUR-THEME-PACKAGING-001)
 
+See [theme presentation architecture](../architecture/theme-presentation.md) for
+the approved presentation direction and pending extension points. This contract
+remains the reference for current distribution and configuration rules.
+
 ## Packages and boundaries
 
 The normal presentation distribution is `@alxarafe/aur@0.1.0-alpha.1`, a minimal
