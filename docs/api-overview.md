@@ -28,6 +28,14 @@ Eleven field identifiers are supported: `BOOLEAN`, `STRING`, `TEXT`, `INTEGER`, 
 
 Optional per-instance controls are declarative and preserve semantic/domain compatibility; they are not a general-purpose widget marketplace. `ThemeService.activate(id)` selects a known theme and returns `true`; an unknown theme returns `false` and selects `default`.
 
+### Semantic icons
+
+Semantic icon consumption is separately available through `AurIcon`,
+`ThemeResolver.resolveIcon`, `ThemeDefinition.icons` and the facade's optional
+`provideAur({ icons })` overrides. Default covers the 53 `OFFICIAL_ICON_NAMES`;
+qualified external names are supported. See [semantic iconography](contracts/semantic-icons.md).
+This does not add icon fields to menu/action/grid contracts or replace their text.
+
 ## Typed menus
 
 `ThemeShellOutlet` accepts opt-in `[menus]`, `[menuPlacements]`,

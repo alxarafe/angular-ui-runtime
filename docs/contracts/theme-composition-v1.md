@@ -359,19 +359,23 @@ fail through the existing contract instead of being invented or coerced.
 ### Input definitions and normalized reads
 
 `ThemeDefinition` now requires only `id` and `cssClass`. Its `overrides`,
-`components` and `controls` maps are optional. `ThemeRegistry` snapshots all three
+`components`, `controls` and `icons` maps are optional. `ThemeRegistry` snapshots all four
 into detached frozen maps, using empty maps for omitted or `undefined` values.
-Collections are object records of own enumerable entries, not JavaScript `Map`
+The original three collections are object records of own enumerable entries, not JavaScript `Map`
 or `Set` instances. Null-prototype records and class instances with ordinary own
 entries remain supported and are copied into detached frozen maps. Malformed
 supplied collections (including `null`, arrays, primitives, dates, regular
 expressions and boxed primitives) and invalid entries throw rather than silently
 becoming empty maps. Omissions do not produce warnings. The Default
 identity must still provide all fourteen artifacts, including when every other
-theme omits its maps.
+theme omits its maps. Icons apply the stricter record and component admission rules
+in the [semantic icon contract](semantic-icons.md): only ordinary/null-prototype
+records with own enumerable data entries are accepted; class instances and
+accessors are rejected.
 
-The public `RegisteredThemeDefinition extends ThemeDefinition` requires all three
-readonly maps. `ThemeRegistry.all`, `find`, `require` and `ThemeService.current`
+The public `RegisteredThemeDefinition extends ThemeDefinition` requires all four
+readonly maps, including the subsequent optional `icons` collection described by
+the [semantic icon contract](semantic-icons.md). `ThemeRegistry.all`, `find`, `require` and `ThemeService.current`
 expose this normalized representation. `find` still returns `undefined` for an
 unknown ID; `require` throws. `activate(unknown)` still returns `false` and selects
 Default. Snapshots, sorting and independent injector selection remain unchanged.

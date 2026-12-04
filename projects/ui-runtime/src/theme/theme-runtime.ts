@@ -26,8 +26,22 @@ import {
 
 import { DefaultFormPresentation } from '../form/default-form-presentation.js';
 import type { ThemeComponents } from '../form/form-definition.js';
+import {
+    OFFICIAL_ICON_NAMES,
+    snapshotIconCollection,
+    isIconName,
+    InvalidIconNameError,
+    IconConfigurationError,
+    IconCapabilityUnavailableError,
+    UnknownIconError,
+    type IconName,
+    type IconResolution,
+} from './icons.js';
 
 const STYLE_ID = /^[a-z][a-z0-9-]*$/;
+// Private provenance, not another registry: preserve omission when normalized
+// definitions are reused/spread. A different explicit map never inherits it.
+const OMITTED_ICONS = Symbol('AUR original icon omission');
 /** Omission is valid; malformed supplied collections must not become empty maps. */
 function optionalCollection<T extends object>(value: T | undefined): T | Record<string, never> {
     if (value === undefined) return {};
@@ -41,6 +55,8 @@ function optionalCollection<T extends object>(value: T | undefined): T | Record<
     return value;
 }
 export class ThemeRegistry {
+    /** Captures the original Default declaration before omitted maps normalize. */
+    readonly hasDefaultIcons: boolean;
     readonly all: readonly RegisteredThemeDefinition[];
     private readonly themes = new Map<string, RegisteredThemeDefinition>();
     readonly controls: readonly OptionalControlDefinition[];
@@ -48,6 +64,7 @@ export class ThemeRegistry {
         definitions: readonly ThemeDefinition[],
         controls: readonly OptionalControlDefinition[] = [],
     ) {
+        let hasDefaultIcons = false;
         const ids = new Set<string>();
         this.controls = Object.freeze(
             controls.map((control) => {
@@ -78,6 +95,19 @@ export class ThemeRegistry {
                 this.themes.has(definition.id)
             )
                 throw new Error('Invalid or duplicate theme identity');
+            const ownIcons = Object.hasOwn(definition, 'icons') ? definition.icons : undefined;
+            const omitted =
+                Object.hasOwn(definition, OMITTED_ICONS) &&
+                Reflect.get(definition, OMITTED_ICONS) === ownIcons;
+            const inputIcons = omitted ? undefined : ownIcons;
+            if (definition.id === ThemeId.Default) hasDefaultIcons = inputIcons !== undefined;
+            const icons = snapshotIconCollection(inputIcons);
+            if (
+                definition.id === ThemeId.Default &&
+                inputIcons !== undefined &&
+                OFFICIAL_ICON_NAMES.some((name) => !Object.hasOwn(icons, name))
+            )
+                throw new IconConfigurationError('Default must provide every official icon');
             const overrides = { ...optionalCollection(definition.overrides) };
             for (const [key, component] of Object.entries(overrides)) {
                 if (
@@ -146,19 +176,25 @@ export class ThemeRegistry {
                     ];
                 }),
             );
-            this.themes.set(
-                definition.id,
-                Object.freeze({
-                    ...definition,
-                    overrides: Object.freeze(overrides),
-                    controls: Object.freeze(optional),
-                    components: Object.freeze(components),
-                }),
-            );
+            const normalized = {
+                ...definition,
+                overrides: Object.freeze(overrides),
+                controls: Object.freeze(optional),
+                components: Object.freeze(components),
+                icons,
+            };
+            Reflect.deleteProperty(normalized, OMITTED_ICONS);
+            if (inputIcons === undefined)
+                Object.defineProperty(normalized, OMITTED_ICONS, {
+                    value: icons,
+                    enumerable: true,
+                });
+            this.themes.set(definition.id, Object.freeze(normalized));
         }
         const fallback = this.themes.get(ThemeId.Default);
         if (!fallback || THEME_ARTIFACTS.some((artifact) => !fallback.overrides[artifact]))
             throw new Error('Default theme must provide every artifact');
+        this.hasDefaultIcons = hasDefaultIcons;
         this.all = Object.freeze(
             [...this.themes.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
         );
@@ -188,6 +224,15 @@ export class ThemeService {
 export class ThemeResolver {
     private readonly registry = inject(ThemeRegistry);
     private readonly service = inject(ThemeService);
+    resolveIcon(name: IconName): IconResolution {
+        if (!isIconName(name)) throw new InvalidIconNameError();
+        if (!this.registry.hasDefaultIcons) throw new IconCapabilityUnavailableError();
+        for (const theme of [this.service.current(), this.registry.require(ThemeId.Default)]) {
+            if (Object.hasOwn(theme.icons, name))
+                return Object.freeze({ name, component: theme.icons[name]!, theme: theme.id });
+        }
+        throw new UnknownIconError();
+    }
     resolveComponent<K extends keyof ThemeComponents>(key: K): NonNullable<ThemeComponents[K]> {
         if (!['form', 'listGrid', 'detailGrid'].includes(key))
             throw new Error('Unknown theme component');

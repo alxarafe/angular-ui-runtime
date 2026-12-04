@@ -7,6 +7,43 @@ import * as defaults from '@alxarafe/ui-theme-default';
 const root = Injector.create({ providers: [runtime.provideAurI18n()] });
 const css = { id: 'corporate', cssClass: 'theme-corporate' };
 
+test('icon overrides validate before composition and preserve Default and injector snapshots', () => {
+    const icons = { save: defaults.DefaultIcon, 'com.acme.approve': defaults.DefaultIcon };
+    const parent = createEnvironmentInjector([facade.provideAur({ icons })], root);
+    const child = createEnvironmentInjector([facade.provideAur()], parent);
+    icons.save = null;
+    try {
+        const registry = parent.get(runtime.ThemeRegistry);
+        for (const name of runtime.OFFICIAL_ICON_NAMES)
+            assert(parent.get(runtime.ThemeResolver).resolveIcon(name));
+        assert.equal(registry.require('default').icons.save, defaults.DefaultIcon);
+        assert.notEqual(registry.require('default').icons, defaults.DEFAULT_ICONS);
+        assert(parent.get(runtime.ThemeResolver).resolveIcon('com.acme.approve'));
+        assert.throws(
+            () => child.get(runtime.ThemeResolver).resolveIcon('com.acme.approve'),
+            runtime.UnknownIconError,
+        );
+        assert.equal(Object.hasOwn(defaults.DEFAULT_ICONS, 'com.acme.approve'), false);
+    } finally {
+        child.destroy();
+        parent.destroy();
+    }
+    for (const invalid of [null, [], new Map(), new Set(), new Date(), { save: undefined }])
+        assert.throws(() => facade.provideAur({ icons: invalid }), runtime.IconConfigurationError);
+    const inherited = createEnvironmentInjector(
+        [facade.provideAur(Object.create({ icons: { save: null } }))],
+        root,
+    );
+    try {
+        assert.equal(
+            inherited.get(runtime.ThemeResolver).resolveIcon('save').component,
+            defaults.DefaultIcon,
+        );
+    } finally {
+        inherited.destroy();
+    }
+});
+
 test('omitted options, empty options and empty collections have identical normalized configuration', () => {
     class EmptyOptions {
         themes = [];

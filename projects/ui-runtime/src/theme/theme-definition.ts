@@ -6,6 +6,7 @@ import { Type } from '@angular/core';
 import type { ThemeComponents } from '../form/form-definition.js';
 import { OptionalControlRenderer } from './optional-controls.js';
 import { FieldRenderer } from '../field-types/renderer-context.js';
+import type { IconCollection } from './icons.js';
 
 export const ThemeArtifact = {
     Shell: 'shell',
@@ -41,10 +42,12 @@ export interface ThemeDefinition {
     readonly overrides?: Partial<ThemeArtifacts>;
     readonly components?: Partial<ThemeComponents>;
     readonly controls?: Readonly<Record<string, OptionalControlRenderer>>;
+    readonly icons?: IconCollection;
 }
 
 /** Registry-owned immutable snapshot; omitted input collections are always present. */
 export interface RegisteredThemeDefinition extends ThemeDefinition {
+    readonly icons: IconCollection;
     readonly overrides: Partial<ThemeArtifacts>;
     readonly components: Partial<ThemeComponents>;
     readonly controls: Readonly<Record<string, OptionalControlRenderer>>;

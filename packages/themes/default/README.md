@@ -1,5 +1,13 @@
 # Independent default theme (experimental)
 
+`DEFAULT_ICONS` and `DefaultIcon` provide the complete 53-name semantic reference
+collection through `DEFAULT_THEME.icons`. Drawings are original Apache-2.0 SVGs,
+require no downloads and inherit currentColor. They are functional reference art,
+not approval of the final Default visual identity. See the repository's
+[semantic icon contract](../../../docs/contracts/semantic-icons.md) for public
+consumption, qualified identifiers, overrides, resource diagnostics and author limits.
+Existing functional templates retain their text; icons do not implement operations.
+
 `@alxarafe/ui-theme-default@0.1.0-alpha.3` is a separate APF package,
 providing a complete default presentation under Apache-2.0. It ships no application,
 backend, routing, generator or domain service. See NOTICE and PROVENANCE.json.

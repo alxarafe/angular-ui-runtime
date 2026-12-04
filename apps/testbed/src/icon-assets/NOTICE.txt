@@ -1,0 +1,5 @@
+Original AUR semantic icon QA image and single-glyph font.
+Copyright AUR contributors. SPDX-License-Identifier: Apache-2.0.
+No third-party artwork or glyph data. See ../../fixtures/generate-icon-assets.py.
+Generated once with Pillow 11.2.1 and fontTools 4.58.5 in an ephemeral container.
+These committed resources are testbed-only and excluded from every APF package.

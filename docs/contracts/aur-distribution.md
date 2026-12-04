@@ -85,11 +85,16 @@ changes selection, with unknown IDs returning false and restoring Default.
 interface AurOptions {
   readonly themes?: readonly ThemeDefinition[];
   readonly controls?: readonly OptionalControlDefinition[];
+  readonly icons?: IconCollection;
 }
 declare function provideAur(options?: AurOptions): EnvironmentProviders;
 ```
 
 The facade delegates to `provideThemeRuntime([DEFAULT_THEME, ...themes], controls)`.
+When `icons` is supplied, the facade first validates and composes that explicit
+override map with Default's complete icon catalog in a detached local definition.
+No shared Default object is mutated. See [semantic iconography](semantic-icons.md)
+for the 53 identities, qualified extensions, legacy capability and failure contract.
 It does not introduce another registry/resolver, instantiate visual components,
 access DOM or register AurI18n/AurFormatter again. Existing root defaults and
 explicit provideAurI18n language/locale/catalog configuration remain available.

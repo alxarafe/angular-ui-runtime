@@ -124,6 +124,24 @@ try {
             2,
         ),
     );
+    run('npm', ['run', 'build', '--', '--configuration', 'icons']);
+    cpSync(join(workspace, 'dist-icons/browser'), join(destination, 'site/icons'), {
+        recursive: true,
+    });
+    run('npm', [
+        'run',
+        'build',
+        '--',
+        '--configuration',
+        'icons',
+        '--base-href',
+        '/icons/subpath/',
+        '--output-path',
+        'dist-icons-subpath',
+    ]);
+    cpSync(join(workspace, 'dist-icons-subpath/browser'), join(destination, 'site/icons/subpath'), {
+        recursive: true,
+    });
     console.log(
         `TESTBED BUILD PASS: installed APF package; ${dependencies} locked dependencies preserved`,
     );

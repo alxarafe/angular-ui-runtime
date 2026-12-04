@@ -43,7 +43,7 @@ See [AUR distribution](aur-distribution.md) for install/provider/CSS distinction
 ## Identity, metadata and manifest
 
 The public `ThemeDefinition` requires only `id` and `cssClass`; `overrides`,
-`components` and `controls` are optional. See the [minimal configuration and normalized
+`components`, `controls` and `icons` are optional. See the [minimal configuration and normalized
 read contract](theme-composition-v1.md#minimal-configuration-and-progressive-resolution-aur-theme-base-001).
 Both identity strings follow the existing `/^[a-z][a-z0-9-]*$/` rule. `id` is stable
 within the application catalog, distinct from npm package name, display name and
@@ -149,6 +149,10 @@ field.DECIMAL field.UUID field.DATE field.TIME field.DATETIME field.ENUM field.B
 
 `default.overrides` MUST contain a valid component for every key. Reusing one
 component for multiple field keys is allowed if it honors each semantic contract.
+Semantic icons are a separate optional capability, not a fifteenth artifact.
+The [icon contract](semantic-icons.md) preserves legacy Default omission; an
+explicit Default icon collection must cover all 53 official identities before
+that capability is available. Additional themes cannot supply a missing root.
 Current `ThemeRegistry` checks completeness at construction and throws for invalid
 registration. There is no shipped complete default implementation in UI Runtime.
 
