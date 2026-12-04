@@ -106,11 +106,13 @@ Every successful complete run writes outside the package:
   viewport captures (four images). `*-full.png` companions show below-fold content.
 - `artifacts/testbed/site/`: the compiled static QA app, for inspection only.
 
-Paths are overwritten by subsequent runs; retain a copy with commit ID and archive
-hash before comparing or reviewing two runs. A failed run can leave older successful
-captures: always pair images with that run's results/build metadata. CI is
-configured to retain the testbed artifacts for 14 days, named by commit
-and run attempt, including failure reports when available. `artifacts/` is ignored by
+The paths above are relative to the execution's artifact root:
+`artifacts/runs/<run-id>/artifacts/`. Subsequent runs use independent directories;
+pair images with the same run's manifest/results/build metadata. The capture-producer
+phase additionally writes `results-captures.json` and `report-captures/`. CI retains
+the complete execution evidence for 14 days, named by commit and run attempt,
+including failure reports when available. See the [execution contract](verification-runs.md)
+for fixed snapshots, final status and external reference inputs. `artifacts/` is ignored by
 git. Package verification rejects app, test, script, screenshot and artifact paths,
 development dependencies and browser-tool dependencies in the published manifest.
 Both the QA app and browser runner have private manifests and independent lockfiles.

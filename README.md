@@ -53,7 +53,7 @@ From the repository root:
 ./bin/testbed    # Open the local QA preview on http://127.0.0.1:4173
 ```
 
-`./bin/testbed` runs until interrupted with Ctrl+C. It is a repository-local QA fixture, **not** a distributed demo or an application runtime. The build archives are written under `artifacts/` and are not published automatically.
+`./bin/testbed` runs until interrupted with Ctrl+C. It is a repository-local QA fixture, **not** a distributed demo or an application runtime. Each command prints its isolated evidence directory under `artifacts/runs/`; successful APF exports remain available by exact filename under `artifacts/` and are not published automatically. See [verification executions](docs/qa/verification-runs.md) for snapshot, manifest, external visual-input and consumer compatibility rules.
 
 For installation in your own Angular 22 project, see [Getting started](docs/getting-started.md). The current package installation route is through locally built `.tgz` archives, not `npm install` from a public registry.
 
