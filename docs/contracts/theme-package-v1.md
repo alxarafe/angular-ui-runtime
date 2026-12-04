@@ -354,3 +354,11 @@ English and Spanish catalogs. External themes can register separate catalog laye
 through the same public service; they must declare overlapping same-language
 replacements explicitly. Consumer text and opaque values are never translated.
 See [internationalization](internationalization.md) for the full contract.
+
+## Semantic CSS customization
+
+Optional `--aur-*` properties customize existing presentation without additional
+TypeScript configuration. Missing properties keep contextual fallbacks; legacy
+`--theme-*` inputs remain supported. New properties win at consumption, with no
+shell-specific DOM dependency. See the [design-token contract](design-tokens.md)
+for the 48 implemented tokens, scope/precedence, partial density and local examples.

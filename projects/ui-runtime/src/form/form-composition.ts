@@ -1,3 +1,4 @@
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
@@ -298,34 +299,39 @@ import {
             [role='tablist'] {
                 display: flex;
                 flex-wrap: wrap;
-                gap: 0.5rem;
+                gap: var(--aur-action-gap, var(--aur-space-2, 0.5rem));
                 margin: 1rem 0;
             }
             button {
+                min-height: var(--aur-control-min-height, auto);
                 max-width: 100%;
                 white-space: normal;
                 overflow-wrap: anywhere;
-                padding: 0.5rem;
+                padding: var(--aur-control-padding, 0.5rem);
                 margin: 0.25rem;
                 font: inherit;
                 cursor: pointer;
             }
             [role='tab'][aria-selected='true'] {
+                color: var(
+                    --aur-selected-text,
+                    var(--aur-control-text, var(--aur-text, ButtonText))
+                );
                 font-weight: bold;
                 border-bottom: 0.25rem solid currentColor;
             }
             :focus-visible {
-                outline: 3px solid currentColor;
-                outline-offset: 2px;
+                outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, currentColor);
+                outline-offset: var(--aur-focus-offset, 2px);
             }
             fieldset {
                 min-width: 0;
-                margin: 0.75rem 0;
+                margin: var(--aur-group-gap, var(--aur-space-3, 0.75rem)) 0;
             }
             aur-form-field {
                 display: block;
                 min-width: 0;
-                margin: 0.75rem 0;
+                margin: var(--aur-field-gap, var(--aur-space-3, 0.75rem)) 0;
             }
             li,
             legend,
@@ -334,6 +340,8 @@ import {
                 overflow-wrap: anywhere;
             }
         `,
+        visualScopeStyles,
+        visualControlStyles,
     ],
 })
 export class FormComposition {

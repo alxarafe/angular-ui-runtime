@@ -1,3 +1,4 @@
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
@@ -187,7 +188,9 @@ import { selectedTime, timeInputBounds } from './native-time.js';
             {{ i18n.translate({ id: 'aur.editor.emptyText' }) }}
         </button>`,
     styles: [
-        ':host{display:block;min-width:0}label{display:block}input,textarea,button{font:inherit;max-width:100%;box-sizing:border-box}button{margin:.2rem;padding:.35rem}span{margin:.3rem}input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:2px}',
+        ':host{display:block;min-width:0}label{display:block}input,textarea,button{font:inherit;max-width:100%;box-sizing:border-box}button{min-height:var(--aur-control-min-height,auto);margin:.2rem;padding:var(--aur-control-padding,.35rem)}span{margin:.3rem}input:focus-visible,textarea:focus-visible,button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
+        visualScopeStyles,
+        visualControlStyles,
     ],
 })
 export class DocumentInput {

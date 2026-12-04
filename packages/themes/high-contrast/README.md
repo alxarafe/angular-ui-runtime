@@ -36,3 +36,13 @@ installation lifecycle is implemented. Captures remain pending human approval.
 Source/license provenance is recorded in NOTICE and PROVENANCE.json. Historical
 QA captures are comparison material only; no reference checkout is required. See
 [engineering provenance](../../../docs/history/engineering-provenance.md).
+
+## Optional semantic CSS tokens
+
+Consumer `--aur-*` properties customize the existing presentation without new
+providers or a complete catalog. Default fallbacks remain available. Load Default
+CSS first, then additional themes, then consumer CSS. Legacy `--theme-*` palette
+inputs remain supported; their new semantic counterparts win at consumption.
+Palettes use public theme class scopes rather than a deep Default shell selector.
+An ancestor override is inherited; a local component token can refine one instance.
+No JavaScript style injection or automatic CSS loading is introduced.

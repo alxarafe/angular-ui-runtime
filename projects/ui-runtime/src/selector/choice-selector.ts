@@ -1,3 +1,4 @@
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, computed, inject, input, output } from '@angular/core';
@@ -32,7 +33,12 @@ export interface ChoiceSelectorContext extends FieldRendererContext {
                 }
             </div>
         }`,
-    styles: [':host{display:block;min-width:0}'],
+    styles: [
+        ':host{display:block;min-width:0}button{min-height:var(--aur-control-min-height,auto)}',
+        visualScopeStyles,
+        visualControlStyles,
+        'button { font:revert; font-family:var(--aur-font-family,revert); font-size:var(--aur-font-size,revert); line-height:var(--aur-line-height,revert); }',
+    ],
 })
 export class ChoiceSelector {
     private readonly i18n = inject(AurI18n);

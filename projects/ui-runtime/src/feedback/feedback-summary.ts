@@ -1,3 +1,4 @@
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n, AUR_EN_CATALOG } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, DestroyRef, ElementRef, computed, inject, input, signal } from '@angular/core';
@@ -84,19 +85,20 @@ export type FeedbackReveal = (path: ValuePath) => boolean | Promise<boolean>;
             :host {
                 display: block;
                 min-width: 0;
-                padding: 0.75rem;
-                border: 1px solid currentColor;
+                padding: var(--aur-space-3, 0.75rem);
+                border: var(--aur-border-width, 1px) solid var(--aur-border, currentColor);
                 overflow-wrap: anywhere;
             }
             button {
+                min-height: var(--aur-control-min-height, auto);
                 font: inherit;
-                color: inherit;
+                color: var(--aur-control-text, inherit);
                 background: transparent;
-                border: 1px solid currentColor;
+                border: var(--aur-border-width, 1px) solid var(--aur-border, currentColor);
                 max-width: 100%;
                 white-space: normal;
                 text-align: start;
-                padding: 0.5rem;
+                padding: var(--aur-control-padding, 0.5rem);
                 cursor: pointer;
             }
             li {
@@ -107,11 +109,27 @@ export type FeedbackReveal = (path: ValuePath) => boolean | Promise<boolean>;
             }
             :host:focus-visible,
             button:focus-visible {
-                outline: 3px solid currentColor;
-                outline-offset: 2px;
+                outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, currentColor);
+                outline-offset: var(--aur-focus-offset, 2px);
             }
             button[aria-disabled='true'] {
                 cursor: wait;
+            }
+        `,
+        visualScopeStyles,
+        visualControlStyles,
+        `
+            button:hover {
+                background: var(--aur-hover-surface, transparent);
+            }
+            button:active {
+                background: var(--aur-active-surface, transparent);
+            }
+            section:first-of-type {
+                color: var(--aur-error-color, inherit);
+            }
+            section:nth-of-type(2) {
+                color: var(--aur-info-color, inherit);
             }
         `,
     ],

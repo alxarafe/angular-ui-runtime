@@ -1,3 +1,4 @@
+import { TokenTestbed, TOKEN_THEMES } from './tokens';
 import { createComponent } from '@angular/core';
 import { I18nControls } from './i18n-controls';
 import { I18nTestbed } from './i18n';
@@ -58,59 +59,87 @@ const scalarEditor = new URLSearchParams(location.search).get('scenario') === 's
 const integrated = new URLSearchParams(location.search).get('scenario') === 'integrated';
 const nestedEditor = new URLSearchParams(location.search).get('scenario') === 'nested-editor';
 const regional = new URLSearchParams(location.search).get('scenario') === 'regional';
+const tokens = new URLSearchParams(location.search).get('scenario') === 'tokens';
 bootstrapApplication(
-    regional
-        ? RegionalTestbed
-        : nestedEditor
-          ? NestedEditorTestbed
-          : integrated
-            ? IntegratedTestbed
-            : listPorts
-              ? ListPortsTestbed
-              : feedback
-                ? FeedbackTestbed
-                : slots
-                  ? FormSlotsTestbed
-                  : selector
-                    ? SelectorTestbed
-                    : editor || scalarEditor || optionalEditor
-                      ? optionalEditor
-                          ? OptionalEditorTestbed
-                          : scalarEditor
-                            ? ScalarEditorTestbed
-                            : EditorTestbed
-                      : menus
-                        ? MenusTestbed
-                        : new URLSearchParams(location.search).get('scenario') ===
-                            'document-protection'
-                          ? DocumentProtectionTestbed
-                          : save
-                            ? DocumentSaveTestbed
-                            : documentValidation
-                              ? DocumentValidationTestbed
-                              : validation
-                                ? ValidationTestbed
-                                : state
-                                  ? StateTestbed
-                                  : grid
-                                    ? GridTestbed
-                                    : form
-                                      ? FormTestbed
-                                      : new URLSearchParams(location.search).get('scenario') ===
-                                          'navigation'
-                                        ? NavigationTestbed
+    tokens
+        ? TokenTestbed
+        : regional
+          ? RegionalTestbed
+          : nestedEditor
+            ? NestedEditorTestbed
+            : integrated
+              ? IntegratedTestbed
+              : listPorts
+                ? ListPortsTestbed
+                : feedback
+                  ? FeedbackTestbed
+                  : slots
+                    ? FormSlotsTestbed
+                    : selector
+                      ? SelectorTestbed
+                      : editor || scalarEditor || optionalEditor
+                        ? optionalEditor
+                            ? OptionalEditorTestbed
+                            : scalarEditor
+                              ? ScalarEditorTestbed
+                              : EditorTestbed
+                        : menus
+                          ? MenusTestbed
+                          : new URLSearchParams(location.search).get('scenario') ===
+                              'document-protection'
+                            ? DocumentProtectionTestbed
+                            : save
+                              ? DocumentSaveTestbed
+                              : documentValidation
+                                ? DocumentValidationTestbed
+                                : validation
+                                  ? ValidationTestbed
+                                  : state
+                                    ? StateTestbed
+                                    : grid
+                                      ? GridTestbed
+                                      : form
+                                        ? FormTestbed
                                         : new URLSearchParams(location.search).get('scenario') ===
-                                            'i18n'
-                                          ? I18nTestbed
-                                          : DefaultThemeTestbed,
+                                            'navigation'
+                                          ? NavigationTestbed
+                                          : new URLSearchParams(location.search).get('scenario') ===
+                                              'i18n'
+                                            ? I18nTestbed
+                                            : DefaultThemeTestbed,
     {
         providers: composePresentation(
-            optionalEditor
-                ? OPTIONAL_EDITOR_THEMES
-                : menus
-                  ? MENU_THEMES
+            tokens
+                ? [...DEFAULT_PACKAGE_THEMES, ...TOKEN_THEMES]
+                : optionalEditor
+                  ? OPTIONAL_EDITOR_THEMES
+                  : menus
+                    ? MENU_THEMES
+                    : regional ||
+                        grid ||
+                        state ||
+                        validation ||
+                        documentValidation ||
+                        save ||
+                        editor ||
+                        selector ||
+                        slots ||
+                        feedback ||
+                        listPorts ||
+                        integrated ||
+                        nestedEditor ||
+                        scalarEditor
+                      ? GRID_THEMES
+                      : form
+                        ? FORM_THEMES
+                        : DEFAULT_PACKAGE_THEMES,
+            tokens
+                ? FORM_CONTROLS
+                : optionalEditor
+                  ? OPTIONAL_EDITOR_CONTROLS
                   : regional ||
                       grid ||
+                      form ||
                       state ||
                       validation ||
                       documentValidation ||
@@ -123,29 +152,8 @@ bootstrapApplication(
                       integrated ||
                       nestedEditor ||
                       scalarEditor
-                    ? GRID_THEMES
-                    : form
-                      ? FORM_THEMES
-                      : DEFAULT_PACKAGE_THEMES,
-            optionalEditor
-                ? OPTIONAL_EDITOR_CONTROLS
-                : regional ||
-                    grid ||
-                    form ||
-                    state ||
-                    validation ||
-                    documentValidation ||
-                    save ||
-                    editor ||
-                    selector ||
-                    slots ||
-                    feedback ||
-                    listPorts ||
-                    integrated ||
-                    nestedEditor ||
-                    scalarEditor
-                  ? FORM_CONTROLS
-                  : [],
+                    ? FORM_CONTROLS
+                    : [],
         ),
     },
 )

@@ -1,0 +1,499 @@
+import { test, expect } from '@playwright/test';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+test.beforeEach(({ page }) => {
+    page.on('pageerror', (error) => console.log('Token QA page error:', error.message));
+});
+const catalog = JSON.parse(readFileSync(new URL('../tokens.json', import.meta.url)));
+const route = '/default-theme/?scenario=tokens&facade=1&i18n=1';
+const rendered = (page) =>
+    page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+
+test('all 48 public tokens change real installed APF component styles independently and restore their fallbacks', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const errors = [];
+    page.on('console', (message) => {
+        if (['warning', 'error'].includes(message.type())) errors.push(message.text());
+    });
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(route);
+    await expect(page.locator('#token-scope')).toBeVisible({ timeout: 5000 });
+    const evidence = [];
+    for (const token of catalog) {
+        const element = page.locator(token.selector).first();
+        if (token.state === 'disabled') await element.evaluate((el) => (el.disabled = true));
+        if (token.state === 'readonly') await element.evaluate((el) => (el.readOnly = true));
+        if (['hover', 'active'].includes(token.state)) await element.hover();
+        if (token.state === 'active') {
+            await element.evaluate((el) =>
+                el.addEventListener(
+                    'click',
+                    (event) => {
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                    },
+                    { once: true, capture: true },
+                ),
+            );
+            await page.mouse.down();
+        }
+        if (token.state === 'focus') {
+            await page.keyboard.press('Tab');
+            await element.focus();
+        }
+        const read = () => element.evaluate((el, t) => getComputedStyle(el)[t.property], token);
+        const fallback = await read();
+        await page
+            .locator('#token-scope')
+            .evaluate((el, t) => el.style.setProperty(t.name, t.value), token);
+        await expect.poll(read, { message: token.name }).toBe(token.expected);
+        for (const selector of token.additionalSelectors ?? [])
+            await expect
+                .poll(
+                    () =>
+                        page
+                            .locator(selector)
+                            .first()
+                            .evaluate((el, t) => getComputedStyle(el)[t.property], token),
+                    { message: token.name + ' ' + selector },
+                )
+                .toBe(token.expected);
+        await page
+            .locator('#token-scope')
+            .evaluate((el, t) => el.style.removeProperty(t.name), token);
+        await expect.poll(read, { message: token.name + ' fallback restored' }).toBe(fallback);
+        evidence.push({ name: token.name, fallback, override: token.expected });
+        if (token.state === 'active') await page.mouse.up();
+        if (token.state === 'disabled') await element.evaluate((el) => (el.disabled = false));
+        if (token.state === 'readonly') await element.evaluate((el) => (el.readOnly = false));
+    }
+    expect(errors).toEqual([]);
+    mkdirSync('/artifacts/tokens', { recursive: true });
+    writeFileSync('/artifacts/tokens/computed-catalog.json', JSON.stringify(evidence, null, 2));
+});
+
+test('CSS-only, external shell, isolated components, local scopes and legacy precedence use inherited values at consumption', async ({
+    page,
+}) => {
+    await page.goto(route);
+    await expect(page.locator('#token-scope')).toBeVisible({ timeout: 5000 });
+    const scope = page.locator('#token-scope');
+    const field = page.locator('#probe-field input');
+    const inside = page.locator('#inside-field input');
+    const other = page.locator('#other-scope input');
+    const original = await other.evaluate((el) => getComputedStyle(el).color);
+    await scope.evaluate((el) => el.style.setProperty('--theme-text', 'rgb(20, 40, 60)'));
+    await expect(field).toHaveCSS('color', 'rgb(20, 40, 60)');
+    await expect(inside).toHaveCSS('color', 'rgb(20, 40, 60)');
+    await scope.evaluate((el) => el.style.setProperty('--aur-text', 'rgb(50, 70, 90)'));
+    await expect(field).toHaveCSS('color', 'rgb(50, 70, 90)');
+    await expect(other).toHaveCSS('color', original);
+    await page
+        .locator('#probe-field')
+        .evaluate((el) => el.style.setProperty('--aur-text', 'rgb(70, 90, 110)'));
+    await expect(field).toHaveCSS('color', 'rgb(70, 90, 110)');
+    await expect(inside).toHaveCSS('color', 'rgb(50, 70, 90)');
+    // Theme activation through the public service on the disposable fixture owner.
+    for (const id of [
+        'token-css',
+        'token-external',
+        'alternative',
+        'cyberpunk',
+        'vintage',
+        'high-contrast',
+        'default',
+    ]) {
+        await page
+            .locator('qa-i18n-controls')
+            .evaluate((el, id) => el.runtimeOwner.theme.activate(id), id);
+        await rendered(page);
+        await expect(inside).toHaveCSS(
+            'background-color',
+            id.startsWith('token-')
+                ? 'rgb(226, 239, 250)'
+                : {
+                      alternative: 'rgb(255, 255, 246)',
+                      cyberpunk: 'rgb(36, 33, 57)',
+                      vintage: 'rgb(255, 249, 240)',
+                      'high-contrast': 'rgb(0, 0, 0)',
+                      default: 'rgb(255, 255, 255)',
+                  }[id],
+        );
+        await expect(field).toHaveCSS('color', 'rgb(70, 90, 110)');
+        await expect(other).toHaveCSS('color', original);
+        if (id === 'alternative') {
+            const alternate = page.locator('#inside-form .aur-alternative-boolean select');
+            await scope.evaluate((el) => {
+                el.style.setProperty('--aur-font-family', 'monospace');
+                el.style.setProperty('--aur-disabled-opacity', '0.65');
+            });
+            await expect(alternate).toHaveCSS('font-family', 'monospace');
+            await alternate.evaluate((el) => (el.disabled = true));
+            await expect(alternate).toHaveCSS('opacity', '0.65');
+            await alternate.evaluate((el) => (el.disabled = false));
+            await scope.evaluate((el) => {
+                el.style.removeProperty('--aur-font-family');
+                el.style.removeProperty('--aur-disabled-opacity');
+            });
+        }
+        if (id === 'token-external') {
+            await expect(page.locator('.external-shell')).toHaveCount(1);
+            await expect(page.locator('.aur-default-shell')).toHaveCount(0);
+        }
+    }
+});
+
+test('partial density retains interactive targets, forced colors and narrow reflow', async ({
+    page,
+}) => {
+    await page.goto(route);
+    await expect(page.locator('#token-scope')).toBeVisible({ timeout: 5000 });
+    await page.locator('#token-scope').evaluate((el) => {
+        el.style.setProperty('--aur-control-padding', '2px');
+        el.style.setProperty('--aur-control-min-height', '44px');
+    });
+    await expect(page.locator('#probe-field input')).toHaveCSS('padding-top', '2px');
+    expect(
+        await page
+            .locator('#probe-field input')
+            .evaluate((el) => el.getBoundingClientRect().height),
+    ).toBeGreaterThanOrEqual(44);
+    await page.setViewportSize({ width: 320, height: 800 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+    );
+    await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+    });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+    );
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    const input = page.locator('#probe-field input');
+    await input.focus();
+    await expect(input).toHaveCSS('outline-style', 'solid');
+    expect(await input.evaluate((el) => getComputedStyle(el).forcedColorAdjust)).toBe('auto');
+    const highlight = await page.evaluate(() => {
+        const probe = document.createElement('span');
+        probe.style.color = 'Highlight';
+        probe.style.forcedColorAdjust = 'none';
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+    });
+    for (const selector of ['#probe-field input', '#probe-input input', '#probe-control select']) {
+        const target = page.locator(selector).first();
+        await page.keyboard.press('Tab');
+        await target.focus();
+        await expect(target).toHaveCSS('outline-style', 'solid');
+        await expect(target).toHaveCSS('outline-color', highlight);
+    }
+});
+
+test('legacy inputs retain their original semantics and new values take precedence at consumption', async ({
+    page,
+}) => {
+    await page.goto(route);
+    await expect(page.locator('#token-scope')).toBeVisible({ timeout: 5000 });
+    for (const token of catalog.filter((token) => token.legacy)) {
+        const element = page.locator(token.selector).first();
+        if (token.state === 'active') {
+            await element.hover();
+            await element.evaluate((el) =>
+                el.addEventListener(
+                    'click',
+                    (event) => {
+                        event.preventDefault();
+                        event.stopImmediatePropagation();
+                    },
+                    { once: true, capture: true },
+                ),
+            );
+            await page.mouse.down();
+        }
+        if (token.state === 'focus') {
+            await page.keyboard.press('Tab');
+            await element.focus();
+        }
+        const read = () => element.evaluate((el, t) => getComputedStyle(el)[t.property], token);
+        await page
+            .locator('#token-scope')
+            .evaluate((el, t) => el.style.setProperty(t.legacy, 'rgb(90, 60, 30)'), token);
+        await expect.poll(read, { message: token.legacy }).toBe('rgb(90, 60, 30)');
+        await page
+            .locator('#token-scope')
+            .evaluate((el, t) => el.style.setProperty(t.name, t.value), token);
+        await expect.poll(read, { message: token.name + ' beats legacy' }).toBe(token.expected);
+        await page.locator('#token-scope').evaluate((el, t) => {
+            el.style.removeProperty(t.name);
+            el.style.removeProperty(t.legacy);
+        }, token);
+        if (token.state === 'active') await page.mouse.up();
+    }
+});
+
+test('legacy on-accent does not invent a filled navigation appearance', async ({ page }) => {
+    await page.goto(route);
+    const link = page.locator("#isolated a[href='#ordinary']");
+    const readPressed = async () => {
+        await link.evaluate((el) =>
+            el.addEventListener(
+                'click',
+                (e) => {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                },
+                { once: true, capture: true },
+            ),
+        );
+        await link.hover();
+        await page.mouse.down();
+        const style = await link.evaluate((el) => ({
+            foreground: getComputedStyle(el).color,
+            background: getComputedStyle(el).backgroundColor,
+        }));
+        await page.mouse.up();
+        return style;
+    };
+    const before = await readPressed();
+    await page
+        .locator('#token-scope')
+        .evaluate((el) => el.style.setProperty('--theme-on-accent', 'rgb(90, 60, 30)'));
+    expect(await readPressed()).toEqual(before);
+});
+
+test('CSS customization and theme/language/locale changes preserve document, validation, exact drafts, focus and intents', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=regional&i18n=1&facade=1');
+    const input = page.locator('aur-detail-grid input').first();
+    await input.focus();
+    await input.evaluate((el) => el.setSelectionRange(1, 7));
+    const value = await input.inputValue();
+    const state = await page.getByTestId('regional-state').textContent();
+    const counters = await page.getByTestId('regional-counters').textContent();
+    await page.evaluate(() => {
+        const owner = document.querySelector('qa-i18n-controls').runtimeOwner;
+        window.tokenSnapshot = {
+            session: owner.session,
+            state: owner.session.state,
+            save: owner.session.save,
+            active: document.activeElement,
+        };
+    });
+    for (const action of ['css', 'corporate', 'es', 'es-ES', 'default']) {
+        await page.locator('qa-i18n-controls').evaluate((el, action) => {
+            const owner = el.runtimeOwner;
+            if (action === 'css') {
+                document
+                    .querySelector('qa-testbed')
+                    .style.setProperty('--aur-control-padding', '11px');
+                document.querySelector('qa-testbed').style.setProperty('--aur-text', '#183048');
+            } else if (action === 'es') owner.i18n.setLanguage(action);
+            else if (action === 'es-ES') owner.i18n.setLocale(action);
+            else owner.theme.activate(action);
+        }, action);
+        await rendered(page);
+        await expect(input).toHaveValue(value);
+        await expect(input).toBeFocused();
+        await expect(page.getByTestId('regional-state')).toHaveText(state);
+        await expect(page.getByTestId('regional-counters')).toHaveText(counters);
+        expect(
+            await page.evaluate(() => {
+                const old = window.tokenSnapshot,
+                    owner = document.querySelector('qa-i18n-controls').runtimeOwner;
+                return (
+                    old.session === owner.session &&
+                    old.state === owner.session.state &&
+                    old.save === owner.session.save &&
+                    old.active === document.activeElement &&
+                    old.active.selectionStart === 1 &&
+                    old.active.selectionEnd === 7
+                );
+            }),
+        ).toBe(true);
+    }
+});
+
+test('nested same-theme hosts preserve intermediate legacy and ordinary CSS overrides', async ({
+    page,
+}) => {
+    await page.goto(route);
+    await expect(page.locator('#token-scope')).toBeVisible({ timeout: 5000 });
+    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+        await page
+            .locator('qa-i18n-controls')
+            .evaluate((el, id) => el.runtimeOwner.theme.activate(id), id);
+        const shell = page.locator(
+            id === 'cyberpunk' ? '.aur-cyberpunk-shell' : '.aur-default-shell',
+        );
+        await shell.evaluate((el) => {
+            el.style.setProperty('--theme-surface', 'rgb(200, 210, 220)');
+            el.style.fontFamily = 'Arial';
+        });
+        for (const selector of [
+            '#inside-field input',
+            '#inside-form input:not([type="checkbox"])',
+        ]) {
+            await expect(page.locator(selector)).toHaveCSS(
+                'background-color',
+                'rgb(200, 210, 220)',
+            );
+            await expect(page.locator(selector)).toHaveCSS('font-family', 'Arial');
+        }
+        await page
+            .locator('#token-scope')
+            .evaluate((el) => el.style.setProperty('--aur-surface', 'rgb(180, 190, 200)'));
+        await expect(page.locator('#inside-form input:not([type="checkbox"])')).toHaveCSS(
+            'background-color',
+            'rgb(180, 190, 200)',
+        );
+        await page
+            .locator('#token-scope')
+            .evaluate((el) => el.style.removeProperty('--aur-surface'));
+        await shell.evaluate((el) => {
+            el.style.removeProperty('--theme-surface');
+            el.style.removeProperty('font-family');
+        });
+    }
+});
+
+test('five palettes retain text/focus contrast and reflow with enlarged text; historical control-border limits are recorded', async ({
+    page,
+}, info) => {
+    const luminance = (color) =>
+        color
+            .match(/[\d.]+/g)
+            .slice(0, 3)
+            .map(Number)
+            .map((c) => {
+                const s = c / 255;
+                return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+            })
+            .reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const contrast = (a, b) => {
+        const [hi, lo] = [luminance(a), luminance(b)].sort((a, b) => b - a);
+        return (hi + 0.05) / (lo + 0.05);
+    };
+    await page.goto(route);
+    await expect(page.locator('#token-scope')).toBeVisible({ timeout: 5000 });
+    const evidence = [];
+    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+        await page
+            .locator('qa-i18n-controls')
+            .evaluate((el, id) => el.runtimeOwner.theme.activate(id), id);
+        await rendered(page);
+        const shell = page.locator(
+            id === 'cyberpunk' ? '.aur-cyberpunk-shell' : '.aur-default-shell',
+        );
+        const field = page.locator('#inside-field input');
+        await page.keyboard.press('Tab');
+        await field.focus();
+        await expect(field).toHaveCSS('outline-style', 'solid');
+        const colors = await shell.evaluate((el) => ({
+            foreground: getComputedStyle(el).color,
+            background: getComputedStyle(el).backgroundColor,
+        }));
+        const control = await field.evaluate((el) => {
+            const s = getComputedStyle(el);
+            return {
+                foreground: s.color,
+                background: s.backgroundColor,
+                focus: s.outlineColor,
+                border: s.borderTopColor,
+                height: el.getBoundingClientRect().height,
+            };
+        });
+        const textRatio = contrast(colors.foreground, colors.background),
+            controlRatio = contrast(control.foreground, control.background),
+            focusRatio = contrast(control.focus, control.background),
+            borderRatio = contrast(control.border, control.background);
+        expect(textRatio, id + ' text').toBeGreaterThanOrEqual(4.5);
+        expect(controlRatio, id + ' control text').toBeGreaterThanOrEqual(4.5);
+        expect(focusRatio, id + ' focus').toBeGreaterThanOrEqual(3);
+        expect(control.height, id + ' control target').toBeGreaterThanOrEqual(24);
+        await page.setViewportSize({ width: 320, height: 800 });
+        await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+        expect(
+            await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+            id + ' reflow',
+        ).toBe(true);
+        evidence.push({
+            id,
+            textRatio,
+            controlRatio,
+            focusRatio,
+            borderRatio,
+            height: control.height,
+            borderAA: borderRatio >= 3,
+        });
+        await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+    }
+    mkdirSync('/artifacts/tokens', { recursive: true });
+    writeFileSync(
+        `/artifacts/tokens/accessibility-${info.project.name}.json`,
+        JSON.stringify(evidence, null, 2),
+    );
+});
+
+test('ordinary inherited CSS is not masked by newly introduced host defaults', async ({ page }) => {
+    await page.goto(route);
+    await page.locator('#token-scope').evaluate((el) => (el.style.fontSize = '23px'));
+    await expect(page.locator('.aur-default-shell')).toHaveCSS('font-size', '23px');
+    await expect(page.locator('#inside-field input')).toHaveCSS('font-size', '23px');
+    await page
+        .locator('qa-i18n-controls')
+        .evaluate((el) => el.runtimeOwner.theme.activate('vintage'));
+    await page
+        .locator('.aur-default-content')
+        .evaluate((el) => (el.style.color = 'rgb(90, 60, 30)'));
+    await expect(page.locator('.aur-default-panel')).toHaveCSS('color', 'rgb(90, 60, 30)');
+    await expect(page.locator('#inside-field label')).toHaveCSS('color', 'rgb(90, 60, 30)');
+});
+
+test('external legacy-only CSS still receives shell palette defaults and inherited overrides', async ({
+    page,
+}) => {
+    await page.goto(route);
+    await expect(page.locator('#token-scope')).toBeVisible();
+    for (const [id, surface] of [
+        ['default', 'rgb(255, 255, 255)'],
+        ['cyberpunk', 'rgb(36, 33, 57)'],
+    ]) {
+        await page
+            .locator('qa-i18n-controls')
+            .evaluate((el, id) => el.runtimeOwner.theme.activate(id), id);
+        const shell = page.locator(
+            id === 'cyberpunk' ? '.aur-cyberpunk-shell' : '.aur-default-shell',
+        );
+        await shell.evaluate((el) => {
+            const probe = document.createElement('span');
+            probe.id = 'legacy-extension';
+            probe.textContent = 'External legacy CSS';
+            probe.style.backgroundColor = 'var(--theme-surface)';
+            el.append(probe);
+        });
+        await expect(page.locator('#legacy-extension')).toHaveCSS('background-color', surface);
+        await shell.locator('..').evaluate((el) => {
+            el.style.setProperty('--theme-surface', 'rgb(190, 200, 210)');
+            el.style.setProperty('--aur-surface', 'var(--theme-surface)');
+        });
+        await expect(page.locator('#legacy-extension')).toHaveCSS(
+            'background-color',
+            'rgb(190, 200, 210)',
+        );
+        await expect(page.locator('#inside-field input')).toHaveCSS(
+            'background-color',
+            'rgb(190, 200, 210)',
+        );
+        await page.locator('#legacy-extension').evaluate((el) => el.remove());
+        await shell.locator('..').evaluate((el) => {
+            el.style.removeProperty('--theme-surface');
+            el.style.removeProperty('--aur-surface');
+        });
+    }
+});

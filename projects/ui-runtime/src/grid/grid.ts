@@ -1,3 +1,4 @@
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n, AurFormatter } from '../i18n/i18n.js';
 import {
     validateSelectedKeys,
@@ -94,13 +95,15 @@ function rowLabels(rows: readonly GridRow[], i18n: AurI18n): Map<string, string>
     );
 }
 
-const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:100%; } .scroll { overflow-x:auto; max-width:100%; padding:.25rem; } table { border-collapse:collapse; width:100%; } th,td { padding:.5rem; border:1px solid currentColor; text-align:start; } caption { text-align:start; font-weight:bold; padding:.5rem; } button { font:inherit; padding:.5rem; margin:.25rem; } :focus-visible { outline:3px solid currentColor; outline-offset:2px; } aur-form-field { display:block; min-width:12rem; }`;
+const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:100%; } .scroll { overflow-x:auto; max-width:100%; padding:var(--aur-space-1,.25rem); } table { border-collapse:collapse; width:100%; } th,td { padding:var(--aur-cell-padding,.5rem); border:var(--aur-border-width,1px) solid var(--aur-border,currentColor); text-align:start; } caption { text-align:start; font-weight:bold; padding:var(--aur-cell-padding,.5rem); } button { min-height:var(--aur-control-min-height,auto); font:inherit; padding:var(--aur-control-padding,.5rem); margin:.25rem; } :focus-visible { outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor); outline-offset:var(--aur-focus-offset,2px); } aur-form-field { display:block; min-width:12rem; }`;
 @Component({
     selector: 'aur-list-grid',
     imports: [FormFrame, FormFieldOutlet],
     styles: [
         styles,
         '.query{display:flex;flex-wrap:wrap;gap:.75rem;min-width:0}.query aur-form-field{flex:1 1 14rem;min-width:0;max-width:100%}nav{display:flex;flex-wrap:wrap;align-items:center}button{max-width:100%;white-space:normal;overflow-wrap:anywhere}',
+        visualScopeStyles,
+        visualControlStyles,
     ],
     host: { '[class]': 'theme.current().cssClass', '[attr.aria-busy]': 'busy()' },
     template: `<aur-form-frame
@@ -513,7 +516,7 @@ export class ListGrid {
 @Component({
     selector: 'aur-detail-grid',
     imports: [FormFrame, FormFieldOutlet],
-    styles: [styles],
+    styles: [styles, visualScopeStyles, visualControlStyles],
     host: { '[class]': 'theme.current().cssClass' },
     template: `<aur-form-frame
         presentation="detailGrid"

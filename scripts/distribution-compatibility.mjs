@@ -298,6 +298,9 @@ export const EXTERNAL_THEME: ThemeDefinition={id:'qa-override',cssClass:'theme-q
                     [
                         "@import '@alxarafe/aur/theme.css';",
                         ...scenario.themes.map(([name]) => `@import '${name}/theme.css';`),
+                        ...(scenario.id === 'A'
+                            ? ['aur-form { --aur-control-padding: 12px; --aur-radius: 9px; }']
+                            : []),
                         ...(scenario.id === 'E'
                             ? [
                                   '/* Consumer CSS comes last, using an existing Default variable. */',

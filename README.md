@@ -100,3 +100,11 @@ Its public runtime entry point is `@alxarafe/ui-runtime`. Do not import from thi
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE) for license and attribution information.
+
+## Semantic CSS customization
+
+Optional `--aur-*` properties customize existing presentation without additional
+TypeScript configuration. Missing properties keep contextual fallbacks; legacy
+`--theme-*` inputs remain supported. New properties win at consumption, with no
+shell-specific DOM dependency. See the [design-token contract](docs/contracts/design-tokens.md)
+for the 48 implemented tokens, scope/precedence, partial density and local examples.

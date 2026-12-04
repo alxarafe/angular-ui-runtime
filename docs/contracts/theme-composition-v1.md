@@ -393,9 +393,18 @@ The installed-APF browser tests exercise the CSS/renderer/navigation/frame cases
 retain exact state/focus/drafts/feedback, and change language and locale under a
 minimal CSS theme without new functional intents or validation runs.
 
-All five official themes remain unchanged. Theme-local renderer state may be
+AUR-THEME-BASE-001 left all five official themes unchanged. Theme-local renderer state may be
 recreated when its component type changes; only retained application-owned DOM
 and externally owned document state have the existing preservation guarantees.
 The DocumentInput limitations recorded by AUR-THEME-DESIGN-002 remain pending.
-No new design tokens, presentation ports, framework or document lifecycle API is
-introduced by this task.
+AUR-THEME-BASE-001 introduced no design tokens. The subsequent semantic CSS
+contract is described below; presentation ports, frameworks and document lifecycle
+APIs remain unchanged.
+
+## Semantic CSS customization
+
+Optional `--aur-*` properties customize existing presentation without additional
+TypeScript configuration. Missing properties keep contextual fallbacks; legacy
+`--theme-*` inputs remain supported. New properties win at consumption, with no
+shell-specific DOM dependency. See the [design-token contract](design-tokens.md)
+for the 48 implemented tokens, scope/precedence, partial density and local examples.

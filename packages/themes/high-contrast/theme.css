@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
-aur-theme-shell.theme-high-contrast > aur-default-shell > .aur-default-shell {
+.theme-high-contrast:not(:where(.theme-high-contrast .theme-high-contrast)) {
+    color: var(--aur-text, var(--theme-text, #ffff00));
     --theme-background: #000;
     --theme-surface: #000;
     --theme-text: #ffff00;
@@ -12,14 +13,19 @@ aur-theme-shell.theme-high-contrast > aur-default-shell > .aur-default-shell {
     --theme-focus: #ff00ff;
     color-scheme: dark;
 }
-aur-theme-shell.theme-high-contrast > aur-default-shell aur-default-navigation a {
+.theme-high-contrast aur-default-navigation a {
     text-decoration: underline;
-    font-weight: bold;
+    font-weight: var(--aur-strong-weight, bold);
 }
 .aur-high-contrast-panel {
-    border: 3px solid var(--theme-border, #fff);
-    padding: 12px;
+    border: var(--aur-border-width, 3px) solid var(--aur-border, var(--theme-border, #fff));
+    padding: var(--aur-space-3, 12px);
 }
 .aur-high-contrast-content {
     font-size: 1.1em;
+}
+
+.aur-high-contrast-panel {
+    box-shadow: var(--aur-surface-shadow, none);
+    background: var(--aur-surface, transparent);
 }

@@ -1,3 +1,4 @@
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, input, output } from '@angular/core';
 import { activateThemeLink } from '../structure/link-activation.js';
@@ -8,7 +9,7 @@ import type {
     MenuLinkActivationHandler,
 } from './menu-definition.js';
 
-const styles = `:host{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere}ul{list-style:none;margin:0;padding:.25rem}li{min-width:0}ul ul{padding-inline-start:1rem}a,button,summary{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere;font:inherit;min-height:2.75rem;padding:.5rem;color:inherit}button{cursor:pointer}a{display:inline-block}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:2px}h2{font:inherit;font-weight:bold;overflow-wrap:anywhere}details{min-width:0}`;
+const styles = `:host{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere}ul{list-style:none;margin:0;padding:.25rem}li{min-width:0}ul ul{padding-inline-start:1rem}a,button,summary{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere;font:inherit;min-height:var(--aur-control-min-height,2.75rem);padding:var(--aur-control-padding,.5rem);color:var(--aur-control-text,inherit)}button{cursor:pointer}a{display:inline-block}a:focus-visible,button:focus-visible,summary:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}h2{font:inherit;font-weight:bold;overflow-wrap:anywhere}details{min-width:0}`;
 @Component({
     selector: 'aur-menu-item-control',
     template: `@if (item().href && !blocked() && !item().disabled) {
@@ -30,7 +31,7 @@ const styles = `:host{display:block;min-width:0;max-width:100%;overflow-wrap:any
                 {{ item().label }}
             </button>
         }`,
-    styles: [styles],
+    styles: [styles, visualScopeStyles, visualControlStyles],
 })
 class MenuItemControl {
     readonly item = input.required<MenuItem>();
@@ -62,7 +63,7 @@ class MenuItemControl {
 @Component({
     selector: 'aur-menu-items',
     imports: [MenuItemsView, MenuItemControl],
-    styles: [styles],
+    styles: [styles, visualScopeStyles, visualControlStyles],
     template: `<ul>
         @for (item of items(); track item.id) {
             <li [attr.data-aur-menu-item]="item.id">
@@ -124,7 +125,7 @@ class MenuItemsView {
             (selected)="selected.emit($event)"
         />
     </nav>`,
-    styles: [styles],
+    styles: [styles, visualScopeStyles, visualControlStyles],
 })
 export class MenuView {
     readonly menu = input.required<MenuDefinition>();
