@@ -21,7 +21,7 @@ Desde la raíz del repositorio AUR:
 ```bash
 ./bin/test       # Pruebas unitarias y de contratos
 ./bin/check      # Comprobación completa: compilación, paquetes, consumidor y Chromium
-./bin/pack       # Generación de los seis paquetes .tgz
+./bin/pack       # Generación de los siete paquetes .tgz, incluida la fachada
 ./bin/testbed    # Vista de pruebas en http://127.0.0.1:4173
 ```
 
@@ -75,6 +75,12 @@ AUR proporciona componentes, composición visual, edición inmutable y validaci�
 Una validación local satisfactoria **no confirma** que el servidor haya aceptado los datos. Las comprobaciones diferidas siguen pendientes hasta que las resuelva la aplicación.
 
 Para más detalles, consultar la documentación principal en inglés: [Getting started](../getting-started.md) y [Public API overview](../api-overview.md).
+
+La [arquitectura de presentación de temas](../architecture/theme-presentation.md),
+redactada en inglés, consolida las decisiones aprobadas, los límites implementados
+y la hoja de ruta. Distingue la distribución normal mediante `@alxarafe/aur` y
+`provideAur()` de la composición avanzada mostrada aquí; no presenta los futuros
+puntos de extensión ni los rediseños visuales como capacidades ya disponibles.
 
 ## Licencia
 

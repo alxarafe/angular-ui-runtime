@@ -140,6 +140,8 @@ themeService.activate('high-contrast');
 For consumer-only CSS, minimal CSS theme definitions and single-component overrides,
 see [minimal configuration and progressive resolution](contracts/theme-composition-v1.md#minimal-configuration-and-progressive-resolution-aur-theme-base-001).
 No additional presentation configuration is required beyond the usual installation above.
+The [theme presentation architecture](architecture/theme-presentation.md) separates
+these implemented customization levels from future editor/composition/icon ports.
 
 ## 6. Try AUR without building your own application
 

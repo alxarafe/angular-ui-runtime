@@ -87,6 +87,7 @@ This registers the theme infrastructure; it does not automatically create an app
 
 - [Getting started: prerequisites, packaging, installation, and local QA](docs/getting-started.md)
 - [Public API overview and current limitations](docs/api-overview.md)
+- [Theme presentation architecture: implemented boundaries and approved roadmap](docs/architecture/theme-presentation.md)
 - [Guía rápida en español](docs/es/inicio-rapido.md)
 - [Consumer internationalization guide](docs/internationalization-guide.md)
 - [0.9 internationalization readiness audit](docs/qa/internationalization-readiness.md)
