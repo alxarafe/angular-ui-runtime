@@ -65,6 +65,19 @@ loss or a failed finalization container can leave incomplete evidence. No automa
 recovery converts that state to success. Partial artifacts are retained for diagnosis.
 Preview normally ends as interrupted when stopped; it is not acceptance.
 
+Validation is committed before compatibility export activation. The terminal
+manifest's `export.status: 'prepared'` records verified export bytes and their
+directory; it does not claim that the mutable `exports/current` alias selects it.
+That pointer is activated last, only after rereading the producer's persisted
+successful terminal manifest. A failed terminal write cannot publish an incomplete
+producer. A handled activation failure rolls back aliases and records failure.
+Manifest rename and compatibility pointer rename are separate filesystem commits,
+not a multi-file transaction: hard loss after validation commits can leave a valid
+successful run with a prepared but unselected export. Inspect the pointer/export
+receipt to establish activation. No automatic retry or acceptance is inferred from
+an orphan prepared export. Cancellation remains active during the finalization
+container; it cannot undo verification evidence already committed before the signal.
+
 ## External inputs and visual evidence
 
 `check` copies historical references from `AUR_VISUAL_REFERENCES_DIR`. For existing
@@ -146,3 +159,10 @@ functional AUR change is introduced.
 Regression coverage: `tests/verification-run.test.mjs` exercises independent runs,
 fixed source/external copies, tampering, command failures, cancellation, incomplete
 results, false acceptance prevention and retained legacy/current exports in Docker.
+Final review additionally reproduced a terminal-write EACCES that previously
+published an incomplete producer, and a dangling symlink silently omitted from the
+snapshot. Regression cases cover both corrections and the persisted-producer gate.
+`tests/verification-launcher.test.mjs` models cancellation during a long finalizer
+using deterministic command stand-ins inside Docker, without a nested daemon.
+The original late-cancellation failure is retained in
+`artifacts/reviews/qa-001a-1a9a1d0/late-cancel-before.log`.

@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+    chmodSync,
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    readlinkSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -126,9 +136,101 @@ test('verification: source tampering, traversal and evidence symlinks are reject
         () => prepare(join(f.root, 'bad'), f.source, ['../escape'], { ...f.metadata, id: 'bad' }),
         /Invalid snapshot/,
     );
-    const { symlinkSync } = await import('node:fs');
     symlinkSync(f.source, join(f.run, 'artifacts/escape'));
     assert.throws(() => inventory(join(f.run, 'artifacts')), /symlinks/);
+});
+
+test('verification: dangling source symlinks reject instead of becoming tracked deletions', (t) => {
+    const f = fixture(t);
+    symlinkSync('missing-target', join(f.source, 'dangling'));
+    assert.throws(
+        () =>
+            prepare(join(f.root, 'dangling'), f.source, ['dangling'], {
+                ...f.metadata,
+                id: 'dangling',
+            }),
+        /Snapshot requires regular files/,
+    );
+    const deleted = prepare(
+        join(f.root, 'deleted'),
+        f.source,
+        ['input.txt', 'input.txt/deleted.txt', 'deleted.txt'],
+        { ...f.metadata, id: 'deleted' },
+    );
+    assert.deepEqual(
+        deleted.source.files.map((file) => file.path),
+        ['input.txt'],
+    );
+});
+
+test('verification: a failed terminal manifest write cannot publish an incomplete producer', async (t) => {
+    const f = fixture(t);
+    await successful(
+        f.run,
+        'require("fs").writeFileSync("artifacts/output.tgz", "verified bytes")',
+    );
+    const root = join(f.root, 'published');
+    chmodSync(f.run, 0o555);
+    try {
+        assert.throws(() => finish(f.run, 0, undefined, root), /EACCES/);
+        assert.equal(read(f.run).status, 'incomplete');
+        assert.equal(read(f.run).accepted, false);
+        assert(!existsSync(join(root, 'exports/current')));
+        assert(!existsSync(join(root, 'output.tgz')));
+    } finally {
+        chmodSync(f.run, 0o755);
+    }
+});
+
+test('verification: export activation requires persisted terminal evidence, not an in-memory success flag', async (t) => {
+    const f = fixture(t);
+    await successful(
+        f.run,
+        'require("fs").writeFileSync("artifacts/output.tgz", "verified bytes")',
+    );
+    const root = join(f.root, 'published');
+    const hypothetical = {
+        ...read(f.run),
+        status: 'success',
+        artifacts: inventory(join(f.run, 'artifacts')),
+    };
+    assert.throws(() => exportPackages(f.run, root, hypothetical), /unfinalized producer/);
+    assert.equal(read(f.run).status, 'incomplete');
+    assert(!existsSync(join(root, 'exports/current')));
+});
+
+test('verification: terminal validation and a prepared export precede compatibility activation', async (t) => {
+    const f = fixture(t);
+    await successful(
+        f.run,
+        'require("fs").writeFileSync("artifacts/output.tgz", "verified bytes")',
+    );
+    const root = join(f.root, 'published');
+    const result = finish(f.run, 0, undefined, root);
+    assert.equal(result.status, 'success');
+    assert.equal(result.export.status, 'prepared');
+    assert.deepEqual(read(f.run), result);
+    assert.equal(readlinkSync(join(root, 'exports/current')), 'first');
+    assert.equal(readFileSync(join(root, 'output.tgz'), 'utf8'), 'verified bytes');
+});
+
+test('verification: activation failure rolls back aliases and records terminal failure', async (t) => {
+    const f = fixture(t);
+    await successful(
+        f.run,
+        'require("fs").writeFileSync("artifacts/output.tgz", "verified bytes")',
+    );
+    const root = join(f.root, 'published');
+    mkdirSync(join(root, 'exports/current'), { recursive: true });
+    writeFileSync(join(root, 'exports/current/export.json'), JSON.stringify({ files: [] }));
+    const result = finish(f.run, 0, undefined, root);
+    assert.equal(result.status, 'failure');
+    assert.equal(result.accepted, false);
+    assert.equal(read(f.run).status, 'failure');
+    assert(!existsSync(join(root, 'output.tgz')));
+    assert.deepEqual(JSON.parse(readFileSync(join(root, 'exports/current/export.json'))), {
+        files: [],
+    });
 });
 
 test('verification: successful commands record real duration, logs, generated files and integrity', async (t) => {

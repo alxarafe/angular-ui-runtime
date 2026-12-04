@@ -41,7 +41,8 @@ cancel() {
 }
 finalize() {
   local code=$?
-  trap - EXIT INT TERM
+  # Keep cancellation active while the finalization container is running.
+  trap - EXIT
   if [[ -f "$run/source/scripts/verification-run.mjs" && -f "$run/manifest.json" ]]; then
     local export_args=()
     if [[ "$task" != testbed-preview ]]; then export_args=(/export-root); fi

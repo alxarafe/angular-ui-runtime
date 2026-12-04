@@ -88,9 +88,14 @@ export function prepare(run, source, paths, metadata, external = []) {
         if (path === '.git' || path.startsWith('.git/') || path.startsWith('artifacts/'))
             throw new Error(`Excluded snapshot path: ${path}`);
         const from = join(source, path);
-        // Tracked deletions are represented by Git status, not fabricated files.
-        if (!existsSync(from)) continue;
-        const stat = lstatSync(from);
+        // lstat also sees dangling symlinks: only a genuinely missing path is a deletion.
+        let stat;
+        try {
+            stat = lstatSync(from);
+        } catch (error) {
+            if (error.code === 'ENOENT' || error.code === 'ENOTDIR') continue;
+            throw error;
+        }
         if (!stat.isFile()) throw new Error(`Snapshot requires regular files: ${path}`);
         const to = join(run, 'source', path);
         mkdirSync(dirname(to), { recursive: true });
@@ -287,23 +292,35 @@ export function finish(run, exitCode, signal, exportRoot) {
     manifest.signal = signal || null;
     manifest.artifacts = inventory(join(run, 'artifacts'));
     manifest.logs = inventory(join(run, 'logs'));
+    let committed = false;
+    const commit = () => {
+        manifest.endedAt = now();
+        manifest.durationMs = Date.parse(manifest.endedAt) - Date.parse(manifest.startedAt);
+        save(run, manifest);
+        committed = true;
+    };
     if (exportRoot && manifest.status === 'success') {
         try {
-            manifest.export = exportPackages(run, exportRoot, manifest);
+            const result = exportPackages(run, exportRoot, manifest, (prepared) => {
+                // Commit real verification evidence before activating compatibility aliases.
+                // A failed terminal write must never publish an incomplete producer.
+                manifest.export = prepared;
+                commit();
+            });
+            if (result.status === 'not-applicable') manifest.export = result;
         } catch (error) {
             manifest.export = { status: 'failure', error: error.message };
             manifest.status = 'failure';
             manifest.accepted = false;
+            committed = false;
         }
     }
-    manifest.endedAt = now();
-    manifest.durationMs = Date.parse(manifest.endedAt) - Date.parse(manifest.startedAt);
-    save(run, manifest);
+    if (!committed) commit();
     return manifest;
 }
 
 /** Compatibility export only. Verification never reads these mutable aliases. */
-export function exportPackages(run, root, manifest = load(run)) {
+export function exportPackages(run, root, manifest = load(run), beforePublish) {
     if (manifest.status !== 'success') throw new Error('Cannot export an unsuccessful run');
     const files = manifest.artifacts.filter(
         (file) =>
@@ -357,7 +374,11 @@ export function exportPackages(run, root, manifest = load(run)) {
             renameSync(temporary, alias);
             changed.push({ alias, original });
         }
-        // Publish only after every file, receipt and compatibility alias is ready.
+        beforePublish?.({ status: 'prepared', directory: `exports/${manifest.id}` });
+        const producer = load(run);
+        if (producer.status !== 'success' || !producer.endedAt || producer.id !== manifest.id)
+            throw new Error('Cannot publish an unfinalized producer');
+        // Activation is last: every published producer already has terminal evidence.
         const pointer = join(root, 'exports', `.current-${manifest.id}`);
         symlinkSync(manifest.id, pointer);
         renameSync(pointer, previous);
