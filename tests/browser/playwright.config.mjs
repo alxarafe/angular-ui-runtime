@@ -1,15 +1,26 @@
 import { defineConfig } from '@playwright/test';
 
+// Capture producers run first, once per viewport, in the same execution directory.
+const captures = process.env.AUR_BROWSER_STAGE === 'captures';
+const tests = process.env.AUR_BROWSER_STAGE === 'tests';
 export default defineConfig({
     testDir: './specs',
-    outputDir: '/artifacts/testbed/test-results',
+    ...(captures ? { testMatch: '**/optional-themes.spec.mjs' } : {}),
+    ...(tests ? { testIgnore: '**/optional-themes.spec.mjs' } : {}),
+    outputDir: `/artifacts/testbed/test-results${captures ? '-captures' : ''}`,
     retries: 0,
     workers: 1,
     forbidOnly: true,
     reporter: [
         ['list'],
-        ['json', { outputFile: '/artifacts/testbed/results.json' }],
-        ['html', { outputFolder: '/artifacts/testbed/report', open: 'never' }],
+        ['json', { outputFile: `/artifacts/testbed/results${captures ? '-captures' : ''}.json` }],
+        [
+            'html',
+            {
+                outputFolder: `/artifacts/testbed/report${captures ? '-captures' : ''}`,
+                open: 'never',
+            },
+        ],
     ],
     use: {
         browserName: 'chromium',

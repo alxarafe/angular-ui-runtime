@@ -3,57 +3,100 @@ set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 case "${1:-}" in test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check) task="$1" ;; *) echo 'Usage: bin/run {test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check}' >&2; exit 2 ;; esac
 mkdir -p "$root/artifacts"
-if [[ "$task" == format ]]; then
-  docker run --rm --init --user "$(id -u):$(id -g)" \
-    --env HOME=/tmp --env NG_CLI_ANALYTICS=false \
-    --mount "type=bind,src=$root,dst=/source" \
-    node:24.22.2-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 \
-    sh -eu -c '
-      mkdir /tmp/workspace
-      cp /source/package.json /source/package-lock.json /tmp/workspace/
-      cd /tmp/workspace
-      npm ci --no-audit --no-fund
-      cd /source
-      /tmp/workspace/node_modules/.bin/prettier --config .prettierrc.json --ignore-path .prettierignore --write projects packages scripts apps tests
-    '
-  exit
-fi
-source_sha="$(cd "$root" && git ls-files --cached --others --exclude-standard -z | sort -z | xargs -0 sha256sum | sha256sum | cut -d ' ' -f1)"
-ports=()
-if [[ "$task" == testbed-preview ]]; then
-  ports=(--publish 127.0.0.1:4173:4173 --name "${AUR_TESTBED_CONTAINER:-aur-testbed-preview-$$}")
-fi
-docker run --rm --init --user "$(id -u):$(id -g)" \
-  "${ports[@]}" \
-  --env "AUR_SOURCE_TREE_SHA256=$source_sha" \
-  --env "AUR_SOURCE_COMMIT=$(git -C "$root" rev-parse HEAD)" \
-  --env "AUR_SOURCE_STATUS=$(git -C "$root" status --porcelain)" \
-  --env "AUR_THEME_PACKAGE=${AUR_THEME_PACKAGE:-all}" \
-  --env HOME=/tmp --env NG_CLI_ANALYTICS=false --env "AUR_TASK=$task" \
-  --mount "type=bind,src=$root,dst=/source,readonly" \
-  --mount "type=bind,src=$root/artifacts,dst=/artifacts" \
-  node:24.22.2-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 \
-  sh -eu -c '
-    mkdir /tmp/workspace
-    cp /source/package*.json /source/angular.json /source/tsconfig.json /source/README.md /source/LICENSE /source/NOTICE /source/.prettierrc.json /source/.prettierignore /tmp/workspace/
-    cp -R /source/projects /source/scripts /source/tests /source/docs /source/apps /source/packages /tmp/workspace/
-    cd /tmp/workspace
-    npm ci --no-audit --no-fund
-    if [ "$AUR_TASK" = theme-pack ]; then npm run theme-pack -- "$AUR_THEME_PACKAGE";
-    elif [ "$AUR_TASK" = format-check ]; then npm run format:check;
-    else npm run "$AUR_TASK"; fi
-  '
+node_image='node:24.22.2-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9'
+browser_image='mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0'
+mkdir -p "$root/artifacts/runs"
+run="$(mktemp -d "$root/artifacts/runs/$(date -u +%Y%m%dT%H%M%SZ)-$task-XXXXXX")"
+run_id="${run##*/}"
+printf '{"schemaVersion":1,"id":"%s","task":"%s","status":"incomplete","accepted":false,"bootstrap":true}\n' "$run_id" "$task" > "$run/manifest.json"
+echo "AUR execution: $run_id"
+echo "Evidence: $run/manifest.json"
+git -C "$root" ls-files --cached --others --exclude-standard -z > "$run/paths"
+git -C "$root" status --porcelain > "$run/source-status.txt"
+common=(--rm --init --user "$(id -u):$(id -g)" --env HOME=/tmp --env NG_CLI_ANALYTICS=false
+  --env "AUR_RUN_ID=$run_id" --env "AUR_TASK=$task"
+  --env "AUR_SOURCE_COMMIT=$(git -C "$root" rev-parse HEAD)"
+  --env "AUR_THEME_PACKAGE=${AUR_THEME_PACKAGE:-all}"
+  --env "AUR_NODE_IMAGE=$node_image" --env "AUR_BROWSER_IMAGE=$browser_image"
+  --mount "type=bind,src=$run,dst=/run"
+  --mount "type=bind,src=$run/artifacts,dst=/artifacts")
+mkdir -p "$run/artifacts"
+active_container=''
+run_signal=''
+docker_phase() {
+  active_container="aur-$run_id-$1"
+  shift
+  docker run --name "$active_container" "${common[@]}" "$@" &
+  local child=$!
+  local code=0
+  wait "$child" || code=$?
+  active_container=''
+  return "$code"
+}
+cancel() {
+  run_signal="$1"
+  # Never stop any container other than this invocation's named phase.
+  if [[ -n "$active_container" ]]; then docker stop --time 10 "$active_container" >/dev/null 2>&1 || true; fi
+  exit "$2"
+}
+finalize() {
+  local code=$?
+  # Keep cancellation active while the finalization container is running.
+  trap - EXIT
+  if [[ -f "$run/source/scripts/verification-run.mjs" && -f "$run/manifest.json" ]]; then
+    local export_args=()
+    if [[ "$task" != testbed-preview ]]; then export_args=(/export-root); fi
+    if ! docker_phase finalize --mount "type=bind,src=$run/source,dst=/source,readonly" \
+      --mount "type=bind,src=$run/source,dst=/run/source,readonly" \
+      --mount "type=bind,src=$run/external,dst=/run/external,readonly" \
+      --mount "type=bind,src=$root/artifacts,dst=/export-root" \
+      "$node_image" node /source/scripts/verification-run.mjs finish /run "$code" "$run_signal" "${export_args[@]}"; then
+      if [[ "$code" == 0 ]]; then code=1; fi
+    fi
+  elif [[ "$code" == 0 ]]; then code=1
+  fi
+  echo "AUR execution ended: $run_id (exit $code)"
+  exit "$code"
+}
+trap finalize EXIT
+trap 'cancel SIGINT 130' INT
+trap 'cancel SIGTERM 143' TERM
+inputs=()
 if [[ "$task" == check ]]; then
-  docker run --rm --init --platform linux/amd64 --shm-size=1g --user "$(id -u):$(id -g)" \
-    --env HOME=/tmp --env PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
-    --mount "type=bind,src=$root/tests/browser,dst=/fixture,readonly" \
-    --mount "type=bind,src=$root/artifacts,dst=/artifacts" \
-    mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0 \
-    sh -eu -c '
-      mkdir /tmp/browser
-      cp -R /fixture/. /tmp/browser/
-      cd /tmp/browser
-      npm ci --no-audit --no-fund
-      ./node_modules/.bin/playwright test
-    '
+  visual="${AUR_VISUAL_REFERENCES_DIR:-$root/artifacts/icons/before}"
+  echo "External visual references: $visual"
+  if [[ -d "$visual" ]]; then
+    visual="$(cd "$visual" && pwd -P)"
+    inputs+=(--env "AUR_VISUAL_INPUT=$visual" --mount "type=bind,src=$visual,dst=/visual,readonly")
+  else
+    echo 'Missing external visual references. Set AUR_VISUAL_REFERENCES_DIR; QA-001B owns preparation.' >&2
+  fi
+fi
+if [[ "$task" == theme-pack || "$task" == theme-default || "$task" == distribution-check ]]; then
+  packages="${AUR_INPUT_ARTIFACTS_DIR:-$root/artifacts/exports/current}"
+  if [[ ! -d "$packages" ]]; then
+    echo 'No selected package export. Run ./bin/pack or set AUR_INPUT_ARTIFACTS_DIR explicitly.' >&2
+    exit 1
+  fi
+  packages="$(cd "$packages" && pwd -P)"
+  echo "Explicit package inputs: $packages"
+  inputs+=(--env "AUR_PACKAGE_INPUT=$packages" --mount "type=bind,src=$packages,dst=/packages,readonly")
+fi
+docker_phase prepare --mount "type=bind,src=$root,dst=/source,readonly" "${inputs[@]}" \
+  "$node_image" node /source/scripts/verification-run.mjs prepare /run
+ports=()
+if [[ "$task" == testbed-preview ]]; then ports=(--publish 127.0.0.1:4173:4173 --env AUR_TESTBED_HOST=0.0.0.0); fi
+if [[ "$task" == format ]]; then ports+=(--mount "type=bind,src=$root,dst=/project"); fi
+docker_phase node "${ports[@]}" --env "AUR_EXECUTION_IMAGE=$node_image" \
+  --mount "type=bind,src=$run/source,dst=/source,readonly" \
+  --mount "type=bind,src=$run/source,dst=/run/source,readonly" \
+  --mount "type=bind,src=$run/external,dst=/run/external,readonly" \
+  "$node_image" node /source/scripts/verification-run.mjs execute /run node
+if [[ "$task" == check ]]; then
+  docker_phase browser --platform linux/amd64 --shm-size=1g --env PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
+    --env "AUR_EXECUTION_IMAGE=$browser_image" \
+    --mount "type=bind,src=$run/source,dst=/source,readonly" \
+    --mount "type=bind,src=$run/source,dst=/run/source,readonly" \
+    --mount "type=bind,src=$run/external,dst=/run/external,readonly" \
+    "$browser_image" node /source/scripts/verification-run.mjs execute /run browser
 fi
