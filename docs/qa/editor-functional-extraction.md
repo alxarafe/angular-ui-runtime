@@ -36,6 +36,15 @@ The focused correction adds integer admission. It is an explicit pre-existing bu
 fix within event admission, not an intended change to valid editor behavior.
 The regression log is `artifacts/editor-001b-characterization.log`.
 
+Final acceptance review reproduced a separate pre-existing domain-admission defect:
+Array.some skipped sparse-array holes, so an invalid finite domain could normalize
+with undefined options. Admission now examines the dense Array.from projection,
+rejecting holes in definitions, renderer domains, instance requests and capability
+results. The regression is in `tests/optional-controls.test.mjs`; its failing
+pre-correction log is `artifacts/editor-001b-review/sparse-domain-reproduction.log`.
+This changes malformed configuration rejection only, not valid domains, APIs or
+the editor extraction semantics.
+
 `tests/browser/specs/editor-extraction.spec.mjs` checks installed APF components:
 
 - Deferred change/click events on destroyed optional-renderer DOM do not edit the

@@ -46,7 +46,7 @@ export function snapshotDomain(domain: ControlDomain): ControlDomain {
         !domain.semantic.trim() ||
         !Array.isArray(domain.values) ||
         !domain.values.length ||
-        domain.values.some(
+        Array.from(domain.values).some(
             (value) => value !== null && typeof value !== 'string' && typeof value !== 'boolean',
         ) ||
         new Set(domain.values).size !== domain.values.length

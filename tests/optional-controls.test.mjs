@@ -10,6 +10,10 @@ import {
 } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import { matchesNativeRangePositions } from '../out-tsc/tests/apps/testbed/src/rating-configuration.js';
 import {
+    snapshotDomain,
+    snapshotRequest,
+} from '../out-tsc/tests/projects/ui-runtime/src/theme/optional-controls.js';
+import {
     DEFAULT_THEME,
     FieldProbe,
     OverrideProbe,
@@ -33,6 +37,47 @@ const theme = (id, entries) => ({
     id,
     cssClass: id,
     controls: entries,
+});
+
+test('sparse domains reject at registration, request and capability admission instead of introducing undefined options', () => {
+    for (const values of [new Array(1), [, '0'], ['0', , '1']]) {
+        const malformed = { semantic: domain.semantic, values };
+        assert.throws(() => snapshotDomain(malformed), /Invalid control domain/);
+        assert.throws(() => snapshotRequest({ domain: malformed }), /Invalid control domain/);
+        assert.throws(
+            () => new ThemeRegistry([DEFAULT_THEME], [{ id: 'sparse', domain: malformed }]),
+            /Invalid control domain/,
+        );
+        assert.throws(
+            () =>
+                new ThemeRegistry(
+                    [theme('default', { rating: renderer(FieldProbe, malformed) })],
+                    controls,
+                ),
+            /Invalid control domain/,
+        );
+    }
+    const injector = Injector.create({
+        providers: provideThemeRuntime(
+            [
+                theme('default', {
+                    rating: {
+                        ...renderer(),
+                        capabilities: () => ({ ...domain, values: [, ...domain.values] }),
+                    },
+                }),
+            ],
+            controls,
+        ),
+    });
+    try {
+        assert.throws(
+            () => injector.get(ThemeResolver).resolveControl('rating'),
+            /Invalid control domain/,
+        );
+    } finally {
+        injector.destroy();
+    }
 });
 
 test('optional resolution prefers active alternatives before default requested and preserves base catalogue', () => {
