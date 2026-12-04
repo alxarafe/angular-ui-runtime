@@ -16,7 +16,16 @@ import {
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import { ThemeResolver } from '../theme/theme-runtime.js';
 import type { EditingInput } from '../state/document-state.js';
-import { dateInputBounds, parseTemporal } from '../validation/temporal-values.js';
+import { dateInputBounds } from '../validation/temporal-values.js';
+import {
+    checkboxInput,
+    dateSelection,
+    editingText,
+    enumerationDraft,
+    inputEditsBlocked,
+    nativeInputText,
+    selectionContext,
+} from './input-behavior.js';
 import type { ChoicePageDirection } from '../selector/choice-options.js';
 import { selectedTime, timeInputBounds } from './native-time.js';
 
@@ -211,19 +220,7 @@ export class DocumentInput {
     private readonly resolver = inject(ThemeResolver);
     private rendered?: unknown;
     /** Scalar projection for the themed chooser only; never a second draft. */
-    private readonly selectionContext = computed<FieldRendererContext>(() => {
-        const context = this.context(),
-            documentInput = context.documentInput;
-        return {
-            ...context,
-            value:
-                documentInput?.kind === 'value' &&
-                typeof documentInput.value === 'string' &&
-                this.known(documentInput.value)
-                    ? documentInput.value
-                    : null,
-        };
-    });
+    private readonly selectionContext = computed(() => selectionContext(this.context()));
     constructor() {
         effect(() => {
             const target = this.selection();
@@ -248,20 +245,7 @@ export class DocumentInput {
         });
     }
     draft(): boolean {
-        const input = this.context().documentInput;
-        return (
-            input?.kind === 'raw' ||
-            (input?.kind === 'value' &&
-                input.value !== null &&
-                (typeof input.value !== 'string' || !this.known(input.value)))
-        );
-    }
-    private known(value: string): boolean {
-        const context = this.context();
-        return context.selector !== undefined
-            ? context.selector.options.some((option) => option.value === value) ||
-                  context.selector.current?.value === value
-            : !!context.choices?.includes(value);
+        return enumerationDraft(this.context());
     }
     textId(): string {
         return this.context().id + (this.enumeration() || this.draftLabel() ? '-draft' : '');
@@ -283,32 +267,17 @@ export class DocumentInput {
                   : this.i18n.translate({ id: 'aur.value.present' });
     }
     checkbox(): boolean {
-        const input = this.context().documentInput;
-        return (
-            this.boolean() &&
-            (input?.kind === 'absent' ||
-                (input?.kind === 'value' &&
-                    (input.value === null || typeof input.value === 'boolean')))
-        );
+        return checkboxInput(this.boolean(), this.context().documentInput);
     }
     blocked(): boolean {
-        return (
-            !!this.context().disabled ||
-            !!this.context().readOnly ||
-            !!this.context().selector?.busy
-        );
+        return inputEditsBlocked(this.context());
     }
     pageRequest(direction: ChoicePageDirection): void {
         if (!this.blocked() && this.context().selector?.[direction])
             this.pageChange.emit(direction);
     }
     text(): string {
-        const slot = this.context().documentInput;
-        return slot?.kind === 'raw'
-            ? slot.text
-            : slot?.kind === 'value' && slot.value !== null
-              ? String(slot.value)
-              : '';
+        return editingText(this.context().documentInput);
     }
     emit(input: EditingInput): void {
         if (!this.blocked()) this.editChange.emit(input);
@@ -320,27 +289,26 @@ export class DocumentInput {
         });
     }
     dateText(): string {
-        const text = this.text();
-        return parseTemporal(text, 'DATE', 0) === undefined ? '' : text;
+        return nativeInputText(this.context().documentInput, 'DATE');
     }
     selectDate(event: Event): void {
         const control = event.target as HTMLInputElement;
         const text = control.value;
+        const input = dateSelection(text);
 
-        if (parseTemporal(text, 'DATE', 0) === undefined) {
+        if (input === undefined) {
             // Ignored native edits still change the DOM; restore it from the document.
             control.value = this.dateText();
             return;
         }
 
-        this.emit({ kind: 'raw', text });
+        this.emit(input);
     }
     toggle(event: Event): void {
         this.emit({ kind: 'value', value: (event.target as HTMLInputElement).checked });
     }
     timeText(): string {
-        const text = this.text();
-        return parseTemporal(text, 'TIME', 0) === undefined ? '' : text;
+        return nativeInputText(this.context().documentInput, 'TIME');
     }
     selectTime(event: Event): void {
         const control = event.target as HTMLInputElement;

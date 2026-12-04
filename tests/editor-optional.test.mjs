@@ -38,6 +38,18 @@ const field = {
     controlId: 'optional',
     path: [{ kind: 'property', name: 'main' }],
 };
+test('neutral optional selection rejects fractional DOM indexes without emitting an undefined value', () => {
+    const emitted = [];
+    const control = { value: '1.5' };
+    const probe = {
+        context: () => ({}),
+        binding: () => ({ component: undefined, index: 5, request: { domain } }),
+        edit: (input) => emitted.push(input),
+    };
+    DocumentControl.prototype.choose.call(probe, { target: control });
+    assert.deepEqual(emitted, []);
+    assert.equal(control.value, '5');
+});
 function fixture() {
     const capability = (request) => {
         if (request.presentation?.mode === 'broken')

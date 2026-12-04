@@ -6,6 +6,7 @@ import type { FieldRendererContext, FieldValue } from '../field-types/renderer-c
 import type { EditingInput } from '../state/document-state.js';
 import { documentNodeProblem } from '../state/document-state.js';
 import { DocumentInput } from '../editor/document-input.js';
+import { selectorEdit } from '../editor/input-behavior.js';
 import {
     snapshotChoiceOptions,
     type ChoicePageDirection,
@@ -88,10 +89,8 @@ export class ChoiceSelector {
         };
     });
     edit(input: EditingInput): void {
-        const context = this.context();
-        if (context.disabled || context.readOnly || context.selector.busy) return;
-        if (context.documentInput !== undefined) this.editChange.emit(input);
-        else if (input.kind !== 'absent')
-            this.valueChange.emit(input.kind === 'raw' ? input.text : input.value);
+        const edit = selectorEdit(this.context(), input);
+        if (edit?.kind === 'lossless') this.editChange.emit(edit.input);
+        else if (edit?.kind === 'scalar') this.valueChange.emit(edit.value);
     }
 }

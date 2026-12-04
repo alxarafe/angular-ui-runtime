@@ -1,5 +1,11 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import type { FieldRendererContext } from '../field-types/renderer-context.js';
+import type {
+    FieldRendererContext,
+    FieldRenderer,
+    FieldValue,
+} from '../field-types/renderer-context.js';
+import type { Type } from '@angular/core';
+import type { EditingInput } from '../state/document-state.js';
 import type { OptionalControlFormField } from '../form/form-definition.js';
 import { resolveFormFieldRenderer } from '../form/form-field-renderer.js';
 import { snapshotRequest, OptionalControlUnavailableError } from '../theme/optional-controls.js';
@@ -41,4 +47,29 @@ export function bindDocumentControl(
                 ? { ...scalar, value: input.kind === 'value' ? input.value : scalar.value }
                 : undefined,
     };
+}
+
+type ControlBinding = ReturnType<typeof bindDocumentControl>;
+/** Admission against the current exact domain, not the renderer's retired request. */
+export function controlValueInput(
+    binding: ControlBinding,
+    source: Type<FieldRenderer>,
+    value: FieldValue,
+): EditingInput | undefined {
+    return source === binding.component &&
+        binding.scalarContext &&
+        binding.request.domain.values.includes(value)
+        ? { kind: 'value', value }
+        : undefined;
+}
+/** DOM tokens are canonical integer positions, never numeric document values. */
+export function controlIndexInput(binding: ControlBinding, text: string): EditingInput | undefined {
+    const index = Number(text);
+    return !binding.component &&
+        String(index) === text &&
+        Number.isInteger(index) &&
+        index >= 0 &&
+        index < binding.request.domain.values.length
+        ? { kind: 'value', value: binding.request.domain.values[index]! }
+        : undefined;
 }

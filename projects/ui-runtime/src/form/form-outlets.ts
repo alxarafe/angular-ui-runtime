@@ -1,5 +1,6 @@
 import { AurI18n } from '../i18n/i18n.js';
-import { documentNodeProblem } from '../state/document-state.js';
+import { fieldEditMode } from '../editor/field-edit-mode.js';
+import { fieldEditsBlocked } from '../editor/input-behavior.js';
 import { DocumentControl } from '../editor/document-control.js';
 import { DocumentInput } from '../editor/document-input.js';
 import { ChoiceSelector } from '../selector/choice-selector.js';
@@ -176,26 +177,14 @@ export class FormFieldOutlet {
                 ...(this.feedbackText().length ? [this.context().id + '-feedback'] : []),
             ],
         };
-        if (context.selector !== undefined && this.field().kind === 'control')
-            throw new Error('Choice selectors do not support optional-control fields');
-        if (
-            context.documentInput !== undefined &&
-            documentNodeProblem({
-                kind: 'field',
-                equality: { type: 'exact' },
-                input: context.documentInput,
-            })
-        )
-            throw new Error('Unsupported document editing context');
-        return context.documentInput !== undefined && this.field().kind === 'control'
+        const mode = fieldEditMode(this.field(), context, this.presentationOnly());
+        return mode === 'control'
             ? { component: DocumentControl, context }
-            : this.presentationOnly()
+            : mode === 'scalar'
               ? resolveFormFieldRenderer(this.field(), context, this.registry, this.resolver)
-              : context.selector !== undefined
+              : mode === 'selector'
                 ? { component: ChoiceSelector, context }
-                : context.documentInput === undefined
-                  ? resolveFormFieldRenderer(this.field(), context, this.registry, this.resolver)
-                  : { component: DocumentInput, context };
+                : { component: DocumentInput, context };
     });
     private readonly boundContext = computed(() => this.binding().context);
     private readonly target = viewChild('target', { read: ViewContainerRef });
@@ -253,10 +242,7 @@ export class FormFieldOutlet {
                     ...(component === ChoiceSelector
                         ? [
                               outputBinding<EditingInput>('editChange', (input) => {
-                                  if (
-                                      !this.boundContext().disabled &&
-                                      !this.boundContext().readOnly
-                                  )
+                                  if (!fieldEditsBlocked(this.boundContext()))
                                       this.fieldEdit.emit({
                                           id: this.field().id,
                                           path: this.field().path,
@@ -264,10 +250,7 @@ export class FormFieldOutlet {
                                       });
                               }),
                               outputBinding<FieldValue>('valueChange', (value) => {
-                                  if (
-                                      !this.boundContext().disabled &&
-                                      !this.boundContext().readOnly
-                                  )
+                                  if (!fieldEditsBlocked(this.boundContext()))
                                       this.fieldChange.emit({
                                           id: this.field().id,
                                           path: this.field().path,
@@ -275,10 +258,7 @@ export class FormFieldOutlet {
                                       });
                               }),
                               outputBinding<ChoicePageDirection>('pageChange', (direction) => {
-                                  if (
-                                      !this.boundContext().disabled &&
-                                      !this.boundContext().readOnly
-                                  )
+                                  if (!fieldEditsBlocked(this.boundContext()))
                                       this.fieldPage.emit({
                                           id: this.field().id,
                                           path: this.field().path,
@@ -314,10 +294,7 @@ export class FormFieldOutlet {
                                           ),
                                       ]),
                                 outputBinding<EditingInput>('editChange', (input) => {
-                                    if (
-                                        !this.boundContext().disabled &&
-                                        !this.boundContext().readOnly
-                                    )
+                                    if (!fieldEditsBlocked(this.boundContext()))
                                         this.fieldEdit.emit({
                                             id: this.field().id,
                                             path: this.field().path,
@@ -328,10 +305,7 @@ export class FormFieldOutlet {
                           : [
                                 outputBinding<FieldValue>('valueChange', (value) => {
                                     const field = this.field();
-                                    if (
-                                        !this.boundContext().disabled &&
-                                        !this.boundContext().readOnly
-                                    )
+                                    if (!fieldEditsBlocked(this.boundContext()))
                                         this.fieldChange.emit({
                                             id: field.id,
                                             path: field.path,

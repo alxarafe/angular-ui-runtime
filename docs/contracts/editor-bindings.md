@@ -6,6 +6,29 @@ engine. Session state remains the sole editing tree. The installed APF scenario
 `/default-theme/?scenario=editor` is a private deterministic QA fixture, not a
 permanent demonstration application or a consumer/backend integration.
 
+## Internal functional extraction (AUR-THEME-EDITOR-001B)
+
+Internal pure helpers now share exact input/choice projections, editing restrictions,
+selector channel admission and form-field dispatch. The existing optional-control
+binding also supplies current-domain and positional-selection admission. DATE/TIME
+projection reuses the existing temporal parser; native TIME assistance retains its
+existing helpers. None of these helpers is exported through the public entry point.
+Angular effects, mounting, retiring-context protection, native DOM reconciliation,
+focus, templates, CSS and presence representation remain in the existing hosts.
+This is not a new presentation port, provider, editing lifetime or document model.
+
+A pre-existing neutral optional-selector defect was reproduced before extraction:
+a synthetic fractional option index such as `1.5` could emit an undefined value.
+Positional admission now requires a canonical integer index; rejected tokens restore
+the supplied selection without emitting. Valid domain values are unchanged and are
+never converted through Number (only the positional DOM token is numeric).
+
+The [extraction QA notes](../qa/editor-functional-extraction.md) identify
+characterization/regression coverage and the remaining lifecycle boundary for
+EDITOR-001C. In particular, ListGrid's `presentationOnly` query route remains scalar
+even when its context includes `documentInput`; renderer reuse does not establish a
+public identity protocol for a replacement document session using the same IDs.
+
 ## Derived contexts and intent adapters
 
 `bindDocumentEditor(session, options): DocumentEditorSnapshot` reads only the current
