@@ -26,7 +26,12 @@ import type { OptionalControlFormField } from '../form/form-definition.js';
 import type { EditingInput } from '../state/document-state.js';
 import { ThemeRegistry, ThemeResolver } from '../theme/theme-runtime.js';
 import { DocumentInput } from './document-input.js';
-import { bindDocumentControl } from './document-control-binding.js';
+import {
+    bindDocumentControl,
+    controlIndexInput,
+    controlValueInput,
+} from './document-control-binding.js';
+import { fieldEditsBlocked } from './input-behavior.js';
 import { retainedFocusWithin } from '../structure/retained-focus.js';
 
 /** Scalar optional controls stay unchanged; this adapter owns lossless states and outward events. */
@@ -159,31 +164,17 @@ export class DocumentControl {
                 });
     }
     edit(input: EditingInput): void {
-        if (!this.context().readOnly && !this.context().disabled) this.editChange.emit(input);
+        if (!fieldEditsBlocked(this.context())) this.editChange.emit(input);
     }
     select(value: FieldValue, source: Type<FieldRenderer>): void {
-        const binding = this.binding();
-        if (
-            source === binding.component &&
-            binding.scalarContext &&
-            binding.request.domain.values.includes(value)
-        )
-            this.edit({ kind: 'value', value });
+        const input = controlValueInput(this.binding(), source, value);
+        if (input) this.edit(input);
     }
     choose(event: Event): void {
         const control = event.target as HTMLSelectElement;
-        const text = control.value,
-            index = Number(text);
-        const values = this.binding().request.domain.values;
-        if (
-            !this.context().readOnly &&
-            !this.context().disabled &&
-            !this.binding().component &&
-            String(index) === text &&
-            index >= 0 &&
-            index < values.length
-        )
-            this.edit({ kind: 'value', value: values[index]! });
-        else control.value = this.binding().index < 0 ? '' : String(this.binding().index);
+        const binding = this.binding();
+        const input = controlIndexInput(binding, control.value);
+        if (!fieldEditsBlocked(this.context()) && input) this.edit(input);
+        else control.value = binding.index < 0 ? '' : String(binding.index);
     }
 }

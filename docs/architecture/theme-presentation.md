@@ -257,6 +257,11 @@ without replacing the existing state/validation engines or coercing control doma
 The [editor contract](../contracts/editor-bindings.md) remains the detailed source
 for currently implemented scalar, optional-control and presence behavior.
 
+AUR-THEME-EDITOR-001B extracts internal pure projection, dispatch and admission
+helpers while retaining host-owned effects, DOM, focus and presence UI. It adds no
+public editor port or lifetime identity. See the [extraction QA boundary](../qa/editor-functional-extraction.md)
+before designing the subsequent public presentation contract.
+
 ## Reusable presentations
 
 **Approved direction:** provide compatible reusable choices that a theme can
