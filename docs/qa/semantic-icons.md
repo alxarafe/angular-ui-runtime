@@ -3,9 +3,11 @@
 This procedure verifies [AUR-THEME-ICONS-001](../contracts/semantic-icons.md), not a
 theme redesign, completed functional-surface integration or WCAG certification.
 Run all installation, compilation, browser and hash checks in ephemeral Docker.
-The normal sequence is `./bin/test`, `./bin/check`, then `./bin/pack`; retain the
-first pack inventory after check and compare it with the subsequent pack without
-changing source files or staging status between builds.
+Follow the [verification policy](verification-policy.md). A normal final acceptance
+uses `./bin/check`, which includes Node tests and packaging. For an explicitly
+required byte-reproducibility comparison, retain that pack inventory and perform
+a second independent `./bin/pack` without changing source files, staging status,
+lockfiles or toolchain inputs. That second build proves a separate guarantee.
 
 ## Acceptance mapping
 
@@ -52,7 +54,12 @@ Generated QA evidence is excluded from all packages:
   `reproducibility-and-size.json`.
 - Browser results/traces and check/matrix logs.
 
-For a fresh before comparison, archive the clean baseline into an isolated
+The normal historical comparison uses the preserved, hash-inventoried bundle in
+`tests/visual-references/official-themes/`, copied from the fixed source snapshot.
+No images are generated or updated during preparation. Its original capture
+metadata and pending human visual approval remain intact.
+
+For a separately authorized fresh before comparison, archive the clean baseline into an isolated
 container workspace and build its own archives and installed consumers. Preserve
 its conformance metadata along with PNGs; do not build a baseline app against new
 runtime archives. Do not edit an external reference repository or the reference

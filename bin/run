@@ -63,13 +63,16 @@ trap 'cancel SIGINT 130' INT
 trap 'cancel SIGTERM 143' TERM
 inputs=()
 if [[ "$task" == check ]]; then
-  visual="${AUR_VISUAL_REFERENCES_DIR:-$root/artifacts/icons/before}"
-  echo "External visual references: $visual"
-  if [[ -d "$visual" ]]; then
-    visual="$(cd "$visual" && pwd -P)"
-    inputs+=(--env "AUR_VISUAL_INPUT=$visual" --mount "type=bind,src=$visual,dst=/visual,readonly")
+  if [[ -n "${AUR_VISUAL_REFERENCES_DIR:-}" ]]; then
+    visual="$AUR_VISUAL_REFERENCES_DIR"
+    if [[ -d "$visual" ]]; then
+      visual="$(cd "$visual" && pwd -P)"
+      inputs+=(--mount "type=bind,src=$visual,dst=/visual,readonly")
+    fi
+    inputs+=(--env "AUR_VISUAL_INPUT=$visual")
+    echo "Explicit external visual references: $visual"
   else
-    echo 'Missing external visual references. Set AUR_VISUAL_REFERENCES_DIR; QA-001B owns preparation.' >&2
+    echo 'Visual references: versioned tests/visual-references/official-themes (from the fixed source snapshot)'
   fi
 fi
 if [[ "$task" == theme-pack || "$task" == theme-default || "$task" == distribution-check ]]; then

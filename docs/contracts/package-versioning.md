@@ -125,8 +125,11 @@ Evidence is outside all distributable packages:
 - Existing testbed Chromium desktop 1280×800/mobile 390×844 captures and reports
   under `artifacts/testbed/`; see extraction QA documents for human review.
 
-Repeat `./bin/pack` without changing source inputs and compare the SHA-256 of
-all six metadata-derived archives for byte reproducibility. Version contracts do
+When byte reproducibility is required, retain the first pack (including the one
+inside `./bin/check`) and run a second independent `./bin/pack` with identical
+source/provenance and tooling inputs. Compare all seven metadata-derived archives.
+Do not add another pack merely to duplicate acceptance; see the
+[verification policy](../qa/verification-policy.md). Version contracts do
 not replace archive provenance or grant visual approval. Screenshots remain
 pending human review. Logical-focus mapping to replaced controls, full UI Runtime 1.0
 validation/editing/menu/form/grid capabilities, dynamic theme installation and

@@ -48,6 +48,7 @@ OPTIONAL and HELP/TOUCHED. No validation result is changed by composition or rev
   remain. Chromium desktop/mobile evidence does not certify other browsers or
   assistive technologies.
 
-Validation commands: `./bin/test`, `./bin/check` in ephemeral Docker, and
+Validation follows the [verification policy](verification-policy.md): focused
+tests and applicable final `./bin/check` in ephemeral Docker, plus
 `git diff --check`. The standard check also verifies production APF packages and
 disposable consumers; the testbed stays outside distributed packages.

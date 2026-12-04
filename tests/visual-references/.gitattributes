@@ -1,0 +1,2 @@
+# Preserve the historical PNG and JSON bytes on every checkout.
+official-themes/** -text

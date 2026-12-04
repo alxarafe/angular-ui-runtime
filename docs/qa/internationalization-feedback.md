@@ -55,8 +55,9 @@ captions, deferred checks, late catalogs and fallback. It compares all DOM eleme
 identities, focused input/caret, root owner/session identity, full state/validation
 snapshots and event counters. A field metadata getter counts validation reads;
 network request observation detects additional requests during language changes.
-The testbed remains repository-local and excluded from npm. Required execution is
-`./bin/test` and `./bin/check`, exclusively in ephemeral Docker containers.
+The testbed remains repository-local and excluded from npm. Follow the
+[verification policy](verification-policy.md): focused tests and applicable final
+`./bin/check`, exclusively in ephemeral Docker containers.
 
 ## Residual-text classification
 

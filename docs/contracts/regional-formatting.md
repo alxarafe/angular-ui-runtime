@@ -178,8 +178,9 @@ profiles, DST, injector isolation, simulated legacy Intl precision loss and inde
 host timezones. The installed-APF regional fixture exercises all five themes on
 desktop/mobile, retains all element references, focus/caret, canonical inputs,
 session/save snapshots, validation-read counters, functional outputs and requests
-through en-GB, es-ES, hi-IN and ar-EG. Run `./bin/test` and `./bin/check` exclusively
-in the repository's ephemeral Docker workflow.
+through en-GB, es-ES, hi-IN and ar-EG. Follow the
+[verification policy](../qa/verification-policy.md): focused tests and applicable
+final `./bin/check`, exclusively in the repository's ephemeral Docker workflow.
 
 Standards: [ECMA-402 exact mathematical values](https://tc39.es/ecma402/#sec-tointlmathematicalvalue)
 and [DateTimeFormat](https://tc39.es/ecma402/#datetimeformat-objects). Supported

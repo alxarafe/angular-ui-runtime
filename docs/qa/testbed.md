@@ -10,9 +10,14 @@ planned 1.0 features or replace consumer integration tests.
 From the repository root, with Docker Engine and Bash:
 
 ```sh
-./bin/test
 ./bin/check
 ```
+
+This includes the Node suite and APF packaging. Use focused Docker tests during
+development; follow the [verification policy](verification-policy.md) before
+repeating acceptance. Historical command/result lists below remain historical.
+Visual references are versioned in `tests/visual-references/official-themes/` and
+validated/copied from the execution's fixed snapshot, including on clean CI.
 
 No host Node, npm, Angular CLI or Playwright installation is needed. All npm installs,
 builds, servers and browsers run in ephemeral containers as the host user's UID/GID.
