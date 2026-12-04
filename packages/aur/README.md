@@ -1,5 +1,12 @@
 # AUR presentation distribution (private prerelease)
 
+Semantic icons need no extra provider: `provideAur()` supplies the complete Default
+reference catalog, and `AurIcon` is reexported with the original runtime identity.
+Optional `provideAur({ icons: { save: MySaveIcon } })` overrides compose with a
+detached Default catalog. Invalid collections reject rather than disappearing.
+See [semantic iconography](../../docs/contracts/semantic-icons.md). Existing UI
+surfaces are not converted to icon-only controls by this infrastructure.
+
 `@alxarafe/aur@0.1.0-alpha.1` depends on runtime `0.3.0-alpha.3` and Default
 `0.1.0-alpha.3`. Both are required ordinary dependencies; Angular Core is a peer.
 This APF facade reexports the complete public runtime and Default APIs without

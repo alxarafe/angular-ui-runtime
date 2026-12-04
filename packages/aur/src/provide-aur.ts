@@ -11,10 +11,13 @@ import {
     provideThemeRuntime,
     type ThemeDefinition,
     type OptionalControlDefinition,
+    type IconCollection,
+    composeIconCollection,
 } from '@alxarafe/ui-runtime';
 import { DEFAULT_THEME } from '@alxarafe/ui-theme-default';
 
 export interface AurOptions {
+    readonly icons?: IconCollection;
     readonly themes?: readonly ThemeDefinition[];
     readonly controls?: readonly OptionalControlDefinition[];
 }
@@ -32,8 +35,20 @@ export function provideAur(options: AurOptions = {}): EnvironmentProviders {
     for (const entries of [options.themes, options.controls])
         if (entries !== undefined && !Array.isArray(entries))
             throw new Error('Invalid AUR configuration collection');
+    const icons = Object.hasOwn(options, 'icons') ? options.icons : undefined;
     return makeEnvironmentProviders([
-        ...provideThemeRuntime([DEFAULT_THEME, ...(options.themes ?? [])], options.controls ?? []),
+        ...provideThemeRuntime(
+            [
+                icons === undefined
+                    ? DEFAULT_THEME
+                    : {
+                          ...DEFAULT_THEME,
+                          icons: composeIconCollection(DEFAULT_THEME.icons!, icons),
+                      },
+                ...(options.themes ?? []),
+            ],
+            options.controls ?? [],
+        ),
         { provide: AUR_CONFIGURATIONS, multi: true, useValue: true },
         provideEnvironmentInitializer(() => {
             if (inject(AUR_CONFIGURATIONS, { self: true }).length !== 1)

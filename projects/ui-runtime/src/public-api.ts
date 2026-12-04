@@ -7,6 +7,8 @@ export { AurFormattedValue } from './i18n/value-formatter.js';
 
 export * from './theme/theme-definition.js';
 export * from './theme/theme-runtime.js';
+export * from './theme/icons.js';
+export { AurIcon } from './theme/aur-icon.js';
 export * from './field-types/renderer-context.js';
 export * from './structure/theme-ports.js';
 export {

@@ -6,6 +6,8 @@ import {
     type ThemeDefinition,
 } from '@alxarafe/ui-runtime';
 import { DefaultShell, DefaultNavigation, DefaultPanel } from './structure.js';
+import { DEFAULT_ICONS } from './icons.js';
+export { DEFAULT_ICONS, DefaultIcon } from './icons.js';
 import {
     DefaultBooleanRenderer,
     DefaultStringRenderer,
@@ -50,4 +52,5 @@ export const DEFAULT_THEME: ThemeDefinition = Object.freeze({
     id: ThemeId.Default,
     cssClass: 'theme-default',
     overrides: DEFAULT_ARTIFACTS,
+    icons: DEFAULT_ICONS,
 });

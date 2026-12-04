@@ -13,3 +13,8 @@ CSS excludes login/resource/business rules; named regions use owned projection;
 fixed floating controls become in-flow; ENUM selection separates empty string/null;
 TIME uses exact text for precision unsupported by native time inputs. No source
 checkout or historical unmerged QA branch is required to build this package.
+
+The semantic icon reference drawings in src/icons.ts are original AUR work
+authored for AUR-THEME-ICONS-001 and licensed under Apache-2.0. They contain no
+third-party artwork, icon fonts or external resources and are a functional
+reference collection, not an approved final theme identity.

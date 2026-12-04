@@ -23,6 +23,14 @@
             "outputHashing": "all"
           },
           "configurations": {
+            "icons": {
+              "browser": "src/icons-main.ts",
+              "styles": [],
+              "assets": [{ "glob": "**/*", "input": "src/icon-assets", "output": "assets/icons" }],
+              "outputPath": "dist-icons",
+              "baseHref": "/icons/",
+              "tsConfig": "tsconfig.icons.json"
+            },
             "defaultTheme": {
               "browser": "src/default-main.ts",
               "styles": [

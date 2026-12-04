@@ -50,8 +50,8 @@ scope and acceptance. A roadmap identifier is not implementation authorization.
 
 [`ThemeDefinition` and `RegisteredThemeDefinition`](../../projects/ui-runtime/src/theme/theme-definition.ts)
 provide the input and normalized read contracts. A non-default input needs only
-`id` and `cssClass`; `overrides`, `components` and `controls` are optional.
-`RegisteredThemeDefinition` exposes detached, frozen maps for all three collections.
+`id` and `cssClass`; `overrides`, `components`, `controls` and `icons` are optional.
+`RegisteredThemeDefinition` exposes detached, frozen maps for all four collections.
 Valid omissions are silent. Supplied malformed collections, invalid identities,
 duplicate theme IDs and invalid component contracts are rejected explicitly.
 
@@ -270,17 +270,26 @@ the future public ports and separate acceptance tasks.
 
 ## Semantic iconography
 
-**Approved direction, not implemented:** develop iconography independently of a
-particular presentation technology, with semantic identifiers, a complete Default
-catalog, individual/collection replacement, consumer-defined identifiers and
-independent fallback. Basic usage must require no extra configuration or mandatory
-icon library. Different rendering technologies must be possible without unsafe
-insertion of arbitrary HTML/SVG. Accessible labels must remain independent of icons;
-an icon must not become the sole functional or state description.
+**Implemented by AUR-THEME-ICONS-001:** an optional static `icons` collection in
+the existing ThemeRegistry, `ThemeResolver.resolveIcon` and standalone `AurIcon`.
+Default supplies all 53 official identifiers through original reference SVGs;
+other themes inherit missing entries independently. Qualified external names and
+trusted standalone rendering components support different technologies through one
+context/output contract. Normal facade usage needs no extra icon provider.
 
-The definitive API belongs to **AUR-THEME-ICONS-001**. No icon registry, identifier
-type, collection format, rendering component or trusted-markup escape hatch is
-defined here. Current text/symbol usage is not an implemented semantic icon system.
+See [semantic iconography](../contracts/semantic-icons.md) for the authoritative
+catalog, identifier grammar, APIs, explicit errors, readonly snapshots, direct
+facade overrides, accessibility and bounded resource-failure fallback. Legacy
+custom Defaults can omit icons for existing capabilities; adopting icon consumption
+requires a complete Default icon catalog. The runtime has no Default dependency.
+
+This is infrastructure and a functional reference collection, not a final visual
+identity. Existing editor, presence, menu, action, form, grid and feedback templates
+remain unchanged and textual; no icon metadata or new composition ports are added.
+Integration into those surfaces and the approved redesigns remain future tasks.
+Labels are independent of graphics; no unsafe markup or compulsory icon library is
+introduced. External component security/behavior and all resource failures cannot
+be proved by reflection alone; the specialized contract documents these limits.
 
 ## Extension-point inventory
 
@@ -298,7 +307,7 @@ In particular, a frame around projected content cannot replace its internal layo
 | ListGrid                   | Public controlled selection/range/paging/query ports, contexts/events and `components.listGrid` frame | Partial: wrapping is replaceable; internal table/query/selection composition is not a general theme port                                                     |
 | DetailGrid                 | Public keyed editing/structural/reveal ports and `components.detailGrid` frame                        | Partial: wrapping does not replace internal cells, editing controls or row-action layout                                                                     |
 | FeedbackSummary            | Exported reusable summary with semantic feedback and public reveal/focus interaction                  | Direct composition is possible; no registry slot substitutes its internal grouping/actions/status presentation                                               |
-| Iconography                | No dedicated semantic presentation contract                                                           | Design an independent, safe, accessible system in AUR-THEME-ICONS-001                                                                                        |
+| Iconography                | Public AurIcon, static collections, typed semantic identities and active/Default resolution           | Reference collection implemented; integration into existing functional surfaces and final theme identities remain pending                                    |
 | External theme conformance | Registry validation, public APF fixtures and partial composition/browser evidence                     | Not full behavioral/visual certification; progressively cover fully external presentations and their functional obligations                                  |
 
 See [menus](../contracts/menus.md), [forms](../contracts/form-composition.md),
@@ -382,27 +391,29 @@ Completed foundations:
   packages; installation and verification do not constitute public publication.
 - **AUR-THEME-TOKENS-001:** the 48 optional semantic tokens, legacy compatibility
   and contextual fallback-at-consumption model.
+- **AUR-THEME-ICONS-001:** static icon collections, public consumer, complete
+  Default reference drawings and independent semantic fallback; no existing
+  functional-surface integration or final theme redesign.
 
 Pending tasks, in the intended order (each needs separately authorized scope):
 
-1. AUR-THEME-ICONS-001.
-2. AUR-THEME-EDITOR-001.
-3. AUR-THEME-PRESENCE-001.
-4. AUR-THEME-MENU-001.
-5. AUR-THEME-FORM-001.
-6. AUR-THEME-GRID-001.
-7. AUR-THEME-FEEDBACK-001.
-8. AUR-THEME-CONFORMANCE-001.
-9. AUR-THEME-DEFAULT-001.
-10. AUR-THEME-ALTERNATIVE-001.
-11. AUR-THEME-CYBERPUNK-001.
-12. AUR-THEME-VINTAGE-001.
-13. AUR-THEME-ACCESSIBILITY-001.
-14. AUR-SHOWCASE-THEMES-001.
-15. AUR-RELEASE-009.
-16. AUR-NPM-001.
-17. AUR-NPM-002.
-18. AUR-SHOWCASE-NPM-001.
+1. AUR-THEME-EDITOR-001.
+2. AUR-THEME-PRESENCE-001.
+3. AUR-THEME-MENU-001.
+4. AUR-THEME-FORM-001.
+5. AUR-THEME-GRID-001.
+6. AUR-THEME-FEEDBACK-001.
+7. AUR-THEME-CONFORMANCE-001.
+8. AUR-THEME-DEFAULT-001.
+9. AUR-THEME-ALTERNATIVE-001.
+10. AUR-THEME-CYBERPUNK-001.
+11. AUR-THEME-VINTAGE-001.
+12. AUR-THEME-ACCESSIBILITY-001.
+13. AUR-SHOWCASE-THEMES-001.
+14. AUR-RELEASE-009.
+15. AUR-NPM-001.
+16. AUR-NPM-002.
+17. AUR-SHOWCASE-NPM-001.
 
 Public publication targets **0.9.0**, subject to later acceptance and explicit
 authorization. This document changes no version, manifest or lockfile and prepares

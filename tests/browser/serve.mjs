@@ -9,6 +9,8 @@ const types = {
     '.css': 'text/css',
     '.json': 'application/json',
     '.png': 'image/png',
+    '.webp': 'image/webp',
+    '.ttf': 'font/ttf',
 };
 const server = createServer(async (request, response) => {
     try {
