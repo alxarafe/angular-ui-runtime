@@ -59,10 +59,14 @@ export class AurEditorPresentationOutlet {
             const projection = this.projection();
             const root = this.root.nativeElement,
                 document = root.ownerDocument;
-            const inside =
-                root.contains(document.activeElement) ||
-                (document.activeElement === document.body && !!retainedFocusWithin(root));
-            const role = inside ? (this.component?.instance.activeRole?.() ?? 'value') : undefined;
+            const retained =
+                document.activeElement === document.body ? retainedFocusWithin(root) : undefined;
+            const inside = root.contains(document.activeElement) || !!retained;
+            const role = inside
+                ? (this.component?.instance.activeRole?.() ??
+                  (retained?.dataset['aurEditorRole'] as EditorRole | undefined) ??
+                  'value')
+                : undefined;
             const mount = projection.identity.mount,
                 retiringContext = projection.context;
             const changed =

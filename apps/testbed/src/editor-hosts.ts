@@ -23,9 +23,32 @@ import {
     type FormFieldEdit,
     type FieldRendererContext,
     type FieldValue,
+    type FormFieldChange,
+    type FieldArtifact,
+    EDITOR_KEYS,
 } from '@alxarafe/ui-runtime';
 import { DEFAULT_THEME } from '@alxarafe/ui-theme-default';
 
+const modes = [
+    'boolean',
+    'string',
+    'text',
+    'integer',
+    'decimal',
+    'uuid',
+    'date',
+    'time',
+    'datetime',
+    'enum',
+    'binary',
+    'selector',
+    'optional',
+] as const;
+type HostMode = (typeof modes)[number];
+const requestedMode = new URLSearchParams(location.search).get('field');
+const initialMode: HostMode = modes.find((mode) => mode === requestedMode) ?? 'integer';
+const scalarMode = new URLSearchParams(location.search).has('scalar');
+let capturedPage: (() => unknown) | undefined;
 let delegated: { emit(): void; alive(): boolean } | undefined;
 @Component({
     template: `<label [for]="context().id">{{ context().label }}</label>
@@ -57,7 +80,11 @@ class HostScalarRenderer {
 let replay: (() => unknown) | undefined;
 @Component({
     imports: [AurEditorValuePresentation],
-    template: `<section data-testid="host-external">
+    template: `<section
+        data-testid="host-external"
+        [attr.data-editor-key]="context().key"
+        [attr.data-channel]="context().channel"
+    >
         <aur-editor-value-presentation [context]="context()" />
         <button (click)="capture()">Capture host draft</button>
     </section>`,
@@ -77,6 +104,7 @@ class HostPresentation implements EditorPresentation {
     capture(): void {
         const context = this.context(),
             surface = context.surfaces.find((s) => s.kind === 'text')!;
+        capturedPage = () => context.observe({ kind: 'page', direction: 'next' });
         replay = () =>
             context.observe({
                 kind: 'text',
@@ -93,7 +121,7 @@ export const EDITOR_HOST_THEMES = [
     {
         id: 'host-external',
         cssClass: 'theme-default',
-        editors: { 'field.INTEGER': HostPresentation, 'field.ENUM': HostPresentation },
+        editors: Object.fromEntries(EDITOR_KEYS.map((key) => [key, HostPresentation])),
     },
 ];
 @Component({
@@ -110,12 +138,16 @@ export const EDITOR_HOST_THEMES = [
         <button (click)="retarget.update(toggle)">Replace host path</button>
         <button (click)="replaceAndReplay()">Replace presentation and replay delegate</button>
         <output data-testid="delegate-alive-at-replay">{{ aliveAtReplay() }}</output>
+        <button (click)="optionsChanged.update(toggle)">Change host options</button>
+        <button (click)="replayPage()">Replay host page</button>
+        <output data-testid="host-pages">{{ pages() }}</output>
         <aur-form
             #form
             [definition]="definition()"
             [contexts]="contexts()"
             (fieldEdit)="edit($event)"
-            (fieldChange)="scalar.update(increment)"
+            (fieldChange)="change($event)"
+            (fieldPage)="pages.update(increment)"
         />
         <output data-testid="host-input">{{ encode(value()) }}</output>
         <output data-testid="host-events">{{ events() }}</output>
@@ -126,7 +158,9 @@ export class EditorHostsTestbed {
     readonly createIdentity = createEditorBindingIdentity;
     readonly identity = signal(createEditorBindingIdentity());
     readonly path = [{ kind: 'property' as const, name: 'exact' }];
-    readonly mode = signal<'integer' | 'enum' | 'optional'>('integer');
+    readonly mode = signal<HostMode>(initialMode);
+    readonly optionsChanged = signal(false);
+    readonly pages = signal(0);
     readonly retarget = signal(false);
     readonly aliveAtReplay = signal(false);
     readonly definition = computed<FormDefinition>(() => ({
@@ -138,31 +172,76 @@ export class EditorHostsTestbed {
                 path: this.retarget() ? [{ kind: 'property', name: 'replacement' }] : this.path,
                 ...(this.mode() === 'optional'
                     ? { kind: 'control', controlId: 'form-flag' }
-                    : { artifact: this.mode() === 'enum' ? 'field.ENUM' : 'field.INTEGER' }),
+                    : {
+                          artifact:
+                              this.mode() === 'selector'
+                                  ? 'field.ENUM'
+                                  : (`field.${this.mode().toUpperCase()}` as FieldArtifact),
+                      }),
             },
         ],
     }));
-    readonly value = signal<EditingInput>({ kind: 'raw', text: ' +001.230000000000000000e- ' });
+    readonly value = signal<EditingInput>(
+        initialMode === 'boolean' || (initialMode === 'optional' && scalarMode)
+            ? { kind: 'value', value: false }
+            : { kind: 'raw', text: ' +001.230000000000000000e- ' },
+    );
     readonly readonly = signal(false);
     readonly events = signal(0);
     readonly scalar = signal(0);
     readonly toggle = (v: boolean) => !v;
     readonly increment = (v: number) => v + 1;
     readonly encode = JSON.stringify;
+    readonly scalarProjection = computed(() => {
+        const input = this.value();
+        return input.kind === 'raw' ? input.text : input.kind === 'value' ? input.value : null;
+    });
     readonly contexts = computed(() => ({
         exact: {
             id: this.mode() === 'enum' && this.retarget() ? 'host-exact-replaced' : 'host-exact',
             label: 'Host exact',
-            value: null,
-            documentInput: this.value(),
+            value: scalarMode ? this.scalarProjection() : null,
+            ...(scalarMode ? {} : { documentInput: this.value() }),
             editingIdentity: this.identity(),
             readOnly: this.readonly(),
-            ...(this.mode() === 'enum' ? { choices: ['01', '02'] } : {}),
+            help: 'Host help',
+            feedback: ['Host feedback'],
+            invalid: true,
+            ...(['enum', 'selector'].includes(this.mode()) ? { choices: ['01', '02'] } : {}),
+            ...(this.mode() === 'selector'
+                ? {
+                      selector: {
+                          options: [
+                              { value: this.optionsChanged() ? '02' : '01', label: 'Host option' },
+                          ],
+                          previous: false,
+                          next: true,
+                      },
+                  }
+                : {}),
+            ...(this.mode() === 'time'
+                ? {
+                      timeDefinition: {
+                          type: 'TIME' as const,
+                          required: false,
+                          nullable: true,
+                          format: 'local-time' as const,
+                          fractionalDigits: 0,
+                      },
+                  }
+                : {}),
         },
     }));
     edit(event: FormFieldEdit): void {
         this.events.update(this.increment);
         this.value.set(event.input);
+    }
+    change(event: FormFieldChange): void {
+        this.scalar.update(this.increment);
+        this.value.set({ kind: 'value', value: event.value });
+    }
+    replayPage(): void {
+        capturedPage?.();
     }
     replaceAndReplay(): void {
         this.theme.activate('host-external');

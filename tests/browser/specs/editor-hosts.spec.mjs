@@ -101,3 +101,96 @@ test('presentation retirement rejects a captured synchronous delegate before phy
     await select.selectOption('02');
     await expect(page.getByTestId('host-events')).toHaveText('2');
 });
+
+// C1 integration matrix: actual functional hosts, not manually supplied outlet contexts.
+for (const kind of [
+    'BOOLEAN',
+    'STRING',
+    'TEXT',
+    'INTEGER',
+    'DECIMAL',
+    'UUID',
+    'DATE',
+    'TIME',
+    'DATETIME',
+    'ENUM',
+    'BINARY',
+    'selector',
+    'optional',
+]) {
+    test(`C1 host catalog integration: ${kind}`, async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (error) => errors.push(error.message));
+        await page.goto(`/default-theme/?scenario=editor-hosts&field=${kind.toLowerCase()}`);
+        await expect(page.getByTestId('host-events')).toHaveText('0');
+        await page.getByRole('button', { name: 'Replace host presentation', exact: true }).click();
+        const presentation = page.getByTestId('host-external');
+        await expect(presentation).toHaveAttribute(
+            'data-editor-key',
+            kind === 'selector'
+                ? 'choice-selector'
+                : kind === 'optional'
+                  ? 'optional-control'
+                  : `field.${kind}`,
+        );
+        await expect(presentation).toHaveAttribute('data-channel', 'lossless');
+        await expect(page.getByTestId('host-events')).toHaveText('0');
+        if (kind === 'BOOLEAN') {
+            await presentation.getByRole('checkbox', { name: 'Host exact', exact: true }).check();
+            await expect(page.getByTestId('host-input')).toHaveText(
+                '{"kind":"value","value":true}',
+            );
+        } else {
+            const draft = presentation.getByRole('textbox').first();
+            await expect(draft).toHaveValue(' +001.230000000000000000e- ');
+            await expect(draft).toHaveAttribute('aria-invalid', 'true');
+            const descriptions = await draft.getAttribute('aria-describedby');
+            expect(descriptions).toContain('-help');
+            expect(descriptions).toContain('-feedback');
+            await draft.fill(' 9007199254740993e- ');
+            await expect(page.getByTestId('host-input')).toHaveText(
+                '{"kind":"raw","text":" 9007199254740993e- "}',
+            );
+            await page.getByRole('button', { name: 'Host readonly', exact: true }).click();
+            await expect(draft).toHaveJSProperty('readOnly', true);
+            await draft.evaluate((el) => {
+                el.value = 'rejected';
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            await expect(draft).toHaveValue(' 9007199254740993e- ');
+        }
+        await expect(page.getByTestId('host-events')).toHaveText('1');
+        await expect(page.getByTestId('host-scalar')).toHaveText('0');
+        expect(errors).toEqual([]);
+    });
+}
+
+for (const kind of ['BOOLEAN', 'STRING']) {
+    test(`C1 scalar host catalog integration: ${kind}`, async ({ page }) => {
+        await page.goto(
+            `/default-theme/?scenario=editor-hosts&field=${kind.toLowerCase()}&scalar=1`,
+        );
+        await page.getByRole('button', { name: 'Replace host presentation', exact: true }).click();
+        const presentation = page.getByTestId('host-external');
+        await expect(presentation).toHaveAttribute('data-channel', 'scalar');
+        if (kind === 'BOOLEAN') await presentation.getByRole('checkbox').check();
+        else await presentation.getByRole('textbox').fill('scalar exact');
+        await expect(page.getByTestId('host-scalar')).toHaveText('1');
+        await expect(page.getByTestId('host-events')).toHaveText('0');
+    });
+}
+
+test('C1 selector host retires captured pages independently of rapid drafts', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=editor-hosts&field=selector');
+    await page.getByRole('button', { name: 'Replace host presentation', exact: true }).click();
+    await page.getByRole('button', { name: 'Capture host draft', exact: true }).click();
+    await page.getByRole('button', { name: 'Change host options', exact: true }).click();
+    await page.getByRole('button', { name: 'Replay host page', exact: true }).click();
+    await expect(page.getByTestId('host-pages')).toHaveText('0');
+    await page.getByRole('button', { name: 'Replay host draft', exact: true }).click();
+    await expect(page.getByTestId('host-input')).toHaveText(
+        '{"kind":"raw","text":"captured exact draft"}',
+    );
+    await page.getByRole('button', { name: 'Next choices', exact: true }).click();
+    await expect(page.getByTestId('host-pages')).toHaveText('1');
+});

@@ -1,11 +1,11 @@
 # Document editor bindings (AUR-EDITOR-BINDINGS-001)
 
 The [controlled presentation ports](editor-presentations.md) provide the optional
-catalog and controlled outlet. The C2B unit 2 candidate connects the document hosts
+catalog and controlled outlet. C2B2 connects the document hosts
 and scalar form routes, preserving current renderer precedence, outward channels
 and host-owned presence. Form and keyed grid reveal request logical presentation
-roles. Complete acceptance remains pending external review; focused checks do not
-certify the full C1 matrix or external presentations.
+roles. The linked contract identifies the C1 integration matrix and complete
+Docker acceptance requirement; exhaustive external conformance remains EDITOR-001D.
 
 This integration connects the existing `DocumentSession`, `validateDocument`,
 `FormComposition` and `DetailGrid`. It does not add another document or validation

@@ -9,9 +9,10 @@ routes to that outlet. Form and keyed DetailGrid reveal request the presentation
 logical value/draft focus before native compatibility fallback. ListGrid query
 `presentationOnly` deliberately keeps its scalar artifact route.
 
-**Unit 2 is a candidate pending external review and complete acceptance.** Focused
-Node, compilation and installed-APF browser checks do not constitute full C2B/C1
-acceptance or EDITOR-001D external conformance.
+**C2B2 integration is implemented and externally reviewed.** Final acceptance
+requires the complete Docker `./bin/check` and verified source/evidence integrity.
+The C1 integration matrix below is distinct from exhaustive external presentation
+conformance, which remains EDITOR-001D.
 
 Functional hosts own exact field projections, native DATE/TIME adaptation, current
 domain admission and one outward scalar/lossless channel. Existing artifact and
@@ -191,7 +192,7 @@ It is repository-local QA, not a distributed demo or exhaustive conformance suit
 
 ## Acceptance and pending work
 
-| Requirement | Unit 1 status |
+| Requirement | Implementation and integration evidence |
 | --- | --- |
 | Thirteen keys, registration/snapshots, independent resolution, legacy omission | Implemented; Node/type tests |
 | Complete official Default and reusable public export | Implemented; installed APF fixture |
@@ -199,9 +200,9 @@ It is repository-local QA, not a distributed demo or exhaustive conformance suit
 | Explicit reconciliation, role focus and compatible caret | Implemented for the controlled outlet; installed Chromium probes |
 | Host-selected attachment lifetime | Implemented; installed APF attachment probe |
 | Existing scalar/lossless routes, presentationOnly, exact document behavior | Preserved unchanged; existing suites remain required |
-| DocumentInput/DocumentControl/ChoiceSelector migration | Implemented in unit 2 candidate; complete acceptance pending |
-| Eleven field projections, native policy adapters and outward channel integration through the new port | Implemented in unit 2 candidate; focused evidence only |
-| Existing reveal/focus integration and full C1 end-to-end matrix | Role integration implemented; complete C1 acceptance pending |
+| DocumentInput/DocumentControl/ChoiceSelector migration | Implemented; `editor-hosts.spec.mjs` exercises all thirteen catalog entries through live hosts |
+| Eleven field projections, native policy adapters and outward channel integration through the new port | `editor-hosts.spec.mjs` covers replacement, exact drafts, feedback, restrictions and scalar/lossless channels; existing DATE/TIME/UUID/DATETIME/BINARY/editor suites cover native and keyed-session behavior |
+| Reveal/focus, obsolete work and C1 integration | `editor-hosts`, `editor-ports`, `editor-lifecycle`, `editor-optional`, `selector` and `editor-extraction` browser suites cover offscreen reveal, prior drafts, pre-destruction outputs, independent edit/page retirement, Default fallback, presence separation and ListGrid presentationOnly |
 | Exhaustive external presentation conformance | EDITOR-001D |
 
 No package/version/dependency/provider change or visual redesign is included.
