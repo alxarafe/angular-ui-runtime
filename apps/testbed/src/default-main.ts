@@ -147,7 +147,7 @@ bootstrapApplication(
                           : form
                             ? FORM_THEMES
                             : DEFAULT_PACKAGE_THEMES,
-            tokens
+            tokens || editorHosts
                 ? FORM_CONTROLS
                 : optionalEditor
                   ? OPTIONAL_EDITOR_CONTROLS

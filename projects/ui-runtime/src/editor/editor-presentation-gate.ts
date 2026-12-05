@@ -42,6 +42,12 @@ export function editorRendererEpoch(
         ? rendererEpochs.get(context.attachRenderer)?.get(surface)
         : undefined;
 }
+// Capture the outlet's existing origin guard while the functional host mounts a renderer.
+// Delegated scalar outputs must use it too, before physical Angular destruction.
+const rendererAdmissions = new WeakMap<ViewContainerRef, () => boolean>();
+export function captureEditorRendererAdmission(target: ViewContainerRef): () => boolean {
+    return rendererAdmissions.get(target) ?? (() => true);
+}
 const protocol = (surface: EditorSurface) =>
     JSON.stringify([
         surface.kind,
@@ -183,7 +189,20 @@ export class EditorPresentationGate {
             candidate?.kind === 'renderer' ? this.renderer(origin, candidate.identity) : undefined;
         if (!initial?.source.attachRenderer)
             throw new Error('Retired or unknown editor renderer surface');
-        const resource = initial.source.attachRenderer(target, initial.surface);
+        let destroyed = false;
+        const current = () => {
+            this.refresh();
+            return destroyed ? undefined : this.renderer(origin, initial.surface.identity);
+        };
+        const previousAdmission = rendererAdmissions.get(target);
+        rendererAdmissions.set(target, () => !!current());
+        let resource: EditorRendererAttachment;
+        try {
+            resource = initial.source.attachRenderer(target, initial.surface);
+        } finally {
+            if (previousAdmission) rendererAdmissions.set(target, previousAdmission);
+            else rendererAdmissions.delete(target);
+        }
         if (!isEditorRendererAttachment(resource)) {
             try {
                 if (typeof resource?.destroy === 'function') resource.destroy();
@@ -192,11 +211,6 @@ export class EditorPresentationGate {
             }
             throw new Error('Invalid host renderer attachment');
         }
-        let destroyed = false;
-        const current = () => {
-            this.refresh();
-            return destroyed ? undefined : this.renderer(origin, initial.surface.identity);
-        };
         const update = () => {
             const latest = current();
             if (latest) resource.update(latest.context, latest.surface);

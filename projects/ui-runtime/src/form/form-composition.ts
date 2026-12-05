@@ -548,7 +548,14 @@ export class FormComposition {
             const context = this.boundContexts()[fieldId];
             if (!context || context.disabled) return false;
             const outlet = this.fieldOutlets?.().find((item) => item.field().id === fieldId);
-            if (outlet?.focus()) return true;
+            if (outlet?.focus()) {
+                this.root.nativeElement.ownerDocument.activeElement?.scrollIntoView({
+                    block: 'nearest',
+                    inline: 'nearest',
+                    behavior: 'instant',
+                });
+                return true;
+            }
             const wrapper = [
                 ...this.root.nativeElement.querySelectorAll<HTMLElement>(
                     'aur-form-field[data-aur-form-field]',

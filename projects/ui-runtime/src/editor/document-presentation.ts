@@ -11,6 +11,7 @@ import type {
     FieldRendererContext,
     FieldValue,
 } from '../field-types/renderer-context.js';
+import { captureEditorRendererAdmission } from './editor-presentation-gate.js';
 import { createEditorBindingIdentity } from './editor-identity.js';
 import {
     createEditorSurfaceIdentity,
@@ -87,12 +88,13 @@ export function attachFieldRenderer(
 ): EditorRendererAttachment {
     let destroyed = false;
     let synchronous = false;
+    const admitted = captureEditorRendererAdmission(target);
     const projection = signal(context());
     const ref = target.createComponent(component, {
         bindings: [
             inputBinding('context', projection),
             outputBinding<FieldValue>('valueChange', (value) => {
-                if (!destroyed && current(synchronous)) emit(value);
+                if (!destroyed && admitted() && current(synchronous)) emit(value);
             }),
         ],
     });

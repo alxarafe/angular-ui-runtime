@@ -301,6 +301,7 @@ export class FormFieldOutlet {
             const active = document.activeElement;
             const focused = !!active && root.contains(active);
             const logicalId = active?.id;
+            const logicalRole = active?.getAttribute('data-aur-editor-role');
             const generation = ++this.generation;
             this.activeMount = mount;
             target.clear();
@@ -429,12 +430,27 @@ export class FormFieldOutlet {
                             document.activeElement !== document.body
                         )
                             return;
-                        const elements = [...root.querySelectorAll<HTMLElement>('[id]')];
+                        const elements = [
+                            ...root.querySelectorAll<HTMLElement>('[id],[data-aur-editor-role]'),
+                        ];
+                        const previousTargets = [
+                            logicalId
+                                ? elements.find((element) => element.id === logicalId)
+                                : undefined,
+                            logicalRole
+                                ? elements.find(
+                                      (element) => element.dataset['aurEditorRole'] === logicalRole,
+                                  )
+                                : undefined,
+                        ];
+                        for (const replacement of previousTargets) {
+                            replacement?.focus({ preventScroll: true });
+                            if (replacement && document.activeElement === replacement) return;
+                        }
                         if (this.editor?.focus()) return;
-                        const replacement =
-                            elements.find((element) => element.id === logicalId) ??
-                            root.querySelector<HTMLElement>('input,select,textarea,button');
-                        replacement?.focus({ preventScroll: true });
+                        root.querySelector<HTMLElement>('input,select,textarea,button')?.focus({
+                            preventScroll: true,
+                        });
                     },
                     { injector: this.injector },
                 );

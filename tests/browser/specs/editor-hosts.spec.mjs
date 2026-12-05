@@ -43,3 +43,61 @@ test('document host uses the installed editor catalog, preserves caret/focus and
     await expect(page.getByRole('button', { name: 'Unset Host exact', exact: true })).toBeVisible();
     expect(errors).toEqual([]);
 });
+
+test('header reveal scrolls an offscreen field after role focus', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=editor-hosts');
+    const field = page.getByRole('textbox', { name: 'Host exact', exact: true });
+    await field.evaluate((el) => {
+        const wrapper = el.closest('aur-form-field');
+        wrapper.style.display = 'block';
+        wrapper.style.marginTop = '160vh';
+        window.scrollTo(0, 0);
+    });
+    await expect(field).not.toBeInViewport();
+    await page.getByRole('button', { name: 'Reveal host field', exact: true }).click();
+    await expect(field).toBeFocused();
+    await expect(field).toBeInViewport();
+});
+
+for (const mode of ['ENUM', 'optional']) {
+    test(`outer field replacement restores the compatible ${mode} draft before its primary chooser`, async ({
+        page,
+    }) => {
+        await page.goto('/default-theme/?scenario=editor-hosts');
+        await page.getByRole('button', { name: `Use ${mode} host`, exact: true }).click();
+        const draft = page.getByRole('textbox', { name: 'Host exact draft', exact: true });
+        await expect(draft).toBeVisible();
+        await draft.focus();
+        const original = await draft.elementHandle();
+        await page
+            .getByRole('button', { name: 'Replace host path', exact: true })
+            .evaluate((el) => el.click());
+        await expect.poll(() => original.evaluate((el) => el.isConnected)).toBe(false);
+        await expect(draft).toBeFocused();
+        await expect(page.getByTestId('host-events')).toHaveText('0');
+    });
+}
+
+test('presentation retirement rejects a captured synchronous delegate before physical destruction', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=editor-hosts');
+    await page.getByRole('button', { name: 'Use ENUM host', exact: true }).click();
+    const select = page.getByRole('combobox', { name: 'Host exact', exact: true });
+    const original = await select.elementHandle();
+    await select.selectOption('01');
+    await expect(page.getByTestId('host-events')).toHaveText('1');
+    // An ordinary scalar projection must preserve the admitted synchronous renderer.
+    expect(await select.evaluate((el, old) => el === old, original)).toBe(true);
+    await page.getByRole('button', { name: 'Capture delegated output', exact: true }).click();
+    await page
+        .getByRole('button', { name: 'Replace presentation and replay delegate', exact: true })
+        .click();
+    await expect(page.getByTestId('delegate-alive-at-replay')).toHaveText('true');
+    await expect(page.getByTestId('host-external')).toBeVisible();
+    await expect.poll(() => original.evaluate((el) => el.isConnected)).toBe(false);
+    await expect(page.getByTestId('host-events')).toHaveText('1');
+    await expect(page.getByTestId('host-input')).toHaveText('{"kind":"value","value":"01"}');
+    await select.selectOption('02');
+    await expect(page.getByTestId('host-events')).toHaveText('2');
+});
