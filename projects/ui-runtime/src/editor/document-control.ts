@@ -1,21 +1,26 @@
-import { EditorLifecycle, editorSurfaceKey } from './editor-lifecycle.js';
+import { AurEditorPresentationOutlet } from './editor-presentation-outlet.js';
+import {
+    DocumentPresentationIdentities,
+    editorAccess,
+    attachFieldRenderer,
+} from './document-presentation.js';
+import type {
+    EditorSurface,
+    EditorObservation,
+    EditorPresentationContext,
+} from './editor-presentation.js';
+import { editorSurfaceKey } from './editor-lifecycle.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
     Component,
     DestroyRef,
-    ElementRef,
-    Injector,
     ViewContainerRef,
-    afterNextRender,
     computed,
-    effect,
     inject,
     input,
-    inputBinding,
     output,
-    outputBinding,
     viewChild,
     type Type,
 } from '@angular/core';
@@ -33,48 +38,25 @@ import {
     controlIndexInput,
     controlValueInput,
 } from './document-control-binding.js';
-import { fieldEditsBlocked } from './input-behavior.js';
-import { retainedFocusWithin } from '../structure/retained-focus.js';
+import { editingText, fieldEditsBlocked } from './input-behavior.js';
 
 /** Scalar optional controls stay unchanged; this adapter owns lossless states and outward events. */
 @Component({
     selector: 'aur-document-control',
-    imports: [DocumentInput],
+    imports: [DocumentInput, AurEditorPresentationOutlet],
     host: {
         role: 'group',
         '[attr.aria-describedby]': "context().describedBy?.join(' ') || null",
         '[attr.aria-invalid]': 'context().invalid || null',
     },
-    template: `<ng-container #target />
-        @if (!binding().component) {
+    template: `@if (!binding().component) {
             <p role="status">{{ i18n.translate({ id: 'aur.editor.losslessFallback' }) }}</p>
-            <label [for]="context().id">{{
-                i18n.translate({
-                    id: 'aur.editor.exactLabel',
-                    parameters: { label: context().label },
-                })
-            }}</label>
-            <select
-                [id]="context().id"
-                [value]="binding().index < 0 ? '' : '' + binding().index"
-                [disabled]="context().disabled || context().readOnly"
-                [attr.aria-describedby]="context().describedBy?.join(' ') || null"
-                [attr.aria-invalid]="context().invalid || null"
-                (change)="choose($event)"
-            >
-                <option value="" disabled [selected]="binding().index < 0">
-                    {{ i18n.translate({ id: 'aur.editor.selectExact' }) }}
-                </option>
-                @for (value of binding().request.domain.values; track $index) {
-                    <option [value]="'' + $index" [selected]="binding().index === $index">
-                        {{ label(value) }}
-                    </option>
-                }
-            </select>
         }
+        <aur-editor-presentation-outlet [context]="presentation()" />
         <aur-document-input
             [context]="context()"
             [draftLabel]="true"
+            [presenceOnly]="true"
             [multiline]="true"
             (editChange)="edit($event)"
         />`,
@@ -94,93 +76,125 @@ export class DocumentControl {
     protected readonly binding = computed(() =>
         bindDocumentControl(this.field(), this.context(), this.registry, this.resolver),
     );
-    private readonly target = viewChild('target', { read: ViewContainerRef });
-    private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
-    private readonly injector = inject(Injector);
-    private rendered?: Type<FieldRenderer>;
-    private generation = 0;
     private readonly owner = inject(DestroyRef);
-    private readonly lifecycle = new EditorLifecycle();
-    private renderedSurface?: object;
-    private activeMount?: object;
-    private readonly observationIdentity = computed(() =>
-        this.lifecycle.update(
-            this.context(),
-            JSON.stringify([this.context().id, this.field().controlId]),
-            this.binding().component,
-            editorSurfaceKey({ ...this.context(), control: this.binding().request }),
-        ),
-    );
-
-    constructor() {
-        this.owner.onDestroy(() => this.lifecycle.destroy());
-        effect(() => {
-            const target = this.target();
-            if (!target) return;
-            const binding = this.binding(),
-                component = binding.component;
-            const identity = this.observationIdentity();
-            if (component === this.rendered && identity.surface === this.renderedSurface) return;
-            const root = this.root.nativeElement,
-                document = root.ownerDocument;
-            const active = document.activeElement;
-            const focused =
-                active && root.contains(active)
-                    ? active
-                    : active === document.body
-                      ? retainedFocusWithin(root)
-                      : undefined;
-            const id = focused?.id;
-            const generation = ++this.generation;
-            const mount = Object.freeze({});
-            this.activeMount = mount;
-            target.clear();
-            if (component) {
-                // Keep an admitted scalar context until destruction, without disabling and
-                // blurring the retiring control. Current binding/generation guards reject its outputs.
-                const retiringContext = binding.scalarContext!;
-                target.createComponent(component, {
-                    bindings: [
-                        inputBinding('context', () =>
-                            this.observationIdentity().surface === identity.surface
-                                ? this.binding().scalarContext!
-                                : retiringContext,
-                        ),
-                        outputBinding<FieldValue>('valueChange', (value) => {
-                            if (
-                                this.activeMount === mount &&
-                                this.lifecycle.accepts(
-                                    identity,
-                                    this.observationIdentity(),
-                                    this.context(),
-                                )
-                            )
-                                this.select(value, component);
-                        }),
-                    ],
-                });
-            }
-            this.rendered = component;
-            this.renderedSurface = identity.surface;
-            if (focused)
-                afterNextRender(
-                    () => {
-                        if (
-                            generation !== this.generation ||
-                            !root.isConnected ||
-                            document.activeElement !== document.body
-                        )
-                            return;
-                        const replacement =
-                            [...root.querySelectorAll<HTMLElement>('[id]')].find(
-                                (el) => el.id === id,
-                            ) ?? root.querySelector<HTMLElement>('input,select,textarea,button');
-                        replacement?.focus({ preventScroll: true });
-                    },
-                    { injector: this.injector },
-                );
-        });
+    private readonly outlet = viewChild(AurEditorPresentationOutlet);
+    focus(): boolean {
+        return this.outlet()?.focus('value') || this.outlet()?.focus('draft') || false;
     }
+    private readonly identities = new DocumentPresentationIdentities();
+    protected readonly presentation = computed(() => {
+        const context = this.context();
+        const binding = this.binding();
+        const identity = this.identities.binding(context);
+        const access = editorAccess(context);
+        const surfaces: EditorSurface[] = [
+            binding.component
+                ? {
+                      kind: 'renderer',
+                      role: 'value',
+                      access,
+                      identity: this.identities.surface(
+                          'renderer',
+                          binding.component,
+                          JSON.stringify([
+                              this.field().controlId,
+                              editorSurfaceKey({ ...context, control: binding.request }),
+                          ]),
+                      ),
+                  }
+                : {
+                      kind: 'selection',
+                      role: 'value',
+                      access: {
+                          ...access,
+                          label: this.i18n.translate({
+                              id: 'aur.editor.exactLabel',
+                              parameters: { label: context.label },
+                          }),
+                      },
+                      identity: this.identities.surface(
+                          'selection',
+                          undefined,
+                          JSON.stringify([
+                              this.field().controlId,
+                              editorSurfaceKey({ ...context, control: binding.request }),
+                          ]),
+                      ),
+                      selected: binding.index < 0 ? '' : String(binding.index),
+                      options: [
+                          {
+                              token: '',
+                              disabled: true,
+                              label: this.i18n.translate({ id: 'aur.editor.selectExact' }),
+                          },
+                          ...binding.request.domain.values.map((value, index) => ({
+                              token: String(index),
+                              disabled: false,
+                              label: this.label(value),
+                          })),
+                      ],
+                  },
+        ];
+        surfaces.push({
+            kind: 'text',
+            role: 'draft',
+            identity: this.identities.surface('draft'),
+            access: {
+                ...access,
+                id: context.id + '-draft',
+                label: this.i18n.translate({
+                    id: 'aur.editor.draftLabel',
+                    parameters: { label: context.label },
+                }),
+            },
+            text: editingText(context.documentInput),
+            multiline: true,
+        });
+        this.identities.retain(surfaces);
+        return {
+            key: 'optional-control',
+            binding: identity,
+            channel: 'lossless',
+            surfaces,
+            observe: (observation: EditorObservation) => {
+                const input =
+                    observation.kind === 'selection'
+                        ? controlIndexInput(this.binding(), observation.token)
+                        : observation.kind === 'text'
+                          ? { kind: 'raw' as const, text: observation.text }
+                          : undefined;
+                if (!input || this.owner.destroyed || fieldEditsBlocked(this.context()))
+                    return { admitted: false, reconcile: 'surface' };
+                this.edit(input);
+                return { admitted: true, reconcile: 'none' };
+            },
+            attachRenderer: (target: ViewContainerRef) => {
+                const component = this.binding().component!;
+                const protocol = JSON.stringify([
+                    this.field().controlId,
+                    editorSurfaceKey({ ...this.context(), control: this.binding().request }),
+                ]);
+                return attachFieldRenderer(
+                    target,
+                    component,
+                    () => this.binding().scalarContext!,
+                    (value) => this.select(value, component),
+                    () =>
+                        !this.owner.destroyed &&
+                        !fieldEditsBlocked(this.context()) &&
+                        this.identities.binding(this.context()) === identity &&
+                        this.binding().component === component &&
+                        JSON.stringify([
+                            this.field().controlId,
+                            editorSurfaceKey({
+                                ...this.context(),
+                                control: this.binding().request,
+                            }),
+                        ]) === protocol,
+                );
+            },
+        } satisfies EditorPresentationContext;
+    });
     label(value: FieldValue): string {
         return value === null
             ? this.i18n.translate({ id: 'aur.value.null' })

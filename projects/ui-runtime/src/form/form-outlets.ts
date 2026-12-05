@@ -1,3 +1,4 @@
+import { ScalarEditor } from '../editor/scalar-editor.js';
 import { controlValueInput } from '../editor/document-control-binding.js';
 import { EditorLifecycle } from '../editor/editor-lifecycle.js';
 import { AurI18n } from '../i18n/i18n.js';
@@ -187,7 +188,9 @@ export class FormFieldOutlet {
         return mode === 'control'
             ? { component: DocumentControl, context }
             : mode === 'scalar'
-              ? resolveFormFieldRenderer(this.field(), context, this.registry, this.resolver)
+              ? this.presentationOnly()
+                  ? resolveFormFieldRenderer(this.field(), context, this.registry, this.resolver)
+                  : { component: ScalarEditor, context }
               : mode === 'selector'
                 ? { component: ChoiceSelector, context }
                 : { component: DocumentInput, context };
@@ -220,6 +223,17 @@ export class FormFieldOutlet {
     private readonly resolver = inject(ThemeResolver);
     private readonly injector = inject(Injector);
     private rendered?: Type<unknown>;
+    private editor?: { focus(): boolean };
+    focus(): boolean {
+        if (this.editor?.focus()) return true;
+        const node = [
+            ...this.root.nativeElement.querySelectorAll<HTMLElement>(
+                'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)',
+            ),
+        ].find((node) => node.tagName !== 'BUTTON' || node.id === this.context().id);
+        node?.focus({ preventScroll: true });
+        return !!node && node.ownerDocument.activeElement === node;
+    }
     private generation = 0;
     constructor() {
         this.owner.onDestroy(() => this.lifecycle.destroy());
@@ -262,7 +276,8 @@ export class FormFieldOutlet {
             const wrapper =
                 component === DocumentInput ||
                 component === DocumentControl ||
-                component === ChoiceSelector;
+                component === ChoiceSelector ||
+                component === ScalarEditor;
             if (
                 component === this.rendered &&
                 identity.mount === this.renderedMount &&
@@ -291,6 +306,7 @@ export class FormFieldOutlet {
             target.clear();
             const mounted = target.createComponent(component as Type<unknown>, {
                 bindings: [
+                    ...(component === ScalarEditor ? [inputBinding('field', this.field)] : []),
                     inputBinding('context', () =>
                         this.observationIdentity().mount === identity.mount
                             ? this.boundContext()
@@ -333,6 +349,10 @@ export class FormFieldOutlet {
                                     ? [inputBinding('field', this.field)]
                                     : [
                                           inputBinding(
+                                              'editorKey',
+                                              () => this.field().artifact ?? 'field.STRING',
+                                          ),
+                                          inputBinding(
                                               'date',
                                               () => this.field().artifact === 'field.DATE',
                                           ),
@@ -368,7 +388,8 @@ export class FormFieldOutlet {
                                     const field = this.field();
                                     if (
                                         admitted() &&
-                                        (field.kind !== 'control' ||
+                                        (component === ScalarEditor ||
+                                            field.kind !== 'control' ||
                                             controlValueInput(
                                                 {
                                                     request: this.boundContext().control!,
@@ -392,6 +413,7 @@ export class FormFieldOutlet {
                             ]),
                 ],
             });
+            this.editor = wrapper ? (mounted.instance as { focus(): boolean }) : undefined;
             synchronousEdits =
                 !wrapper && (mounted.instance as Partial<FieldRenderer>).synchronousEdits === true;
             this.synchronousEdits = synchronousEdits;
@@ -408,6 +430,7 @@ export class FormFieldOutlet {
                         )
                             return;
                         const elements = [...root.querySelectorAll<HTMLElement>('[id]')];
+                        if (this.editor?.focus()) return;
                         const replacement =
                             elements.find((element) => element.id === logicalId) ??
                             root.querySelector<HTMLElement>('input,select,textarea,button');

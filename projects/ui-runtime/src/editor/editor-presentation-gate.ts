@@ -1,3 +1,4 @@
+import { editorHostPageEpochs } from './editor-host-epochs.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import { EditorLifecycle, type EditorObservationIdentity } from './editor-lifecycle.js';
 import type { ViewContainerRef } from '@angular/core';
@@ -101,16 +102,19 @@ export class EditorPresentationGate {
         }
         for (const [identity, state] of this.current?.surfaces ?? [])
             if (!surfaces.has(identity)) state.lifecycle.destroy();
-        const selectionStamps = [...surfaces.values()]
+        const pageStamps = [...surfaces.values()]
             .filter((state) => state.surface.kind === 'selection')
-            .map((state) => {
-                let id = this.serials.get(state.stamp.surface);
-                if (id === undefined) {
-                    id = ++this.serial;
-                    this.serials.set(state.stamp.surface, id);
-                }
-                return id;
-            });
+            .map((state) => state.stamp.surface);
+        const hostPageEpoch = editorHostPageEpochs.get(context);
+        if (hostPageEpoch) pageStamps.push(hostPageEpoch);
+        const selectionStamps = pageStamps.map((stamp) => {
+            let id = this.serials.get(stamp);
+            if (id === undefined) {
+                id = ++this.serial;
+                this.serials.set(stamp, id);
+            }
+            return id;
+        });
         const page = this.pageLifecycle.update(
             field,
             'page',

@@ -23,6 +23,7 @@ import {
     input,
     linkedSignal,
     output,
+    viewChildren,
 } from '@angular/core';
 import { ThemeService } from '../theme/theme-runtime.js';
 import { FormFrame, FormFieldOutlet } from '../form/form-outlets.js';
@@ -693,6 +694,7 @@ export class DetailGrid {
         return this.rowLabels().get(row.key)!;
     }
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef, { optional: true });
+    private readonly fieldOutlets = viewChildren(FormFieldOutlet);
     /** Exact typed path lookup; no CSS selector interpolation or positional row identity. */
     revealPath(path: ValuePath): boolean {
         const root = this.root?.nativeElement;
@@ -724,6 +726,15 @@ export class DetailGrid {
         for (const candidate of column ? [column] : this.grid().columns) {
             const context = this.cell(entry, candidate);
             if (context.disabled) continue;
+            const outlet = this.fieldOutlets?.().find((item) => item.context().id === context.id);
+            if (outlet?.focus()) {
+                root.ownerDocument.activeElement?.scrollIntoView({
+                    block: 'nearest',
+                    inline: 'nearest',
+                    behavior: 'instant',
+                });
+                return true;
+            }
             const cell = cells.find((item) => item.dataset['aurCell'] === context.id);
             // A renderer can expose a lossless draft beside a disabled primary chooser.
             // Stay in the exact keyed cell; only an identified primary button is a field target.

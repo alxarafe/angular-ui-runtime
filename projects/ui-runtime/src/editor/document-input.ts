@@ -1,21 +1,29 @@
-import { EditorLifecycle } from './editor-lifecycle.js';
+import { editorHostPageEpochs } from './editor-host-epochs.js';
+import { EditorLifecycle, editorSurfaceKey } from './editor-lifecycle.js';
+import { AurEditorPresentationOutlet } from './editor-presentation-outlet.js';
+import {
+    DocumentPresentationIdentities,
+    editorAccess,
+    attachFieldRenderer,
+} from './document-presentation.js';
+import type {
+    EditorKey,
+    EditorSurface,
+    EditorObservation,
+    EditorObservationResult,
+    EditorPresentationContext,
+} from './editor-presentation.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
     Component,
     DestroyRef,
-    ElementRef,
-    Injector,
-    afterNextRender,
     ViewContainerRef,
     computed,
-    effect,
     inject,
     input,
-    inputBinding,
     output,
-    outputBinding,
     viewChild,
 } from '@angular/core';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
@@ -38,129 +46,11 @@ import { selectedTime, timeInputBounds } from './native-time.js';
 /** Lossless opt-in bridge; legacy renderers and valueChange remain unchanged. */
 @Component({
     selector: 'aur-document-input',
-    template: `<ng-container #selection />
-        @if (!enumeration() || draft()) {
-            <label [for]="textId()">{{
-                enumeration() || draftLabel()
-                    ? i18n.translate({
-                          id: 'aur.editor.draftLabel',
-                          parameters: { label: context().label },
-                      })
-                    : context().label
-            }}</label>
-            @if (checkbox()) {
-                <input
-                    type="checkbox"
-                    [id]="textId()"
-                    [checked]="checked()"
-                    [disabled]="context().disabled || context().readOnly"
-                    [attr.aria-describedby]="context().describedBy?.join(' ') || null"
-                    [attr.aria-invalid]="context().invalid || null"
-                    (change)="toggle($event)"
-                />
-            } @else if (multiline()) {
-                <textarea
-                    [id]="textId()"
-                    [value]="text()"
-                    [disabled]="context().disabled"
-                    [readOnly]="!!context().readOnly || !!context().selector?.busy"
-                    [attr.aria-describedby]="context().describedBy?.join(' ') || null"
-                    [attr.aria-invalid]="context().invalid || null"
-                    (input)="type($event)"
-                ></textarea>
-            } @else {
-                <input
-                    type="text"
-                    [id]="textId()"
-                    [value]="text()"
-                    [disabled]="context().disabled"
-                    [readOnly]="!!context().readOnly || !!context().selector?.busy"
-                    [attr.aria-describedby]="context().describedBy?.join(' ') || null"
-                    [attr.aria-invalid]="context().invalid || null"
-                    (input)="type($event)"
-                />
-            }
-        }
-        @if (date()) {
-            <label [for]="context().id + '-date'">{{
-                i18n.translate({
-                    id: 'aur.editor.dateSelection',
-                    parameters: { label: context().label },
-                })
-            }}</label>
-            <input
-                type="date"
-                [id]="context().id + '-date'"
-                [value]="dateText()"
-                [min]="dateBounds().min"
-                [max]="dateBounds().max"
-                [disabled]="context().disabled"
-                [readOnly]="!!context().readOnly || !!context().selector?.busy"
-                [attr.aria-describedby]="context().describedBy?.join(' ') || null"
-                [attr.aria-invalid]="context().invalid || null"
-                (input)="selectDate($event)"
-            />
-        }
-        @if (time() && timeBounds(); as bounds) {
-            <label [for]="context().id + '-time'">{{
-                i18n.translate({
-                    id: 'aur.editor.timeSelection',
-                    parameters: { label: context().label },
-                })
-            }}</label>
-            <input
-                type="time"
-                [id]="context().id + '-time'"
-                [value]="timeText()"
-                [min]="bounds.min"
-                [max]="bounds.max"
-                step="1"
-                [disabled]="context().disabled"
-                [readOnly]="!!context().readOnly || !!context().selector?.busy"
-                [attr.aria-describedby]="context().describedBy?.join(' ') || null"
-                [attr.aria-invalid]="context().invalid || null"
-                (input)="selectTime($event)"
-            />
+    imports: [AurEditorPresentationOutlet],
+    template: `@if (!presenceOnly()) {
+            <aur-editor-presentation-outlet [context]="presentation()" />
         }
         <span>{{ status() }}</span>
-        @if (context().selector; as page) {
-            <div
-                role="group"
-                [attr.aria-label]="
-                    i18n.translate({
-                        id: 'aur.editor.choicePages',
-                        parameters: { label: context().label },
-                    })
-                "
-                [attr.aria-busy]="page.busy || null"
-            >
-                <button
-                    type="button"
-                    [disabled]="blocked() || !page.previous"
-                    (click)="pageRequest('previous')"
-                >
-                    {{ i18n.translate({ id: 'aur.editor.previousChoices' }) }}
-                </button>
-                <button
-                    type="button"
-                    [disabled]="blocked() || !page.next"
-                    (click)="pageRequest('next')"
-                >
-                    {{ i18n.translate({ id: 'aur.editor.nextChoices' }) }}
-                </button>
-                @if (page.pageLabel) {
-                    <span>{{ page.pageLabel }}</span>
-                }
-                @if (page.busy) {
-                    <span role="status">{{
-                        i18n.translate({ id: 'aur.editor.loadingChoices' })
-                    }}</span>
-                }
-                @if (page.error) {
-                    <p role="alert" [id]="context().id + '-choices-error'">{{ page.error }}</p>
-                }
-            </div>
-        }
         @if (!legacy()) {
             <button
                 type="button"
@@ -220,106 +110,180 @@ export class DocumentInput {
     readonly enumeration = input(false);
     readonly draftLabel = input(false);
     readonly legacy = input(false);
+    readonly presenceOnly = input(false);
+    private readonly outlet = viewChild(AurEditorPresentationOutlet);
+    focus(): boolean {
+        return this.outlet()?.focus('value') || this.outlet()?.focus('draft') || false;
+    }
     readonly editChange = output<EditingInput>();
     readonly pageChange = output<ChoicePageDirection>();
-    private readonly selection = viewChild('selection', { read: ViewContainerRef });
     private readonly resolver = inject(ThemeResolver);
-    private rendered?: unknown;
-    private renderedSurface?: object;
-    private activeMount?: object;
-    private renderedMount?: object;
-    private synchronousEdits = false;
-    private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
-    private readonly injector = inject(Injector);
     private readonly owner = inject(DestroyRef);
-    private readonly lifecycle = new EditorLifecycle();
-    private readonly observationIdentity = computed(() =>
-        this.lifecycle.update(
-            this.context(),
-            this.context().id,
-            this.enumeration() ? this.resolver.resolve('field.ENUM') : DocumentInput,
-        ),
-    );
-    /** Scalar projection for the themed chooser only; never a second draft. */
-    private readonly selectionContext = computed(() => selectionContext(this.context()));
-    constructor() {
-        this.owner.onDestroy(() => this.lifecycle.destroy());
-        effect(() => {
-            const target = this.selection();
-            if (!target) return;
-            if (!this.enumeration()) {
-                target.clear();
-                this.rendered = undefined;
-                return;
-            }
+    private readonly pageLifecycle = new EditorLifecycle();
+    private synchronousRenderer = false;
+    private readonly identities = new DocumentPresentationIdentities();
+    readonly editorKey = input<EditorKey>('field.STRING');
+    protected readonly presentation = computed(() => {
+        const context = this.context();
+        const binding = this.identities.binding(context);
+        const access = editorAccess(context);
+        const surfaces: EditorSurface[] = [];
+        if (this.enumeration()) {
             const component = this.resolver.resolve('field.ENUM');
-            const identity = this.observationIdentity();
-            if (
-                component === this.rendered &&
-                identity.mount === this.renderedMount &&
-                (this.synchronousEdits || identity.surface === this.renderedSurface)
-            )
-                return;
-            const retiringContext = this.selectionContext();
-            const root = this.root.nativeElement;
-            const document = root.ownerDocument;
-            const active = document.activeElement;
-            const focusedId = active && root.contains(active) ? active.id : undefined;
-            const mount = Object.freeze({});
-            this.activeMount = mount;
-            target.clear();
-            let synchronousEdits = false;
-            const mounted = target.createComponent(component, {
-                bindings: [
-                    inputBinding('context', () =>
-                        this.observationIdentity().mount === identity.mount &&
-                        (synchronousEdits ||
-                            this.observationIdentity().surface === identity.surface)
-                            ? this.selectionContext()
-                            : retiringContext,
-                    ),
-                    outputBinding<FieldValue>('valueChange', (value) => {
+            surfaces.push({
+                kind: 'renderer',
+                role: 'value',
+                identity: this.identities.surface(
+                    'renderer',
+                    component,
+                    editorSurfaceKey(context),
+                    this.synchronousRenderer,
+                ),
+                access,
+            });
+        }
+        if (!this.enumeration() || this.draft()) {
+            const textAccess = {
+                ...access,
+                id: this.textId(),
+                label:
+                    this.enumeration() || this.draftLabel()
+                        ? this.i18n.translate({
+                              id: 'aur.editor.draftLabel',
+                              parameters: { label: context.label },
+                          })
+                        : context.label,
+            };
+            surfaces.push(
+                this.checkbox()
+                    ? {
+                          kind: 'boolean',
+                          role: 'value',
+                          identity: this.identities.surface('boolean'),
+                          access: textAccess,
+                          checked: this.checked(),
+                      }
+                    : {
+                          kind: 'text',
+                          role: this.enumeration() || this.draftLabel() ? 'draft' : 'value',
+                          identity: this.identities.surface('text'),
+                          access: textAccess,
+                          text: this.text(),
+                          multiline: this.multiline(),
+                      },
+            );
+        }
+        if (this.date())
+            surfaces.push({
+                kind: 'native',
+                role: 'assistant',
+                type: 'date',
+                identity: this.identities.surface('date'),
+                access: {
+                    ...access,
+                    id: context.id + '-date',
+                    label: this.i18n.translate({
+                        id: 'aur.editor.dateSelection',
+                        parameters: { label: context.label },
+                    }),
+                },
+                text: this.dateText(),
+                ...this.dateBounds(),
+            });
+        const bounds = this.timeBounds();
+        if (this.time() && bounds)
+            surfaces.push({
+                kind: 'native',
+                role: 'assistant',
+                type: 'time',
+                identity: this.identities.surface('time'),
+                access: {
+                    ...access,
+                    id: context.id + '-time',
+                    label: this.i18n.translate({
+                        id: 'aur.editor.timeSelection',
+                        parameters: { label: context.label },
+                    }),
+                },
+                text: this.timeText(),
+                ...bounds,
+                step: '1',
+            });
+        this.identities.retain(surfaces);
+        const projection = {
+            key: this.enumeration()
+                ? this.editorKey() === 'choice-selector'
+                    ? 'choice-selector'
+                    : 'field.ENUM'
+                : this.editorKey(),
+            binding,
+            channel: this.legacy() ? 'scalar' : 'lossless',
+            surfaces,
+            ...(context.selector
+                ? {
+                      paging: {
+                          ...context.selector,
+                          busy: !!context.selector.busy,
+                          label: context.selector.pageLabel,
+                      },
+                  }
+                : {}),
+            observe: (observation: EditorObservation) => this.observe(observation),
+            attachRenderer: (target: ViewContainerRef) => {
+                const component = this.resolver.resolve('field.ENUM');
+                const identity = this.identities.binding(this.context());
+                const protocol = editorSurfaceKey(this.context());
+                return attachFieldRenderer(
+                    target,
+                    component,
+                    () => selectionContext(this.context()),
+                    (value) => {
                         if (
-                            this.activeMount === mount &&
-                            this.lifecycle.accepts(
-                                identity,
-                                this.observationIdentity(),
-                                this.context(),
-                                !synchronousEdits,
-                            ) &&
-                            (value === null ||
-                                (typeof value === 'string' && knownChoice(this.context(), value)))
+                            value === null ||
+                            (typeof value === 'string' && knownChoice(this.context(), value))
                         )
                             this.emit({ kind: 'value', value });
-                    }),
-                ],
-            });
-            synchronousEdits = mounted.instance.synchronousEdits === true;
-            this.synchronousEdits = synchronousEdits;
-            this.renderedMount = identity.mount;
-            this.rendered = component;
-            this.renderedSurface = identity.surface;
-            if (focusedId)
-                afterNextRender(
-                    () => {
-                        if (
-                            this.owner.destroyed ||
-                            !root.isConnected ||
-                            !this.lifecycle.accepts(
-                                identity,
-                                this.observationIdentity(),
-                                this.context(),
-                            ) ||
-                            document.activeElement !== document.body
-                        )
-                            return;
-                        [...root.querySelectorAll<HTMLElement>('[id]')]
-                            .find((node) => node.id === focusedId)
-                            ?.focus({ preventScroll: true });
                     },
-                    { injector: this.injector },
+                    (synchronous) =>
+                        !this.blocked() &&
+                        this.identities.binding(this.context()) === identity &&
+                        this.resolver.resolve('field.ENUM') === component &&
+                        (synchronous || editorSurfaceKey(this.context()) === protocol),
+                    (synchronous) => {
+                        this.synchronousRenderer = synchronous;
+                    },
                 );
-        });
+            },
+        } satisfies EditorPresentationContext;
+        editorHostPageEpochs.set(
+            projection,
+            this.pageLifecycle.update(context, context.id, DocumentInput).surface,
+        );
+        return projection;
+    });
+    private observe(observation: EditorObservation): EditorObservationResult {
+        if (this.blocked()) return { admitted: false, reconcile: 'surface' };
+        if (observation.kind === 'page') {
+            if (!this.context().selector?.[observation.direction])
+                return { admitted: false, reconcile: 'none' };
+            this.pageRequest(observation.direction);
+        } else if (observation.kind === 'text') this.emit({ kind: 'raw', text: observation.text });
+        else if (observation.kind === 'boolean')
+            this.emit({ kind: 'value', value: observation.checked });
+        else if (observation.kind === 'native-input') {
+            const surface = this.presentation().surfaces.find(
+                (s) => s.identity === observation.surface,
+            );
+            const input =
+                surface?.kind === 'native' && surface.type === 'date'
+                    ? dateSelection(observation.text)
+                    : this.timeBounds() && selectedTime(observation.text) !== undefined
+                      ? { kind: 'raw' as const, text: selectedTime(observation.text)! }
+                      : undefined;
+            if (!input) return { admitted: false, reconcile: 'surface' };
+            this.emit(input);
+        } else return { admitted: false, reconcile: 'surface' };
+        return { admitted: true, reconcile: 'none' };
     }
     draft(): boolean {
         return enumerationDraft(this.context());

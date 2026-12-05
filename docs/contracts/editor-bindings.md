@@ -1,10 +1,11 @@
 # Document editor bindings (AUR-EDITOR-BINDINGS-001)
 
-The [controlled presentation ports](editor-presentations.md) add an optional
-catalog and standalone controlled outlet in C2B unit 1. The document hosts below
-are not migrated to that outlet yet; their C2A dispatch, channels, presence and
-focus/reconciliation behavior remain unchanged. Catalog registration alone does
-not replace these editors. The linked contract records the pending integration.
+The [controlled presentation ports](editor-presentations.md) provide the optional
+catalog and controlled outlet. The C2B unit 2 candidate connects the document hosts
+and scalar form routes, preserving current renderer precedence, outward channels
+and host-owned presence. Form and keyed grid reveal request logical presentation
+roles. Complete acceptance remains pending external review; focused checks do not
+certify the full C1 matrix or external presentations.
 
 This integration connects the existing `DocumentSession`, `validateDocument`,
 `FormComposition` and `DetailGrid`. It does not add another document or validation

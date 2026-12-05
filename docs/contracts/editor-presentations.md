@@ -1,24 +1,33 @@
-# Controlled editor presentation ports (AUR-THEME-EDITOR-001C2B, unit 1)
+# Controlled editor presentation ports (AUR-THEME-EDITOR-001C2B)
 
 ## Status and boundary
 
-This is the first coherent C2B implementation unit. Registration, typed controlled
-contexts, observation admission, the controlled presentation outlet, host-owned
-renderer attachments, role focus, explicit reconciliation, reusable presentation
-and the complete packaged Default catalog are implemented.
+Unit 1 supplies registration, typed contexts, observation admission, the controlled
+outlet, renderer attachments and the packaged Default catalog. Unit 2 migrates
+`DocumentInput`, `DocumentControl`, `ChoiceSelector` and scalar `FormFieldOutlet`
+routes to that outlet. Form and keyed DetailGrid reveal request the presentation's
+logical value/draft focus before native compatibility fallback. ListGrid query
+`presentationOnly` deliberately keeps its scalar artifact route.
 
-**Existing document hosts are not migrated yet.** `DocumentInput`,
-`DocumentControl`, `ChoiceSelector`, `FormFieldOutlet` and grid/reveal adapters keep
-their C2A routes and visuals. Registering `editors` does not replace those routes
-in this unit. Full C2B acceptance requires their subsequent integration, including
-runtime-owned projection/adaptation for every field type. This is not completion
-of the C1 end-to-end acceptance matrix or EDITOR-001D external conformance.
+**Unit 2 is a candidate pending external review and complete acceptance.** Focused
+Node, compilation and installed-APF browser checks do not constitute full C2B/C1
+acceptance or EDITOR-001D external conformance.
 
-The new outlet can already be consumed through installed APF public exports as a
-controlled value-only port. Its context is produced by a functional host; it is
-not dictionary metadata or a new document/validation engine. Presence indicators
-and Unset/Set null/Empty text are deliberately absent from this port and remain
-unchanged in existing hosts, pending PRESENCE-001.
+Functional hosts own exact field projections, native DATE/TIME adaptation, current
+domain admission and one outward scalar/lossless channel. Existing artifact and
+optional-control resolution selects delegated renderers; a presentation chooses
+placement, never the renderer implementation. Synchronous scalar renderers retain
+their DOM across compatible page updates, while captured page observations retire
+with the host's option meaning. Exact optional-domain positional observations
+retire on domain/control replacement independently of the correction draft.
+Delegated surface replacement restores its logical role without remounting an
+unrelated draft or focusing anonymous renderer action buttons.
+
+Presence indicators and Unset/Set null/Empty text remain host-owned, outside the
+value port, pending PRESENCE-001. No dictionary metadata or validation engine is
+introduced. The private installed-APF `?scenario=editor-hosts` fixture exercises
+actual host replacement, exact drafts, single-channel edits, owner retirement,
+readonly reconciliation and reveal focus.
 
 ## Catalog and resolution
 
@@ -50,8 +59,7 @@ The packaged Default exports the frozen complete `DEFAULT_EDITORS` catalog and
 `DefaultEditorPresentation`, an alias of the runtime's reusable neutral
 `AurEditorValuePresentation`. Its thirteen entries share that display-only
 representation. The runtime has no Default-package dependency. Existing artifact
-and optional-control precedence is unchanged; their migration into attachments
-remains pending.
+and optional-control precedence is preserved by host-owned attachments.
 
 ## Typed controlled context
 
@@ -121,8 +129,8 @@ presentation tracks surfaces by identity and avoids unnecessary value writes whe
 reconciling. Compatible native caret can therefore survive ordinary context
 updates. Replacement restores the captured logical role (then value) after render
 only when focus was inside and has not moved elsewhere. Popup state and caret
-transfer across different components are not guaranteed. Existing form/grid
-`revealPath` does not use this new role protocol until its integration is complete.
+transfer across different components are not guaranteed. Form and keyed DetailGrid
+`revealPath` request value/draft roles through their functional field host, with native fallback for legacy renderers.
 
 Reconciliation is scheduled explicitly after render and checks the current mount
 and surface. It writes the current value/checked/selection without observations;
@@ -149,9 +157,8 @@ retargeting an old capability. Direct renderer-outlet use likewise selects its
 surface from the supplied context rather than trusting a separate surface copy.
 This is protocol admission, not a sandbox for arbitrary third-party JavaScript.
 The host owns capability/domain changes, retiring contexts and instance-resource
-cleanup. The presentation only chooses its placement. No generic control-domain
-or ENUM adapter is implemented by this outlet; migrating those existing adapters
-is part of the pending host integration.
+cleanup. The presentation only chooses its placement. The outlet itself does not
+adapt domains or ENUM values; the integrated functional hosts own those decisions.
 
 ## Minimal consumption
 
@@ -192,12 +199,12 @@ It is repository-local QA, not a distributed demo or exhaustive conformance suit
 | Explicit reconciliation, role focus and compatible caret | Implemented for the controlled outlet; installed Chromium probes |
 | Host-selected attachment lifetime | Implemented; installed APF attachment probe |
 | Existing scalar/lossless routes, presentationOnly, exact document behavior | Preserved unchanged; existing suites remain required |
-| Automatic DocumentInput/DocumentControl/ChoiceSelector migration | Pending |
-| Eleven field projections, native policy adapters and outward channel integration through the new port | Pending |
-| Existing reveal/focus integration and full C1 end-to-end matrix | Pending |
+| DocumentInput/DocumentControl/ChoiceSelector migration | Implemented in unit 2 candidate; complete acceptance pending |
+| Eleven field projections, native policy adapters and outward channel integration through the new port | Implemented in unit 2 candidate; focused evidence only |
+| Existing reveal/focus integration and full C1 end-to-end matrix | Role integration implemented; complete C1 acceptance pending |
 | Exhaustive external presentation conformance | EDITOR-001D |
 
 No package/version/dependency/provider change or visual redesign is included.
-Existing reference images and tolerances must remain unchanged. Final acceptance
-uses the complete Docker `./bin/check`, which includes APF builds, isolated
-consumers and Chromium; no extra standalone test/pack is required.
+Existing reference images and tolerances must remain unchanged. After external
+review, final acceptance requires the separately authorized complete Docker
+`./bin/check`, which includes APF builds, isolated consumers and Chromium; no extra standalone test/pack is required.
