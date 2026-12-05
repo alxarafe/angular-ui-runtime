@@ -173,7 +173,9 @@ import type {
                     }}</span>
                 }
                 @if (page.error) {
-                    <p role="alert">{{ page.error }}</p>
+                    <p role="alert" [id]="context().surfaces[0]?.access?.id + '-choices-error'">
+                        {{ page.error }}
+                    </p>
                 }
             </div>
         }`,

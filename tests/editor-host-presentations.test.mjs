@@ -1,0 +1,299 @@
+import {
+    documentEditorIdentity,
+    retireDocumentEditors,
+} from '../out-tsc/tests/projects/ui-runtime/src/editor/document-editor-lifetime.js';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { DestroyRef, Injector, runInInjectionContext, signal } from '@angular/core';
+import { DocumentInput } from '../out-tsc/tests/projects/ui-runtime/src/editor/document-input.js';
+import { DocumentControl } from '../out-tsc/tests/projects/ui-runtime/src/editor/document-control.js';
+import { ScalarEditor } from '../out-tsc/tests/projects/ui-runtime/src/editor/scalar-editor.js';
+import { DocumentPresentationIdentities } from '../out-tsc/tests/projects/ui-runtime/src/editor/document-presentation.js';
+import { EditorPresentationGate } from '../out-tsc/tests/projects/ui-runtime/src/editor/editor-presentation-gate.js';
+import {
+    AurI18n,
+    ThemeResolver,
+    provideThemeRuntime,
+} from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
+import { DEFAULT_THEME, FieldProbe } from '../out-tsc/tests/tests/fixtures/theme-components.js';
+
+function host(Type, context, inputs = {}, themes = [DEFAULT_THEME], controls = []) {
+    const injector = Injector.create({
+        providers: [
+            ...provideThemeRuntime(themes, controls),
+            { provide: AurI18n, useValue: new AurI18n() },
+            { provide: DestroyRef, useValue: { destroyed: false, onDestroy: () => () => {} } },
+        ],
+    });
+    const component = runInInjectionContext(injector, () => new Type());
+    const state = signal(context);
+    Object.assign(component, {
+        context: state,
+        ...Object.fromEntries(Object.entries(inputs).map(([key, value]) => [key, () => value])),
+    });
+    const edits = [];
+    (component.editChange ?? component.valueChange).subscribe((value) => edits.push(value));
+    const gate = new EditorPresentationGate(
+        () => {},
+        () => update(),
+    );
+    const update = () =>
+        gate.update(
+            component.presentation(),
+            injector.get(ThemeResolver).resolveEditor(component.presentation().key).component,
+        );
+    return {
+        component,
+        state,
+        edits,
+        update,
+        close: () => {
+            gate.destroy();
+            injector.destroy();
+        },
+    };
+}
+const context = (input) => ({ id: 'exact', label: 'Exact', value: null, documentInput: input });
+
+for (const key of [
+    'STRING',
+    'TEXT',
+    'INTEGER',
+    'DECIMAL',
+    'UUID',
+    'DATE',
+    'TIME',
+    'DATETIME',
+    'BINARY',
+]) {
+    test(`document ${key} uses its catalog entry and preserves exact drafts through the guarded port`, () => {
+        const text = ' +001.230000000000000000e-\r\n e\u0301 ';
+        const h = host(DocumentInput, context({ kind: 'raw', text }), {
+            editorKey: `field.${key}`,
+            multiline: ['TEXT', 'BINARY'].includes(key),
+        });
+        try {
+            const port = h.update().context;
+            assert.equal(port.key, `field.${key}`);
+            assert.equal(port.channel, 'lossless');
+            assert.equal(port.surfaces[0].text, text);
+            assert.deepEqual(h.edits, []);
+            port.observe({ kind: 'text', surface: port.surfaces[0].identity, text: text + '1' });
+            assert.deepEqual(h.edits, [{ kind: 'raw', text: text + '1' }]);
+            h.state.set({ ...h.state(), readOnly: true });
+            assert.equal(
+                port.observe({ kind: 'text', surface: port.surfaces[0].identity, text: 'blocked' })
+                    .admitted,
+                false,
+            );
+            assert.equal(h.edits.length, 1);
+        } finally {
+            h.close();
+        }
+    });
+}
+
+test('boolean switches protocol without coercing an invalid draft or admitting its retired checkbox', () => {
+    const h = host(DocumentInput, context({ kind: 'value', value: false }), {
+        editorKey: 'field.BOOLEAN',
+        boolean: true,
+    });
+    try {
+        const old = h.update().context;
+        assert.equal(old.surfaces[0].kind, 'boolean');
+        old.observe({ kind: 'boolean', surface: old.surfaces[0].identity, checked: true });
+        assert.deepEqual(h.edits, [{ kind: 'value', value: true }]);
+        h.state.set(context({ kind: 'raw', text: 'false?' }));
+        const next = h.update().context;
+        assert.equal(next.surfaces[0].text, 'false?');
+        assert.equal(
+            old.observe({ kind: 'boolean', surface: old.surfaces[0].identity, checked: true })
+                .admitted,
+            false,
+        );
+    } finally {
+        h.close();
+    }
+});
+
+test('choice-selector keeps the draft alive across page replacement and retires captured pages', () => {
+    const h = host(
+        DocumentInput,
+        {
+            ...context({ kind: 'raw', text: 'unknown' }),
+            selector: { options: [{ value: '01', label: 'One' }], previous: false, next: true },
+        },
+        { enumeration: true, editorKey: 'choice-selector' },
+    );
+    h.component.synchronousRenderer = true;
+    const pages = [];
+    h.component.pageChange.subscribe((value) => pages.push(value));
+    try {
+        const old = h.update().context;
+        assert.equal(old.key, 'choice-selector');
+        assert.equal(old.surfaces[0].kind, 'renderer');
+        const draft = old.surfaces[1];
+        h.state.set({
+            ...h.state(),
+            selector: { options: [{ value: '02', label: 'Two' }], previous: true, next: true },
+        });
+        h.update();
+        assert.equal(old.observe({ kind: 'page', direction: 'next' }).admitted, false);
+        assert.equal(
+            old.observe({ kind: 'text', surface: draft.identity, text: 'still exact' }).admitted,
+            true,
+        );
+        assert.deepEqual(h.edits, [{ kind: 'raw', text: 'still exact' }]);
+        assert.deepEqual(pages, []);
+    } finally {
+        h.close();
+    }
+});
+
+test('native DATE/TIME assistance adapts admitted observations and restores ignored input', () => {
+    for (const [type, text, expected] of [
+        ['date', '2024-02-29', '2024-02-29'],
+        ['time', '12:34', '12:34:00'],
+    ]) {
+        const h = host(
+            DocumentInput,
+            {
+                ...context({ kind: 'raw', text: 'invalid' }),
+                timeDefinition: {
+                    type: 'TIME',
+                    required: false,
+                    nullable: true,
+                    format: 'local-time',
+                    fractionalDigits: 0,
+                },
+            },
+            { [type]: true, editorKey: `field.${type.toUpperCase()}` },
+        );
+        try {
+            const port = h.update().context;
+            const native = port.surfaces.find((s) => s.kind === 'native');
+            assert.ok(native);
+            assert.equal(native.text, '');
+            assert.equal(
+                port.observe({ kind: 'native-input', surface: native.identity, text }).admitted,
+                true,
+            );
+            assert.deepEqual(h.edits, [{ kind: 'raw', text: expected }]);
+            assert.deepEqual(
+                port.observe({ kind: 'native-input', surface: native.identity, text: '' }),
+                { admitted: false, reconcile: 'surface' },
+            );
+        } finally {
+            h.close();
+        }
+    }
+});
+
+test('target changes retire all captured observations even for manually controlled contexts', () => {
+    const h = host(DocumentInput, context({ kind: 'raw', text: 'one' }));
+    try {
+        const old = h.update().context;
+        h.state.set({ ...h.state(), id: 'replacement' });
+        h.update();
+        assert.equal(
+            old.observe({ kind: 'text', surface: old.surfaces[0].identity, text: 'stale' })
+                .admitted,
+            false,
+        );
+        assert.deepEqual(h.edits, []);
+    } finally {
+        h.close();
+    }
+});
+
+test('scalar fields retain artifact delegation and expose only a scalar catalog context', () => {
+    const h = host(
+        ScalarEditor,
+        { id: 'scalar', label: 'Scalar', value: '01' },
+        { field: { id: 'f', path: [], artifact: 'field.INTEGER' } },
+    );
+    try {
+        const port = h.update().context;
+        assert.equal(port.key, 'field.INTEGER');
+        assert.equal(port.channel, 'scalar');
+        assert.equal(port.surfaces[0].kind, 'renderer');
+        assert.deepEqual(h.edits, []);
+    } finally {
+        h.close();
+    }
+});
+
+test('removed surface identities are never resurrected', () => {
+    const identities = new DocumentPresentationIdentities();
+    identities.binding(context({ kind: 'absent' }));
+    const original = identities.surface('draft');
+    identities.retain([]);
+    assert.notEqual(identities.surface('draft'), original);
+});
+
+test('optional-control composes exact positional selection and independent draft under one catalog port', () => {
+    const domain = { semantic: 'host-exact', values: [null, '', false, 'false', '01'] };
+    const control = { id: 'optional', domain };
+    const theme = { ...DEFAULT_THEME, controls: { optional: { component: FieldProbe, domain } } };
+    const h = host(
+        DocumentControl,
+        { ...context({ kind: 'raw', text: 'outside' }), control: { domain } },
+        { field: { id: 'f', path: [], kind: 'control', controlId: 'optional' } },
+        [theme],
+        [control],
+    );
+    try {
+        const old = h.update().context;
+        assert.equal(old.key, 'optional-control');
+        assert.equal(old.surfaces[0].kind, 'selection');
+        assert.equal(old.surfaces[0].selected, '');
+        assert.equal(old.surfaces[0].options[0].disabled, true);
+        assert.equal(old.surfaces[1].text, 'outside');
+        assert.deepEqual(
+            old.observe({ kind: 'selection', surface: old.surfaces[0].identity, token: '2' }),
+            { admitted: true, reconcile: 'none' },
+        );
+        assert.deepEqual(h.edits, [{ kind: 'value', value: false }]);
+        h.state.set({
+            ...h.state(),
+            control: { domain: { ...domain, values: [null, '', 'false', false, '01'] } },
+        });
+        h.update();
+        assert.equal(
+            old.observe({ kind: 'selection', surface: old.surfaces[0].identity, token: '2' })
+                .admitted,
+            false,
+        );
+        assert.equal(
+            old.observe({ kind: 'text', surface: old.surfaces[1].identity, text: 'exact draft' })
+                .admitted,
+            true,
+        );
+        assert.deepEqual(h.edits.at(-1), { kind: 'raw', text: 'exact draft' });
+        h.state.set({ ...h.state(), documentInput: { kind: 'value', value: '01' } });
+        const scalar = h.update().context;
+        assert.equal(scalar.surfaces[0].kind, 'renderer');
+        assert.equal(scalar.surfaces[1].text, '01');
+    } finally {
+        h.close();
+    }
+});
+
+test('document lifetime retirement revokes delegated attachment factories before host refresh', () => {
+    const owner = {};
+    const editingIdentity = documentEditorIdentity(owner, [{ kind: 'property', name: 'exact' }]);
+    const h = host(
+        DocumentInput,
+        { ...context({ kind: 'value', value: '01' }), editingIdentity, choices: ['01'] },
+        { enumeration: true },
+    );
+    try {
+        const port = h.update().context;
+        assert.equal(port.binding, editingIdentity);
+        retireDocumentEditors(owner);
+        assert.throws(() => port.attachRenderer({}, port.surfaces[0]), /Retired/);
+        assert.deepEqual(h.edits, []);
+    } finally {
+        h.close();
+    }
+});

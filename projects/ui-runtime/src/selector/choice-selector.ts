@@ -1,7 +1,7 @@
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, viewChild } from '@angular/core';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { EditingInput } from '../state/document-state.js';
 import { documentNodeProblem } from '../state/document-state.js';
@@ -23,6 +23,7 @@ export interface ChoiceSelectorContext extends FieldRendererContext {
     template: `<aur-document-input
             [context]="binding()"
             [enumeration]="true"
+            editorKey="choice-selector"
             [legacy]="context().documentInput === undefined"
             (editChange)="edit($event)"
             (pageChange)="pageChange.emit($event)"
@@ -53,6 +54,10 @@ export class ChoiceSelector {
     readonly context = input.required<ChoiceSelectorContext>();
     readonly editChange = output<EditingInput>();
     readonly valueChange = output<FieldValue>();
+    private readonly editor = viewChild(DocumentInput);
+    focus(): boolean {
+        return this.editor()?.focus() ?? false;
+    }
     readonly pageChange = output<ChoicePageDirection>();
     protected readonly binding = computed(() => {
         const context = this.context();

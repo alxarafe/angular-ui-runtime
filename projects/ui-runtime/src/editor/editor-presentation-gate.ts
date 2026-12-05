@@ -1,3 +1,4 @@
+import { editorHostPageEpochs } from './editor-host-epochs.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import { EditorLifecycle, type EditorObservationIdentity } from './editor-lifecycle.js';
 import type { ViewContainerRef } from '@angular/core';
@@ -40,6 +41,12 @@ export function editorRendererEpoch(
     return context.attachRenderer
         ? rendererEpochs.get(context.attachRenderer)?.get(surface)
         : undefined;
+}
+// Capture the outlet's existing origin guard while the functional host mounts a renderer.
+// Delegated scalar outputs must use it too, before physical Angular destruction.
+const rendererAdmissions = new WeakMap<ViewContainerRef, () => boolean>();
+export function captureEditorRendererAdmission(target: ViewContainerRef): () => boolean {
+    return rendererAdmissions.get(target) ?? (() => true);
 }
 const protocol = (surface: EditorSurface) =>
     JSON.stringify([
@@ -101,16 +108,19 @@ export class EditorPresentationGate {
         }
         for (const [identity, state] of this.current?.surfaces ?? [])
             if (!surfaces.has(identity)) state.lifecycle.destroy();
-        const selectionStamps = [...surfaces.values()]
+        const pageStamps = [...surfaces.values()]
             .filter((state) => state.surface.kind === 'selection')
-            .map((state) => {
-                let id = this.serials.get(state.stamp.surface);
-                if (id === undefined) {
-                    id = ++this.serial;
-                    this.serials.set(state.stamp.surface, id);
-                }
-                return id;
-            });
+            .map((state) => state.stamp.surface);
+        const hostPageEpoch = editorHostPageEpochs.get(context);
+        if (hostPageEpoch) pageStamps.push(hostPageEpoch);
+        const selectionStamps = pageStamps.map((stamp) => {
+            let id = this.serials.get(stamp);
+            if (id === undefined) {
+                id = ++this.serial;
+                this.serials.set(stamp, id);
+            }
+            return id;
+        });
         const page = this.pageLifecycle.update(
             field,
             'page',
@@ -179,7 +189,20 @@ export class EditorPresentationGate {
             candidate?.kind === 'renderer' ? this.renderer(origin, candidate.identity) : undefined;
         if (!initial?.source.attachRenderer)
             throw new Error('Retired or unknown editor renderer surface');
-        const resource = initial.source.attachRenderer(target, initial.surface);
+        let destroyed = false;
+        const current = () => {
+            this.refresh();
+            return destroyed ? undefined : this.renderer(origin, initial.surface.identity);
+        };
+        const previousAdmission = rendererAdmissions.get(target);
+        rendererAdmissions.set(target, () => !!current());
+        let resource: EditorRendererAttachment;
+        try {
+            resource = initial.source.attachRenderer(target, initial.surface);
+        } finally {
+            if (previousAdmission) rendererAdmissions.set(target, previousAdmission);
+            else rendererAdmissions.delete(target);
+        }
         if (!isEditorRendererAttachment(resource)) {
             try {
                 if (typeof resource?.destroy === 'function') resource.destroy();
@@ -188,11 +211,6 @@ export class EditorPresentationGate {
             }
             throw new Error('Invalid host renderer attachment');
         }
-        let destroyed = false;
-        const current = () => {
-            this.refresh();
-            return destroyed ? undefined : this.renderer(origin, initial.surface.identity);
-        };
         const update = () => {
             const latest = current();
             if (latest) resource.update(latest.context, latest.surface);

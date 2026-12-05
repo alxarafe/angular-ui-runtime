@@ -1,3 +1,4 @@
+import { retainedFocusWithin } from '../structure/retained-focus.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
     Component,
@@ -23,7 +24,7 @@ import type {
     EditorSurfaceIdentity,
 } from './editor-presentation.js';
 
-/** Controlled value port. Existing document hosts do not use this outlet yet. */
+/** Controlled value port shared by functional document and scalar hosts. */
 @Component({
     selector: 'aur-editor-presentation-outlet',
     template: '<ng-container #target />',
@@ -49,19 +50,33 @@ export class AurEditorPresentationOutlet {
     });
     private component?: ComponentRef<EditorPresentation>;
     private mount?: object;
+    private surfaceIds = new Set<EditorSurfaceIdentity>();
     constructor() {
         this.owner.onDestroy(() => this.gate.destroy());
         effect(() => {
             const target = this.target();
             if (!target) return;
             const projection = this.projection();
-            if (this.mount === projection.identity.mount) return;
             const root = this.root.nativeElement,
                 document = root.ownerDocument;
-            const inside = root.contains(document.activeElement);
-            const role = inside ? (this.component?.instance.activeRole?.() ?? 'value') : undefined;
+            const retained =
+                document.activeElement === document.body ? retainedFocusWithin(root) : undefined;
+            const inside = root.contains(document.activeElement) || !!retained;
+            const role = inside
+                ? (this.component?.instance.activeRole?.() ??
+                  (retained?.dataset['aurEditorRole'] as EditorRole | undefined) ??
+                  'value')
+                : undefined;
             const mount = projection.identity.mount,
                 retiringContext = projection.context;
+            const changed =
+                projection.context.surfaces.some((s) => !this.surfaceIds.has(s.identity)) ||
+                projection.context.surfaces.length !== this.surfaceIds.size;
+            this.surfaceIds = new Set(projection.context.surfaces.map((s) => s.identity));
+            if (this.mount === mount) {
+                if (role && changed) this.restoreFocus(role, mount);
+                return;
+            }
             this.mount = mount;
             target.clear();
             this.component = target.createComponent(projection.resolution.component, {
@@ -73,20 +88,23 @@ export class AurEditorPresentationOutlet {
                     ),
                 ],
             });
-            if (role)
-                afterNextRender(
-                    () => {
-                        if (
-                            !this.owner.destroyed &&
-                            this.mount === mount &&
-                            root.isConnected &&
-                            document.activeElement === document.body
-                        )
-                            this.focus(role) || this.focus('value');
-                    },
-                    { injector: this.injector },
-                );
+            if (role) this.restoreFocus(role, mount);
         });
+    }
+    private restoreFocus(role: EditorRole, mount: object): void {
+        afterNextRender(
+            () => {
+                const root = this.root.nativeElement;
+                if (
+                    !this.owner.destroyed &&
+                    this.mount === mount &&
+                    root.isConnected &&
+                    root.ownerDocument.activeElement === root.ownerDocument.body
+                )
+                    this.focus(role) || this.focus('value') || this.focus('draft');
+            },
+            { injector: this.injector },
+        );
     }
     focus(role: EditorRole = 'value'): boolean {
         return !this.owner.destroyed && this.component?.instance.focus(role) === true;

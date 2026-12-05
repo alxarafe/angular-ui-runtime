@@ -279,9 +279,10 @@ Default will supply every entry. No second registry or arbitrary inheritance
 chain is approved. The catalog and its components were **not implemented in C2A**.
 The first C2B unit now implements this catalog, typed controlled ports, a complete
 packaged Default catalog, a reusable neutral representation, role focus,
-reconciliation and host-owned renderer attachment. Existing document hosts are
-**not migrated**: their routes, presence and visuals remain unchanged, and an
-`editors` entry alone does not replace their existing editors yet. See the
+reconciliation and host-owned renderer attachment. C2B2 connects
+existing document hosts and scalar form routes to these ports while retaining host-owned presence and renderer precedence. Its integration matrix and complete
+Docker acceptance requirement are documented in the specialized contract. ListGrid presentationOnly queries
+retain their scalar artifact route. See the
 [controlled-port contract and acceptance boundary](../contracts/editor-presentations.md).
 
 Stable functional hosts will supply immutable typed surfaces for exact text,
@@ -306,11 +307,12 @@ Future presentation components will provide explicit focus-by-role and visual
 reconciliation operations. The host will restore logical focus without stealing
 it, retain compatible caret on surviving controls and force rejected observations
 back to the current visual projection even when context values did not change.
-Cross-component popup/caret transfer is not guaranteed. These public operations,
-generic surface rendering/outlets and external presentation acceptance remain
-**pending in existing document hosts**; C2A retains their existing focus mechanisms
-and native reconciliation. The controlled C2B outlet supplies these operations
-independently, without claiming their existing form/grid integration.
+Cross-component popup/caret transfer is not guaranteed. Public focus and
+reconciliation operations and generic surface rendering are connected in the
+C2B2 integration through the controlled outlet and form/keyed grid reveal.
+Complete Docker acceptance verifies C1 integration; exhaustive external
+presentation conformance remains EDITOR-001D. C2A lifetime guards
+continue to protect delegated scalar outputs.
 
 Value editing includes draft correction and choice pagination. Presence captions
 and explicit Unset/Set null/Empty text operations remain host-owned and belong to
