@@ -1,10 +1,17 @@
 # Working agreement
 
 - Work on small tasks authorized in advance. Keep changes within the agreed scope.
+- Design for anticipated evolution without imposing unnecessary future constraints, but do not implement features or abstractions ahead of the current authorized scope.
 - Develop, install dependencies, build and run tests exclusively through ephemeral Docker containers. Do not require Node.js, npm or Angular CLI on the host.
-- During development, run focused tests appropriate to the change, exclusively in ephemeral Docker containers.
-- Run a complete `./bin/check` acceptance of the final state when functional or infrastructure changes require it. It includes formatting, TypeScript checks, the Node suite, production APF build/pack verification, isolated installed consumers and Chromium. Do not require additional `./bin/test` or `./bin/pack` runs when `check` already supplies the needed coverage.
-- At final review, first inspect the diff, exact source snapshot, manifest, coverage and evidence integrity. Do not repeat complete, valid checks of the same verified state. After corrections, rerun the invalidated checks; justify the scope and any additional executions or exceptions. Evidence reuse is a review decision, not an automatic cache or invalidation system.
+- During development, run focused Docker tests according to the affected functionality.
+- Have candidate diffs reviewed externally before full acceptance.
+- Run full `./bin/check` only at explicitly authorized functional milestones or release acceptance. Full acceptance may be executed manually outside Codex. Do not require additional `./bin/test` or `./bin/pack` runs when `check` already supplies the needed coverage.
+- Require distribution, Angular compatibility and reproducibility checks when relevant to the change or release.
+- After corrections, rerun affected checks. Do not automatically restart full acceptance.
+- Report failures promptly. Do not enter autonomous cycles of correction and full acceptance without authorization.
+- Preserve all existing tests, Docker isolation, evidence integrity and public API guarantees.
+- Keep reports concise.
+- At final review, first inspect the diff, exact source snapshot, manifest, coverage and evidence integrity. Do not repeat complete, valid checks of the same verified state. Justify the scope and any additional executions or exceptions. Evidence reuse is a review decision, not an automatic cache or invalidation system.
 - When byte reproducibility is required, retain two independent clean builds with identical source/provenance, lockfiles and toolchain inputs, and compare their actual archives. Hashes identify evidence; they do not replace execution.
 - Review the complete diff, including new files, and run `git diff --check` before committing.
 - Make a local commit when each authorized task is complete and its required checks pass.
