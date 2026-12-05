@@ -120,6 +120,16 @@ export interface EditorRendererAttachment {
     reconcile(): void;
     destroy(): void;
 }
+/** Structural admission only; host resources retain ownership of their implementation. */
+export function isEditorRendererAttachment(value: unknown): boolean {
+    return (
+        value !== null &&
+        (typeof value === 'object' || typeof value === 'function') &&
+        ['update', 'focus', 'active', 'reconcile', 'destroy'].every(
+            (name) => typeof Reflect.get(value, name) === 'function',
+        )
+    );
+}
 export interface EditorPresentationContext {
     readonly key: EditorKey;
     readonly binding: EditorBindingIdentity;

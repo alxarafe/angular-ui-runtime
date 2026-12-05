@@ -13,6 +13,7 @@ import {
 } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import { snapshotEditorContext } from '../out-tsc/tests/projects/ui-runtime/src/editor/editor-presentation.js';
 import { EditorPresentationGate } from '../out-tsc/tests/projects/ui-runtime/src/editor/editor-presentation-gate.js';
+import { editorRendererEpoch } from '../out-tsc/tests/projects/ui-runtime/src/editor/editor-presentation-gate.js';
 import {
     EditorProbe,
     AlternateEditorProbe,
@@ -271,4 +272,237 @@ test('current restrictions, option tokens, host rejection and paging guard recon
     const selection = source.surfaces[1];
     gate.update({ ...source, surfaces: [selection] }, EditorProbe);
     assert.equal(projected.observe({ kind: 'text', surface, text: 'removed' }).admitted, false);
+});
+
+test('delegated attachment receives canonical restrictions rather than a presentation-supplied copy', () => {
+    const source = structuredSource();
+    const renderer = {
+        kind: 'renderer',
+        role: 'value',
+        identity: createEditorSurfaceIdentity(),
+        access: {
+            id: 'delegated',
+            label: 'Delegated',
+            describedBy: [],
+            invalid: false,
+            disabled: true,
+            readOnly: true,
+        },
+    };
+    const received = [],
+        updated = [];
+    source.surfaces.push(renderer);
+    source.attachRenderer = (_target, surface) => {
+        received.push(surface);
+        return {
+            update(context, surface) {
+                updated.push({ context, surface });
+            },
+            focus() {
+                return false;
+            },
+            active() {
+                return false;
+            },
+            reconcile() {},
+            destroy() {},
+        };
+    };
+    const gate = new EditorPresentationGate(() => {});
+    const projection = gate.update(source, EditorProbe).context;
+    const forged = {
+        ...renderer,
+        access: { ...renderer.access, disabled: false, readOnly: false },
+    };
+    const attachment = projection.attachRenderer({}, forged);
+    attachment.update({ ...projection, surfaces: [forged] }, forged);
+    assert.equal(received[0].access.disabled, true);
+    assert.equal(received[0].access.readOnly, true);
+    assert.ok(Object.isFrozen(received[0]));
+    assert.equal(updated[0].surface.access.disabled, true);
+    assert.equal(updated[0].surface.access.readOnly, true);
+    assert.equal(updated[0].context, projection);
+    assert.equal(
+        updated[0].surface,
+        projection.surfaces.find((s) => s.identity === renderer.identity),
+    );
+});
+
+test('delegated capabilities retire with their mount/surface and never mount or update a replacement owner', () => {
+    const gate = new EditorPresentationGate(() => {}),
+        implementation = {};
+    let source = structuredSource();
+    const identity = createEditorSurfaceIdentity();
+    const renderer = {
+        kind: 'renderer',
+        role: 'value',
+        identity,
+        access: {
+            id: 'resource',
+            label: 'Resource',
+            describedBy: [],
+            invalid: false,
+            disabled: false,
+            readOnly: false,
+        },
+    };
+    const calls = [];
+    source.surfaces.push(renderer);
+    source.attachRenderer = (_target, surface) => {
+        calls.push(['mount', surface.access.id]);
+        return {
+            update(context, surface) {
+                calls.push(['update', context.binding, surface.access]);
+            },
+            focus() {
+                calls.push(['focus']);
+                return true;
+            },
+            active() {
+                calls.push(['active']);
+                return true;
+            },
+            reconcile() {
+                calls.push(['reconcile']);
+            },
+            destroy() {
+                calls.push(['destroy']);
+            },
+        };
+    };
+    const first = gate.update(source, implementation).context;
+    const attachment = first.attachRenderer({}, renderer);
+    assert.throws(
+        () => first.attachRenderer({}, { ...renderer, identity: createEditorSurfaceIdentity() }),
+        /unknown/,
+    );
+    source = {
+        ...source,
+        surfaces: source.surfaces.map((s) =>
+            s.identity === identity ? { ...s, access: { ...s.access, readOnly: true } } : s,
+        ),
+    };
+    const current = gate.update(source, implementation).context;
+    assert.equal(
+        editorRendererEpoch(first, identity),
+        editorRendererEpoch(current, identity),
+        'ordinary restrictions retain the instance',
+    );
+    attachment.update(first, renderer);
+    assert.equal(calls.at(-1)[2].readOnly, true);
+    const count = calls.length;
+    const replacement = gate.update(
+        { ...source, binding: createEditorBindingIdentity() },
+        implementation,
+    ).context;
+    assert.throws(() => first.attachRenderer({}, renderer), /Retired/);
+    attachment.update(replacement, renderer);
+    assert.equal(attachment.focus(), false);
+    assert.equal(attachment.active(), false);
+    attachment.reconcile();
+    assert.equal(calls.length, count);
+    attachment.destroy();
+    attachment.destroy();
+    assert.equal(calls.length, count + 1);
+    assert.deepEqual(calls.at(-1), ['destroy']);
+    const live = replacement.attachRenderer({}, renderer);
+    const removed = gate.update(
+        {
+            ...source,
+            binding: replacement.binding,
+            surfaces: source.surfaces.filter((s) => s.identity !== identity),
+        },
+        implementation,
+    ).context;
+    assert.throws(() => replacement.attachRenderer({}, renderer), /Retired/);
+    live.update(removed, renderer);
+    assert.equal(live.focus(), false);
+    const readded = gate.update(
+        { ...source, binding: replacement.binding },
+        implementation,
+    ).context;
+    assert.notEqual(
+        editorRendererEpoch(replacement, identity),
+        editorRendererEpoch(readded, identity),
+    );
+    assert.throws(() => replacement.attachRenderer({}, renderer), /Retired/);
+    const resource = readded.attachRenderer({}, renderer);
+    const renamed = gate.update(
+        {
+            ...source,
+            binding: replacement.binding,
+            surfaces: source.surfaces.map((s) =>
+                s.identity === identity ? { ...s, access: { ...s.access, id: 'renamed' } } : s,
+            ),
+        },
+        implementation,
+    ).context;
+    assert.notEqual(
+        editorRendererEpoch(readded, identity),
+        editorRendererEpoch(renamed, identity),
+        'a changed delegated target remounts',
+    );
+    resource.update(renamed, renderer);
+    assert.equal(resource.focus(), false);
+    const mounted = renamed.attachRenderer(
+        {},
+        renamed.surfaces.find((s) => s.identity === identity),
+    );
+    gate.update({ ...source, binding: replacement.binding }, {});
+    assert.equal(mounted.focus(), false);
+    gate.destroy();
+    assert.throws(() => renamed.attachRenderer({}, renderer), /Retired/);
+    live.destroy();
+    resource.destroy();
+    mounted.destroy();
+});
+
+test('a channel transition renews the delegated resource epoch even with an unchanged surface token', () => {
+    const gate = new EditorPresentationGate(() => {}),
+        implementation = {};
+    const source = structuredSource(),
+        updates = [];
+    const surface = {
+        kind: 'renderer',
+        role: 'value',
+        identity: createEditorSurfaceIdentity(),
+        access: {
+            id: 'resource',
+            label: 'Resource',
+            describedBy: [],
+            invalid: false,
+            disabled: false,
+            readOnly: false,
+        },
+    };
+    source.surfaces.push(surface);
+    source.attachRenderer = () => ({
+        update(context) {
+            updates.push(context.channel);
+        },
+        focus() {
+            return true;
+        },
+        active() {
+            return false;
+        },
+        reconcile() {},
+        destroy() {},
+    });
+    const lossless = gate.update(source, implementation).context;
+    const old = lossless.attachRenderer({}, surface);
+    const scalar = gate.update({ ...source, channel: 'scalar' }, implementation).context;
+    assert.notEqual(
+        editorRendererEpoch(lossless, surface.identity),
+        editorRendererEpoch(scalar, surface.identity),
+    );
+    old.update(scalar, surface);
+    assert.deepEqual(updates, []);
+    assert.throws(() => lossless.attachRenderer({}, surface), /Retired/);
+    const current = scalar.attachRenderer({}, surface);
+    current.update(lossless, surface);
+    assert.deepEqual(updates, ['scalar']);
+    old.destroy();
+    current.destroy();
+    gate.destroy();
 });

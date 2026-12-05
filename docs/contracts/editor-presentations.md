@@ -139,6 +139,15 @@ ThemeResolver/control rules and capture C2A guards for its scalar outputs.
 The returned `EditorRendererAttachment` has `update`, `focus`, `active`,
 `reconcile`, and `destroy`. Updates carry the latest guarded context. Binding or
 surface replacement destroys the old attachment; ordinary updates retain it.
+The controlled outlet wraps the attachment capability: the host receives the
+canonical current surface and guarded context, never access flags or IDs copied
+by a presentation. Attachment requests require the originating binding, mount
+and renderer surface to remain current. After retirement, captured factories
+reject, resource operations are inert, and idempotent destruction still cleans
+up the owned resource. A changed delegated target remounts that resource without
+retargeting an old capability. Direct renderer-outlet use likewise selects its
+surface from the supplied context rather than trusting a separate surface copy.
+This is protocol admission, not a sandbox for arbitrary third-party JavaScript.
 The host owns capability/domain changes, retiring contexts and instance-resource
 cleanup. The presentation only chooses its placement. No generic control-domain
 or ENUM adapter is implemented by this outlet; migrating those existing adapters

@@ -68,5 +68,14 @@ test('controlled editor ports: captured edits/pages retire independently and rej
         el.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await expect(text).toHaveValue('9007199254740993e-');
+    await page.getByRole('button', { name: 'Forge renderer flags', exact: true }).click();
+    const delegated = page.getByRole('button', { name: 'Host delegated action', exact: true });
+    await expect(delegated).toBeDisabled();
+    await expect(delegated).toHaveAttribute('data-delegate-target', 'port-delegate');
+    const old = await delegated.elementHandle();
+    await page.getByRole('button', { name: 'Change delegated target', exact: true }).click();
+    await expect(delegated).toBeDisabled();
+    await expect(delegated).toHaveAttribute('data-delegate-target', 'port-delegate-2');
+    expect(await old.evaluate((el) => el.isConnected)).toBe(false);
     expect(errors).toEqual([]);
 });

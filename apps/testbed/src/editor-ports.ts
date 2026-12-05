@@ -32,12 +32,35 @@ let pendingText: (() => unknown) | undefined, pendingPage: (() => unknown) | und
     selector: 'qa-external-editor',
     imports: [AurEditorValuePresentation],
     template: ` <section data-testid="external-editor">
-        <aur-editor-value-presentation [context]="context()" />
+        <aur-editor-value-presentation [context]="displayContext()" />
+        <button (click)="forge.set(true)">Forge renderer flags</button>
         <button (click)="capture()">Capture observations</button>
     </section>`,
 })
 class ExternalEditor implements EditorPresentation {
     readonly context = input.required<EditorPresentationContext>();
+    readonly forge = signal(false);
+    readonly displayContext = computed<EditorPresentationContext>(() => {
+        const context = this.context();
+        return this.forge()
+            ? {
+                  ...context,
+                  surfaces: context.surfaces.map((surface) =>
+                      surface.kind === 'renderer'
+                          ? {
+                                ...surface,
+                                access: {
+                                    ...surface.access,
+                                    id: 'forged-target',
+                                    disabled: false,
+                                    readOnly: false,
+                                },
+                            }
+                          : surface,
+                  ),
+              }
+            : context;
+    });
     private readonly display = viewChild.required(AurEditorValuePresentation);
     focus(role: EditorRole): boolean {
         return this.display().focus(role);
@@ -57,10 +80,11 @@ class ExternalEditor implements EditorPresentation {
 }
 @Component({
     template:
-        '<button [disabled]="blocked()" (click)="clicked.emit()">Host delegated action</button>',
+        '<button [disabled]="blocked()" [attr.data-delegate-target]="targetId()" (click)="clicked.emit()">Host delegated action</button>',
 })
 class DelegatedProbe {
     readonly blocked = input(false);
+    readonly targetId = input('');
     readonly clicked = output<void>();
 }
 export const EDITOR_PORT_THEMES = [
@@ -82,6 +106,7 @@ export const EDITOR_PORT_THEMES = [
         <button (click)="binding.set(createBinding())">Replace editing owner</button>
         <button (click)="alternate.update(toggle)">Change options</button>
         <button (click)="readonly.update(toggle)">Toggle readonly</button>
+        <button (click)="delegateId.set('port-delegate-2')">Change delegated target</button>
         <button (click)="reject.update(toggle)">Toggle rejection</button>
         <button (click)="replayText()">Replay captured text</button>
         <button (click)="replayPage()">Replay captured page</button>
@@ -103,6 +128,7 @@ export class EditorPortsTestbed {
     readonly text = signal(' +001.230000000000000000e-');
     readonly alternate = signal(false);
     readonly readonly = signal(false);
+    readonly delegateId = signal('port-delegate');
     readonly reject = signal(false);
     readonly events = signal<readonly EditorObservation[]>([]);
     readonly pages = signal(0);
@@ -148,7 +174,7 @@ export class EditorPortsTestbed {
                     kind: 'renderer',
                     role: 'value',
                     identity: this.delegateIdentity,
-                    access: access('port-delegate', 'Delegated'),
+                    access: access(this.delegateId(), 'Delegated'),
                 },
             ],
             paging: { previous: false, next: true, busy: false },
@@ -188,6 +214,7 @@ export class EditorPortsTestbed {
             update: (context, next) => {
                 current = context;
                 component.setInput('blocked', next.access.disabled || next.access.readOnly);
+                component.setInput('targetId', next.access.id);
             },
             focus: () => {
                 const button = component.location.nativeElement.querySelector(

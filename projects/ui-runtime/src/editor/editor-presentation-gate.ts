@@ -1,12 +1,16 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { EditorLifecycle, type EditorObservationIdentity } from './editor-lifecycle.js';
+import type { ViewContainerRef } from '@angular/core';
 import {
     snapshotEditorContext,
+    isEditorRendererAttachment,
     type EditorPresentationContext,
     type EditorObservation,
     type EditorObservationResult,
     type EditorSurfaceIdentity,
     type EditorSurface,
+    type EditorRendererSurface,
+    type EditorRendererAttachment,
 } from './editor-presentation.js';
 import type { FieldRendererContext } from '../field-types/renderer-context.js';
 
@@ -17,12 +21,26 @@ interface SurfaceState {
 }
 interface Projection {
     readonly source: EditorPresentationContext;
+    readonly context: EditorPresentationContext;
     readonly field: FieldRendererContext;
     readonly stamp: EditorObservationIdentity;
     readonly surfaces: ReadonlyMap<EditorSurfaceIdentity, SurfaceState>;
     readonly page: EditorObservationIdentity;
 }
 const rejected: EditorObservationResult = Object.freeze({ admitted: false, reconcile: 'surface' });
+// Private capability provenance, not another renderer registry or mutable document projection.
+const rendererEpochs = new WeakMap<
+    NonNullable<EditorPresentationContext['attachRenderer']>,
+    ReadonlyMap<EditorSurfaceIdentity, object>
+>();
+export function editorRendererEpoch(
+    context: EditorPresentationContext,
+    surface: EditorSurfaceIdentity,
+): object | undefined {
+    return context.attachRenderer
+        ? rendererEpochs.get(context.attachRenderer)?.get(surface)
+        : undefined;
+}
 const protocol = (surface: EditorSurface) =>
     JSON.stringify([
         surface.kind,
@@ -104,17 +122,101 @@ export class EditorPresentationGate {
                 selectionStamps,
             ]),
         );
-        const projection = { source, field, stamp, surfaces, page };
+        let projection: Projection;
+        const exposed: EditorPresentationContext = Object.freeze({
+            ...source,
+            observe: (observation: EditorObservation) => {
+                this.refresh();
+                return this.observe(projection, observation);
+            },
+            ...(source.attachRenderer
+                ? {
+                      attachRenderer: (target: ViewContainerRef, surface: EditorRendererSurface) =>
+                          this.attach(projection, target, surface),
+                  }
+                : {}),
+        });
+        projection = { source, context: exposed, field, stamp, surfaces, page };
+        if (exposed.attachRenderer)
+            rendererEpochs.set(
+                exposed.attachRenderer,
+                new Map(
+                    [...surfaces].map(([identity, state]) => [
+                        identity,
+                        this.current?.stamp === stamp &&
+                        this.current.surfaces.get(identity)?.stamp === state.stamp
+                            ? (editorRendererEpoch(this.current.context, identity) ??
+                              Object.freeze({}))
+                            : Object.freeze({}),
+                    ]),
+                ),
+            );
         this.current = projection;
+        return Object.freeze({ identity: stamp, context: exposed });
+    }
+    /** A presentation supplies only an identity selector, never authoritative access data. */
+    private renderer(origin: Projection, identity: EditorSurfaceIdentity) {
+        const current = this.current!;
+        const old = origin.surfaces.get(identity),
+            now = current.surfaces.get(identity);
+        if (
+            !this.lifecycle.accepts(origin.stamp, current.stamp, current.field) ||
+            !old ||
+            !now ||
+            now.surface.kind !== 'renderer' ||
+            !now.lifecycle.accepts(old.stamp, now.stamp, current.field)
+        )
+            return undefined;
+        return { context: current.context, source: current.source, surface: now.surface };
+    }
+    private attach(
+        origin: Projection,
+        target: ViewContainerRef,
+        candidate: EditorRendererSurface,
+    ): EditorRendererAttachment {
+        this.refresh();
+        const initial =
+            candidate?.kind === 'renderer' ? this.renderer(origin, candidate.identity) : undefined;
+        if (!initial?.source.attachRenderer)
+            throw new Error('Retired or unknown editor renderer surface');
+        const resource = initial.source.attachRenderer(target, initial.surface);
+        if (!isEditorRendererAttachment(resource)) {
+            try {
+                if (typeof resource?.destroy === 'function') resource.destroy();
+            } finally {
+                target.clear();
+            }
+            throw new Error('Invalid host renderer attachment');
+        }
+        let destroyed = false;
+        const current = () => {
+            this.refresh();
+            return destroyed ? undefined : this.renderer(origin, initial.surface.identity);
+        };
+        const update = () => {
+            const latest = current();
+            if (latest) resource.update(latest.context, latest.surface);
+            return latest;
+        };
         return Object.freeze({
-            identity: stamp,
-            context: Object.freeze({
-                ...source,
-                observe: (observation: EditorObservation) => {
-                    this.refresh();
-                    return this.observe(projection, observation);
-                },
-            }),
+            // Ignore caller projections: the functional host receives canonical current data.
+            update: () => {
+                update();
+            },
+            focus: () => {
+                const latest = update();
+                return !!latest && !latest.surface.access.disabled && resource.focus() === true;
+            },
+            active: () => !!current() && resource.active() === true,
+            reconcile: () => {
+                if (update()) resource.reconcile();
+            },
+            destroy: () => {
+                if (!destroyed) {
+                    destroyed = true;
+                    resource.destroy();
+                }
+            },
         });
     }
     private observe(origin: Projection, observation: EditorObservation): EditorObservationResult {

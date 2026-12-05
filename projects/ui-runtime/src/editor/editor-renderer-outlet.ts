@@ -13,6 +13,8 @@ import type {
     EditorRendererSurface,
     EditorRendererAttachment,
 } from './editor-presentation.js';
+import { isEditorRendererAttachment } from './editor-presentation.js';
+import { editorRendererEpoch } from './editor-presentation-gate.js';
 
 /** Projects a host-selected resource; never resolves a control or accepts a component override. */
 @Component({
@@ -27,30 +29,29 @@ export class AurEditorRendererOutlet {
     private attachment?: EditorRendererAttachment;
     private binding?: object;
     private identity?: object;
+    private epoch?: object;
     constructor() {
         inject(DestroyRef).onDestroy(() => this.release());
         effect(() => {
             const target = this.target();
             if (!target) return;
-            const context = this.context(),
-                surface = this.surface();
-            if (
-                !context.surfaces.some(
-                    (item) => item.identity === surface.identity && item.kind === 'renderer',
-                )
-            )
+            const context = this.context();
+            const surface = context.surfaces.find(
+                (item) => item.identity === this.surface().identity && item.kind === 'renderer',
+            );
+            if (!surface || surface.kind !== 'renderer')
                 throw new Error('Renderer surface does not belong to this editor');
-            if (context.binding !== this.binding || surface.identity !== this.identity) {
+            const epoch = editorRendererEpoch(context, surface.identity);
+            if (
+                context.binding !== this.binding ||
+                surface.identity !== this.identity ||
+                epoch !== this.epoch
+            ) {
                 this.release();
                 target.clear();
                 if (!context.attachRenderer) throw new Error('Missing host renderer attachment');
                 const attachment = context.attachRenderer(target, surface);
-                if (
-                    !attachment ||
-                    ['update', 'focus', 'active', 'reconcile', 'destroy'].some(
-                        (name) => typeof Reflect.get(attachment, name) !== 'function',
-                    )
-                ) {
+                if (!isEditorRendererAttachment(attachment)) {
                     try {
                         if (typeof attachment?.destroy === 'function') attachment.destroy();
                     } finally {
@@ -61,6 +62,7 @@ export class AurEditorRendererOutlet {
                 this.attachment = attachment;
                 this.binding = context.binding;
                 this.identity = surface.identity;
+                this.epoch = epoch;
             }
             this.attachment?.update(context, surface);
         });
@@ -79,6 +81,7 @@ export class AurEditorRendererOutlet {
         this.attachment = undefined;
         this.binding = undefined;
         this.identity = undefined;
+        this.epoch = undefined;
         attachment?.destroy();
     }
 }
