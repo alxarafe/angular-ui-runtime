@@ -13,6 +13,13 @@ import {
     THEME_ARTIFACTS,
 } from './theme-definition.js';
 import { FIELD_RENDERER_BINDINGS } from '../field-types/renderer-context.js';
+import {
+    snapshotEditorPresentations,
+    isEditorKey,
+    type EditorKey,
+    type EditorResolution,
+} from '../editor/editor-presentation.js';
+import { AurEditorValuePresentation } from '../editor/editor-value-presentation.js';
 
 import {
     OptionalControlDefinition,
@@ -182,6 +189,7 @@ export class ThemeRegistry {
                 controls: Object.freeze(optional),
                 components: Object.freeze(components),
                 icons,
+                editors: snapshotEditorPresentations(definition.editors),
             };
             Reflect.deleteProperty(normalized, OMITTED_ICONS);
             if (inputIcons === undefined)
@@ -224,6 +232,20 @@ export class ThemeService {
 export class ThemeResolver {
     private readonly registry = inject(ThemeRegistry);
     private readonly service = inject(ThemeService);
+    resolveEditor(key: EditorKey): EditorResolution {
+        if (!isEditorKey(key)) throw new Error('Unknown editor key');
+        const active = this.service.current(),
+            fallback = this.registry.require(ThemeId.Default);
+        if (Object.hasOwn(active.editors, key))
+            return Object.freeze({
+                key,
+                component: active.editors[key]!,
+                source: active.id === ThemeId.Default ? 'default' : 'active',
+            });
+        if (Object.hasOwn(fallback.editors, key))
+            return Object.freeze({ key, component: fallback.editors[key]!, source: 'default' });
+        return Object.freeze({ key, component: AurEditorValuePresentation, source: 'legacy' });
+    }
     resolveIcon(name: IconName): IconResolution {
         if (!isIconName(name)) throw new InvalidIconNameError();
         if (!this.registry.hasDefaultIcons) throw new IconCapabilityUnavailableError();

@@ -10,6 +10,27 @@ export * from './theme/theme-runtime.js';
 export * from './theme/icons.js';
 export { AurIcon } from './theme/aur-icon.js';
 export * from './field-types/renderer-context.js';
+export { EDITOR_KEYS, createEditorSurfaceIdentity } from './editor/editor-presentation.js';
+export type {
+    EditorKey,
+    EditorRole,
+    EditorSurfaceIdentity,
+    EditorAccess,
+    EditorOption,
+    EditorSurface,
+    EditorRendererSurface,
+    EditorRendererAttachment,
+    EditorObservation,
+    EditorObservationResult,
+    EditorPaging,
+    EditorPresentationContext,
+    EditorPresentation,
+    EditorPresentations,
+    EditorResolution,
+} from './editor/editor-presentation.js';
+export { AurEditorValuePresentation } from './editor/editor-value-presentation.js';
+export { AurEditorPresentationOutlet } from './editor/editor-presentation-outlet.js';
+export { AurEditorRendererOutlet } from './editor/editor-renderer-outlet.js';
 export {
     createEditorBindingIdentity,
     type EditorBindingIdentity,

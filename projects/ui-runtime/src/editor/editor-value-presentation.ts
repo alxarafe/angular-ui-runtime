@@ -1,0 +1,244 @@
+/** SPDX-License-Identifier: Apache-2.0 */
+import { Component, ElementRef, inject, input, viewChildren } from '@angular/core';
+import { AurI18n } from '../i18n/i18n.js';
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+import { AurEditorRendererOutlet } from './editor-renderer-outlet.js';
+import type {
+    EditorPresentation,
+    EditorPresentationContext,
+    EditorRole,
+    EditorSurfaceIdentity,
+} from './editor-presentation.js';
+
+/** Reusable display only: the functional host owns every projection and observation decision. */
+@Component({
+    selector: 'aur-editor-value-presentation',
+    imports: [AurEditorRendererOutlet],
+    template: `@for (surface of context().surfaces; track surface.identity) {
+            @if (surface.kind === 'renderer') {
+                <aur-editor-renderer-outlet [context]="context()" [surface]="surface" />
+            } @else {
+                <label [for]="surface.access.id">{{ surface.access.label }}</label>
+                @switch (surface.kind) {
+                    @case ('text') {
+                        @if (surface.multiline) {
+                            <textarea
+                                #text
+                                [id]="surface.access.id"
+                                [value]="surface.text"
+                                [disabled]="surface.access.disabled"
+                                [readOnly]="surface.access.readOnly"
+                                [attr.data-aur-editor-role]="surface.role"
+                                [attr.aria-describedby]="
+                                    surface.access.describedBy.join(' ') || null
+                                "
+                                [attr.aria-invalid]="surface.access.invalid || null"
+                                (input)="
+                                    context().observe({
+                                        kind: 'text',
+                                        surface: surface.identity,
+                                        text: text.value,
+                                    })
+                                "
+                            ></textarea>
+                        } @else {
+                            <input
+                                #text
+                                type="text"
+                                [id]="surface.access.id"
+                                [value]="surface.text"
+                                [disabled]="surface.access.disabled"
+                                [readOnly]="surface.access.readOnly"
+                                [attr.data-aur-editor-role]="surface.role"
+                                [attr.aria-describedby]="
+                                    surface.access.describedBy.join(' ') || null
+                                "
+                                [attr.aria-invalid]="surface.access.invalid || null"
+                                (input)="
+                                    context().observe({
+                                        kind: 'text',
+                                        surface: surface.identity,
+                                        text: text.value,
+                                    })
+                                "
+                            />
+                        }
+                    }
+                    @case ('boolean') {
+                        <input
+                            #check
+                            type="checkbox"
+                            [id]="surface.access.id"
+                            [checked]="surface.checked"
+                            [disabled]="surface.access.disabled || surface.access.readOnly"
+                            [attr.data-aur-editor-role]="surface.role"
+                            [attr.aria-describedby]="surface.access.describedBy.join(' ') || null"
+                            [attr.aria-invalid]="surface.access.invalid || null"
+                            (change)="
+                                context().observe({
+                                    kind: 'boolean',
+                                    surface: surface.identity,
+                                    checked: check.checked,
+                                })
+                            "
+                        />
+                    }
+                    @case ('selection') {
+                        <select
+                            #select
+                            [id]="surface.access.id"
+                            [value]="surface.selected"
+                            [disabled]="surface.access.disabled || surface.access.readOnly"
+                            [attr.data-aur-editor-role]="surface.role"
+                            [attr.aria-describedby]="surface.access.describedBy.join(' ') || null"
+                            [attr.aria-invalid]="surface.access.invalid || null"
+                            (change)="
+                                context().observe({
+                                    kind: 'selection',
+                                    surface: surface.identity,
+                                    token: select.value,
+                                })
+                            "
+                        >
+                            @for (option of surface.options; track option.token) {
+                                <option
+                                    [value]="option.token"
+                                    [disabled]="option.disabled"
+                                    [selected]="option.token === surface.selected"
+                                >
+                                    {{ option.label }}
+                                </option>
+                            }
+                        </select>
+                    }
+                    @case ('native') {
+                        <input
+                            #native
+                            [type]="surface.type"
+                            [id]="surface.access.id"
+                            [value]="surface.text"
+                            [min]="surface.min"
+                            [max]="surface.max"
+                            [attr.step]="surface.step ?? null"
+                            [disabled]="surface.access.disabled"
+                            [readOnly]="surface.access.readOnly"
+                            [attr.data-aur-editor-role]="surface.role"
+                            [attr.aria-describedby]="surface.access.describedBy.join(' ') || null"
+                            [attr.aria-invalid]="surface.access.invalid || null"
+                            (input)="
+                                context().observe({
+                                    kind: 'native-input',
+                                    surface: surface.identity,
+                                    text: native.value,
+                                })
+                            "
+                        />
+                    }
+                }
+            }
+        }
+        @if (context().paging; as page) {
+            <div
+                role="group"
+                [attr.aria-busy]="page.busy || null"
+                [attr.aria-label]="
+                    i18n.translate({
+                        id: 'aur.editor.choicePages',
+                        parameters: { label: context().surfaces[0]?.access?.label ?? '' },
+                    })
+                "
+            >
+                <button
+                    type="button"
+                    data-aur-editor-role="previous"
+                    [disabled]="page.busy || !page.previous || blocked()"
+                    (click)="context().observe({ kind: 'page', direction: 'previous' })"
+                >
+                    {{ i18n.translate({ id: 'aur.editor.previousChoices' }) }}
+                </button>
+                <button
+                    type="button"
+                    data-aur-editor-role="next"
+                    [disabled]="page.busy || !page.next || blocked()"
+                    (click)="context().observe({ kind: 'page', direction: 'next' })"
+                >
+                    {{ i18n.translate({ id: 'aur.editor.nextChoices' }) }}
+                </button>
+                @if (page.label) {
+                    <span>{{ page.label }}</span>
+                }
+                @if (page.busy) {
+                    <span role="status">{{
+                        i18n.translate({ id: 'aur.editor.loadingChoices' })
+                    }}</span>
+                }
+                @if (page.error) {
+                    <p role="alert">{{ page.error }}</p>
+                }
+            </div>
+        }`,
+    styles: [
+        ':host{display:contents}label{display:block}input,textarea,select,button{font:inherit;max-width:100%;box-sizing:border-box}button{min-height:var(--aur-control-min-height,auto);margin:.2rem;padding:var(--aur-control-padding,.35rem)}span{margin:.3rem}input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
+        visualScopeStyles,
+        visualControlStyles,
+    ],
+})
+export class AurEditorValuePresentation implements EditorPresentation {
+    readonly context = input.required<EditorPresentationContext>();
+    protected readonly i18n = inject(AurI18n);
+    private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly renderers = viewChildren(AurEditorRendererOutlet);
+    protected blocked(): boolean {
+        return this.context().surfaces.some((s) => s.access.disabled || s.access.readOnly);
+    }
+    focus(role: EditorRole): boolean {
+        const surface = this.context().surfaces.find((item) => item.role === role);
+        if (surface?.kind === 'renderer')
+            return (
+                this.renderers()
+                    .find((outlet) => outlet.surface().identity === surface.identity)
+                    ?.focus() === true
+            );
+        const node = [
+            ...this.root.nativeElement.querySelectorAll<HTMLElement>('[data-aur-editor-role]'),
+        ].find(
+            (item) =>
+                (surface
+                    ? item.id === surface.access.id
+                    : item.dataset['aurEditorRole'] === role) &&
+                !(item as HTMLInputElement).disabled,
+        );
+        if (!node) return false;
+        node.focus({ preventScroll: true });
+        return node.ownerDocument.activeElement === node;
+    }
+    activeRole(): EditorRole | undefined {
+        const renderer = this.renderers().find((outlet) => outlet.active());
+        if (renderer) return renderer.surface().role;
+        const node = this.root.nativeElement.ownerDocument.activeElement as HTMLElement | null;
+        return node && this.root.nativeElement.contains(node)
+            ? (node.dataset['aurEditorRole'] as EditorRole | undefined)
+            : undefined;
+    }
+    reconcile(identity: EditorSurfaceIdentity): void {
+        const surface = this.context().surfaces.find((item) => item.identity === identity);
+        if (!surface) return;
+        if (surface.kind === 'renderer') {
+            this.renderers()
+                .find((outlet) => outlet.surface().identity === identity)
+                ?.reconcile();
+            return;
+        }
+        const node = [
+            ...this.root.nativeElement.querySelectorAll<
+                HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+            >('[id]'),
+        ].find((item) => item.id === surface.access.id);
+        if (!node) return;
+        if (surface.kind === 'boolean') (node as HTMLInputElement).checked = surface.checked;
+        else {
+            const value = surface.kind === 'selection' ? surface.selected : surface.text;
+            if (node.value !== value) node.value = value;
+        }
+    }
+}
