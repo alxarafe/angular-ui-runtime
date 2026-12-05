@@ -119,6 +119,7 @@ const CONTROL_STYLES = ':host { display: flex; flex-wrap: wrap; align-items: cen
     ],
 })
 class RatingStars {
+    readonly synchronousEdits = true as const;
     readonly context = input.required<FieldRendererContext>();
     readonly valueChange = output<FieldValue>();
     request() {
@@ -182,6 +183,7 @@ class RatingStars {
     styles: [CONTROL_STYLES],
 })
 class RatingNumber {
+    readonly synchronousEdits = true as const;
     readonly context = input.required<FieldRendererContext>();
     readonly valueChange = output<FieldValue>();
     values(): readonly FieldValue[] {

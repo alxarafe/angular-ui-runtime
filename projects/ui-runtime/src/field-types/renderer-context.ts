@@ -2,6 +2,7 @@ import type { DateFieldDefinition, TimeFieldDefinition } from '../validation/val
 import type { EditingInput } from '../state/document-state.js';
 import type { AurFeedbackMessage } from '../i18n/contracts.js';
 import type { ChoiceSelectorOptions } from '../selector/choice-options.js';
+import type { EditorBindingIdentity } from '../editor/editor-identity.js';
 /**
  * SPDX-License-Identifier: Apache-2.0
  * Modified for AUR; see NOTICE for provenance and changes.
@@ -13,6 +14,8 @@ import { InputSignal, OutputEmitterRef } from '@angular/core';
 // semantic validation belong to consumer applications, not to theme widgets.
 export type FieldValue = string | boolean | null;
 export interface FieldRendererContext {
+    /** Optional opaque editing lifetime; document bindings supply it automatically. */
+    readonly editingIdentity?: EditorBindingIdentity;
     readonly id: string;
     readonly label: string;
     readonly value: FieldValue;
@@ -42,6 +45,9 @@ export interface FieldRendererContext {
     readonly feedbackMessages?: readonly AurFeedbackMessage[];
 }
 export interface FieldRenderer {
+    /** Opt-in lifecycle conformance: valueChange is synchronous with the originating
+     * interaction, never queued or emitted by rendering/context updates. */
+    readonly synchronousEdits?: true;
     readonly context: InputSignal<FieldRendererContext>;
     readonly valueChange: OutputEmitterRef<FieldValue>;
 }

@@ -1,8 +1,10 @@
+import { EditorLifecycle, editorSurfaceKey } from './editor-lifecycle.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
     Component,
+    DestroyRef,
     ElementRef,
     Injector,
     ViewContainerRef,
@@ -97,13 +99,28 @@ export class DocumentControl {
     private readonly injector = inject(Injector);
     private rendered?: Type<FieldRenderer>;
     private generation = 0;
+    private readonly owner = inject(DestroyRef);
+    private readonly lifecycle = new EditorLifecycle();
+    private renderedSurface?: object;
+    private activeMount?: object;
+    private readonly observationIdentity = computed(() =>
+        this.lifecycle.update(
+            this.context(),
+            JSON.stringify([this.context().id, this.field().controlId]),
+            this.binding().component,
+            editorSurfaceKey({ ...this.context(), control: this.binding().request }),
+        ),
+    );
+
     constructor() {
+        this.owner.onDestroy(() => this.lifecycle.destroy());
         effect(() => {
             const target = this.target();
             if (!target) return;
             const binding = this.binding(),
                 component = binding.component;
-            if (component === this.rendered) return;
+            const identity = this.observationIdentity();
+            if (component === this.rendered && identity.surface === this.renderedSurface) return;
             const root = this.root.nativeElement,
                 document = root.ownerDocument;
             const active = document.activeElement;
@@ -115,6 +132,8 @@ export class DocumentControl {
                       : undefined;
             const id = focused?.id;
             const generation = ++this.generation;
+            const mount = Object.freeze({});
+            this.activeMount = mount;
             target.clear();
             if (component) {
                 // Keep an admitted scalar context until destruction, without disabling and
@@ -123,17 +142,26 @@ export class DocumentControl {
                 target.createComponent(component, {
                     bindings: [
                         inputBinding('context', () =>
-                            this.binding().component === component
+                            this.observationIdentity().surface === identity.surface
                                 ? this.binding().scalarContext!
                                 : retiringContext,
                         ),
                         outputBinding<FieldValue>('valueChange', (value) => {
-                            if (generation === this.generation) this.select(value, component);
+                            if (
+                                this.activeMount === mount &&
+                                this.lifecycle.accepts(
+                                    identity,
+                                    this.observationIdentity(),
+                                    this.context(),
+                                )
+                            )
+                                this.select(value, component);
                         }),
                     ],
                 });
             }
             this.rendered = component;
+            this.renderedSurface = identity.surface;
             if (focused)
                 afterNextRender(
                     () => {
@@ -164,7 +192,8 @@ export class DocumentControl {
                 });
     }
     edit(input: EditingInput): void {
-        if (!fieldEditsBlocked(this.context())) this.editChange.emit(input);
+        if (!this.owner.destroyed && !fieldEditsBlocked(this.context()))
+            this.editChange.emit(input);
     }
     select(value: FieldValue, source: Type<FieldRenderer>): void {
         const input = controlValueInput(this.binding(), source, value);

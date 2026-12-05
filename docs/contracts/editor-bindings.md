@@ -31,6 +31,71 @@ public identity protocol for a replacement document session using the same IDs.
 
 ## Derived contexts and intent adapters
 
+### Editing identity and lifecycle (AUR-THEME-EDITOR-001C2A)
+
+`FieldRendererContext.editingIdentity?: EditorBindingIdentity` is an additive,
+opaque in-process token compared exclusively by reference. `bindDocumentEditor`
+supplies it for each complete typed field path, including keyed cells and nested
+leaves. Presentation options cannot override it. `presentDocumentEditor` and grid
+cell projections preserve the token. It is not a document value, revision, wire
+identifier, permission, or serialized contract.
+
+Ordinary edits, successive keystrokes, validation/feedback, labels/language and
+keyed reorder retain identity. A different session has different identities even
+with identical field IDs/paths. Successful discard/reset and accepted mapped
+document replacement retire the prior identities before notifying observers.
+Cancelled/stale discard, rejected saves and unsuccessful acceptance do not retire
+them. Removing a row retires its complete path prefix immediately, including
+descendants, even if it is re-added before the next binding projection. Other rows
+and header fields retain identity. A clean discard that changes no state retires
+nothing. Standalone immutable STATE reset still needs a replacement session or a
+new manual identity; there is no session reset setter.
+
+Manual controlled contexts remain valid without the member: their effective life
+is the mounted field/path. Owners that replace an otherwise indistinguishable
+document may use `createEditorBindingIdentity()` and replace that token. Do not
+clone or JSON-round-trip identities. Omitting identity cannot communicate an
+invisible session replacement. Identity is not an authorization boundary and the
+existing intent adapters remain intended for component-generated intents.
+
+Private host infrastructure distinguishes binding, mount and surface reference
+tokens. A binding follows the functional owner/path; a mount follows a renderer
+instance; a surface follows the meaning of its options/domain/protocol. Values,
+feedback and labels are not surface revisions. Exact option identities/order,
+current-choice identity, pagination availability/busy and effective control
+domain/presentation retire the relevant observation surface. Internal fingerprints
+only detect semantic changes; admission compares the resulting tokens by reference.
+No second editing tree, validator, provider or theme registry is introduced.
+
+Captured deferred observations must retain their originating tokens and check all
+three against the current host before admission. This applies equally to editing
+and pagination. Do not capture the latest context only when deferred work runs.
+Host output subscriptions check current identity/restrictions before forwarding;
+retired renderer subscriptions cannot edit or page a newer binding. Ordinary
+input revisions do not retire captured observations, so rapid input is admitted.
+Existing exact-domain, canonical index and selector busy/direction guards remain
+authoritative. Rejected native events retain the separate DATE/TIME policies.
+
+Legacy scalar outputs contain no origin token. On semantic option/domain changes,
+their renderer is therefore retired rather than retargeting its queued work.
+The optional-control draft surface remains mounted during renderer replacement.
+`FieldRenderer.synchronousEdits?: true` is an optional conformance declaration:
+every `valueChange` must occur synchronously in the originating interaction, with
+no queued edits and no emissions from rendering or context updates. Such renderers
+may retain their chooser instance across surface refreshes, with current choice
+admission. The official Default ENUM declares this contract, preserving its
+existing select DOM/focus across pages and busy updates. Existing external
+renderers need not declare it; a false declaration is an external conformance
+violation that reflection cannot prove. This declaration adds no editing channel.
+
+Already-dispatched observations that application code queues after receiving an
+ordinary outward intent have left the host boundary; applications still own
+their processing and asynchronous page response ordering. A DOM event newly
+dispatched on a retained current node is a current interaction, not evidence of
+an older origin. Future presentation ports must capture origin explicitly for
+deferred work. This task does not expose those ports or certify arbitrary external
+components.
+
 `bindDocumentEditor(session, options): DocumentEditorSnapshot` reads only the current
 session snapshot and runs the existing `validateDocument({document: current, plan})`.
 `DocumentBindingOptions` contains the existing form definition and validation plan,

@@ -258,6 +258,7 @@ test('optional adapter forwards one exact value event, rejects stale/out-of-doma
     let blocked = false;
     let binding = { component: FieldProbe, scalarContext: {}, request: { domain }, index: -1 };
     const adapter = {
+        owner: { destroyed: false },
         context: () => ({ readOnly: blocked }),
         binding: () => binding,
         editChange: { emit: (input) => emitted.push(input) },

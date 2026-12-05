@@ -1,5 +1,6 @@
 import {
     type FieldRendererContext,
+    createEditorBindingIdentity,
     type FormFieldChange,
     type FormFieldEdit,
     type DetailGridEdit,
@@ -18,6 +19,7 @@ import {
 const legacy: FieldRendererContext = { id: 'old', label: 'Old', value: null };
 const lossless: FieldRendererContext = {
     ...legacy,
+    editingIdentity: createEditorBindingIdentity(),
     documentInput: { kind: 'absent' },
     feedback: ['Required'],
     invalid: true,
@@ -74,6 +76,13 @@ const invalidTimePresentation: DocumentBindingOptions['fields'] = {
     // @ts-expect-error TIME assistance derives from the validation plan, not presentation metadata.
     clock: { id: 'clock', label: 'Clock', timeDefinition: { type: 'TIME' } },
 };
+const invalidBindingIdentity: DocumentBindingOptions['fields'] = {
+    // @ts-expect-error Session bindings own identity; presentation options cannot replace it.
+    clock: { id: 'clock', label: 'Clock', editingIdentity: createEditorBindingIdentity() },
+};
+// @ts-expect-error Opaque identities cannot be reconstructed from their shape.
+const fabricatedIdentity: FieldRendererContext = { ...legacy, editingIdentity: {} };
+void [invalidBindingIdentity, fabricatedIdentity];
 void [
     legacy,
     lossless,

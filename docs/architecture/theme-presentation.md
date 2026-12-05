@@ -264,6 +264,59 @@ before designing the subsequent public presentation contract.
 
 ## Reusable presentations
 
+### Approved editor contract direction (C1; lifecycle subset in C2A)
+
+C1 is approved with reference-checked opaque identities, pagination observation
+protection, a complete official Default, omission-compatible legacy fallback,
+preserved existing renderer precedence and explicit external conformance.
+
+The future optional `ThemeDefinition.editors` collection has eleven semantic
+`field.*` keys plus `choice-selector` and `optional-control`. Several keys may
+select the same reusable representation. Resolution uses the existing registry
+and resolver: active entry, Default entry, then the runtime legacy presentation
+for omissions. Omission is silent; malformed supplied entries reject. Official
+Default will supply every entry. No second registry or arbitrary inheritance
+chain is approved. The catalog and its components are **not implemented in C2A**.
+
+Stable functional hosts will supply immutable typed surfaces for exact text,
+multiline drafts, booleans, selection, native DATE/TIME assistants and already
+admitted renderer delegation. Presentations will report typed observations rather
+than mutate sessions or manufacture EditingInput. Hosts own projection, admission,
+restrictions, single-channel adaptation, identity and lifecycle. Existing scalar
+artifacts, ENUM delegation, optional-control capabilities/alternative ordering and
+ListGrid presentationOnly dispatch retain precedence. Neither options nor control
+domains become validation rules.
+
+The three identity layers are binding (functional life and target), mount
+(implementation instance) and surface (observation meaning). Origin-captured edit
+and page observations must pass all relevant current reference checks, independent
+of ordinary value revisions. C2A implements private lifecycle infrastructure and
+optional public binding identity propagation; see the detailed
+[lifecycle contract](../contracts/editor-bindings.md#editing-identity-and-lifecycle-aur-theme-editor-001c2a).
+It also provides an optional synchronous scalar-emission conformance declaration
+to preserve existing chooser DOM without admitting untraceable queued work.
+
+Future presentation components will provide explicit focus-by-role and visual
+reconciliation operations. The host will restore logical focus without stealing
+it, retain compatible caret on surviving controls and force rejected observations
+back to the current visual projection even when context values did not change.
+Cross-component popup/caret transfer is not guaranteed. These public operations,
+generic surface rendering/outlets and external presentation acceptance remain
+**pending**; C2A retains existing focus mechanisms and native reconciliation.
+
+Value editing includes draft correction and choice pagination. Presence captions
+and explicit Unset/Set null/Empty text operations remain host-owned and belong to
+PRESENCE-001 for independent replacement. Selecting a declared null/empty domain
+value remains a value edit. No new presence API or composition port is implemented.
+
+Reusable representations will be selectable through public APF exports without
+consumer programming; CSS/token customization remains the first level. External
+presentations must explicitly demonstrate exact data/draft retention, restrictions,
+single-channel intents, obsolete edit/page rejection, focus/reconciliation,
+accessible naming/feedback and cleanup. Registration checks cannot certify those
+behaviors. No visual redesign or external conformance certification follows from
+this lifecycle infrastructure.
+
 **Approved direction:** provide compatible reusable choices that a theme can
 select without writing new components. Preserve existing controls and domains.
 **Illustrative proposals only:** checkbox/switch/segmented controls; explicit,
