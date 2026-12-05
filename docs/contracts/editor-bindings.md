@@ -1,5 +1,11 @@
 # Document editor bindings (AUR-EDITOR-BINDINGS-001)
 
+The [controlled presentation ports](editor-presentations.md) add an optional
+catalog and standalone controlled outlet in C2B unit 1. The document hosts below
+are not migrated to that outlet yet; their C2A dispatch, channels, presence and
+focus/reconciliation behavior remain unchanged. Catalog registration alone does
+not replace these editors. The linked contract records the pending integration.
+
 This integration connects the existing `DocumentSession`, `validateDocument`,
 `FormComposition` and `DetailGrid`. It does not add another document or validation
 engine. Session state remains the sole editing tree. The installed APF scenario

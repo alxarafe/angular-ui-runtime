@@ -4,7 +4,27 @@ import {
     ThemeId,
     type ThemeArtifacts,
     type ThemeDefinition,
+    AurEditorValuePresentation,
+    type EditorKey,
+    type EditorPresentation,
 } from '@alxarafe/ui-runtime';
+import type { Type } from '@angular/core';
+export { AurEditorValuePresentation as DefaultEditorPresentation } from '@alxarafe/ui-runtime';
+export const DEFAULT_EDITORS = Object.freeze({
+    'field.BOOLEAN': AurEditorValuePresentation,
+    'field.STRING': AurEditorValuePresentation,
+    'field.TEXT': AurEditorValuePresentation,
+    'field.INTEGER': AurEditorValuePresentation,
+    'field.DECIMAL': AurEditorValuePresentation,
+    'field.UUID': AurEditorValuePresentation,
+    'field.DATE': AurEditorValuePresentation,
+    'field.TIME': AurEditorValuePresentation,
+    'field.DATETIME': AurEditorValuePresentation,
+    'field.ENUM': AurEditorValuePresentation,
+    'field.BINARY': AurEditorValuePresentation,
+    'choice-selector': AurEditorValuePresentation,
+    'optional-control': AurEditorValuePresentation,
+} satisfies Record<EditorKey, Type<EditorPresentation>>);
 import { DefaultShell, DefaultNavigation, DefaultPanel } from './structure.js';
 import { DEFAULT_ICONS } from './icons.js';
 export { DEFAULT_ICONS, DefaultIcon } from './icons.js';
@@ -53,4 +73,5 @@ export const DEFAULT_THEME: ThemeDefinition = Object.freeze({
     cssClass: 'theme-default',
     overrides: DEFAULT_ARTIFACTS,
     icons: DEFAULT_ICONS,
+    editors: DEFAULT_EDITORS,
 });

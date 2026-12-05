@@ -50,8 +50,8 @@ scope and acceptance. A roadmap identifier is not implementation authorization.
 
 [`ThemeDefinition` and `RegisteredThemeDefinition`](../../projects/ui-runtime/src/theme/theme-definition.ts)
 provide the input and normalized read contracts. A non-default input needs only
-`id` and `cssClass`; `overrides`, `components`, `controls` and `icons` are optional.
-`RegisteredThemeDefinition` exposes detached, frozen maps for all four collections.
+`id` and `cssClass`; `overrides`, `components`, `controls`, `icons` and `editors` are optional.
+`RegisteredThemeDefinition` exposes detached, frozen maps for all five collections.
 Valid omissions are silent. Supplied malformed collections, invalid identities,
 duplicate theme IDs and invalid component contracts are rejected explicitly.
 
@@ -270,13 +270,19 @@ C1 is approved with reference-checked opaque identities, pagination observation
 protection, a complete official Default, omission-compatible legacy fallback,
 preserved existing renderer precedence and explicit external conformance.
 
-The future optional `ThemeDefinition.editors` collection has eleven semantic
+The approved optional `ThemeDefinition.editors` collection has eleven semantic
 `field.*` keys plus `choice-selector` and `optional-control`. Several keys may
 select the same reusable representation. Resolution uses the existing registry
 and resolver: active entry, Default entry, then the runtime legacy presentation
 for omissions. Omission is silent; malformed supplied entries reject. Official
 Default will supply every entry. No second registry or arbitrary inheritance
-chain is approved. The catalog and its components are **not implemented in C2A**.
+chain is approved. The catalog and its components were **not implemented in C2A**.
+The first C2B unit now implements this catalog, typed controlled ports, a complete
+packaged Default catalog, a reusable neutral representation, role focus,
+reconciliation and host-owned renderer attachment. Existing document hosts are
+**not migrated**: their routes, presence and visuals remain unchanged, and an
+`editors` entry alone does not replace their existing editors yet. See the
+[controlled-port contract and acceptance boundary](../contracts/editor-presentations.md).
 
 Stable functional hosts will supply immutable typed surfaces for exact text,
 multiline drafts, booleans, selection, native DATE/TIME assistants and already
@@ -302,7 +308,9 @@ it, retain compatible caret on surviving controls and force rejected observation
 back to the current visual projection even when context values did not change.
 Cross-component popup/caret transfer is not guaranteed. These public operations,
 generic surface rendering/outlets and external presentation acceptance remain
-**pending**; C2A retains existing focus mechanisms and native reconciliation.
+**pending in existing document hosts**; C2A retains their existing focus mechanisms
+and native reconciliation. The controlled C2B outlet supplies these operations
+independently, without claiming their existing form/grid integration.
 
 Value editing includes draft correction and choice pagination. Presence captions
 and explicit Unset/Set null/Empty text operations remain host-owned and belong to
