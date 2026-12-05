@@ -19,6 +19,7 @@ import type {
 } from '../grid/grid-definition.js';
 import type { DocumentNode, DocumentRow } from '../state/document-state.js';
 import { DocumentSession } from '../state/document-session.js';
+import { documentEditorIdentity } from './document-editor-lifetime.js';
 import {
     validateDocument,
     type ObjectValidationPlan,
@@ -41,7 +42,12 @@ export interface DocumentBindingOptions {
             string,
             Omit<
                 FieldRendererContext,
-                'value' | 'documentInput' | 'dateConstraints' | 'timeDefinition' | 'interaction'
+                | 'value'
+                | 'documentInput'
+                | 'dateConstraints'
+                | 'timeDefinition'
+                | 'interaction'
+                | 'editingIdentity'
             >
         >
     >;
@@ -66,6 +72,7 @@ export interface DocumentBindingOptions {
                             | 'dateConstraints'
                             | 'timeDefinition'
                             | 'interaction'
+                            | 'editingIdentity'
                         >
                     >
                 >;
@@ -153,7 +160,12 @@ export function bindDocumentEditor(
         path: ValuePath,
         base: Omit<
             FieldRendererContext,
-            'value' | 'documentInput' | 'dateConstraints' | 'timeDefinition' | 'interaction'
+            | 'value'
+            | 'documentInput'
+            | 'dateConstraints'
+            | 'timeDefinition'
+            | 'interaction'
+            | 'editingIdentity'
         >,
     ): FieldRendererContext {
         const result = at(root, path);
@@ -174,6 +186,7 @@ export function bindDocumentEditor(
             ...base,
             value: input.kind === 'raw' ? input.text : input.kind === 'value' ? input.value : '',
             documentInput: input,
+            editingIdentity: documentEditorIdentity(session, path),
             dateConstraints,
             timeDefinition: definition?.type === 'TIME' ? definition : undefined,
             readOnly: !!base.readOnly || result.readOnly,

@@ -1,8 +1,13 @@
+import { EditorLifecycle } from './editor-lifecycle.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
     Component,
+    DestroyRef,
+    ElementRef,
+    Injector,
+    afterNextRender,
     ViewContainerRef,
     computed,
     effect,
@@ -23,6 +28,7 @@ import {
     editingText,
     enumerationDraft,
     inputEditsBlocked,
+    knownChoice,
     nativeInputText,
     selectionContext,
 } from './input-behavior.js';
@@ -219,9 +225,25 @@ export class DocumentInput {
     private readonly selection = viewChild('selection', { read: ViewContainerRef });
     private readonly resolver = inject(ThemeResolver);
     private rendered?: unknown;
+    private renderedSurface?: object;
+    private activeMount?: object;
+    private renderedMount?: object;
+    private synchronousEdits = false;
+    private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly injector = inject(Injector);
+    private readonly owner = inject(DestroyRef);
+    private readonly lifecycle = new EditorLifecycle();
+    private readonly observationIdentity = computed(() =>
+        this.lifecycle.update(
+            this.context(),
+            this.context().id,
+            this.enumeration() ? this.resolver.resolve('field.ENUM') : DocumentInput,
+        ),
+    );
     /** Scalar projection for the themed chooser only; never a second draft. */
     private readonly selectionContext = computed(() => selectionContext(this.context()));
     constructor() {
+        this.owner.onDestroy(() => this.lifecycle.destroy());
         effect(() => {
             const target = this.selection();
             if (!target) return;
@@ -231,17 +253,72 @@ export class DocumentInput {
                 return;
             }
             const component = this.resolver.resolve('field.ENUM');
-            if (component === this.rendered) return;
+            const identity = this.observationIdentity();
+            if (
+                component === this.rendered &&
+                identity.mount === this.renderedMount &&
+                (this.synchronousEdits || identity.surface === this.renderedSurface)
+            )
+                return;
+            const retiringContext = this.selectionContext();
+            const root = this.root.nativeElement;
+            const document = root.ownerDocument;
+            const active = document.activeElement;
+            const focusedId = active && root.contains(active) ? active.id : undefined;
+            const mount = Object.freeze({});
+            this.activeMount = mount;
             target.clear();
-            target.createComponent(component, {
+            let synchronousEdits = false;
+            const mounted = target.createComponent(component, {
                 bindings: [
-                    inputBinding('context', this.selectionContext),
-                    outputBinding<FieldValue>('valueChange', (value) =>
-                        this.emit({ kind: 'value', value }),
+                    inputBinding('context', () =>
+                        this.observationIdentity().mount === identity.mount &&
+                        (synchronousEdits ||
+                            this.observationIdentity().surface === identity.surface)
+                            ? this.selectionContext()
+                            : retiringContext,
                     ),
+                    outputBinding<FieldValue>('valueChange', (value) => {
+                        if (
+                            this.activeMount === mount &&
+                            this.lifecycle.accepts(
+                                identity,
+                                this.observationIdentity(),
+                                this.context(),
+                                !synchronousEdits,
+                            ) &&
+                            (value === null ||
+                                (typeof value === 'string' && knownChoice(this.context(), value)))
+                        )
+                            this.emit({ kind: 'value', value });
+                    }),
                 ],
             });
+            synchronousEdits = mounted.instance.synchronousEdits === true;
+            this.synchronousEdits = synchronousEdits;
+            this.renderedMount = identity.mount;
             this.rendered = component;
+            this.renderedSurface = identity.surface;
+            if (focusedId)
+                afterNextRender(
+                    () => {
+                        if (
+                            this.owner.destroyed ||
+                            !root.isConnected ||
+                            !this.lifecycle.accepts(
+                                identity,
+                                this.observationIdentity(),
+                                this.context(),
+                            ) ||
+                            document.activeElement !== document.body
+                        )
+                            return;
+                        [...root.querySelectorAll<HTMLElement>('[id]')]
+                            .find((node) => node.id === focusedId)
+                            ?.focus({ preventScroll: true });
+                    },
+                    { injector: this.injector },
+                );
         });
     }
     draft(): boolean {
@@ -270,7 +347,7 @@ export class DocumentInput {
         return checkboxInput(this.boolean(), this.context().documentInput);
     }
     blocked(): boolean {
-        return inputEditsBlocked(this.context());
+        return !!this.owner?.destroyed || inputEditsBlocked(this.context());
     }
     pageRequest(direction: ChoicePageDirection): void {
         if (!this.blocked() && this.context().selector?.[direction])

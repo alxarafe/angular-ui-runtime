@@ -63,6 +63,7 @@ export class DefaultTimeRenderer extends FieldRendererBase {
     styles: [':host select { min-height: var(--aur-control-min-height, 2.6em); }'],
 })
 export class DefaultEnumRenderer extends FieldRendererBase {
+    readonly synchronousEdits = true as const;
     protected readonly i18n = inject(AurI18n);
     outside(): boolean {
         const context = this.context();

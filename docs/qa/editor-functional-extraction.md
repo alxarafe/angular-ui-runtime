@@ -62,6 +62,14 @@ Review the complete diff and run
 
 ## Remaining boundary for EDITOR-001C
 
+The following paragraphs record the B boundary. C2A subsequently implements
+binding/mount/surface lifecycle infrastructure and optional identity propagation;
+the [current editing contract](../contracts/editor-bindings.md#editing-identity-and-lifecycle-aur-theme-editor-001c2a)
+supersedes those identity gaps. Public presentation ports and generic focus/
+reconciliation remain pending. C2A regressions are in `editor-lifecycle.test.mjs`,
+the editor binding type fixture and installed-APF `editor-lifecycle.spec.mjs`;
+existing selector, optional, scalar, document and five-theme suites remain required.
+
 The existing component-generation/domain guards and Angular output cleanup are
 not a uniform public editing-lifetime protocol. A live same-type renderer's scalar
 output has no captured binding/session identity; a session replacement with reused

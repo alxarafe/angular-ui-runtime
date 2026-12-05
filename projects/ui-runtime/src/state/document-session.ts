@@ -1,6 +1,7 @@
 import type { AurMessageDescriptor } from '../i18n/contracts.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { ValuePath } from '../form/form-definition.js';
+import { retireDocumentEditors } from '../editor/document-editor-lifetime.js';
 import {
     validateDocument,
     type DocumentValidationResult,
@@ -250,6 +251,7 @@ export class DocumentSession {
             if (this.#state !== captured || this.#generation !== generation) return 'stale';
             if (confirmed !== true) return 'cancelled';
             this.#state = resetDocumentState(captured);
+            retireDocumentEditors(this);
             this.#save = Object.freeze({ kind: 'idle' });
             return 'allowed';
         } finally {
@@ -272,6 +274,8 @@ export class DocumentSession {
     change(change: DocumentChange): DocumentState {
         if (this.#save.kind !== 'idle') throw new Error('Document session is locked');
         const next = applyDocumentChange(this.#state, change);
+        if (change.kind === 'remove-row' && next !== this.#state)
+            retireDocumentEditors(this, [...change.path, { kind: 'row', key: change.key }]);
         this.#state = next;
         // Feedback is stale after an explicit edit; revalidation is application-owned.
         this.#save = Object.freeze({ kind: 'idle' });
@@ -352,6 +356,7 @@ export class DocumentSession {
             if (!compatible(submission.document, accepted.current))
                 throw new Error('Incomplete or unmapped accepted document');
             this.#state = accepted;
+            retireDocumentEditors(this);
             this.#save = Object.freeze({ kind: 'idle' });
         } catch {
             this.#save = Object.freeze({

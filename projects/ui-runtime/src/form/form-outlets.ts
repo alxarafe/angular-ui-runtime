@@ -1,3 +1,5 @@
+import { controlValueInput } from '../editor/document-control-binding.js';
+import { EditorLifecycle } from '../editor/editor-lifecycle.js';
 import { AurI18n } from '../i18n/i18n.js';
 import { fieldEditMode } from '../editor/field-edit-mode.js';
 import { fieldEditsBlocked } from '../editor/input-behavior.js';
@@ -26,7 +28,11 @@ import {
     outputBinding,
     viewChild,
 } from '@angular/core';
-import type { FieldValue, FieldRendererContext } from '../field-types/renderer-context.js';
+import type {
+    FieldValue,
+    FieldRendererContext,
+    FieldRenderer,
+} from '../field-types/renderer-context.js';
 import { ThemeRegistry, ThemeResolver, ThemeService } from '../theme/theme-runtime.js';
 import { observeUserBlur, focusNavigationVersion } from '../structure/user-interaction.js';
 import { formPathKey } from './value-path.js';
@@ -187,6 +193,28 @@ export class FormFieldOutlet {
                 : { component: DocumentInput, context };
     });
     private readonly boundContext = computed(() => this.binding().context);
+    private readonly lifecycle = new EditorLifecycle();
+    private readonly observationIdentity = computed(() => {
+        const field = this.field();
+        return this.lifecycle.update(
+            this.boundContext(),
+            JSON.stringify([
+                field.id,
+                formPathKey(field.path),
+                field.kind,
+                field.artifact,
+                field.kind === 'control' && this.binding().component !== DocumentControl
+                    ? field.controlId
+                    : undefined,
+                this.presentationOnly(),
+            ]),
+            this.binding().component,
+        );
+    });
+    private renderedMount?: object;
+    private renderedSurface?: object;
+    private activeMount?: object;
+    private synchronousEdits = false;
     private readonly target = viewChild('target', { read: ViewContainerRef });
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly resolver = inject(ThemeResolver);
@@ -194,6 +222,7 @@ export class FormFieldOutlet {
     private rendered?: Type<unknown>;
     private generation = 0;
     constructor() {
+        this.owner.onDestroy(() => this.lifecycle.destroy());
         effect((cleanup) => {
             if (!this.trackInteraction()) return;
             cleanup(
@@ -208,6 +237,7 @@ export class FormFieldOutlet {
                             () => {
                                 if (
                                     this.owner.destroyed ||
+                                    this.context().editingIdentity !== context.editingIdentity ||
                                     !this.trackInteraction() ||
                                     this.root.nativeElement.contains(document.activeElement) ||
                                     this.context().interaction !== context.interaction ||
@@ -228,21 +258,48 @@ export class FormFieldOutlet {
             const target = this.target();
             if (!target) return;
             const component = this.binding().component;
-            if (component === this.rendered) return;
+            const identity = this.observationIdentity();
+            const wrapper =
+                component === DocumentInput ||
+                component === DocumentControl ||
+                component === ChoiceSelector;
+            if (
+                component === this.rendered &&
+                identity.mount === this.renderedMount &&
+                (wrapper || this.synchronousEdits || identity.surface === this.renderedSurface)
+            )
+                return;
+            const retiringContext = this.boundContext();
+            const mount = Object.freeze({});
+            let synchronousEdits = false;
+            const admitted = () =>
+                this.activeMount === mount &&
+                this.lifecycle.accepts(
+                    identity,
+                    this.observationIdentity(),
+                    this.boundContext(),
+                    !wrapper && !synchronousEdits,
+                ) &&
+                !fieldEditsBlocked(this.boundContext());
             const root = this.root.nativeElement,
                 document = root.ownerDocument;
             const active = document.activeElement;
             const focused = !!active && root.contains(active);
             const logicalId = active?.id;
             const generation = ++this.generation;
+            this.activeMount = mount;
             target.clear();
-            target.createComponent(component as Type<unknown>, {
+            const mounted = target.createComponent(component as Type<unknown>, {
                 bindings: [
-                    inputBinding('context', this.boundContext),
+                    inputBinding('context', () =>
+                        this.observationIdentity().mount === identity.mount
+                            ? this.boundContext()
+                            : retiringContext,
+                    ),
                     ...(component === ChoiceSelector
                         ? [
                               outputBinding<EditingInput>('editChange', (input) => {
-                                  if (!fieldEditsBlocked(this.boundContext()))
+                                  if (admitted())
                                       this.fieldEdit.emit({
                                           id: this.field().id,
                                           path: this.field().path,
@@ -250,7 +307,7 @@ export class FormFieldOutlet {
                                       });
                               }),
                               outputBinding<FieldValue>('valueChange', (value) => {
-                                  if (!fieldEditsBlocked(this.boundContext()))
+                                  if (admitted())
                                       this.fieldChange.emit({
                                           id: this.field().id,
                                           path: this.field().path,
@@ -258,7 +315,11 @@ export class FormFieldOutlet {
                                       });
                               }),
                               outputBinding<ChoicePageDirection>('pageChange', (direction) => {
-                                  if (!fieldEditsBlocked(this.boundContext()))
+                                  if (
+                                      admitted() &&
+                                      !this.boundContext().selector?.busy &&
+                                      this.boundContext().selector?.[direction]
+                                  )
                                       this.fieldPage.emit({
                                           id: this.field().id,
                                           path: this.field().path,
@@ -294,7 +355,7 @@ export class FormFieldOutlet {
                                           ),
                                       ]),
                                 outputBinding<EditingInput>('editChange', (input) => {
-                                    if (!fieldEditsBlocked(this.boundContext()))
+                                    if (admitted())
                                         this.fieldEdit.emit({
                                             id: this.field().id,
                                             path: this.field().path,
@@ -305,7 +366,23 @@ export class FormFieldOutlet {
                           : [
                                 outputBinding<FieldValue>('valueChange', (value) => {
                                     const field = this.field();
-                                    if (!fieldEditsBlocked(this.boundContext()))
+                                    if (
+                                        admitted() &&
+                                        (field.kind !== 'control' ||
+                                            controlValueInput(
+                                                {
+                                                    request: this.boundContext().control!,
+                                                    component: component as Type<FieldRenderer>,
+                                                    scalarContext: {
+                                                        ...this.boundContext(),
+                                                        control: this.boundContext().control!,
+                                                    },
+                                                    index: -1,
+                                                },
+                                                component as Type<FieldRenderer>,
+                                                value,
+                                            ))
+                                    )
                                         this.fieldChange.emit({
                                             id: field.id,
                                             path: field.path,
@@ -315,7 +392,12 @@ export class FormFieldOutlet {
                             ]),
                 ],
             });
+            synchronousEdits =
+                !wrapper && (mounted.instance as Partial<FieldRenderer>).synchronousEdits === true;
+            this.synchronousEdits = synchronousEdits;
             this.rendered = component;
+            this.renderedMount = identity.mount;
+            this.renderedSurface = identity.surface;
             if (focused)
                 afterNextRender(
                     () => {

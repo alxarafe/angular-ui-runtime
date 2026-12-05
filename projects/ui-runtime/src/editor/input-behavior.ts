@@ -3,10 +3,13 @@ import type { FieldRendererContext, FieldValue } from '../field-types/renderer-c
 import type { EditingInput } from '../state/document-state.js';
 import type { ChoiceSelectorOptions } from '../selector/choice-options.js';
 import { parseTemporal } from '../validation/temporal-values.js';
+import { editorIdentityCurrent } from './document-editor-lifetime.js';
 
 /** Editing restrictions only; never infer validation or application authorization. */
 export function fieldEditsBlocked(context: FieldRendererContext): boolean {
-    return !!context.disabled || !!context.readOnly;
+    return (
+        !!context.disabled || !!context.readOnly || !editorIdentityCurrent(context.editingIdentity)
+    );
 }
 export function inputEditsBlocked(context: FieldRendererContext): boolean {
     return fieldEditsBlocked(context) || !!context.selector?.busy;
