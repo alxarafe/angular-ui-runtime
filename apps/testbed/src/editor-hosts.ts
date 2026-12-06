@@ -2,6 +2,7 @@
 import {
     Component,
     DestroyRef,
+    ElementRef,
     computed,
     inject,
     input,
@@ -11,6 +12,7 @@ import {
 } from '@angular/core';
 import {
     AurEditorValuePresentation,
+    AurI18n,
     FormComposition,
     ThemeService,
     createEditorBindingIdentity,
@@ -18,6 +20,9 @@ import {
     type EditorPresentationContext,
     type EditorRole,
     type EditorSurfaceIdentity,
+    type PresenceAction,
+    type PresencePresentation,
+    type PresencePresentationContext,
     type EditingInput,
     type FormDefinition,
     type FormFieldEdit,
@@ -113,6 +118,67 @@ class HostPresentation implements EditorPresentation {
             });
     }
 }
+// A consumer-defined presentation, not a wrapper around the runtime's neutral UI.
+let capturedPresence: { request(): boolean; alive(): boolean } | undefined;
+@Component({
+    standalone: true,
+    template: `<section data-testid="host-presence">
+        <p data-testid="host-presence-state" [attr.data-state]="context().state">
+            {{ context().stateLabel }}
+        </p>
+        <div>
+            @for (action of context().actions; track action.id) {
+                <button
+                    type="button"
+                    [attr.data-host-action]="action.id"
+                    [attr.aria-label]="action.accessibleLabel"
+                    [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
+                    [disabled]="
+                        action.disabled || context().access.disabled || context().access.readOnly
+                    "
+                    (click)="context().request(action.id)"
+                >
+                    {{ action.label }}
+                </button>
+            }
+        </div>
+        <button type="button" (click)="capture()">Capture host presence</button>
+    </section>`,
+})
+class HostPresence implements PresencePresentation {
+    readonly context = input.required<PresencePresentationContext>();
+    private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly owner = inject(DestroyRef);
+    focus(action: PresenceAction): boolean {
+        const node = [
+            ...this.root.nativeElement.querySelectorAll<HTMLButtonElement>(
+                'button[data-host-action]',
+            ),
+        ].find((button) => button.dataset['hostAction'] === action && !button.disabled);
+        if (!node) return false;
+        node.focus({ preventScroll: true });
+        return node.ownerDocument.activeElement === node;
+    }
+    activeAction(): PresenceAction | undefined {
+        const root = this.root.nativeElement;
+        const node = root.ownerDocument.activeElement;
+        return node && root.contains(node)
+            ? this.context().actions.find(
+                  (action) => action.id === node.getAttribute('data-host-action'),
+              )?.id
+            : undefined;
+    }
+    reconcile(): void {
+        // Controlled native buttons have no mutable selection to restore.
+    }
+    capture(): void {
+        const context = this.context();
+        capturedPresence = {
+            request: () => context.request('set-null'),
+            alive: () => !this.owner.destroyed,
+        };
+    }
+}
 export const EDITOR_HOST_THEMES = [
     {
         ...DEFAULT_THEME,
@@ -123,12 +189,23 @@ export const EDITOR_HOST_THEMES = [
         cssClass: 'theme-default',
         editors: Object.fromEntries(EDITOR_KEYS.map((key) => [key, HostPresentation])),
     },
+    {
+        id: 'host-presence',
+        cssClass: 'theme-default',
+        components: { presence: HostPresence },
+    },
 ];
 @Component({
     selector: 'qa-testbed',
     imports: [FormComposition],
     template: `<button (click)="theme.activate('host-external')">Replace host presentation</button>
         <button (click)="theme.activate('default')">Restore host Default</button>
+        <button (click)="theme.activate('host-presence')">Replace host presence</button>
+        <button (click)="replayPresence()">Replay host presence</button>
+        <button (click)="replaceAndReplayPresence()">Replace presence and replay</button>
+        <button (click)="i18n.setLanguage('es')">Host Spanish</button>
+        <output data-testid="presence-admitted">{{ presenceAdmitted() }}</output>
+        <output data-testid="presence-alive-at-replay">{{ presenceAliveAtReplay() }}</output>
         <button (click)="readonly.update(toggle)">Host readonly</button>
         <button (click)="identity.set(createIdentity())">Replace host owner</button>
         <button (click)="replay()">Replay host draft</button>
@@ -155,6 +232,9 @@ export const EDITOR_HOST_THEMES = [
 })
 export class EditorHostsTestbed {
     readonly theme = inject(ThemeService);
+    readonly i18n = inject(AurI18n);
+    readonly presenceAdmitted = signal<boolean | null>(null);
+    readonly presenceAliveAtReplay = signal(false);
     readonly createIdentity = createEditorBindingIdentity;
     readonly identity = signal(createEditorBindingIdentity());
     readonly path = [{ kind: 'property' as const, name: 'exact' }];
@@ -247,6 +327,14 @@ export class EditorHostsTestbed {
         this.theme.activate('host-external');
         this.aliveAtReplay.set(delegated?.alive() ?? false);
         delegated?.emit();
+    }
+    replayPresence(): void {
+        this.presenceAliveAtReplay.set(capturedPresence?.alive() ?? false);
+        this.presenceAdmitted.set(capturedPresence?.request() ?? false);
+    }
+    replaceAndReplayPresence(): void {
+        this.theme.activate('default');
+        this.replayPresence();
     }
     replay(): void {
         replay?.();

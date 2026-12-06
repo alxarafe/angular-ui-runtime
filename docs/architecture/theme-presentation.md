@@ -69,7 +69,10 @@ throw. This existing activation policy is distinct from malformed registration.
 The separate `components` map supplies `form`, `listGrid` and `detailGrid` frames:
 active override, then Default override, then the runtime's neutral default frame.
 Frames receive the narrow presentation context and project host-owned content.
-That final frame fallback is not another theme inheritance root.
+That final frame fallback is not another theme inheritance root. PRESENCE-001A–C
+add optional `presence` resolution and a controlled, non-projecting outlet with
+neutral fallback, used by DocumentInput and its existing callers; see
+[presence presentation](../contracts/presence-presentation.md).
 
 See [structural composition](../contracts/theme-composition-v1.md) and
 [form composition](../contracts/form-composition.md) for precise obligations.
@@ -243,9 +246,11 @@ retain the scalar artifact route. Replacing a base field artifact alone does not
 replace the complete lossless composition.
 
 Presence captions and explicit Unset/Set null/Empty text operations remain
-host-owned; there is no independent presence presentation or presence observation
-in the editor port. PRESENCE-001 must preserve this separation and must not
-duplicate the state or validation engine. Native textarea newline handling can
+host-owned semantically; there is no presence observation in the editor value
+port. PRESENCE-001A–C provide separate registration, guarded outlet and host
+integration without duplicating the state or validation engine. External
+installed-APF replacement and complete acceptance remain pending in Unit D.
+Native textarea newline handling can
 normalize display CR/CRLF while retaining the exact session slot until an
 explicit edit. Cross-implementation popup/caret preservation is not guaranteed.
 
@@ -306,10 +311,11 @@ Complete Docker acceptance verifies C1 integration; exhaustive external
 presentation conformance remains EDITOR-001D. C2A lifetime guards
 continue to protect delegated scalar outputs.
 
-Value editing includes draft correction and choice pagination. Presence captions
-and explicit Unset/Set null/Empty text operations remain host-owned and belong to
-PRESENCE-001 for independent replacement. Selecting a declared null/empty domain
-value remains a value edit. No new presence API or composition port is implemented.
+Value editing includes draft correction and choice pagination. Hosts own presence
+classification and explicit Unset/Set null/Empty text intents; their representation
+is independently replaceable through the PRESENCE-001A–C port. Selecting a declared
+null/empty domain value remains a value edit. Unit D remains the external
+replacement and acceptance milestone.
 
 The reusable neutral editor representation is selectable through public APF
 exports. A wider library of reusable choices remains an approved future goal;
@@ -361,7 +367,7 @@ In particular, a frame around projected content cannot replace its internal layo
 | -------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Shell, navigation, panel   | Fourteen-artifact registry includes these three structural ports and public outlets                   | Own structures are possible with their projection/event obligations; complete end-to-end theme conformance is still pending                                  |
 | Editors | Eleven field artifacts, optional controls and thirteen controlled editor keys; public outlet, neutral representation and Default catalog | Value/draft composition is replaceable in migrated routes; host-owned presence and ListGrid presentationOnly remain outside this port. Exhaustive external conformance remains EDITOR-001D. |
-| Presence states            | Public input/state semantics and explicit editing intents                                             | Representation remains inside editor implementations; add independent compatible presence presentations                                                      |
+| Presence states | Public `components.presence`, guarded outlet and integrated host projection (Units A–C) | Independent presence representation; external installed-APF conformance and complete acceptance remain pending (Unit D). |
 | Typed menus | Definitions, placement, selection/link-activation ports and shell contributions | Menu tree/items and overflow remain runtime-owned; legacy navigation override does not replace typed menu surfaces. |
 | Actions | ContextAction and actionSelected; existing menu/grid action semantics | No shared replaceable action presentation contract. Future design must preserve identity, permission, labels and intent semantics across hosts. |
 | Forms                      | Public `FormComposition`, definitions/layouts/events, `FormSlot` and `components.form` frame          | Partial: frame projects runtime-owned fields/actions; full internal composition replacement is not exposed                                                   |

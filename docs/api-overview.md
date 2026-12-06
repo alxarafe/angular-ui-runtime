@@ -46,6 +46,11 @@ Presence operations remain host-owned. See [editor presentations](contracts/edit
 for identity, focus, reconciliation, integration evidence and pending EDITOR-001D
 conformance. This is not a complete replacement of every editor-related surface.
 
+PRESENCE-001A–C add `components.presence`, the neutral representation,
+`AurPresencePresentationOutlet` and integration through DocumentInput (including
+DocumentControl and ChoiceSelector). See [presence presentation](contracts/presence-presentation.md)
+for the controlled contract and remaining external acceptance.
+
 ### Semantic icons
 
 Semantic icon consumption is separately available through `AurIcon`,
@@ -134,7 +139,7 @@ Document validation collects field issues, definition/structure diagnostics and 
 - Save operations require application-managed transport, authoritative readback, UI-key reconciliation and server error mapping; no automatic retry, background edit merging or persistence is supplied.
 - DocumentSession provides confirmed discard, a framework-independent leave boundary and explicit unload integration; applications own Router/history adapters and dialogs.
 - Typed menu placement and overflow are implemented, but internal typed menu rendering and overflow are not replaceable theme ports. Legacy navigation artifacts do not replace them.
-- Controlled editor presentation is implemented; independent presence presentation, form interiors, grid interiors, feedback presentation and a shared action presentation port remain future work.
+- Controlled editor and independent presence presentations are implemented; external presence acceptance remains pending. Replaceable form interiors, grid interiors, feedback presentation and a shared action presentation port remain future work.
 - The independent Showcase APP-001B consumer exercises public contracts on its pinned AUR distribution. That evidence does not establish acceptance of newer source/APF bytes or full external presentation conformance.
 - Some field renderers are intentionally simple; `BINARY` in the supplied default presentation is output-only, not a file upload control.
 - No runtime package manager for unknown themes; installation and application bundling are external.

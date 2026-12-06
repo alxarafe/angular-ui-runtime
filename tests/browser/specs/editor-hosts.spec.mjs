@@ -194,3 +194,166 @@ test('C1 selector host retires captured pages independently of rapid drafts', as
     await page.getByRole('button', { name: 'Next choices', exact: true }).click();
     await expect(page.getByTestId('host-pages')).toHaveText('1');
 });
+
+for (const [mode, scalar, external] of [
+    ['integer', false, false],
+    ['optional', false, false],
+    ['selector', false, false],
+    ['selector', true, false],
+    ['integer', false, true],
+    ['optional', false, true],
+    ['selector', false, true],
+    ['selector', true, true],
+]) {
+    test(`${external ? 'external' : 'Default'} presence preserves the ${mode} ${scalar ? 'scalar' : 'lossless'} channel`, async ({
+        page,
+    }) => {
+        await page.goto(
+            `/default-theme/?scenario=editor-hosts&field=${mode}${scalar ? '&scalar=1' : ''}`,
+        );
+        if (external) {
+            await page.getByRole('button', { name: 'Replace host presence', exact: true }).click();
+            await expect(page.getByTestId('host-presence')).toBeVisible();
+        }
+        const unset = page.getByRole('button', { name: 'Unset Host exact', exact: true });
+        const setNull = page.getByRole('button', { name: 'Set null Host exact', exact: true });
+        const empty = page.getByRole('button', { name: 'Set empty text Host exact', exact: true });
+        await expect(page.getByTestId('host-events')).toHaveText('0');
+        await expect(page.getByTestId('host-scalar')).toHaveText('0');
+        if (scalar) await expect(unset).toHaveCount(0);
+        else {
+            await unset.click();
+            await expect(page.getByTestId('host-input')).toHaveText('{"kind":"absent"}');
+        }
+        await setNull.click();
+        await expect(page.getByTestId('host-input')).toHaveText('{"kind":"value","value":null}');
+        await empty.click();
+        await expect(page.getByTestId('host-input')).toHaveText('{"kind":"value","value":""}');
+        await expect(page.getByTestId('host-events')).toHaveText(scalar ? '0' : '3');
+        await expect(page.getByTestId('host-scalar')).toHaveText(scalar ? '2' : '0');
+        await page.getByRole('button', { name: 'Host readonly', exact: true }).click();
+        await expect(setNull).toBeDisabled();
+        await expect(empty).toBeDisabled();
+        if (!scalar) await expect(unset).toBeDisabled();
+    });
+}
+
+test('presence-only replacement retains the exact value editor and restores action focus in both directions', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=editor-hosts');
+    const value = page.getByRole('textbox', { name: 'Host exact', exact: true });
+    const action = page.getByRole('button', { name: 'Set null Host exact', exact: true });
+    await expect(value).toHaveValue(' +001.230000000000000000e- ');
+    const originalValue = await value.elementHandle();
+    const originalAction = await action.elementHandle();
+    await action.focus();
+    await page
+        .getByRole('button', { name: 'Replace host presence', exact: true })
+        .evaluate((el) => el.click());
+    await expect(page.getByTestId('host-presence')).toBeVisible();
+    await expect(action).toBeFocused();
+    await expect.poll(() => originalAction.evaluate((el) => el.isConnected)).toBe(false);
+    expect(await value.evaluate((el, original) => el === original, originalValue)).toBe(true);
+    await expect(value).toHaveValue(' +001.230000000000000000e- ');
+    await expect(page.getByTestId('host-presence-state')).toHaveAttribute('data-state', 'draft');
+    await page
+        .getByRole('button', { name: 'Restore host Default', exact: true })
+        .evaluate((el) => el.click());
+    await expect(page.getByTestId('host-presence')).toHaveCount(0);
+    await expect(action).toBeFocused();
+    expect(await value.evaluate((el, original) => el === original, originalValue)).toBe(true);
+    await expect(page.getByTestId('host-events')).toHaveText('0');
+    await expect(page.getByTestId('host-scalar')).toHaveText('0');
+});
+
+test('value-only replacement preserves the Default presence fallback and its focused action', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=editor-hosts');
+    const action = page.getByRole('button', { name: 'Set null Host exact', exact: true });
+    await action.focus();
+    const original = await action.elementHandle();
+    await page
+        .getByRole('button', { name: 'Replace host presentation', exact: true })
+        .evaluate((el) => el.click());
+    await expect(page.getByTestId('host-external')).toBeVisible();
+    await expect(action).toBeFocused();
+    expect(await action.evaluate((el, old) => el === old, original)).toBe(true);
+    await expect(page.getByTestId('host-events')).toHaveText('0');
+    await action.click();
+    await expect(page.getByTestId('host-input')).toHaveText('{"kind":"value","value":null}');
+    await expect(page.getByTestId('host-events')).toHaveText('1');
+    await expect(page.getByTestId('host-scalar')).toHaveText('0');
+});
+
+test('external presence rejects retired callbacks before destruction and after reactivation', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=editor-hosts');
+    const replace = page.getByRole('button', { name: 'Replace host presence', exact: true });
+    const capture = page.getByRole('button', { name: 'Capture host presence', exact: true });
+    const replay = page.getByRole('button', { name: 'Replay host presence', exact: true });
+    await replace.click();
+    await capture.click();
+    await page.getByRole('button', { name: 'Replace presence and replay', exact: true }).click();
+    await expect(page.getByTestId('presence-alive-at-replay')).toHaveText('true');
+    await expect(page.getByTestId('presence-admitted')).toHaveText('false');
+    await expect(page.getByTestId('host-presence')).toHaveCount(0);
+    await expect(page.getByTestId('host-events')).toHaveText('0');
+    await replace.click();
+    await replay.click();
+    await expect(page.getByTestId('presence-admitted')).toHaveText('false');
+    await expect(page.getByTestId('host-events')).toHaveText('0');
+    await capture.click();
+    await replay.click();
+    await expect(page.getByTestId('presence-admitted')).toHaveText('true');
+    await expect(page.getByTestId('host-input')).toHaveText('{"kind":"value","value":null}');
+    await expect(page.getByTestId('host-events')).toHaveText('1');
+    await expect(page.getByTestId('host-scalar')).toHaveText('0');
+});
+
+test('external presence updates language without remounting and retires requests on access or owner changes', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=editor-hosts');
+    await page.getByRole('button', { name: 'Replace host presence', exact: true }).click();
+    const capture = page.getByRole('button', { name: 'Capture host presence', exact: true });
+    const replay = page.getByRole('button', { name: 'Replay host presence', exact: true });
+    const readonly = page.getByRole('button', { name: 'Host readonly', exact: true });
+    const state = page.getByTestId('host-presence-state');
+    const action = page.getByRole('button', { name: 'Set null Host exact', exact: true });
+    await expect(state).toHaveText('Draft');
+    await capture.click();
+    const original = await action.elementHandle();
+    await action.focus();
+    await page
+        .getByRole('button', { name: 'Host Spanish', exact: true })
+        .evaluate((el) => el.click());
+    const translated = page.getByRole('button', {
+        name: 'Establecer nulo en Host exact',
+        exact: true,
+    });
+    await expect(state).toHaveText('Borrador');
+    await expect(translated).toBeFocused();
+    expect(await translated.evaluate((el, old) => el === old, original)).toBe(true);
+    await replay.click();
+    await expect(page.getByTestId('presence-admitted')).toHaveText('true');
+    await expect(state).toHaveAttribute('data-state', 'null');
+    await expect(page.getByTestId('host-events')).toHaveText('1');
+    await capture.click();
+    await readonly.click();
+    await expect(translated).toBeDisabled();
+    await replay.click();
+    await expect(page.getByTestId('presence-admitted')).toHaveText('false');
+    await readonly.click();
+    await expect(translated).toBeEnabled();
+    await replay.click();
+    await expect(page.getByTestId('presence-admitted')).toHaveText('false');
+    await capture.click();
+    await page.getByRole('button', { name: 'Replace host owner', exact: true }).click();
+    await replay.click();
+    await expect(page.getByTestId('presence-admitted')).toHaveText('false');
+    await expect(page.getByTestId('host-events')).toHaveText('1');
+    await expect(page.getByTestId('host-scalar')).toHaveText('0');
+});

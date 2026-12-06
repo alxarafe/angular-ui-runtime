@@ -10,8 +10,10 @@ import { DocumentControl } from '../out-tsc/tests/projects/ui-runtime/src/editor
 import { ScalarEditor } from '../out-tsc/tests/projects/ui-runtime/src/editor/scalar-editor.js';
 import { DocumentPresentationIdentities } from '../out-tsc/tests/projects/ui-runtime/src/editor/document-presentation.js';
 import { EditorPresentationGate } from '../out-tsc/tests/projects/ui-runtime/src/editor/editor-presentation-gate.js';
+import { PresencePresentationGate } from '../out-tsc/tests/projects/ui-runtime/src/editor/presence-presentation-gate.js';
 import {
     AurI18n,
+    AurPresencePresentation,
     ThemeResolver,
     provideThemeRuntime,
 } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
@@ -294,6 +296,135 @@ test('document lifetime retirement revokes delegated attachment factories before
         assert.throws(() => port.attachRenderer({}, port.surfaces[0]), /Retired/);
         assert.deepEqual(h.edits, []);
     } finally {
+        h.close();
+    }
+});
+
+function presencePort(h) {
+    const gate = new PresencePresentationGate(
+        () => {},
+        () => update(),
+    );
+    const update = () => gate.update(h.component.presence(), AurPresencePresentation);
+    return { update, close: () => gate.destroy() };
+}
+
+test('presence host preserves exact slot distinctions and explicit operations independently of value surfaces', () => {
+    const h = host(DocumentInput, context({ kind: 'raw', text: '' }), {
+        editorKey: 'field.INTEGER',
+    });
+    const p = presencePort(h);
+    try {
+        const initial = h.update().context;
+        const port = p.update().context;
+        assert.equal(port.binding, initial.binding);
+        assert.equal(port.state, 'draft');
+        assert.equal(port.stateLabel, 'Draft');
+        assert.deepEqual(
+            port.actions.map((action) => action.id),
+            ['unset', 'set-null', 'empty-text'],
+        );
+        for (const [input, state] of [
+            [{ kind: 'absent' }, 'absent'],
+            [{ kind: 'value', value: null }, 'null'],
+            [{ kind: 'value', value: '' }, 'present'],
+            [{ kind: 'raw', text: '' }, 'draft'],
+            [{ kind: 'value', value: '18446744073709551615' }, 'present'],
+        ]) {
+            h.state.set(context(input));
+            assert.equal(p.update().context.state, state);
+            assert.deepEqual(h.state().documentInput, input);
+        }
+        assert.deepEqual(h.edits, []);
+        const updated = h.update().context;
+        assert.equal(updated.surfaces[0].identity, initial.surfaces[0].identity);
+        h.component.i18n.setLanguage('es');
+        const translated = p.update().context;
+        assert.equal(translated.stateLabel, 'Valor');
+        assert.equal(translated.actions[0].accessibleLabel, 'Omitir Exact');
+        assert.equal(port.request('unset'), true);
+        assert.equal(port.request('set-null'), true);
+        assert.equal(port.request('empty-text'), true);
+        assert.deepEqual(h.edits, [
+            { kind: 'absent' },
+            { kind: 'value', value: null },
+            { kind: 'value', value: '' },
+        ]);
+        assert.equal(h.state().documentInput.value, '18446744073709551615');
+        assert.equal(h.update().context.surfaces[0].identity, initial.surfaces[0].identity);
+    } finally {
+        p.close();
+        h.close();
+    }
+});
+
+test('selector presence preserves unknown values, restrictions and scalar/lossless channel retirement', () => {
+    const h = host(
+        DocumentInput,
+        {
+            ...context({ kind: 'value', value: 'unknown' }),
+            selector: { options: [], previous: false, next: false },
+        },
+        { enumeration: true, editorKey: 'choice-selector' },
+    );
+    const legacy = signal(false);
+    h.component.legacy = legacy;
+    const p = presencePort(h);
+    try {
+        const lossless = p.update().context;
+        assert.equal(lossless.state, 'unknown');
+        legacy.set(true);
+        assert.equal(lossless.request('set-null'), false);
+        const scalar = p.update().context;
+        assert.deepEqual(
+            scalar.actions.map((action) => action.id),
+            ['set-null', 'empty-text'],
+        );
+        assert.equal(scalar.request('unset'), false);
+        assert.equal(scalar.request('set-null'), true);
+        legacy.set(false);
+        assert.equal(scalar.request('empty-text'), false);
+        assert.equal(lossless.request('empty-text'), false);
+        const current = p.update().context;
+        h.state.set({ ...h.state(), selector: { ...h.state().selector, busy: true } });
+        assert.equal(current.request('set-null'), false);
+        h.state.set({ ...h.state(), selector: { ...h.state().selector, busy: false } });
+        assert.equal(current.request('set-null'), false);
+        const available = p.update().context;
+        assert.equal(available.request('empty-text'), true);
+        assert.deepEqual(h.edits, [
+            { kind: 'value', value: null },
+            { kind: 'value', value: '' },
+        ]);
+    } finally {
+        p.close();
+        h.close();
+    }
+});
+
+test('presence-only adapter rejects readonly, disabled and retired document requests', () => {
+    const owner = {};
+    const identity = documentEditorIdentity(owner, [{ kind: 'property', name: 'exact' }]);
+    const h = host(
+        DocumentInput,
+        { ...context({ kind: 'raw', text: 'exact' }), editingIdentity: identity },
+        { presenceOnly: true },
+    );
+    const p = presencePort(h);
+    try {
+        const old = p.update().context;
+        h.state.set({ ...h.state(), readOnly: true });
+        assert.equal(old.request('unset'), false);
+        h.state.set({ ...h.state(), readOnly: false, disabled: true });
+        assert.equal(p.update().context.request('set-null'), false);
+        h.state.set({ ...h.state(), disabled: false });
+        const active = p.update().context;
+        assert.equal(active.binding, identity);
+        retireDocumentEditors(owner);
+        assert.equal(active.request('empty-text'), false);
+        assert.deepEqual(h.edits, []);
+    } finally {
+        p.close();
         h.close();
     }
 });
