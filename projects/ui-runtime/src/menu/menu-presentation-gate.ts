@@ -224,12 +224,17 @@ export class MenuPresentationGate {
             }
         }
     }
-    destroy(): void {
-        this.destroyed = true;
+    /** Revoke an observed missing menu before its retained view is destroyed. */
+    retire(): void {
         this.current = undefined;
+        this.implementation = undefined;
         this.expanded.clear();
         this.source = undefined;
         this.snapshot = undefined;
         this.link = undefined;
+    }
+    destroy(): void {
+        this.destroyed = true;
+        this.retire();
     }
 }

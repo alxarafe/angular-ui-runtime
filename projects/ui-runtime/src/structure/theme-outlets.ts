@@ -3,6 +3,7 @@ import { AurI18n } from '../i18n/i18n.js';
 import { MenuView } from '../menu/menu-view.js';
 import {
     composeMenus,
+    snapshotMenus,
     type MenuDefinition,
     type MenuPlacement,
     type MenuSelection,
@@ -172,6 +173,10 @@ export class ThemeShellOutlet {
     private readonly overflow = viewChild<ElementRef<HTMLElement>>('overflow');
     private readonly overflowToggle = viewChild<ElementRef<HTMLButtonElement>>('overflowToggle');
     private readonly menuViews = new Map<string, ComponentRef<MenuView>>();
+    // Shared authoritative snapshot: requests can read this before retained view inputs update.
+    private readonly menuSnapshot = computed(
+        () => new Map(snapshotMenus(this.menus() ?? []).map((menu) => [menu.id, menu])),
+    );
     private readonly legacyNavigation = computed(() =>
         this.menus() === undefined ? this.navigation() : [],
     );
@@ -210,7 +215,11 @@ export class ThemeShellOutlet {
                 return name && !Object.hasOwn(this.regions(), name) ? [name] : [];
             });
             // Admit the entire tree before changing any mounted views.
-            const composition = composeMenus(suppliedMenus ?? [], this.menuPlacements(), available);
+            const composition = composeMenus(
+                [...this.menuSnapshot().values()],
+                this.menuPlacements(),
+                available,
+            );
             const diagnostics: readonly MenuDiagnostic[] =
                 suppliedMenus !== undefined && this.navigation().length
                     ? [
@@ -308,7 +317,14 @@ export class ThemeShellOutlet {
                             ),
                         ],
                     });
-                    this.menuViews.set(entry.menu.id, ref);
+                    const id = entry.menu.id;
+                    ref.setInput('source', () => {
+                        const menu = this.menuSnapshot().get(id);
+                        return menu?.items.length
+                            ? { menu, linkActivation: this.menuLinkActivation() }
+                            : undefined;
+                    });
+                    this.menuViews.set(id, ref);
                 }
                 ref.setInput('menu', entry.menu);
                 ref.setInput('linkActivation', menuLink);

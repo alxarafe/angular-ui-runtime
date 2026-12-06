@@ -1,9 +1,13 @@
 /** Installed-APF synthetic menu ownership and placement QA. */
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, inject, input, output, signal, viewChild } from '@angular/core';
 import {
     ThemeShellOutlet,
     ThemePanelOutlet,
     ThemeService,
+    AurMenuPresentation,
+    type MenuPresentation,
+    type MenuPresentationContext,
+    type MenuFocusTarget,
     type ThemeShellComponent,
     type ThemeNavigationItem,
     type ThemeNavigationSelection,
@@ -30,9 +34,37 @@ class MenuRegionShell implements ThemeShellComponent {
     readonly navigation = input<readonly ThemeNavigationItem[]>([]);
     readonly navigationSelected = output<ThemeNavigationSelection>();
 }
+let captured: { replay: () => boolean; alive: () => boolean } | undefined;
+@Component({
+    imports: [AurMenuPresentation],
+    template: `<aur-menu-presentation [context]="context()" />
+        <button type="button" (click)="capture()">Capture menu action</button>`,
+})
+class MenuRaceProbe implements MenuPresentation {
+    readonly context = input.required<MenuPresentationContext>();
+    private readonly display = viewChild.required(AurMenuPresentation);
+    private readonly owner = inject(DestroyRef);
+    focus(target: MenuFocusTarget): boolean {
+        return this.display().focus(target);
+    }
+    activeTarget(): MenuFocusTarget | undefined {
+        return this.display().activeTarget();
+    }
+    reconcile(): void {
+        this.display().reconcile();
+    }
+    capture(): void {
+        const context = this.context();
+        captured = {
+            replay: () => context.request({ kind: 'select', itemId: 'action' }),
+            alive: () => !this.owner.destroyed,
+        };
+    }
+}
 export const MENU_THEMES: readonly ThemeDefinition[] = [
     ...DEFAULT_PACKAGE_THEMES,
     { id: 'menu-regions', cssClass: 'aur-default', overrides: { shell: MenuRegionShell } },
+    { id: 'menu-race', cssClass: 'theme-default', components: { menu: MenuRaceProbe } },
 ];
 export const QA_MENUS: readonly MenuDefinition[] = ['primary', 'secondary', 'account'].flatMap(
     (kind) =>
@@ -75,6 +107,10 @@ export const QA_MENUS: readonly MenuDefinition[] = ['primary', 'secondary', 'acc
         <button (click)="menus.set([])">Zero menus</button
         ><button (click)="menus.set([all[0]!])">One menu</button
         ><button (click)="menus.set(all)">Many menus</button>
+        <button (click)="changeAndReplay(false)">Block menu and replay</button>
+        <button (click)="changeAndReplay(true)">Remove menu and replay</button>
+        <output data-testid="menu-replay">{{ replayed() }}</output>
+        <output data-testid="menu-alive-at-replay">{{ aliveAtReplay() }}</output>
         <output data-testid="menu-intent">{{ intent() }}</output><output
             data-testid="menu-diagnostics"
             >{{ diagnostics() }}</output
@@ -105,6 +141,7 @@ export class MenusTestbed {
         'vintage',
         'high-contrast',
         'menu-regions',
+        'menu-race',
     ];
     readonly all = QA_MENUS;
     readonly menus = signal<readonly MenuDefinition[]>(QA_MENUS);
@@ -125,7 +162,34 @@ export class MenusTestbed {
         this.links.update((n) => n + 1);
         this.intent.set(activation.menuId + '/' + activation.itemId);
     };
+    readonly replayed = signal<boolean | null>(null);
+    readonly aliveAtReplay = signal(false);
+    private pendingReplay = false;
+    changeAndReplay(remove: boolean): void {
+        this.replayed.set(null);
+        this.aliveAtReplay.set(false);
+        this.pendingReplay = true;
+        this.menus.set(
+            remove
+                ? this.all.filter((menu) => menu.id !== 'primary0')
+                : this.all.map((menu) =>
+                      menu.id === 'primary0'
+                          ? {
+                                ...menu,
+                                items: menu.items.map((item) => ({ ...item, disabled: true })),
+                            }
+                          : menu,
+                  ),
+        );
+    }
     diagnose(diagnostics: readonly MenuDiagnostic[]): void {
         this.diagnostics.set(diagnostics.map((d) => d.code).join(','));
+        // Synchronous shell output: the authoritative definition is admitted but
+        // retained menu inputs and physical destruction have not caught up yet.
+        if (this.pendingReplay) {
+            this.pendingReplay = false;
+            this.aliveAtReplay.set(captured?.alive() ?? false);
+            this.replayed.set(captured?.replay() ?? null);
+        }
     }
 }

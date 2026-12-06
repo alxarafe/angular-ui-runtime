@@ -3,8 +3,8 @@
 ## Scope and implementation status
 
 MENU-001A defines an additive presentation port and neutral implementation.
-MENU-001B adds a controlled outlet and host-local state. Neither unit connects
-the port to existing typed-menu hosts or alters legacy navigation. The existing
+MENU-001B adds a controlled outlet and host-local state. MENU-001C connects the
+outlet to typed menus without altering legacy navigation. The existing
 [typed menu contract](menus.md) remains authoritative for placement, overflow,
 activation, accessibility and application ownership. Browser behavior of the new
 presentation will be verified after integration.
@@ -55,8 +55,8 @@ The runtime-owned overflow and its accessibility guarantees are not delegated he
 
 `AurMenuPresentationOutlet` accepts one `menu` definition, an optional `linkActivation`
 handler and emits `selected`. It validates new menu references using `snapshotMenus`,
-resolves the independent presentation and supplies frozen display data. No existing
-shell uses this outlet until Unit C. The shell still owns placement and overflow.
+resolves the independent presentation and supplies frozen display data. The shell
+still owns placement and overflow.
 
 Menu ID and kind identify the local binding. A different binding or presentation
 component replaces the mount. A surviving group retains its expansion across label,
@@ -76,8 +76,8 @@ most once by this gate; rejected or retired links cancel their originating event
 Admitted links use the existing synchronous link activation helper, leaving modified
 clicks, downloads and other targets native. AUR does not sandbox themes or authorize
 URLs. Changes must be delivered through new input references; invisible intermediate
-lifetimes cannot be inferred. Unit C must also guard authoritative shell updates
-that have not yet propagated into retained outlet inputs.
+lifetimes cannot be inferred. Unit C reads authoritative shell updates directly,
+including those that have not yet propagated into retained outlet inputs.
 
 The outlet keeps a stable component for an unchanged mount. On replacement it can
 restore the same logical disclosure or enabled activation when its epoch survives,
@@ -90,10 +90,24 @@ Unit B adds Node tests for snapshots, expansion, permission transitions, removal
 reparenting, mount retirement, link admission/cancellation and the compiled outlet.
 The link test seam does not substitute for real browser events.
 
+## Unit C: retained shell integration
+
+The shell keeps one owned `MenuView` container per nonempty composed menu. Each
+container uses the controlled outlet and an internal source for the shell's latest
+validated definitions and link handler. This source is not an application-facing
+input or an additional registry. Requests refresh from it before admission, even
+inside a synchronous diagnostics callback before the shell updates or removes
+retained views. A missing or empty menu retires the binding and cancels stale links;
+standalone outlets continue to use their existing inputs. Updates must already
+have reached the shell's input; unobserved application transitions are not inferred.
+
+Placement, overflow, and legacy navigation remain unchanged. Identical presentation
+implementations keep their DOM and expansion across shell changes; actual component
+replacement keeps logical identity and compatible focus, not the retired inner DOM.
+The installed-APF fixture adds regression scenarios for synchronous revocation while
+a presentation remains physically alive. Browser execution is deferred to acceptance.
+
 ## Remaining units
-- C: integrate typed menus without changing placement or legacy navigation; retain
-  owned views across equivalent theme switches and restore logical state across
-  actual presentation replacement.
 - D: separately scoped controlled overflow presentation, preserving mandatory fallback.
 - E: installed APF consumer and complete browser acceptance, including existing
   regressions. Visual redesign and exhaustive external conformance remain separate.

@@ -33,7 +33,13 @@ function probe(source = menu()) {
     let reconciled = 0;
     let implementation = {};
     let handler = (event) => links.push(event);
-    const update = () => gate.update(source, implementation, handler);
+    const update = () => {
+        if (!source) {
+            gate.retire();
+            return undefined;
+        }
+        return gate.update(source, implementation, handler);
+    };
     const gate = new MenuPresentationGate(
         (value) => selections.push(value),
         () => changed++,
@@ -251,4 +257,22 @@ test('invalid projections reject atomically and invalid intents reconcile only t
     assert.equal(p.context.request(select('group')), false);
     assert.equal(h.reconciliations(), 3);
     assert.equal(reflectComponentType(AurMenuPresentationOutlet).isStandalone, true);
+});
+
+test('an authoritative removal retires the whole binding before view destruction', () => {
+    const h = probe();
+    const original = h.update();
+    original.context.request(expand(true));
+    h.setMenu(undefined);
+    assert.equal(original.context.request(select('child')), false);
+    const event = click();
+    assert.equal(original.context.request(link(event)), false);
+    assert.equal(event.defaultPrevented, true);
+    h.setMenu(menu());
+    const replacement = h.update();
+    assert.notEqual(replacement.binding, original.binding);
+    assert.equal(replacement.context.items[0].expanded, false);
+    assert.equal(original.context.request(expand(true)), false);
+    assert.equal(replacement.context.request(select('child')), true);
+    assert.equal(h.selections.length, 1);
 });

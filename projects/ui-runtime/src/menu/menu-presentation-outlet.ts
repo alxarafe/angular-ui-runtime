@@ -4,6 +4,7 @@ import {
     DestroyRef,
     ElementRef,
     Injector,
+    InjectionToken,
     ViewContainerRef,
     afterNextRender,
     computed,
@@ -26,6 +27,14 @@ import type {
 import { MenuPresentationGate, menuFocusEpoch } from './menu-presentation-gate.js';
 import type { MenuFocusTarget, MenuPresentation } from './menu-presentation.js';
 
+/** Internal authority for retained shell-owned menus. Standalone outlets use their inputs. */
+export type MenuPresentationSource = () =>
+    | { readonly menu: MenuDefinition; readonly linkActivation?: MenuLinkActivationHandler }
+    | undefined;
+export const MENU_PRESENTATION_SOURCE = new InjectionToken<MenuPresentationSource>(
+    'AUR shell menu source',
+);
+
 /** Controlled presentation of one menu. Placement and overflow stay outside this outlet. */
 @Component({
     selector: 'aur-menu-presentation-outlet',
@@ -39,6 +48,7 @@ export class AurMenuPresentationOutlet {
     readonly linkActivation = input<MenuLinkActivationHandler>();
     readonly selected = output<MenuSelection>();
     private readonly resolver = inject(ThemeResolver);
+    private readonly source = inject(MENU_PRESENTATION_SOURCE, { optional: true, host: true });
     private readonly owner = inject(DestroyRef);
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly injector = inject(Injector);
@@ -54,10 +64,17 @@ export class AurMenuPresentationOutlet {
     );
     private readonly projection = computed(() => {
         this.revision();
+        const source = this.source
+            ? this.source()
+            : { menu: this.menu(), linkActivation: this.linkActivation() };
+        if (!source) {
+            this.gate.retire();
+            return undefined;
+        }
         const implementation = this.resolver.resolveComponent('menu');
         return {
             implementation,
-            ...this.gate.update(this.menu(), implementation, this.linkActivation()),
+            ...this.gate.update(source.menu, implementation, source.linkActivation),
         };
     });
     private component?: ComponentRef<MenuPresentation>;
@@ -71,6 +88,12 @@ export class AurMenuPresentationOutlet {
             const next = this.projection();
             const previous = this.rendered;
             this.rendered = next;
+            if (!next) {
+                this.captured = undefined;
+                this.component = undefined;
+                container.clear();
+                return;
+            }
             if (previous?.mount === next.mount) return;
             const root = this.root.nativeElement;
             const document = root.ownerDocument;
@@ -93,7 +116,7 @@ export class AurMenuPresentationOutlet {
                 bindings: [
                     inputBinding('context', () => {
                         const projection = this.projection();
-                        if (projection.mount === mount) retiringContext = projection.context;
+                        if (projection?.mount === mount) retiringContext = projection.context;
                         return retiringContext;
                     }),
                 ],
@@ -101,12 +124,14 @@ export class AurMenuPresentationOutlet {
             if (target && epoch && menuFocusEpoch(next, target) === epoch) {
                 afterNextRender(
                     () => {
+                        if (this.owner.destroyed) return;
+                        const current = this.projection();
                         if (
-                            !this.owner.destroyed &&
+                            current?.mount === mount &&
                             this.rendered?.mount === mount &&
                             root.isConnected &&
                             document.activeElement === document.body &&
-                            menuFocusEpoch(this.projection(), target) === epoch
+                            menuFocusEpoch(current, target) === epoch
                         )
                             this.focus(target);
                     },
@@ -124,6 +149,7 @@ export class AurMenuPresentationOutlet {
         if (this.owner.destroyed) return false;
         const projection = this.projection();
         return (
+            !!projection &&
             this.rendered?.mount === projection.mount &&
             !!menuFocusEpoch(projection, target) &&
             this.component?.instance.focus(target) === true
@@ -136,7 +162,7 @@ export class AurMenuPresentationOutlet {
                 if (
                     !this.owner.destroyed &&
                     this.rendered?.mount === mount &&
-                    this.projection().mount === mount
+                    this.projection()?.mount === mount
                 )
                     this.component?.instance.reconcile();
             },
