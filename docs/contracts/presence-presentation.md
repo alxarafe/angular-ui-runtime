@@ -118,6 +118,22 @@ localized accessible names and button interaction. Browser checks of its actual
 mounting, focus and visual compatibility are required; registration and Node
 probes alone do not establish those guarantees.
 
+## Unit D: installed-APF consumer acceptance
+
+The installed-package editor-hosts fixture defines its own standalone presence
+presentation using only the public runtime contract. Its presence-only theme
+provides `components.presence` without overriding the value-editor catalogue or
+frame/artifact registries. Its existing value-only theme omits presence and
+therefore exercises packaged Default fallback. The fixture uses a separate
+consumer-owned action layout and implements focus and reconciliation directly.
+
+The browser suite covers both replacements independently, stable value and
+presence nodes, same-action focus restoration, exact input and single-channel
+intent for the three functional hosts, locale updates, permission transitions,
+and callbacks captured before replacement or binding retirement. A synchronous
+replacement-and-replay probe checks rejection before physical destruction.
+These are acceptance scenarios, not claims that the current candidate has passed.
+
 ## Evidence and remaining acceptance
 
 Unit A adds registration, fallback, malformed-contract and legacy-frame
@@ -129,8 +145,8 @@ retirement, reconciliation and the compiled public outlet. DOM mounting and focu
 behavior require browser evidence. Unit C adds host-level probes for exact slots,
 explicit intent mapping, localization, channel retirement and restrictions, plus
 installed-APF browser scenarios for lossless fields, optional controls and scalar/
-lossless selectors. The external replacement and complete acceptance are Unit D.
+lossless selectors. Unit D adds installed-APF external presence scenarios.
 No runtime version, package manifest, dependency or reference image changes are
-part of Units A–C. Follow
-the repository verification policy for focused Docker checks and final complete
-acceptance.
+part of Units A–D. Complete acceptance requires a successful repository
+verification run (`./bin/check`) and review of its generated manifest and browser
+reports. The candidate must not be reported as accepted on static review alone.
