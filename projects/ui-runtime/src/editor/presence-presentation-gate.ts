@@ -9,6 +9,12 @@ import type {
 
 const states = ['absent', 'null', 'draft', 'present', 'unknown'];
 const actions = ['unset', 'set-null', 'empty-text'];
+// Host-only provenance: scalar/lossless changes retire requests without changing
+// the shared document binding or the resolved presentation implementation.
+export const presenceHostChannels = new WeakMap<
+    PresencePresentationContext,
+    'scalar' | 'lossless'
+>();
 
 /** Snapshot display data, preserving only opaque identity and host callback references. */
 export function snapshotPresenceContext(
@@ -98,7 +104,12 @@ export class PresencePresentationGate {
             value: '',
             editingIdentity: source.binding,
         };
-        const identity = this.lifecycle.update(field, field.id, implementation, 'presence');
+        const identity = this.lifecycle.update(
+            field,
+            field.id,
+            implementation,
+            presenceHostChannels.get(context) ?? 'presence',
+        );
         const epochs = new Map<PresenceAction, ActionEpoch>();
         for (const action of source.actions) {
             const lifecycle =

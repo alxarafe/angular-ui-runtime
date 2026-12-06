@@ -15,13 +15,11 @@ properties referring to compiled standalone components with a `context` input,
 `focus` and `reconcile` methods. An optional `activeAction` must be a method.
 Admission checks structure, not arbitrary behavior or accessibility.
 
-**Scope:** registration, resolution and the reusable display component only.
-DocumentInput, DocumentControl, ChoiceSelector and their existing markup and
-intent paths are unchanged. Registering a presence replacement does not yet
-replace those hosts' UI. Unit B supplies the guarded outlet and immutable
-context admission described below; Unit C will integrate the existing hosts;
-Unit D will verify external installed-APF consumption and acceptance. No host lifetime guarantee
-is claimed from this unit's registration tests.
+**Scope of Unit A:** registration, resolution and the reusable display component.
+Unit B supplies the guarded outlet and immutable context admission; Unit C
+integrates the existing hosts, as described below. Unit D will verify external
+installed-APF consumption and complete acceptance. Registration alone does not
+establish host lifetime guarantees.
 
 ## Context and responsibility
 
@@ -42,7 +40,7 @@ be captured at the originating interaction, including deferred interactions.
 | `present` | Present value, including explicit empty text |
 | `unknown` | Existing ENUM unknown-value classification |
 
-| Action | Host mapping in the future integration |
+| Action | Host mapping |
 | --- | --- |
 | `unset` | `{ kind: 'absent' }` |
 | `set-null` | `{ kind: 'value', value: null }` |
@@ -66,7 +64,7 @@ request an edit. CSS selectors used inside the neutral implementation are privat
 `AurPresencePresentationOutlet` is exported by the runtime and facade. It receives
 one host-produced context through its required `context` input and resolves
 `components.presence` independently of the value editor. It mounts the resolved
-component with a guarded context. No existing host uses it until Unit C.
+component with a guarded context. Unit C connects the existing DocumentInput host.
 
 The outlet copies and freezes the display projection (access, feedback references,
 actions and labels), retaining opaque binding and callback references. Unknown
@@ -96,6 +94,30 @@ local popup state and full host-level reveal are not guaranteed by this unit;
 real browser and host integration evidence belongs to Units C/D. Reconciliation
 is scoped to the current mount; old callbacks cannot reconcile a new mount.
 
+## Unit C: host integration
+
+DocumentInput projects the existing state classification, localized labels,
+restrictions and action catalogue into the independent presence outlet. Its
+presence-only use in DocumentControl and its use by ChoiceSelector retain the
+same existing editChange path. ChoiceSelector retains its scalar/lossless output
+adaptation; a legacy selector omits Unset and cannot request it. All three
+operations use the original exact EditingInput mapping above. Required and
+nullable validation policy is unchanged. No presence representation owns the
+value editor, choices, raw draft, document session or validation engine.
+
+The host uses the same document binding identity as the value presentation.
+Private host channel provenance retires captured presence requests on observed
+scalar/lossless transitions, including still-available actions, without changing
+the shared binding or remounting the value presentation. The gate continues to
+check current access, action availability and document retirement. Changing
+ordinary input values, captions or language does not retire presence requests.
+No new public channel property or provider is introduced.
+
+The neutral representation preserves the existing state captions, action order,
+localized accessible names and button interaction. Browser checks of its actual
+mounting, focus and visual compatibility are required; registration and Node
+probes alone do not establish those guarantees.
+
 ## Evidence and remaining acceptance
 
 Unit A adds registration, fallback, malformed-contract and legacy-frame
@@ -104,7 +126,11 @@ are distinct from the lifecycle, permissions, focus restoration, exact input,
 single-channel, locale and independent replacement checks required by Units B–D.
 Unit B adds Node probes for immutable projections, action admission, refresh,
 retirement, reconciliation and the compiled public outlet. DOM mounting and focus
-behavior require browser evidence in later units. No runtime version, package
-manifest, dependency or reference image changes are part of Units A/B. Follow
+behavior require browser evidence. Unit C adds host-level probes for exact slots,
+explicit intent mapping, localization, channel retirement and restrictions, plus
+installed-APF browser scenarios for lossless fields, optional controls and scalar/
+lossless selectors. The external replacement and complete acceptance are Unit D.
+No runtime version, package manifest, dependency or reference image changes are
+part of Units A–C. Follow
 the repository verification policy for focused Docker checks and final complete
 acceptance.

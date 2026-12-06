@@ -194,3 +194,38 @@ test('C1 selector host retires captured pages independently of rapid drafts', as
     await page.getByRole('button', { name: 'Next choices', exact: true }).click();
     await expect(page.getByTestId('host-pages')).toHaveText('1');
 });
+
+for (const [mode, scalar] of [
+    ['integer', false],
+    ['optional', false],
+    ['selector', false],
+    ['selector', true],
+]) {
+    test(`presence operations preserve the ${mode} ${scalar ? 'scalar' : 'lossless'} channel`, async ({
+        page,
+    }) => {
+        await page.goto(
+            `/default-theme/?scenario=editor-hosts&field=${mode}${scalar ? '&scalar=1' : ''}`,
+        );
+        const unset = page.getByRole('button', { name: 'Unset Host exact', exact: true });
+        const setNull = page.getByRole('button', { name: 'Set null Host exact', exact: true });
+        const empty = page.getByRole('button', { name: 'Set empty text Host exact', exact: true });
+        await expect(page.getByTestId('host-events')).toHaveText('0');
+        await expect(page.getByTestId('host-scalar')).toHaveText('0');
+        if (scalar) await expect(unset).toHaveCount(0);
+        else {
+            await unset.click();
+            await expect(page.getByTestId('host-input')).toHaveText('{"kind":"absent"}');
+        }
+        await setNull.click();
+        await expect(page.getByTestId('host-input')).toHaveText('{"kind":"value","value":null}');
+        await empty.click();
+        await expect(page.getByTestId('host-input')).toHaveText('{"kind":"value","value":""}');
+        await expect(page.getByTestId('host-events')).toHaveText(scalar ? '0' : '3');
+        await expect(page.getByTestId('host-scalar')).toHaveText(scalar ? '2' : '0');
+        await page.getByRole('button', { name: 'Host readonly', exact: true }).click();
+        await expect(setNull).toBeDisabled();
+        await expect(empty).toBeDisabled();
+        if (!scalar) await expect(unset).toBeDisabled();
+    });
+}

@@ -1,6 +1,14 @@
 import { editorHostPageEpochs } from './editor-host-epochs.js';
 import { EditorLifecycle, editorSurfaceKey } from './editor-lifecycle.js';
 import { AurEditorPresentationOutlet } from './editor-presentation-outlet.js';
+import { AurPresencePresentationOutlet } from './presence-presentation-outlet.js';
+import { presenceHostChannels } from './presence-presentation-gate.js';
+import type {
+    PresenceAction,
+    PresenceActionPresentation,
+    PresencePresentationContext,
+    PresenceState,
+} from './presence-presentation.js';
 import {
     DocumentPresentationIdentities,
     editorAccess,
@@ -13,7 +21,7 @@ import type {
     EditorObservationResult,
     EditorPresentationContext,
 } from './editor-presentation.js';
-import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+import { visualScopeStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
@@ -46,57 +54,12 @@ import { selectedTime, timeInputBounds } from './native-time.js';
 /** Lossless opt-in bridge; legacy renderers and valueChange remain unchanged. */
 @Component({
     selector: 'aur-document-input',
-    imports: [AurEditorPresentationOutlet],
+    imports: [AurEditorPresentationOutlet, AurPresencePresentationOutlet],
     template: `@if (!presenceOnly()) {
             <aur-editor-presentation-outlet [context]="presentation()" />
         }
-        <span>{{ status() }}</span>
-        @if (!legacy()) {
-            <button
-                type="button"
-                [disabled]="blocked()"
-                (click)="emit({ kind: 'absent' })"
-                [attr.aria-label]="
-                    i18n.translate({
-                        id: 'aur.editor.unsetLabel',
-                        parameters: { label: context().label },
-                    })
-                "
-            >
-                {{ i18n.translate({ id: 'aur.editor.unset' }) }}
-            </button>
-        }
-        <button
-            type="button"
-            [disabled]="blocked()"
-            (click)="emit({ kind: 'value', value: null })"
-            [attr.aria-label]="
-                i18n.translate({
-                    id: 'aur.editor.setNullLabel',
-                    parameters: { label: context().label },
-                })
-            "
-        >
-            {{ i18n.translate({ id: 'aur.editor.setNull' }) }}
-        </button>
-        <button
-            type="button"
-            [disabled]="blocked()"
-            (click)="emit({ kind: 'value', value: '' })"
-            [attr.aria-label]="
-                i18n.translate({
-                    id: 'aur.editor.emptyTextLabel',
-                    parameters: { label: context().label },
-                })
-            "
-        >
-            {{ i18n.translate({ id: 'aur.editor.emptyText' }) }}
-        </button>`,
-    styles: [
-        ':host{display:block;min-width:0}label{display:block}input,textarea,button{font:inherit;max-width:100%;box-sizing:border-box}button{min-height:var(--aur-control-min-height,auto);margin:.2rem;padding:var(--aur-control-padding,.35rem)}span{margin:.3rem}input:focus-visible,textarea:focus-visible,button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
-        visualScopeStyles,
-        visualControlStyles,
-    ],
+        <aur-presence-presentation-outlet [context]="presence()" />`,
+    styles: [':host{display:block;min-width:0}', visualScopeStyles],
 })
 export class DocumentInput {
     protected readonly i18n = inject(AurI18n);
@@ -123,6 +86,38 @@ export class DocumentInput {
     private synchronousRenderer = false;
     private readonly identities = new DocumentPresentationIdentities();
     readonly editorKey = input<EditorKey>('field.STRING');
+    protected readonly presence = computed(() => {
+        const context = this.context();
+        const state = this.presenceState();
+        const legacy = this.legacy();
+        const disabled = this.blocked();
+        const action = (
+            id: PresenceAction,
+            message: 'unset' | 'setNull' | 'emptyText',
+        ): PresenceActionPresentation => ({
+            id,
+            label: this.i18n.translate({ id: `aur.editor.${message}` }),
+            accessibleLabel: this.i18n.translate({
+                id: `aur.editor.${message}Label`,
+                parameters: { label: context.label },
+            }),
+            disabled,
+        });
+        const projection = {
+            binding: this.identities.binding(context),
+            access: editorAccess(context),
+            state,
+            stateLabel: this.i18n.translate({ id: `aur.value.${state}` }),
+            actions: [
+                ...(legacy ? [] : [action('unset', 'unset')]),
+                action('set-null', 'setNull'),
+                action('empty-text', 'emptyText'),
+            ],
+            request: (id: PresenceAction) => this.requestPresence(id),
+        } satisfies PresencePresentationContext;
+        presenceHostChannels.set(projection, legacy ? 'scalar' : 'lossless');
+        return projection;
+    });
     protected readonly presentation = computed(() => {
         const context = this.context();
         const binding = this.identities.binding(context);
@@ -295,17 +290,35 @@ export class DocumentInput {
         const input = this.context().documentInput;
         return input?.kind === 'value' && input.value === true;
     }
-    status(): string {
+    private presenceState(): PresenceState {
         const input = this.context().documentInput;
         return input?.kind === 'absent'
-            ? this.i18n.translate({ id: 'aur.value.absent' })
+            ? 'absent'
             : input?.kind === 'raw'
-              ? this.i18n.translate({ id: 'aur.value.draft' })
+              ? 'draft'
               : input?.kind === 'value' && input.value === null
-                ? this.i18n.translate({ id: 'aur.value.null' })
+                ? 'null'
                 : this.enumeration() && this.draft()
-                  ? this.i18n.translate({ id: 'aur.value.unknown' })
-                  : this.i18n.translate({ id: 'aur.value.present' });
+                  ? 'unknown'
+                  : 'present';
+    }
+    private requestPresence(action: PresenceAction): boolean {
+        if (this.blocked()) return false;
+        switch (action) {
+            case 'unset':
+                if (this.legacy()) return false;
+                this.emit({ kind: 'absent' });
+                break;
+            case 'set-null':
+                this.emit({ kind: 'value', value: null });
+                break;
+            case 'empty-text':
+                this.emit({ kind: 'value', value: '' });
+                break;
+            default:
+                return false;
+        }
+        return true;
     }
     checkbox(): boolean {
         return checkboxInput(this.boolean(), this.context().documentInput);

@@ -29,7 +29,7 @@ export interface PresencePresentation {
     activeAction?(): PresenceAction | undefined;
 }
 
-/** Neutral display-only representation; functional hosts do not use it until integration. */
+/** Neutral display-only representation; functional hosts own presence semantics. */
 @Component({
     selector: 'aur-presence-presentation',
     standalone: true,
