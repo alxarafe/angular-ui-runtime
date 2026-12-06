@@ -1,6 +1,7 @@
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 import { MenuView } from '../menu/menu-view.js';
+import { MenuOverflowOutlet } from '../menu/menu-overflow-outlet.js';
 import {
     composeMenus,
     snapshotMenus,
@@ -123,29 +124,14 @@ interface OwnedProjection {
 /** Opt-in shell host. Application views outlive replaceable shell/panel instances. */
 @Component({
     selector: 'aur-theme-shell',
+    imports: [MenuOverflowOutlet],
     template: `<ng-container #owned /><ng-container #target />
-        @if (menus() !== undefined && fallbackCount()) {
-            <button
-                type="button"
-                #overflowToggle
-                [attr.aria-expanded]="overflowOpen()"
-                (click)="overflowOpen.set(!overflowOpen())"
-            >
-                {{ i18n.translate({ id: 'aur.menu.more' }) }}
-            </button>
-        }
-        <section
-            [attr.aria-label]="i18n.translate({ id: 'aur.menu.more' })"
-            [hidden]="!overflowOpen() || !fallbackCount()"
-            (keydown.escape)="closeOverflow($event)"
-        >
-            @if (menus() !== undefined && fallbackCount()) {
-                <button type="button" (click)="closeOverflow()">
-                    {{ i18n.translate({ id: 'aur.menu.close' }) }}
-                </button>
-            }
-            <div #overflow></div>
-        </section>`,
+        <div #overflow [hidden]="!overflowOpen() || !fallbackCount()"></div>
+        <aur-menu-overflow-outlet
+            [content]="overflow"
+            [state]="overflowState"
+            (openChange)="overflowOpen.set($event)"
+        />`,
     styles: [
         ':host{display:block;min-width:0;overflow-wrap:anywhere}button{font:inherit;min-height:var(--aur-control-min-height,2.75rem);max-width:100%;white-space:normal;padding:var(--aur-control-padding,.5rem)}button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}[hidden]{display:none!important}section{min-width:0;max-width:100%}',
         visualScopeStyles,
@@ -171,7 +157,6 @@ export class ThemeShellOutlet {
     protected readonly overflowOpen = signal(false);
     protected readonly fallbackCount = signal(0);
     private readonly overflow = viewChild<ElementRef<HTMLElement>>('overflow');
-    private readonly overflowToggle = viewChild<ElementRef<HTMLButtonElement>>('overflowToggle');
     private readonly menuViews = new Map<string, ComponentRef<MenuView>>();
     // Shared authoritative snapshot: requests can read this before retained view inputs update.
     private readonly menuSnapshot = computed(
@@ -180,11 +165,13 @@ export class ThemeShellOutlet {
     private readonly legacyNavigation = computed(() =>
         this.menus() === undefined ? this.navigation() : [],
     );
-    protected closeOverflow(event?: Event): void {
-        event?.preventDefault();
-        this.overflowOpen.set(false);
-        this.overflowToggle()?.nativeElement.focus();
-    }
+    protected readonly overflowState = () => ({
+        count: this.menuProjection().composition.menus.filter((entry) => entry.region === null)
+            .length,
+        open: this.overflowOpen(),
+        label: this.i18n.translate({ id: 'aur.menu.more' }),
+        closeLabel: this.i18n.translate({ id: 'aur.menu.close' }),
+    });
 
     protected readonly theme = inject(ThemeService);
     private readonly resolver = inject(ThemeResolver);
@@ -197,29 +184,34 @@ export class ThemeShellOutlet {
     private rendered?: Type<unknown>;
     private menuLayout = '';
 
+    private readonly menuProjection = computed(() => {
+        const component = this.resolver.resolve(ThemeArtifact.Shell);
+        const selectors = structureSelectors(
+            component,
+            ThemeArtifact.Shell,
+            this.menus() === undefined && !!this.linkActivation(),
+        );
+        const available = selectors.flatMap((selector) => {
+            const name = REGION_SELECTOR.exec(selector)?.slice(1).find(Boolean);
+            return name && !Object.hasOwn(this.regions(), name) ? [name] : [];
+        });
+        // Admit the entire tree before changing any mounted views.
+        const composition = composeMenus(
+            [...this.menuSnapshot().values()],
+            this.menuPlacements(),
+            available,
+        );
+        return { component, selectors, composition };
+    });
+
     constructor() {
         effect(() => {
             const owned = this.owned(),
                 target = this.target();
             if (!owned || !target || !this.overflow()) return;
-            const component = this.resolver.resolve(ThemeArtifact.Shell);
-            const selectors = structureSelectors(
-                component,
-                ThemeArtifact.Shell,
-                this.menus() === undefined && !!this.linkActivation(),
-            );
+            const { component, selectors, composition } = this.menuProjection();
             const suppliedMenus = this.menus();
             const menuLink = this.menuLinkActivation();
-            const available = selectors.flatMap((selector) => {
-                const name = REGION_SELECTOR.exec(selector)?.slice(1).find(Boolean);
-                return name && !Object.hasOwn(this.regions(), name) ? [name] : [];
-            });
-            // Admit the entire tree before changing any mounted views.
-            const composition = composeMenus(
-                [...this.menuSnapshot().values()],
-                this.menuPlacements(),
-                available,
-            );
             const diagnostics: readonly MenuDiagnostic[] =
                 suppliedMenus !== undefined && this.navigation().length
                     ? [

@@ -181,6 +181,12 @@ export { NavigationProtection, protectBeforeUnload } from './state/navigation-pr
 export type { BeforeUnloadTarget } from './state/navigation-protection.js';
 export { AurMenuPresentation } from './menu/menu-presentation.js';
 export { AurMenuPresentationOutlet } from './menu/menu-presentation-outlet.js';
+export { AurMenuOverflowPresentation } from './menu/menu-overflow-presentation.js';
+export type {
+    MenuOverflowPresentation,
+    MenuOverflowPresentationContext,
+    MenuOverflowFocusTarget,
+} from './menu/menu-overflow-presentation.js';
 export type {
     MenuPresentation,
     MenuPresentationContext,

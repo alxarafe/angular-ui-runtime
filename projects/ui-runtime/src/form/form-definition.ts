@@ -6,6 +6,7 @@ import type { FieldRendererContext, FieldValue } from '../field-types/renderer-c
 import type { FormCollection } from '../grid/grid-definition.js';
 import type { PresencePresentation } from '../editor/presence-presentation.js';
 import type { MenuPresentation } from '../menu/menu-presentation.js';
+import type { MenuOverflowPresentation } from '../menu/menu-overflow-presentation.js';
 
 export type PathSegment =
     | { readonly kind: 'property'; readonly name: string }
@@ -135,4 +136,6 @@ export interface ThemeComponents {
     readonly presence?: Type<PresencePresentation>;
     /** Controlled typed-menu presentation, independent of shell placement. */
     readonly menu?: Type<MenuPresentation>;
+    /** Controlled overflow frame with retained menu content. */
+    readonly menuOverflow?: Type<MenuOverflowPresentation>;
 }

@@ -79,10 +79,14 @@ AUR cannot prove arbitrary third-party CSS does not obscure a claimed region.
 
 ## Interaction and application boundary
 
-The overflow is a labelled region with a native toggle exposing `aria-expanded`, a
+The neutral overflow is a labelled region with a native toggle exposing `aria-expanded`, a
 close button and Escape handling that restores focus to the toggle. It is not modal
 and does not trap focus. Closed overflow keeps owned DOM mounted but hidden from
-keyboard/assistive navigation. Each menu is a named `nav`; native `details/summary`
+keyboard/assistive navigation. AUR-THEME-MENU-001D allows themes to replace the
+surrounding frame through `components.menuOverflow`; the shell retains the content
+node and open state. See the [presentation contract](menu-presentation.md) for
+projection, focus and accessibility obligations. In the neutral menu presentation,
+each menu is a named `nav`; native `details/summary`
 provide labelled nested disclosures and expanded/collapsed semantics. Native Tab,
 Shift+Tab, Enter and Space interactions apply; this is navigation, not an ARIA desktop
 menubar and does not implement arrow-key roving. Controls wrap long labels, inherit

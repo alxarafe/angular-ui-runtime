@@ -16,6 +16,7 @@ import {
     DefaultNumberRenderer,
     DefaultPresencePresentation,
     DefaultMenuPresentation,
+    DefaultMenuOverflowPresentation,
 } from '../out-tests/src/public-api.js';
 
 test('independent compiled default is complete and backs sparse and unknown selection', () => {
@@ -34,7 +35,10 @@ test('independent compiled default is complete and backs sparse and unknown sele
         assert.equal(resolver.resolveComponent('presence'), DefaultPresencePresentation);
         assert.equal(DEFAULT_THEME.components.menu, DefaultMenuPresentation);
         assert.equal(resolver.resolveComponent('menu'), DefaultMenuPresentation);
+        assert.equal(DEFAULT_THEME.components.menuOverflow, DefaultMenuOverflowPresentation);
+        assert.equal(resolver.resolveComponent('menuOverflow'), DefaultMenuOverflowPresentation);
         service.activate('empty');
+        assert.equal(resolver.resolveComponent('menuOverflow'), DefaultMenuOverflowPresentation);
         assert.equal(resolver.resolveComponent('menu'), DefaultMenuPresentation);
         assert.equal(resolver.resolveComponent('presence'), DefaultPresencePresentation);
         for (const artifact of THEME_ARTIFACTS) {

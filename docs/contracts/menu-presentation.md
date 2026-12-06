@@ -107,7 +107,29 @@ replacement keeps logical identity and compatible focus, not the retired inner D
 The installed-APF fixture adds regression scenarios for synchronous revocation while
 a presentation remains physically alive. Browser execution is deferred to acceptance.
 
+## Unit D: independent overflow frame
+
+`components.menuOverflow` is an optional standalone `MenuOverflowPresentation` with
+one catch-all projection, a `context` input and logical `focus`/`activeTarget` methods.
+It resolves independently: active theme, Default, neutral `AurMenuOverflowPresentation`.
+The Default package exports `DefaultMenuOverflowPresentation`. The runtime retains the
+content node, menu containers, expansion state and placement, and projects that node
+exactly once. The presentation owns its surrounding markup and controls, not menu
+placement. It must keep the toggle accessible, expose the labelled region and expanded
+state, respect the controlled open flag, and render the content once without cloning it.
+The runtime also hides the retained content while closed and handles Escape at the
+outlet boundary. It retains focus on surviving menu nodes during a frame replacement
+and restores compatible toggle/close focus when unclaimed. Closing returns focus to
+the toggle. No overflow frame is mounted when there are no fallback menus.
+
+The immutable context contains the current count, open state, translated labels and a
+request callback for explicit desired open state. Requests refresh from the current
+shell composition and reject retired mounts, absent overflow and invalid intents.
+The shell retains open state and remains responsible for opening overflow when a
+focused menu moves there. A theme is still responsible for complying with the projection
+and accessibility contract; runtime reflection cannot certify arbitrary CSS or markup.
+Browser behavior and independent external presentation remain pending Unit E.
+
 ## Remaining units
-- D: separately scoped controlled overflow presentation, preserving mandatory fallback.
 - E: installed APF consumer and complete browser acceptance, including existing
   regressions. Visual redesign and exhaustive external conformance remain separate.

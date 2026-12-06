@@ -7,6 +7,7 @@ import {
     AurEditorValuePresentation,
     AurPresencePresentation,
     AurMenuPresentation,
+    AurMenuOverflowPresentation,
     type EditorKey,
     type EditorPresentation,
 } from '@alxarafe/ui-runtime';
@@ -14,6 +15,7 @@ import type { Type } from '@angular/core';
 export { AurEditorValuePresentation as DefaultEditorPresentation } from '@alxarafe/ui-runtime';
 export { AurPresencePresentation as DefaultPresencePresentation } from '@alxarafe/ui-runtime';
 export { AurMenuPresentation as DefaultMenuPresentation } from '@alxarafe/ui-runtime';
+export { AurMenuOverflowPresentation as DefaultMenuOverflowPresentation } from '@alxarafe/ui-runtime';
 export const DEFAULT_EDITORS = Object.freeze({
     'field.BOOLEAN': AurEditorValuePresentation,
     'field.STRING': AurEditorValuePresentation,
@@ -78,5 +80,9 @@ export const DEFAULT_THEME: ThemeDefinition = Object.freeze({
     overrides: DEFAULT_ARTIFACTS,
     icons: DEFAULT_ICONS,
     editors: DEFAULT_EDITORS,
-    components: Object.freeze({ presence: AurPresencePresentation, menu: AurMenuPresentation }),
+    components: Object.freeze({
+        presence: AurPresencePresentation,
+        menu: AurMenuPresentation,
+        menuOverflow: AurMenuOverflowPresentation,
+    }),
 });
