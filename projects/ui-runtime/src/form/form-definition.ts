@@ -5,6 +5,7 @@ import type { FieldArtifact } from '../theme/theme-definition.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormCollection } from '../grid/grid-definition.js';
 import type { PresencePresentation } from '../editor/presence-presentation.js';
+import type { MenuPresentation } from '../menu/menu-presentation.js';
 
 export type PathSegment =
     | { readonly kind: 'property'; readonly name: string }
@@ -132,4 +133,6 @@ export interface ThemeComponents {
     readonly detailGrid?: Type<FormPresentation>;
     /** Controlled presence presentation, not a projecting frame. */
     readonly presence?: Type<PresencePresentation>;
+    /** Controlled typed-menu presentation, independent of shell placement. */
+    readonly menu?: Type<MenuPresentation>;
 }

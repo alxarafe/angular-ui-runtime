@@ -5,6 +5,9 @@ of MENU-003. It uses the existing `ThemeShellOutlet`, theme resolver and named s
 projection regions. The fourteen mandatory artifacts, legacy navigation interfaces,
 registration rules and independent application extension facilities are unchanged.
 
+The separately scoped [controlled menu presentation port](menu-presentation.md) is
+registered by AUR-THEME-MENU-001A but is not yet connected to this subsystem.
+
 ## Public definitions and admission
 
 `MenuDefinition` has readonly `id`, `kind`, `label`, `items`. `MenuKind` is exactly

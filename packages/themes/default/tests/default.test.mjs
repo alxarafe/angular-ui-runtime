@@ -15,6 +15,7 @@ import {
     DefaultEnumRenderer,
     DefaultNumberRenderer,
     DefaultPresencePresentation,
+    DefaultMenuPresentation,
 } from '../out-tests/src/public-api.js';
 
 test('independent compiled default is complete and backs sparse and unknown selection', () => {
@@ -31,7 +32,10 @@ test('independent compiled default is complete and backs sparse and unknown sele
             resolver = injector.get(ThemeResolver);
         assert.equal(DEFAULT_THEME.components.presence, DefaultPresencePresentation);
         assert.equal(resolver.resolveComponent('presence'), DefaultPresencePresentation);
+        assert.equal(DEFAULT_THEME.components.menu, DefaultMenuPresentation);
+        assert.equal(resolver.resolveComponent('menu'), DefaultMenuPresentation);
         service.activate('empty');
+        assert.equal(resolver.resolveComponent('menu'), DefaultMenuPresentation);
         assert.equal(resolver.resolveComponent('presence'), DefaultPresencePresentation);
         for (const artifact of THEME_ARTIFACTS) {
             assert.equal(resolver.resolve(artifact), DEFAULT_ARTIFACTS[artifact]);

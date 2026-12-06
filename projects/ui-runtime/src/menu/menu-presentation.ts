@@ -1,0 +1,193 @@
+/** SPDX-License-Identifier: Apache-2.0 */
+import { Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+import type { MenuKind } from './menu-definition.js';
+
+/** Presentation metadata only; opaque application action references remain in the host. */
+export type MenuPresentationActivation =
+    | { readonly kind: 'action' }
+    | {
+          readonly kind: 'link';
+          readonly href: string;
+          readonly target?: string;
+          readonly download?: string;
+      };
+export interface MenuPresentationItem {
+    readonly id: string;
+    readonly label: string;
+    /** Effective disabled state, including disabled ancestors. */
+    readonly disabled: boolean;
+    readonly current: boolean;
+    readonly expanded: boolean;
+    readonly activation?: MenuPresentationActivation;
+    readonly children: readonly MenuPresentationItem[];
+}
+export interface MenuFocusTarget {
+    readonly itemId: string;
+    readonly role: 'disclosure' | 'activation';
+}
+export type MenuPresentationIntent =
+    | { readonly kind: 'select'; readonly itemId: string }
+    | { readonly kind: 'expand'; readonly itemId: string; readonly expanded: boolean }
+    | { readonly kind: 'link'; readonly itemId: string; readonly event: MouseEvent };
+export interface MenuPresentationContext {
+    readonly id: string;
+    readonly kind: MenuKind;
+    readonly label: string;
+    readonly items: readonly MenuPresentationItem[];
+    /** Capture at origin. Link requests must be synchronous native anchor clicks. */
+    readonly request: (intent: MenuPresentationIntent) => boolean;
+}
+export interface MenuPresentation {
+    readonly context: InputSignal<MenuPresentationContext>;
+    focus(target: MenuFocusTarget): boolean;
+    activeTarget(): MenuFocusTarget | undefined;
+    reconcile(): void;
+}
+
+const styles = `:host{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere}ul{list-style:none;margin:0;padding:.25rem}li{min-width:0}ul ul{padding-inline-start:1rem}a,button,summary{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere;font:inherit;min-height:var(--aur-control-min-height,2.75rem);padding:var(--aur-control-padding,.5rem);color:var(--aur-control-text,inherit)}button{cursor:pointer}a{display:inline-block}a:focus-visible,button:focus-visible,summary:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}h2{font:inherit;font-weight:bold;overflow-wrap:anywhere}details{min-width:0}`;
+
+@Component({
+    selector: 'aur-menu-presentation-activation',
+    standalone: true,
+    template: `@if (item().activation; as activation) {
+        @if (activation.kind === 'link' && !item().disabled) {
+            <a
+                [href]="activation.href"
+                [attr.target]="activation.target ?? null"
+                [attr.download]="activation.download ?? null"
+                [attr.aria-current]="item().current ? 'page' : null"
+                [attr.data-aur-menu-focus]="item().id"
+                data-aur-menu-role="activation"
+                (click)="link($event)"
+                >{{ item().label }}</a
+            >
+        } @else {
+            <button
+                type="button"
+                [disabled]="item().disabled"
+                [attr.aria-current]="item().current ? 'page' : null"
+                [attr.data-aur-menu-focus]="item().id"
+                data-aur-menu-role="activation"
+                (click)="context().request({ kind: 'select', itemId: item().id })"
+            >
+                {{ item().label }}
+            </button>
+        }
+    }`,
+    styles: [styles, visualScopeStyles, visualControlStyles],
+})
+class MenuPresentationActivationView {
+    readonly context = input.required<MenuPresentationContext>();
+    readonly item = input.required<MenuPresentationItem>();
+    link(event: MouseEvent): void {
+        if (!this.context().request({ kind: 'link', itemId: this.item().id, event }))
+            event.preventDefault();
+    }
+}
+
+@Component({
+    selector: 'aur-menu-presentation-items',
+    standalone: true,
+    imports: [MenuPresentationItemsView, MenuPresentationActivationView],
+    template: `<ul>
+        @for (item of items(); track item.id) {
+            <li [attr.data-aur-menu-item]="item.id">
+                @if (item.children.length) {
+                    <details
+                        [open]="item.expanded"
+                        [attr.data-aur-menu-disclosure]="item.id"
+                        (toggle)="syncOpen(item, $event)"
+                    >
+                        <summary
+                            [attr.aria-current]="item.current ? 'page' : null"
+                            [attr.aria-disabled]="item.disabled ? 'true' : null"
+                            [attr.data-aur-menu-focus]="item.id"
+                            data-aur-menu-role="disclosure"
+                            (click)="expand(item, $event)"
+                        >
+                            {{ item.label }}
+                        </summary>
+                        <aur-menu-presentation-activation [context]="context()" [item]="item" />
+                        <aur-menu-presentation-items
+                            [context]="context()"
+                            [items]="item.children"
+                        />
+                    </details>
+                } @else {
+                    <aur-menu-presentation-activation [context]="context()" [item]="item" />
+                }
+            </li>
+        }
+    </ul>`,
+    styles: [styles, visualScopeStyles, visualControlStyles],
+})
+class MenuPresentationItemsView {
+    readonly context = input.required<MenuPresentationContext>();
+    readonly items = input.required<readonly MenuPresentationItem[]>();
+    expand(item: MenuPresentationItem, event: MouseEvent): void {
+        // Native summary keyboard activation also dispatches click. Disabled groups
+        // remain inspectable; the runtime owns admission of their descendants.
+        event.preventDefault();
+        this.context().request({ kind: 'expand', itemId: item.id, expanded: !item.expanded });
+    }
+    syncOpen(item: MenuPresentationItem, event: Event): void {
+        const details = event.currentTarget as HTMLDetailsElement;
+        if (details.open !== item.expanded) details.open = item.expanded;
+    }
+}
+
+/** Neutral typed-menu representation; the controlled host owns all semantic state. */
+@Component({
+    selector: 'aur-menu-presentation',
+    standalone: true,
+    imports: [MenuPresentationItemsView],
+    template: `<nav [attr.aria-label]="context().label" [attr.data-aur-menu]="context().id">
+        <h2>{{ context().label }}</h2>
+        <aur-menu-presentation-items [context]="context()" [items]="context().items" />
+    </nav>`,
+    styles: [styles, visualScopeStyles, visualControlStyles],
+})
+export class AurMenuPresentation implements MenuPresentation {
+    readonly context = input.required<MenuPresentationContext>();
+    private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
+    focus(target: MenuFocusTarget): boolean {
+        const node = [
+            ...this.root.nativeElement.querySelectorAll<HTMLElement>('[data-aur-menu-focus]'),
+        ].find(
+            (control) =>
+                control.dataset['aurMenuFocus'] === target.itemId &&
+                control.dataset['aurMenuRole'] === target.role &&
+                !control.matches(':disabled'),
+        );
+        if (!node) return false;
+        node.focus({ preventScroll: true });
+        return node.ownerDocument.activeElement === node;
+    }
+    activeTarget(): MenuFocusTarget | undefined {
+        const root = this.root.nativeElement;
+        const node = root.ownerDocument.activeElement as HTMLElement | null;
+        if (!node || !root.contains(node)) return undefined;
+        const itemId = node.dataset['aurMenuFocus'];
+        const role = node.dataset['aurMenuRole'];
+        return itemId !== undefined && (role === 'disclosure' || role === 'activation')
+            ? { itemId, role }
+            : undefined;
+    }
+    reconcile(): void {
+        const expanded = new Map<string, boolean>();
+        const visit = (items: readonly MenuPresentationItem[]): void => {
+            for (const item of items) {
+                if (item.children.length) expanded.set(item.id, item.expanded);
+                visit(item.children);
+            }
+        };
+        visit(this.context().items);
+        for (const node of this.root.nativeElement.querySelectorAll<HTMLDetailsElement>(
+            'details[data-aur-menu-disclosure]',
+        )) {
+            const open = expanded.get(node.dataset['aurMenuDisclosure']!);
+            if (open !== undefined && node.open !== open) node.open = open;
+        }
+    }
+}
