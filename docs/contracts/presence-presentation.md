@@ -18,9 +18,9 @@ Admission checks structure, not arbitrary behavior or accessibility.
 **Scope:** registration, resolution and the reusable display component only.
 DocumentInput, DocumentControl, ChoiceSelector and their existing markup and
 intent paths are unchanged. Registering a presence replacement does not yet
-replace those hosts' UI. Unit B will implement the guarded outlet and immutable
-context admission; Unit C will integrate the existing hosts; Unit D will verify
-external installed-APF consumption and acceptance. No host lifetime guarantee
+replace those hosts' UI. Unit B supplies the guarded outlet and immutable
+context admission described below; Unit C will integrate the existing hosts;
+Unit D will verify external installed-APF consumption and acceptance. No host lifetime guarantee
 is claimed from this unit's registration tests.
 
 ## Context and responsibility
@@ -61,12 +61,50 @@ have no local selection to restore. A custom presentation with local selection o
 popup state must reconcile its own display. Rendering and reconciliation must not
 request an edit. CSS selectors used inside the neutral implementation are private.
 
+## Unit B: controlled outlet and admission
+
+`AurPresencePresentationOutlet` is exported by the runtime and facade. It receives
+one host-produced context through its required `context` input and resolves
+`components.presence` independently of the value editor. It mounts the resolved
+component with a guarded context. No existing host uses it until Unit C.
+
+The outlet copies and freezes the display projection (access, feedback references,
+actions and labels), retaining opaque binding and callback references. Unknown
+states/actions, duplicate action IDs and malformed contexts reject. A request
+identifies an action only; the gate checks both the originating projection and the
+latest host projection. It uses the existing EditorLifecycle and document-editor
+retirement mechanism, not a second document model. The binding, field ID, mounted
+implementation and action epoch must still match. An action removed and later
+re-added retires its previous epoch. Effective disabled/readonly transitions retire
+the affected action epoch; ordinary values, state captions, feedback and language
+updates do not. Unknown, unavailable, blocked, retired or destroyed requests never
+reach the host. A currently valid request invokes the latest host callback once;
+its boolean result means admission, not validation. Host rejection and rejected
+requests within the current mount schedule reconciliation without emitting edits.
+Callbacks must be captured at origin, not obtained from a newer projection when
+queued work executes. Owners must still replace manual binding identities when
+otherwise invisible functional lifetimes change.
+
+A stable mount receives updated context without replacing the component. A new
+binding, field ID or resolved implementation replaces it. The outlet attempts to
+restore the same enabled action on presentation replacement within the same binding
+when the old component reports its active action and no other element has taken
+focus. A native node already retained by a parent can use a previously captured
+logical action, without consulting private presentation selectors. It does not choose a different action or invent a focus role when the
+original action is unavailable. Focus across arbitrary detached external markup,
+local popup state and full host-level reveal are not guaranteed by this unit;
+real browser and host integration evidence belongs to Units C/D. Reconciliation
+is scoped to the current mount; old callbacks cannot reconcile a new mount.
+
 ## Evidence and remaining acceptance
 
 Unit A adds registration, fallback, malformed-contract and legacy-frame
 compatibility tests, plus a packaged Default resolution assertion. The tests
 are distinct from the lifecycle, permissions, focus restoration, exact input,
 single-channel, locale and independent replacement checks required by Units B–D.
-No runtime version, package manifest, dependency or reference image changes are
-part of Unit A. Follow the repository verification policy for focused Docker
-checks and final complete acceptance.
+Unit B adds Node probes for immutable projections, action admission, refresh,
+retirement, reconciliation and the compiled public outlet. DOM mounting and focus
+behavior require browser evidence in later units. No runtime version, package
+manifest, dependency or reference image changes are part of Units A/B. Follow
+the repository verification policy for focused Docker checks and final complete
+acceptance.

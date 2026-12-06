@@ -32,6 +32,7 @@ export { AurEditorValuePresentation } from './editor/editor-value-presentation.j
 export { AurEditorPresentationOutlet } from './editor/editor-presentation-outlet.js';
 export { AurEditorRendererOutlet } from './editor/editor-renderer-outlet.js';
 export { AurPresencePresentation } from './editor/presence-presentation.js';
+export { AurPresencePresentationOutlet } from './editor/presence-presentation-outlet.js';
 export type {
     PresenceState,
     PresenceAction,
