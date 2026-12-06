@@ -1,0 +1,254 @@
+/** SPDX-License-Identifier: Apache-2.0 */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { reflectComponentType } from '@angular/core';
+import { AurMenuPresentationOutlet } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
+import {
+    MenuPresentationGate,
+    menuFocusEpoch,
+} from '../out-tsc/tests/projects/ui-runtime/src/menu/menu-presentation-gate.js';
+
+const menu = (group = {}, child = {}) => ({
+    id: 'ops',
+    kind: 'primary',
+    label: 'Operations',
+    items: [
+        {
+            id: 'group',
+            label: 'Group',
+            action: 'open-group',
+            ...group,
+            children: [{ id: 'child', label: 'Child', action: 'opaque', ...child }],
+        },
+        { id: 'link', label: 'Link', href: '#native' },
+    ],
+});
+const select = (itemId) => ({ kind: 'select', itemId });
+const expand = (expanded) => ({ kind: 'expand', itemId: 'group', expanded });
+const focus = (itemId, role = 'activation') => ({ itemId, role });
+function probe(source = menu()) {
+    const selections = [];
+    const links = [];
+    let changed = 0;
+    let reconciled = 0;
+    let implementation = {};
+    let handler = (event) => links.push(event);
+    const update = () => gate.update(source, implementation, handler);
+    const gate = new MenuPresentationGate(
+        (value) => selections.push(value),
+        () => changed++,
+        () => reconciled++,
+        update,
+    );
+    return {
+        gate,
+        update,
+        selections,
+        links,
+        setMenu: (value) => {
+            source = value;
+        },
+        replace: () => {
+            implementation = {};
+        },
+        setHandler: (value) => {
+            handler = value;
+        },
+        changes: () => changed,
+        reconciliations: () => reconciled,
+    };
+}
+
+// A structural event seam; real anchor clicks, native modifiers and keyboard behavior
+// are verified through the installed APF browser consumer in the integration units.
+function click(attributes = { href: '#native' }, flags = {}) {
+    const anchor = {
+        tagName: 'A',
+        getAttribute: (name) => attributes[name] ?? null,
+        hasAttribute: (name) => Object.hasOwn(attributes, name),
+        ownerDocument: { querySelector: () => null },
+    };
+    return {
+        type: 'click',
+        currentTarget: anchor,
+        eventPhase: 2,
+        cancelable: true,
+        defaultPrevented: false,
+        button: 0,
+        ...flags,
+        preventDefault() {
+            this.defaultPrevented = true;
+        },
+    };
+}
+const link = (event) => ({ kind: 'link', itemId: 'link', event });
+
+test('menu projection is immutable, preserves order and hides opaque action references', () => {
+    const source = menu();
+    const h = probe(source);
+    const p = h.update();
+    assert.deepEqual(
+        p.context.items.map((item) => item.id),
+        ['group', 'link'],
+    );
+    assert.deepEqual(p.context.items[0].activation, { kind: 'action' });
+    assert.equal(p.context.items[0].children[0].activation.action, undefined);
+    assert(Object.isFrozen(p.context));
+    assert(Object.isFrozen(p.context.items));
+    assert(Object.isFrozen(p.context.items[0].children));
+    assert(Object.isFrozen(p.context.items[0].children[0].activation));
+    source.items[0].label = 'Changed in place';
+    assert.equal(h.update().context.items[0].label, 'Group');
+    assert.deepEqual(h.selections, []);
+    assert.equal(h.changes(), 0);
+});
+
+test('expansion is explicit and independent of activation, permissions and theme mounts', () => {
+    const h = probe();
+    const first = h.update();
+    assert.equal(first.context.request(expand(true)), true);
+    assert.equal(first.context.request(expand(true)), true);
+    assert.equal(h.changes(), 1);
+    assert.equal(h.update().context.items[0].expanded, true);
+    assert.deepEqual(h.selections, []);
+    h.setMenu(menu({ disabled: true }));
+    const blocked = h.update();
+    assert.equal(blocked.context.items[0].children[0].disabled, true);
+    assert.equal(blocked.context.request(select('group')), false);
+    assert.equal(blocked.context.request(select('child')), false);
+    assert.equal(first.context.request(expand(false)), true);
+    assert.equal(blocked.context.request(expand(true)), true);
+    h.replace();
+    const next = h.update();
+    assert.notEqual(next.mount, first.mount);
+    assert.equal(next.binding, first.binding);
+    assert.equal(next.context.items[0].expanded, true);
+    assert.equal(blocked.context.request(expand(false)), false);
+    assert.equal(
+        menuFocusEpoch(next, focus('group', 'disclosure')),
+        menuFocusEpoch(first, focus('group', 'disclosure')),
+    );
+    assert.equal(menuFocusEpoch(next, focus('group')), undefined);
+});
+
+test('activation epochs survive labels and reorder but retire on permissions, destination and removal', () => {
+    const h = probe();
+    const first = h.update();
+    const renamed = menu({ label: 'Renamed' }, { current: true });
+    renamed.items.reverse();
+    h.setMenu(renamed);
+    assert.equal(first.context.request(select('child')), true);
+    h.setMenu(menu({ disabled: true }));
+    assert.equal(first.context.request(select('child')), false);
+    h.setMenu(menu());
+    const enabled = h.update();
+    assert.equal(first.context.request(select('child')), false);
+    assert.equal(enabled.context.request(select('child')), true);
+    h.setMenu(menu({}, { action: 'replacement' }));
+    assert.equal(enabled.context.request(select('child')), false);
+    const replacement = h.update();
+    h.setMenu({ ...menu(), items: [menu().items[1]] });
+    assert.equal(replacement.context.request(select('child')), false);
+    h.setMenu(menu({}, { action: 'replacement' }));
+    assert.equal(replacement.context.request(select('child')), false);
+    assert.equal(h.update().context.request(select('child')), true);
+    assert.deepEqual(
+        h.selections,
+        Array.from({ length: 3 }, () => ({ menuId: 'ops', itemId: 'child' })),
+    );
+});
+
+test('group lifetime and reparenting retire disclosure and focus without reviving old requests', () => {
+    const h = probe();
+    const original = h.update();
+    original.context.request(expand(true));
+    const leaf = menu();
+    leaf.items[0] = { id: 'group', label: 'Group', action: 'open-group' };
+    h.setMenu(leaf);
+    assert.equal(original.context.request(expand(false)), false);
+    h.setMenu(menu());
+    const again = h.update();
+    assert.equal(again.context.items[0].expanded, false);
+    assert.notEqual(
+        menuFocusEpoch(again, focus('group', 'disclosure')),
+        menuFocusEpoch(original, focus('group', 'disclosure')),
+    );
+    const moved = menu();
+    moved.items.push(moved.items[0].children[0]);
+    moved.items[0].children = [];
+    h.setMenu(moved);
+    assert.equal(again.context.request(select('child')), false);
+    const reparented = h.update();
+    assert.equal(reparented.context.request(select('child')), true);
+    h.setMenu({ ...moved, id: 'other' });
+    assert.equal(reparented.context.request(select('child')), false);
+    assert.notEqual(h.update().binding, reparented.binding);
+});
+
+test('link admission preserves synchronous cancellation and native modifiers without action output', () => {
+    const h = probe();
+    const p = h.update();
+    const ordinary = click();
+    assert.equal(p.context.request(link(ordinary)), true);
+    assert.equal(h.links.length, 1);
+    assert.equal(h.links[0].menuId, 'ops');
+    assert.equal(h.links[0].itemId, 'link');
+    h.links[0].preventDefault();
+    assert.equal(ordinary.defaultPrevented, false);
+    const cancelled = click();
+    h.setHandler((event) => event.preventDefault());
+    assert.equal(p.context.request(link(cancelled)), true);
+    assert.equal(cancelled.defaultPrevented, true);
+    h.setHandler((event) => h.links.push(event));
+    const modified = click(undefined, { ctrlKey: true });
+    assert.equal(p.context.request(link(modified)), true);
+    assert.equal(modified.defaultPrevented, false);
+    assert.equal(h.links.length, 1);
+    assert.deepEqual(h.selections, []);
+});
+
+test('stale, blocked, mismatched, replayed and destroyed link requests cancel the originating event', () => {
+    const h = probe();
+    const p = h.update();
+    for (const event of [click({ href: '#wrong' }), click(undefined, { eventPhase: 0 })]) {
+        assert.equal(p.context.request(link(event)), false);
+        assert.equal(event.defaultPrevented, true);
+    }
+    const used = click();
+    assert.equal(p.context.request(link(used)), true);
+    assert.equal(p.context.request(link(used)), false);
+    assert.equal(used.defaultPrevented, true);
+    const changed = menu();
+    changed.items[1].href = '#new';
+    h.setMenu(changed);
+    const stale = click();
+    assert.equal(p.context.request(link(stale)), false);
+    assert.equal(stale.defaultPrevented, true);
+    const next = h.update();
+    changed.items[1].disabled = true;
+    h.setMenu({ ...changed });
+    const blocked = click({ href: '#new' });
+    assert.equal(next.context.request(link(blocked)), false);
+    assert.equal(blocked.defaultPrevented, true);
+    h.gate.destroy();
+    const destroyed = click({ href: '#new' });
+    assert.equal(next.context.request(link(destroyed)), false);
+    assert.equal(destroyed.defaultPrevented, true);
+    assert.equal(h.links.length, 1);
+});
+
+test('invalid projections reject atomically and invalid intents reconcile only the current mount', () => {
+    const h = probe();
+    const p = h.update();
+    h.setMenu({ ...menu(), items: [menu().items[0], menu().items[0]] });
+    assert.throws(h.update, /Invalid menu/);
+    h.setMenu(menu());
+    assert.equal(p.context.request(select('missing')), false);
+    assert.equal(p.context.request({ kind: 'expand', itemId: 'link', expanded: true }), false);
+    assert.equal(p.context.request({ kind: 'unknown', itemId: 'group' }), false);
+    assert.equal(h.reconciliations(), 3);
+    h.replace();
+    assert.equal(p.context.request(select('group')), false);
+    assert.equal(h.reconciliations(), 3);
+    assert.equal(reflectComponentType(AurMenuPresentationOutlet).isStandalone, true);
+});

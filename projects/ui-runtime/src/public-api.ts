@@ -180,6 +180,7 @@ export type { DiscardRequest, ConfirmDiscard, DiscardResult } from './state/docu
 export { NavigationProtection, protectBeforeUnload } from './state/navigation-protection.js';
 export type { BeforeUnloadTarget } from './state/navigation-protection.js';
 export { AurMenuPresentation } from './menu/menu-presentation.js';
+export { AurMenuPresentationOutlet } from './menu/menu-presentation-outlet.js';
 export type {
     MenuPresentation,
     MenuPresentationContext,
