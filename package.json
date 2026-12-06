@@ -6,6 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p projects/ui-runtime/tsconfig.lib.json",
     "test": "ngc -p tests/tsconfig.json && node --import @angular/compiler --test tests/*.test.mjs",
+    "test:focused": "ngc -p tests/tsconfig.json && node scripts/test-focused.mjs",
     "build": "node scripts/build.mjs",
     "pack": "npm run build && node scripts/pack.mjs && node scripts/themes.mjs && node scripts/aur-package.mjs",
     "format": "prettier --write .",

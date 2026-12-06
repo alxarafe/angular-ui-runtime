@@ -18,6 +18,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { focusedTestFiles } from './test-focused.mjs';
 
 export const schemaVersion = 1;
 export const visualReferencePath = 'tests/visual-references/official-themes';
@@ -142,7 +143,15 @@ export function prepare(run, source, paths, metadata, external = []) {
         accepted: false,
         source: { commit: metadata.commit, status: metadata.status, files: [], sha256: null },
         environment: metadata.environment,
-        parameters: { theme: metadata.theme },
+        parameters: {
+            theme: metadata.theme,
+            ...(metadata.task === 'test'
+                ? {
+                      testScope: metadata.testSuites?.length ? 'focused' : 'all',
+                      testSuites: metadata.testSuites ?? [],
+                  }
+                : {}),
+        },
         external: { entries: [], files: [], sha256: null },
         commands: [],
         artifacts: [],
@@ -173,6 +182,21 @@ export function prepare(run, source, paths, metadata, external = []) {
     }
     manifest.source.files = inventory(join(run, 'source'));
     manifest.source.sha256 = fingerprint(manifest.source.files);
+    try {
+        if (metadata.testSuites !== undefined && !Array.isArray(metadata.testSuites))
+            throw new Error('Invalid test suite selection');
+        if (metadata.testSuites?.length) {
+            if (metadata.task !== 'test') throw new Error('Suite selection requires the test task');
+            manifest.parameters.testFiles = focusedTestFiles(
+                join(run, 'source'),
+                metadata.testSuites,
+            );
+        }
+    } catch (error) {
+        manifest.preparationError = { code: 'TEST_SELECTION_INVALID', message: error.message };
+        save(run, manifest);
+        throw error;
+    }
     save(run, manifest);
     for (const entry of external) {
         safePath(entry.destination);
@@ -494,6 +518,7 @@ async function main() {
             commit: process.env.AUR_SOURCE_COMMIT,
             status: readFileSync(join(run, 'source-status.txt'), 'utf8'),
             theme: process.env.AUR_THEME_PACKAGE,
+            testSuites: args,
             environment: {
                 nodeImage: process.env.AUR_NODE_IMAGE,
                 browserImage: process.env.AUR_BROWSER_IMAGE,
@@ -592,6 +617,12 @@ async function main() {
                           'run',
                           manifest.task === 'format-check' ? 'format:check' : manifest.task,
                       ];
+            if (manifest.task === 'test' && manifest.parameters.testScope === 'focused') {
+                const files = focusedTestFiles(cwd, manifest.parameters.testSuites);
+                if (JSON.stringify(files) !== JSON.stringify(manifest.parameters.testFiles))
+                    throw new Error('Focused test selection differs from prepared snapshot');
+                argv.splice(2, 1, 'test:focused', '--', ...manifest.parameters.testSuites);
+            }
             if (manifest.task === 'theme-pack') argv.push('--', manifest.parameters.theme);
             await command(run, 'node-task', argv, cwd, declaredInputs);
         }
