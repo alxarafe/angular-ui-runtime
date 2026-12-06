@@ -14,6 +14,7 @@ import {
     DEFAULT_ARTIFACTS,
     DefaultEnumRenderer,
     DefaultNumberRenderer,
+    DefaultPresencePresentation,
 } from '../out-tests/src/public-api.js';
 
 test('independent compiled default is complete and backs sparse and unknown selection', () => {
@@ -28,7 +29,10 @@ test('independent compiled default is complete and backs sparse and unknown sele
     try {
         const service = injector.get(ThemeService),
             resolver = injector.get(ThemeResolver);
+        assert.equal(DEFAULT_THEME.components.presence, DefaultPresencePresentation);
+        assert.equal(resolver.resolveComponent('presence'), DefaultPresencePresentation);
         service.activate('empty');
+        assert.equal(resolver.resolveComponent('presence'), DefaultPresencePresentation);
         for (const artifact of THEME_ARTIFACTS) {
             assert.equal(resolver.resolve(artifact), DEFAULT_ARTIFACTS[artifact]);
             const mirror = reflectComponentType(resolver.resolve(artifact));

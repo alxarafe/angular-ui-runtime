@@ -20,6 +20,7 @@ import {
     type EditorResolution,
 } from '../editor/editor-presentation.js';
 import { AurEditorValuePresentation } from '../editor/editor-value-presentation.js';
+import { AurPresencePresentation } from '../editor/presence-presentation.js';
 
 import {
     OptionalControlDefinition,
@@ -136,10 +137,31 @@ export class ThemeRegistry {
                 )
                     throw new Error('Invalid field renderer contract');
             }
-            const components = { ...optionalCollection(definition.components) };
+            const suppliedComponents = optionalCollection(definition.components);
+            const presence = Object.getOwnPropertyDescriptor(suppliedComponents, 'presence');
+            if (
+                'presence' in suppliedComponents &&
+                (!presence || !('value' in presence) || !presence.enumerable)
+            )
+                throw new Error('Invalid presence presentation contract');
+            const components = { ...suppliedComponents };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
-                    typeof component === 'function' ? reflectComponentType(component) : null;
+                    typeof component === 'function'
+                        ? reflectComponentType<unknown>(component)
+                        : null;
+                if (key === 'presence') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        typeof component.prototype?.focus !== 'function' ||
+                        typeof component.prototype?.reconcile !== 'function' ||
+                        (component.prototype?.activeAction !== undefined &&
+                            typeof component.prototype.activeAction !== 'function')
+                    )
+                        throw new Error('Invalid presence presentation contract');
+                    continue;
+                }
                 if (
                     !['form', 'listGrid', 'detailGrid'].includes(key) ||
                     !mirror?.isStandalone ||
@@ -256,11 +278,13 @@ export class ThemeResolver {
         throw new UnknownIconError();
     }
     resolveComponent<K extends keyof ThemeComponents>(key: K): NonNullable<ThemeComponents[K]> {
-        if (!['form', 'listGrid', 'detailGrid'].includes(key))
+        if (!['form', 'listGrid', 'detailGrid', 'presence'].includes(key))
             throw new Error('Unknown theme component');
         return (this.service.current().components[key] ??
             this.registry.require(ThemeId.Default).components[key] ??
-            DefaultFormPresentation) as NonNullable<ThemeComponents[K]>;
+            (key === 'presence'
+                ? AurPresencePresentation
+                : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
     }
     resolveControl(id: string, instance?: ControlRequest): ControlResolution {
         const requested = this.registry.controls.find((control) => control.id === id);
