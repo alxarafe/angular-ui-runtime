@@ -1,6 +1,12 @@
 /** Installed-APF synthetic menu ownership and placement QA. */
 import { Component, DestroyRef, inject, input, output, signal, viewChild } from '@angular/core';
 import {
+    ExternalMenu,
+    ExternalOverflow,
+    replayExternalMenu,
+    replayExternalOverflow,
+} from './menu-external';
+import {
     ThemeShellOutlet,
     ThemePanelOutlet,
     ThemeService,
@@ -65,6 +71,18 @@ export const MENU_THEMES: readonly ThemeDefinition[] = [
     ...DEFAULT_PACKAGE_THEMES,
     { id: 'menu-regions', cssClass: 'aur-default', overrides: { shell: MenuRegionShell } },
     { id: 'menu-race', cssClass: 'theme-default', components: { menu: MenuRaceProbe } },
+    { id: 'menu-external', cssClass: 'theme-default', components: { menu: ExternalMenu } },
+    {
+        id: 'overflow-external',
+        cssClass: 'theme-default',
+        components: { menuOverflow: ExternalOverflow },
+    },
+    {
+        id: 'menus-external-both',
+        cssClass: 'theme-default',
+        overrides: { shell: MenuRegionShell },
+        components: { menu: ExternalMenu, menuOverflow: ExternalOverflow },
+    },
 ];
 export const QA_MENUS: readonly MenuDefinition[] = ['primary', 'secondary', 'account'].flatMap(
     (kind) =>
@@ -107,6 +125,9 @@ export const QA_MENUS: readonly MenuDefinition[] = ['primary', 'secondary', 'acc
         <button (click)="menus.set([])">Zero menus</button
         ><button (click)="menus.set([all[0]!])">One menu</button
         ><button (click)="menus.set(all)">Many menus</button>
+        <button (click)="replayExternal(false)">Replay external menu</button>
+        <button (click)="replayExternal(true)">Replay external overflow</button>
+        <output data-testid="external-replay">{{ externalReplay() }}</output>
         <button (click)="changeAndReplay(false)">Block menu and replay</button>
         <button (click)="changeAndReplay(true)">Remove menu and replay</button>
         <output data-testid="menu-replay">{{ replayed() }}</output>
@@ -142,6 +163,9 @@ export class MenusTestbed {
         'high-contrast',
         'menu-regions',
         'menu-race',
+        'menu-external',
+        'overflow-external',
+        'menus-external-both',
     ];
     readonly all = QA_MENUS;
     readonly menus = signal<readonly MenuDefinition[]>(QA_MENUS);
@@ -162,6 +186,10 @@ export class MenusTestbed {
         this.links.update((n) => n + 1);
         this.intent.set(activation.menuId + '/' + activation.itemId);
     };
+    readonly externalReplay = signal<boolean | null>(null);
+    replayExternal(overflow: boolean): void {
+        this.externalReplay.set(overflow ? replayExternalOverflow() : replayExternalMenu());
+    }
     readonly replayed = signal<boolean | null>(null);
     readonly aliveAtReplay = signal(false);
     private pendingReplay = false;
