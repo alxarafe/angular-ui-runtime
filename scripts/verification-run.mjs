@@ -587,7 +587,11 @@ async function main() {
             const argv =
                 manifest.task === 'format'
                     ? ['node', 'scripts/verification-format.mjs']
-                    : ['npm', 'run', manifest.task];
+                    : [
+                          'npm',
+                          'run',
+                          manifest.task === 'format-check' ? 'format:check' : manifest.task,
+                      ];
             if (manifest.task === 'theme-pack') argv.push('--', manifest.parameters.theme);
             await command(run, 'node-task', argv, cwd, declaredInputs);
         }
