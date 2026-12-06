@@ -1,6 +1,8 @@
 # Public API and feature status
 
-This document summarizes the **implemented** API of the current AUR source tree. The authoritative public exports are in `projects/ui-runtime/src/public-api.ts`. Internal design contracts may also describe future 1.0 requirements; a stated target is not necessarily implemented.
+This document summarizes the **implemented** API of the current AUR source tree. The authoritative runtime exports are in `projects/ui-runtime/src/public-api.ts`; the normal consumer entry point is the private APF facade `@alxarafe/aur`, which reexports the runtime and packaged Default and supplies `provideAur()`. Internal design contracts may also describe future 1.0 requirements; a stated target is not necessarily implemented.
+
+Inventory source review (AUR-10): `4082f179fb81a6dbc07454c73d1aaa05b04f8b01`. Implementation status is distinct from acceptance evidence. The [presentation inventory](architecture/theme-presentation.md#extension-point-inventory) records the current substitution boundaries; specialized contracts define detailed semantics.
 
 ## Architecture and responsibilities
 
@@ -15,18 +17,34 @@ do not imply that every internal visual composition can be replaced.
 
 | Public API | Use |
 | --- | --- |
+| `provideAur()` | Normal facade setup with packaged Default; independent injector configuration |
 | `provideThemeRuntime()` | Register a complete default theme and any optional themes in Angular providers |
 | `ThemeRegistry` | Immutable, validated theme catalog |
 | `ThemeService` | Read/activate the effective theme through an Angular signal |
-| `ThemeResolver` | Resolve structural/field artifacts, optional controls and component overrides |
+| `ThemeResolver` | Resolve artifacts, optional controls, frames, semantic icons and controlled editor presentations |
 | `ThemeShellOutlet`, `ThemeNavigationOutlet`, `ThemePanelOutlet` | Compose theme-specific structural components around application-owned views |
 | `ThemeDefinition`, `THEME_ARTIFACTS`, `ThemeArtifact` | Theme authoring contract and the 14 required structural/field artifact identifiers |
 
 Eleven field identifiers are supported: `BOOLEAN`, `STRING`, `TEXT`, `INTEGER`, `DECIMAL`, `UUID`, `DATE`, `TIME`, `DATETIME`, `ENUM`, and `BINARY`. Alongside `shell`, `navigation`, and `panel`, these form the 14 mandatory default-theme artifacts. Application-provided complete defaults are supported; the separate default visual theme is optional for runtime installation but mandatory if the application has no other complete default.
 
-`ThemeDefinition` exposes `id`, `cssClass`, `overrides`, and optional presentation/control definitions. A partial theme overrides selected artifacts; other artifacts resolve directly from `default`. CSS-only themes are supported. Theme registration is static at application bootstrap; AUR does not download arbitrary new packages or replace compiled code dynamically in a running application.
+`ThemeDefinition` exposes `id`, `cssClass` and optional `overrides`, `components`, `controls`, `icons` and `editors` maps. The 14 mandatory artifacts, three projecting frames, 13 controlled editor keys and 53 official semantic icon names are separate inventories, not interchangeable ports. A partial theme overrides selected artifacts; other artifacts resolve directly from `default`. CSS-only themes are supported. Theme registration is static at application bootstrap; AUR does not download arbitrary new packages or replace compiled code dynamically in a running application.
 
 Optional per-instance controls are declarative and preserve semantic/domain compatibility; they are not a general-purpose widget marketplace. `ThemeService.activate(id)` selects a known theme and returns `true`; an unknown theme returns `false` and selects `default`.
+
+### Controlled editor presentations
+
+`ThemeDefinition.editors`, `EDITOR_KEYS`, `ThemeResolver.resolveEditor`,
+`AurEditorPresentationOutlet`, `AurEditorValuePresentation` and
+`AurEditorRendererOutlet` provide a controlled value-presentation boundary.
+The 13 keys cover eleven field types, `choice-selector` and `optional-control`.
+The packaged Default exports a complete `DEFAULT_EDITORS` catalog; omitted
+entries resolve from Default, then the neutral runtime presentation. Functional
+hosts retain admission, exact drafts, renderer selection, permissions and one
+outward intent channel. Existing document hosts and scalar form routes use this
+port; ListGrid `presentationOnly` queries retain the scalar artifact route.
+Presence operations remain host-owned. See [editor presentations](contracts/editor-presentations.md)
+for identity, focus, reconciliation, integration evidence and pending EDITOR-001D
+conformance. This is not a complete replacement of every editor-related surface.
 
 ### Semantic icons
 
@@ -55,11 +73,13 @@ for admission, keyboard behavior, native links, diagnostics and integration limi
 | --- | --- |
 | `composeForm()` | Derive deterministic field/action placement from a definition/layout |
 | `FormComposition` | Render composed forms and surface application-owned field/action events |
+| `FormSlot` | Retain application-owned content within declared layout placement |
+| `FeedbackSummary` | Compose semantic feedback and request reveal/focus |
 | `ListGrid` | Present read-only collections |
 | `DetailGrid` | Present editable detail collections and emit keyed change intents |
 | `formPathKey()` and `ValuePath` types | Work with stable typed field/collection paths |
 
-Forms support simple layouts as well as ordered tabs, sections and groups, with contextual actions, fallback placement, and programmatic diagnostics. Grids support stable row keys, independent collections, editing intents and optional row reordering. These are UI primitives; they do not fetch data or perform CRUD calls themselves.
+Forms support simple layouts as well as ordered tabs, sections and groups, with contextual actions, fallback placement, and programmatic diagnostics. Grids support stable row keys, independent collections, editing intents and optional row reordering. ListGrid also supports controlled additive/range selection, paging and query change/apply intents; filtering, sorting, page data and query policy belong to the consumer. Form/grid theme frames project runtime-owned internals, not interchangeable tabs, cells or action layouts. These are UI primitives; they do not fetch data or perform CRUD calls themselves.
 
 ## Integrated document editors
 
@@ -113,7 +133,9 @@ Document validation collects field issues, definition/structure diagnostics and 
 
 - Save operations require application-managed transport, authoritative readback, UI-key reconciliation and server error mapping; no automatic retry, background edit merging or persistence is supplied.
 - DocumentSession provides confirmed discard, a framework-independent leave boundary and explicit unload integration; applications own Router/history adapters and dialogs.
-- Typed menu placement and overflow are implemented; full visual/assistive-technology certification and independent consumer evidence remain incomplete.
+- Typed menu placement and overflow are implemented, but internal typed menu rendering and overflow are not replaceable theme ports. Legacy navigation artifacts do not replace them.
+- Controlled editor presentation is implemented; independent presence presentation, form interiors, grid interiors, feedback presentation and a shared action presentation port remain future work.
+- The independent Showcase APP-001B consumer exercises public contracts on its pinned AUR distribution. That evidence does not establish acceptance of newer source/APF bytes or full external presentation conformance.
 - Some field renderers are intentionally simple; `BINARY` in the supplied default presentation is output-only, not a file upload control.
 - No runtime package manager for unknown themes; installation and application bundling are external.
 - Full 1.0 browser/visual/accessibility acceptance and independent consumer evidence are incomplete.

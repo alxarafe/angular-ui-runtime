@@ -3,7 +3,10 @@
 This is the permanent architectural reference for AUR presentation work
 (AUR-THEME-DOCS-001). It consolidates the approved direction without introducing
 APIs, changing runtime behavior, approving visual designs or authorizing publication.
-The inspected baseline is `9509fb2a5551ec4ac808814960ae2341c8edee39`.
+The original inspected baseline is `9509fb2a5551ec4ac808814960ae2341c8edee39`.
+AUR-10 refreshes implementation status against source commit
+`4082f179fb81a6dbc07454c73d1aaa05b04f8b01`; it does not replace the original
+architectural decisions or certify a new runtime build.
 
 AUR-THEME-DESIGN-001 and AUR-THEME-DESIGN-002 were earlier conversational audits;
 there are no corresponding report files in this repository. This document does
@@ -224,47 +227,36 @@ and [editor bindings](../contracts/editor-bindings.md).
 
 ## Editing and presence
 
-Future editor/presence ports must preserve absent, null, empty and present values,
-raw text, incomplete/invalid drafts and exact lexical values during editing. Never
-route exact numbers through inexact JavaScript numeric representations as a visual
-convenience. Keep consumer permissions, functional availability and presentation
-choice separate. Replacing a visual representation must not remove functional
-operations, accessibility, semantic feedback or valid correction paths.
+Editor and future presence ports must preserve absent, null, empty and present
+values, raw text, incomplete/invalid drafts and exact lexical values during
+editing. Never route exact numbers through inexact JavaScript numeric
+representations as a visual convenience. Keep consumer permissions, functional
+availability and presentation choice separate. Replacing a visual representation
+must not remove operations, accessibility, semantic feedback or correction paths.
 
-There is already a lossless `EditingInput` channel beside legacy scalar outputs,
-using the same `DocumentSession`. Presence operations remain explicit and one edit
-uses one outward channel. The implementation is **not** a general themeable editor
-or presence-presentation contract:
+The lossless `EditingInput` channel remains distinct from scalar outputs and uses
+the same `DocumentSession`. C2B2 connects the controlled value presentation port
+to internal DocumentInput, DocumentControl, ChoiceSelector and scalar form routes.
+Hosts still own projection, admission, renderer delegation, draft/presence
+semantics and the single outward channel. ListGrid presentationOnly queries
+retain the scalar artifact route. Replacing a base field artifact alone does not
+replace the complete lossless composition.
 
-- Internal `DocumentInput` owns native lossless controls, presence captions/actions
-  and draft composition. ENUM delegates selection to its field artifact, and other
-  documented adapters exist, but replacing `field.STRING`, for example, does not
-  replace the lossless STRING editor. `ChoiceSelector` also retains its own boundary.
-- Internal `DocumentControl` can mount compatible public scalar optional renderers,
-  but owns its neutral indexed fallback, always-available lossless draft surface
-  and surrounding state operations. Scalar renderer substitution does not replace
-  that composition or expose a general presence UI port.
-- Native textarea newline handling can display normalized CR/CRLF while retaining
-  the exact session slot until an explicit edit records the native value.
-  Implementation-specific popup/caret state and arbitrary third-party control
-  behavior have no universal preservation guarantee.
+Presence captions and explicit Unset/Set null/Empty text operations remain
+host-owned; there is no independent presence presentation or presence observation
+in the editor port. PRESENCE-001 must preserve this separation and must not
+duplicate the state or validation engine. Native textarea newline handling can
+normalize display CR/CRLF while retaining the exact session slot until an
+explicit edit. Cross-implementation popup/caret preservation is not guaranteed.
 
-These components are not exported as replaceable presentation ports by the
-[runtime public entry point](../../projects/ui-runtime/src/public-api.ts).
-CSS tokens style them but do not resolve these ownership limits. Future
-AUR-THEME-EDITOR-001 and AUR-THEME-PRESENCE-001 must address the missing boundaries
-without replacing the existing state/validation engines or coercing control domains.
-The [editor contract](../contracts/editor-bindings.md) remains the detailed source
-for currently implemented scalar, optional-control and presence behavior.
-
-AUR-THEME-EDITOR-001B extracts internal pure projection, dispatch and admission
-helpers while retaining host-owned effects, DOM, focus and presence UI. It adds no
-public editor port or lifetime identity. See the [extraction QA boundary](../qa/editor-functional-extraction.md)
-before designing the subsequent public presentation contract.
+See [editor bindings](../contracts/editor-bindings.md) and
+[controlled editor presentations](../contracts/editor-presentations.md) for
+current contracts. EDITOR-001B's [extraction QA boundary](../qa/editor-functional-extraction.md)
+is historical groundwork, not the current limit of the implemented port.
 
 ## Reusable presentations
 
-### Approved editor contract direction (C1; lifecycle subset in C2A)
+### Implemented controlled editor port (C1/C2A/C2B2)
 
 C1 is approved with reference-checked opaque identities, pagination observation
 protection, a complete official Default, omission-compatible legacy fallback,
@@ -275,7 +267,7 @@ The approved optional `ThemeDefinition.editors` collection has eleven semantic
 select the same reusable representation. Resolution uses the existing registry
 and resolver: active entry, Default entry, then the runtime legacy presentation
 for omissions. Omission is silent; malformed supplied entries reject. Official
-Default will supply every entry. No second registry or arbitrary inheritance
+Default supplies every entry. No second registry or arbitrary inheritance
 chain is approved. The catalog and its components were **not implemented in C2A**.
 The first C2B unit now implements this catalog, typed controlled ports, a complete
 packaged Default catalog, a reusable neutral representation, role focus,
@@ -285,9 +277,9 @@ Docker acceptance requirement are documented in the specialized contract. ListGr
 retain their scalar artifact route. See the
 [controlled-port contract and acceptance boundary](../contracts/editor-presentations.md).
 
-Stable functional hosts will supply immutable typed surfaces for exact text,
+Stable functional hosts supply immutable typed surfaces for exact text,
 multiline drafts, booleans, selection, native DATE/TIME assistants and already
-admitted renderer delegation. Presentations will report typed observations rather
+admitted renderer delegation. Presentations report typed observations rather
 than mutate sessions or manufacture EditingInput. Hosts own projection, admission,
 restrictions, single-channel adaptation, identity and lifecycle. Existing scalar
 artifacts, ENUM delegation, optional-control capabilities/alternative ordering and
@@ -303,9 +295,9 @@ optional public binding identity propagation; see the detailed
 It also provides an optional synchronous scalar-emission conformance declaration
 to preserve existing chooser DOM without admitting untraceable queued work.
 
-Future presentation components will provide explicit focus-by-role and visual
-reconciliation operations. The host will restore logical focus without stealing
-it, retain compatible caret on surviving controls and force rejected observations
+Presentation components provide explicit focus-by-role and visual
+reconciliation operations. The host restores logical focus without stealing
+it, retains compatible caret on surviving controls and forces rejected observations
 back to the current visual projection even when context values did not change.
 Cross-component popup/caret transfer is not guaranteed. Public focus and
 reconciliation operations and generic surface rendering are connected in the
@@ -319,8 +311,9 @@ and explicit Unset/Set null/Empty text operations remain host-owned and belong t
 PRESENCE-001 for independent replacement. Selecting a declared null/empty domain
 value remains a value edit. No new presence API or composition port is implemented.
 
-Reusable representations will be selectable through public APF exports without
-consumer programming; CSS/token customization remains the first level. External
+The reusable neutral editor representation is selectable through public APF
+exports. A wider library of reusable choices remains an approved future goal;
+CSS/token customization remains the first level. External
 presentations must explicitly demonstrate exact data/draft retention, restrictions,
 single-channel intents, obsolete edit/page rejection, focus/reconciliation,
 accessible naming/feedback and cleanup. Registration checks cannot certify those
@@ -367,9 +360,10 @@ In particular, a frame around projected content cannot replace its internal layo
 | Area                       | Implemented public boundary                                                                           | Current limit and future objective                                                                                                                           |
 | -------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Shell, navigation, panel   | Fourteen-artifact registry includes these three structural ports and public outlets                   | Own structures are possible with their projection/event obligations; complete end-to-end theme conformance is still pending                                  |
-| Editors                    | Eleven field artifacts, renderer contexts/events and compatible optional scalar controls              | Partial: internal lossless `DocumentInput`/`DocumentControl` compositions are not general replaceable editor ports; expose them without losing exact editing |
+| Editors | Eleven field artifacts, optional controls and thirteen controlled editor keys; public outlet, neutral representation and Default catalog | Value/draft composition is replaceable in migrated routes; host-owned presence and ListGrid presentationOnly remain outside this port. Exhaustive external conformance remains EDITOR-001D. |
 | Presence states            | Public input/state semantics and explicit editing intents                                             | Representation remains inside editor implementations; add independent compatible presence presentations                                                      |
-| Menus and actions          | Typed definitions, placement, selection/link-activation ports and shell contributions                 | Partial: menu item/tree/overflow rendering remains runtime-owned; a navigation artifact does not replace every typed menu/action surface                     |
+| Typed menus | Definitions, placement, selection/link-activation ports and shell contributions | Menu tree/items and overflow remain runtime-owned; legacy navigation override does not replace typed menu surfaces. |
+| Actions | ContextAction and actionSelected; existing menu/grid action semantics | No shared replaceable action presentation contract. Future design must preserve identity, permission, labels and intent semantics across hosts. |
 | Forms                      | Public `FormComposition`, definitions/layouts/events, `FormSlot` and `components.form` frame          | Partial: frame projects runtime-owned fields/actions; full internal composition replacement is not exposed                                                   |
 | Groups, tabs, sections     | Public layout/view-state descriptions and interaction/reveal behavior                                 | Internal rendering belongs to `FormComposition`; no independent replaceable renderer per group/tab/section                                                   |
 | ListGrid                   | Public controlled selection/range/paging/query ports, contexts/events and `components.listGrid` frame | Partial: wrapping is replaceable; internal table/query/selection composition is not a general theme port                                                     |
@@ -383,6 +377,25 @@ See [menus](../contracts/menus.md), [forms](../contracts/form-composition.md),
 [summary/reveal behavior](../contracts/editor-bindings.md) before extending these
 areas. Future replacement must preserve the capabilities of the replaced unit,
 not merely approximate its appearance or hide unsupported operations.
+
+### Evidence and acceptance boundary (AUR-10)
+
+The runtime public entry point and facade exports, theme definition, editor
+presentation types and list-port types establish the currently available API.
+The [editor integration matrix](../contracts/editor-presentations.md#acceptance-and-pending-work)
+records Node and installed-APF browser coverage; the repository contains the
+editor-hosts, editor-ports, editor-lifecycle, editor-optional, selector and
+editor-extraction browser suites. Menu, form, FormSlot and grid suites also exist.
+This inventory review does not execute them or independently verify a successful
+complete-check manifest for the current source. Apply the [verification policy](../qa/verification-policy.md)
+when accepting a functional milestone.
+
+APP-001B is an independently developed Showcase consumer with its own pinned
+APF distribution and reported 58/58 desktop/mobile browser checks. Its residual
+private CSS for table dimensions, typed navigation and form interiors, and its
+isolated DOM row-identity test helper, illustrate the limits above. Consumer
+acceptance is not acceptance of current AUR source or arbitrary external themes.
+Do not treat consumer workarounds as public contracts.
 
 ## Official theme identities
 
@@ -463,9 +476,17 @@ Completed foundations:
   Default reference drawings and independent semantic fallback; no existing
   functional-surface integration or final theme redesign.
 
-Pending tasks, in the intended order (each needs separately authorized scope):
+- **AUR-THEME-EDITOR-001 through C2B2:** controlled editor catalog, outlets and
+  host integration implemented. Full acceptance evidence is governed by the
+  specialized contract; exhaustive external conformance is still pending.
 
-1. AUR-THEME-EDITOR-001.
+Pending presentation tasks (each needs separately authorized scope). These are
+theme-presentation tasks, distinct from the historical functional AUR-MENU-001,
+AUR-FORM-001 and AUR-GRID-001 contracts. Shared action presentation scope must
+be agreed explicitly; do not infer a new API from the inventory. The relative
+order of the remaining editor conformance and new ports requires agreement.
+
+1. AUR-THEME-EDITOR-001D (exhaustive external conformance; coordinate with later conformance work).
 2. AUR-THEME-PRESENCE-001.
 3. AUR-THEME-MENU-001.
 4. AUR-THEME-FORM-001.
