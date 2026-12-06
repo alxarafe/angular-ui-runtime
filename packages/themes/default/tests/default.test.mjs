@@ -18,6 +18,8 @@ import {
     DefaultMenuPresentation,
     DefaultMenuOverflowPresentation,
     DefaultFormActionsPresentation,
+    DefaultFormGroupPresentation,
+    DefaultFormSectionPresentation,
 } from '../out-tests/src/public-api.js';
 
 test('independent compiled default is complete and backs sparse and unknown selection', () => {
@@ -40,8 +42,12 @@ test('independent compiled default is complete and backs sparse and unknown sele
         assert.equal(resolver.resolveComponent('menuOverflow'), DefaultMenuOverflowPresentation);
         assert.equal(DEFAULT_THEME.components.formActions, DefaultFormActionsPresentation);
         assert.equal(resolver.resolveComponent('formActions'), DefaultFormActionsPresentation);
+        assert.equal(resolver.resolveComponent('formGroup'), DefaultFormGroupPresentation);
+        assert.equal(resolver.resolveComponent('formSection'), DefaultFormSectionPresentation);
         service.activate('empty');
         assert.equal(resolver.resolveComponent('formActions'), DefaultFormActionsPresentation);
+        assert.equal(resolver.resolveComponent('formGroup'), DefaultFormGroupPresentation);
+        assert.equal(resolver.resolveComponent('formSection'), DefaultFormSectionPresentation);
         assert.equal(resolver.resolveComponent('menuOverflow'), DefaultMenuOverflowPresentation);
         assert.equal(resolver.resolveComponent('menu'), DefaultMenuPresentation);
         assert.equal(resolver.resolveComponent('presence'), DefaultPresencePresentation);

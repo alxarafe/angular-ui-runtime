@@ -19,6 +19,12 @@ import {
 import { FormSlot, FormSlotOutlet } from './form-slot.js';
 import { FormActionsOutlet, type FormActionScope } from './form-actions-outlet.js';
 import type { FormActionsState } from './form-actions-gate.js';
+import {
+    FormGroupOutlet,
+    FormSectionOutlet,
+    type FormSectionScope,
+} from './form-container-outlets.js';
+import type { FormSectionState } from './form-section-gate.js';
 import { beginFocusNavigation } from '../structure/user-interaction.js';
 import { ThemeService } from '../theme/theme-runtime.js';
 import { validateFormContexts } from './form-contexts.js';
@@ -54,7 +60,15 @@ import {
 /** Application data is input/output only; the host owns solely visual navigation state. */
 @Component({
     selector: 'aur-form',
-    imports: [FormFrame, FormFieldOutlet, DetailGrid, FormSlotOutlet, FormActionsOutlet],
+    imports: [
+        FormFrame,
+        FormFieldOutlet,
+        DetailGrid,
+        FormSlotOutlet,
+        FormActionsOutlet,
+        FormGroupOutlet,
+        FormSectionOutlet,
+    ],
     host: { '[class]': 'theme.current().cssClass' },
     template: `
         <aur-form-frame [context]="{ id: definition().id, label: definition().label }">
@@ -108,25 +122,13 @@ import {
                                 <p>{{ i18n.translate({ id: 'aur.form.emptyTab' }) }}</p>
                             }
                             @for (section of tab.sections; track section.id) {
-                                <section
-                                    [attr.aria-labelledby]="domId('section', tab.id, section.id)"
+                                <aur-form-section-outlet
+                                    [scope]="[tab.id, section.id]"
+                                    [source]="sectionSource"
+                                    (collapsedChange)="
+                                        setSectionCollapsed(tab.id, section.id, $event)
+                                    "
                                 >
-                                    <h3 [id]="domId('section', tab.id, section.id)">
-                                        @if (section.collapsible) {
-                                            <button
-                                                type="button"
-                                                [attr.aria-expanded]="!collapsed(tab.id, section)"
-                                                [attr.aria-controls]="
-                                                    domId('section-content', tab.id, section.id)
-                                                "
-                                                (click)="toggleSection(tab.id, section)"
-                                            >
-                                                {{ section.label ?? section.id }}
-                                            </button>
-                                        } @else {
-                                            {{ section.label ?? section.id }}
-                                        }
-                                    </h3>
                                     <div
                                         [id]="domId('section-content', tab.id, section.id)"
                                         [hidden]="collapsed(tab.id, section)"
@@ -144,62 +146,82 @@ import {
                                             </p>
                                         }
                                         @for (group of section.groups; track group.id) {
-                                            <fieldset>
-                                                <legend>{{ group.label ?? group.id }}</legend>
-                                                @for (field of group.fields; track field.id) {
-                                                    <aur-form-field
-                                                        data-aur-form-field
-                                                        [field]="field"
-                                                        [context]="boundContexts()[field.id]!"
-                                                        [readOnly]="readOnly()"
-                                                        (fieldChange)="fieldChange.emit($event)"
-                                                        (fieldEdit)="fieldEdit.emit($event)"
-                                                        (fieldPage)="fieldPage.emit($event)"
-                                                        (fieldTouched)="fieldTouched.emit($event)"
-                                                    />
-                                                }
-                                                @for (
-                                                    collection of group.collections;
-                                                    track collection.id
-                                                ) {
-                                                    <aur-detail-grid
-                                                        [context]="
-                                                            boundCollections()[collection.id]!
-                                                        "
-                                                        [readOnly]="readOnly()"
-                                                        (gridChange)="collectionChange.emit($event)"
-                                                        (gridEdit)="collectionEdit.emit($event)"
-                                                        (gridPage)="collectionPage.emit($event)"
-                                                        (gridTouched)="
-                                                            collectionTouched.emit($event)
-                                                        "
-                                                    />
-                                                }
-                                                @for (slot of group.slots; track slot.id) {
-                                                    <aur-form-slot
-                                                        data-aur-form-slot
-                                                        [attr.data-aur-slot]="slot.id"
-                                                        [template]="slotTemplates().get(slot.id)!"
-                                                        [readOnly]="readOnly()"
-                                                    />
-                                                }
-                                                @if (
-                                                    !group.slots.length &&
-                                                    !group.fields.length &&
-                                                    !group.collections.length
-                                                ) {
-                                                    <p>
-                                                        {{
-                                                            i18n.translate({
-                                                                id: 'aur.form.emptyGroup',
-                                                            })
-                                                        }}
-                                                    </p>
-                                                }
-                                            </fieldset>
+                                            <aur-form-group-outlet
+                                                [context]="{
+                                                    id: domId(
+                                                        'group',
+                                                        tab.id,
+                                                        section.id,
+                                                        group.id
+                                                    ),
+                                                    label: group.label ?? group.id,
+                                                }"
+                                            >
+                                                <div
+                                                    data-aur-form-group-content
+                                                    style="display: contents"
+                                                >
+                                                    @for (field of group.fields; track field.id) {
+                                                        <aur-form-field
+                                                            data-aur-form-field
+                                                            [field]="field"
+                                                            [context]="boundContexts()[field.id]!"
+                                                            [readOnly]="readOnly()"
+                                                            (fieldChange)="fieldChange.emit($event)"
+                                                            (fieldEdit)="fieldEdit.emit($event)"
+                                                            (fieldPage)="fieldPage.emit($event)"
+                                                            (fieldTouched)="
+                                                                fieldTouched.emit($event)
+                                                            "
+                                                        />
+                                                    }
+                                                    @for (
+                                                        collection of group.collections;
+                                                        track collection.id
+                                                    ) {
+                                                        <aur-detail-grid
+                                                            [context]="
+                                                                boundCollections()[collection.id]!
+                                                            "
+                                                            [readOnly]="readOnly()"
+                                                            (gridChange)="
+                                                                collectionChange.emit($event)
+                                                            "
+                                                            (gridEdit)="collectionEdit.emit($event)"
+                                                            (gridPage)="collectionPage.emit($event)"
+                                                            (gridTouched)="
+                                                                collectionTouched.emit($event)
+                                                            "
+                                                        />
+                                                    }
+                                                    @for (slot of group.slots; track slot.id) {
+                                                        <aur-form-slot
+                                                            data-aur-form-slot
+                                                            [attr.data-aur-slot]="slot.id"
+                                                            [template]="
+                                                                slotTemplates().get(slot.id)!
+                                                            "
+                                                            [readOnly]="readOnly()"
+                                                        />
+                                                    }
+                                                    @if (
+                                                        !group.slots.length &&
+                                                        !group.fields.length &&
+                                                        !group.collections.length
+                                                    ) {
+                                                        <p>
+                                                            {{
+                                                                i18n.translate({
+                                                                    id: 'aur.form.emptyGroup',
+                                                                })
+                                                            }}
+                                                        </p>
+                                                    }
+                                                </div>
+                                            </aur-form-group-outlet>
                                         }
                                     </div>
-                                </section>
+                                </aur-form-section-outlet>
                             }
                         </div>
                     }
@@ -425,6 +447,32 @@ export class FormComposition {
         event.preventDefault();
         this.selectTab(tabs[next]!.id);
         this.root.nativeElement.querySelectorAll<HTMLButtonElement>('[role=tab]')[next]?.focus();
+    }
+    protected readonly sectionSource = (scope: FormSectionScope): FormSectionState | undefined => {
+        const tab = this.composition().tabs.find((item) => item.id === scope[0]);
+        const section = tab?.sections.find((item) => item.id === scope[1]);
+        if (!tab || !section) return undefined;
+        const headingId = this.domId('section', tab.id, section.id);
+        return {
+            id: headingId,
+            headingId,
+            contentId: this.domId('section-content', tab.id, section.id),
+            label: section.label ?? section.id,
+            collapsible: section.collapsible,
+            collapsed: this.collapsed(tab.id, section),
+            active: this.selectedTab() === tab.id,
+        };
+    };
+    protected setSectionCollapsed(tabId: string, sectionId: string, collapsed: boolean): void {
+        const tab = this.composition().tabs.find((item) => item.id === tabId);
+        const section = tab?.sections.find((item) => item.id === sectionId);
+        if (
+            tab &&
+            section?.collapsible &&
+            this.selectedTab() === tab.id &&
+            this.collapsed(tab.id, section) !== collapsed
+        )
+            this.expand(tab, section, collapsed);
     }
     /** Resolve at admission time; never authorize using a captured catalogue entry. */
     protected readonly actionSource = (scope: FormActionScope): FormActionsState | undefined => {

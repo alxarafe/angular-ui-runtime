@@ -24,6 +24,10 @@ import { AurPresencePresentation } from '../editor/presence-presentation.js';
 import { AurMenuPresentation } from '../menu/menu-presentation.js';
 import { AurMenuOverflowPresentation } from '../menu/menu-overflow-presentation.js';
 import { AurFormActionsPresentation } from '../form/form-actions-presentation.js';
+import {
+    AurFormGroupPresentation,
+    AurFormSectionPresentation,
+} from '../form/form-container-presentation.js';
 
 import {
     OptionalControlDefinition,
@@ -165,12 +169,33 @@ export class ThemeRegistry {
                 (!formActions || !('value' in formActions) || !formActions.enumerable)
             )
                 throw new Error('Invalid form actions presentation contract');
+            for (const key of ['formGroup', 'formSection'] as const) {
+                const descriptor = Object.getOwnPropertyDescriptor(suppliedComponents, key);
+                if (
+                    key in suppliedComponents &&
+                    (!descriptor || !('value' in descriptor) || !descriptor.enumerable)
+                )
+                    throw new Error('Invalid form container presentation contract');
+            }
             const components = { ...suppliedComponents };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
                     typeof component === 'function'
                         ? reflectComponentType<unknown>(component)
                         : null;
+                if (key === 'formGroup' || key === 'formSection') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 1 ||
+                        mirror.ngContentSelectors[0] !== '*' ||
+                        (key === 'formSection' &&
+                            (typeof component.prototype?.focus !== 'function' ||
+                                typeof component.prototype?.activeToggle !== 'function'))
+                    )
+                        throw new Error('Invalid form container presentation contract');
+                    continue;
+                }
                 if (key === 'formActions') {
                     if (
                         !mirror?.isStandalone ||
@@ -343,6 +368,8 @@ export class ThemeResolver {
                 'menu',
                 'menuOverflow',
                 'formActions',
+                'formGroup',
+                'formSection',
             ].includes(key)
         )
             throw new Error('Unknown theme component');
@@ -356,7 +383,11 @@ export class ThemeResolver {
                     ? AurMenuOverflowPresentation
                     : key === 'formActions'
                       ? AurFormActionsPresentation
-                      : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
+                      : key === 'formGroup'
+                        ? AurFormGroupPresentation
+                        : key === 'formSection'
+                          ? AurFormSectionPresentation
+                          : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
     }
     resolveControl(id: string, instance?: ControlRequest): ControlResolution {
         const requested = this.registry.controls.find((control) => control.id === id);

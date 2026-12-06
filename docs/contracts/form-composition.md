@@ -4,6 +4,9 @@ AUR-THEME-FORM-001A connects root, tab and section action groups to the independ
 [controlled contextual action presentation](form-actions-presentation.md).
 The existing action catalogue and `actionSelected` event remain unchanged.
 
+AUR-THEME-FORM-001B adds independent [retained group and section presentations](form-container-presentation.md).
+The runtime retains content and visual navigation state.
+
 AUR-EDITOR-BINDINGS-001 now connects these implemented public APIs through
 [document editor bindings](editor-bindings.md). That contract supersedes historical
 statements below that form/grid session integration and validation feedback are

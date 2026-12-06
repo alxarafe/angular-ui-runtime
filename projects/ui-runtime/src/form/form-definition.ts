@@ -8,6 +8,10 @@ import type { PresencePresentation } from '../editor/presence-presentation.js';
 import type { MenuPresentation } from '../menu/menu-presentation.js';
 import type { MenuOverflowPresentation } from '../menu/menu-overflow-presentation.js';
 import type { FormActionsPresentation } from './form-actions-presentation.js';
+import type {
+    FormGroupPresentation,
+    FormSectionPresentation,
+} from './form-container-presentation.js';
 
 export type PathSegment =
     | { readonly kind: 'property'; readonly name: string }
@@ -141,4 +145,6 @@ export interface ThemeComponents {
     readonly menuOverflow?: Type<MenuOverflowPresentation>;
     /** Controlled contextual action group. */
     readonly formActions?: Type<FormActionsPresentation>;
+    readonly formGroup?: Type<FormGroupPresentation>;
+    readonly formSection?: Type<FormSectionPresentation>;
 }

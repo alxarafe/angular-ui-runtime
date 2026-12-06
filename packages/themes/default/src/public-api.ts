@@ -9,6 +9,8 @@ import {
     AurMenuPresentation,
     AurMenuOverflowPresentation,
     AurFormActionsPresentation,
+    AurFormGroupPresentation,
+    AurFormSectionPresentation,
     type EditorKey,
     type EditorPresentation,
 } from '@alxarafe/ui-runtime';
@@ -18,6 +20,10 @@ export { AurPresencePresentation as DefaultPresencePresentation } from '@alxaraf
 export { AurMenuPresentation as DefaultMenuPresentation } from '@alxarafe/ui-runtime';
 export { AurMenuOverflowPresentation as DefaultMenuOverflowPresentation } from '@alxarafe/ui-runtime';
 export { AurFormActionsPresentation as DefaultFormActionsPresentation } from '@alxarafe/ui-runtime';
+export {
+    AurFormGroupPresentation as DefaultFormGroupPresentation,
+    AurFormSectionPresentation as DefaultFormSectionPresentation,
+} from '@alxarafe/ui-runtime';
 export const DEFAULT_EDITORS = Object.freeze({
     'field.BOOLEAN': AurEditorValuePresentation,
     'field.STRING': AurEditorValuePresentation,
@@ -87,5 +93,7 @@ export const DEFAULT_THEME: ThemeDefinition = Object.freeze({
         menu: AurMenuPresentation,
         menuOverflow: AurMenuOverflowPresentation,
         formActions: AurFormActionsPresentation,
+        formGroup: AurFormGroupPresentation,
+        formSection: AurFormSectionPresentation,
     }),
 });
