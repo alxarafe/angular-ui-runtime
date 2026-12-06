@@ -7,6 +7,9 @@ The existing action catalogue and `actionSelected` event remain unchanged.
 AUR-THEME-FORM-001B adds independent [retained group and section presentations](form-container-presentation.md).
 The runtime retains content and visual navigation state.
 
+AUR-THEME-FORM-001C adds the independent [tab presentation](form-tabs-presentation.md).
+Panels remain runtime-owned, mounted and controlled by the existing visual state.
+
 AUR-EDITOR-BINDINGS-001 now connects these implemented public APIs through
 [document editor bindings](editor-bindings.md). That contract supersedes historical
 statements below that form/grid session integration and validation feedback are

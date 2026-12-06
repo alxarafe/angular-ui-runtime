@@ -182,6 +182,12 @@ export type { BeforeUnloadTarget } from './state/navigation-protection.js';
 export { AurMenuPresentation } from './menu/menu-presentation.js';
 export { AurMenuPresentationOutlet } from './menu/menu-presentation-outlet.js';
 export { AurFormActionsPresentation } from './form/form-actions-presentation.js';
+export { AurFormTabsPresentation } from './form/form-tabs-presentation.js';
+export type {
+    FormTabsPresentation,
+    FormTabsPresentationContext,
+    FormTabPresentationItem,
+} from './form/form-tabs-presentation.js';
 export {
     AurFormGroupPresentation,
     AurFormSectionPresentation,

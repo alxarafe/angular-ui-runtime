@@ -11,6 +11,7 @@ import {
     AurFormActionsPresentation,
     AurFormGroupPresentation,
     AurFormSectionPresentation,
+    AurFormTabsPresentation,
     type EditorKey,
     type EditorPresentation,
 } from '@alxarafe/ui-runtime';
@@ -24,6 +25,7 @@ export {
     AurFormGroupPresentation as DefaultFormGroupPresentation,
     AurFormSectionPresentation as DefaultFormSectionPresentation,
 } from '@alxarafe/ui-runtime';
+export { AurFormTabsPresentation as DefaultFormTabsPresentation } from '@alxarafe/ui-runtime';
 export const DEFAULT_EDITORS = Object.freeze({
     'field.BOOLEAN': AurEditorValuePresentation,
     'field.STRING': AurEditorValuePresentation,
@@ -95,5 +97,6 @@ export const DEFAULT_THEME: ThemeDefinition = Object.freeze({
         formActions: AurFormActionsPresentation,
         formGroup: AurFormGroupPresentation,
         formSection: AurFormSectionPresentation,
+        formTabs: AurFormTabsPresentation,
     }),
 });

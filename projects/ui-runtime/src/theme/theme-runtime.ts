@@ -28,6 +28,7 @@ import {
     AurFormGroupPresentation,
     AurFormSectionPresentation,
 } from '../form/form-container-presentation.js';
+import { AurFormTabsPresentation } from '../form/form-tabs-presentation.js';
 
 import {
     OptionalControlDefinition,
@@ -177,12 +178,30 @@ export class ThemeRegistry {
                 )
                     throw new Error('Invalid form container presentation contract');
             }
+            const formTabs = Object.getOwnPropertyDescriptor(suppliedComponents, 'formTabs');
+            if (
+                'formTabs' in suppliedComponents &&
+                (!formTabs || !('value' in formTabs) || !formTabs.enumerable)
+            )
+                throw new Error('Invalid form tabs presentation contract');
             const components = { ...suppliedComponents };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
                     typeof component === 'function'
                         ? reflectComponentType<unknown>(component)
                         : null;
+                if (key === 'formTabs') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 1 ||
+                        mirror.ngContentSelectors[0] !== '*' ||
+                        typeof component.prototype?.focus !== 'function' ||
+                        typeof component.prototype?.activeTab !== 'function'
+                    )
+                        throw new Error('Invalid form tabs presentation contract');
+                    continue;
+                }
                 if (key === 'formGroup' || key === 'formSection') {
                     if (
                         !mirror?.isStandalone ||
@@ -370,6 +389,7 @@ export class ThemeResolver {
                 'formActions',
                 'formGroup',
                 'formSection',
+                'formTabs',
             ].includes(key)
         )
             throw new Error('Unknown theme component');
@@ -387,7 +407,9 @@ export class ThemeResolver {
                         ? AurFormGroupPresentation
                         : key === 'formSection'
                           ? AurFormSectionPresentation
-                          : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
+                          : key === 'formTabs'
+                            ? AurFormTabsPresentation
+                            : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
     }
     resolveControl(id: string, instance?: ControlRequest): ControlResolution {
         const requested = this.registry.controls.find((control) => control.id === id);
