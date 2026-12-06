@@ -21,6 +21,8 @@ import {
 } from '../editor/editor-presentation.js';
 import { AurEditorValuePresentation } from '../editor/editor-value-presentation.js';
 import { AurPresencePresentation } from '../editor/presence-presentation.js';
+import { AurMenuPresentation } from '../menu/menu-presentation.js';
+import { AurMenuOverflowPresentation } from '../menu/menu-overflow-presentation.js';
 
 import {
     OptionalControlDefinition,
@@ -144,12 +146,48 @@ export class ThemeRegistry {
                 (!presence || !('value' in presence) || !presence.enumerable)
             )
                 throw new Error('Invalid presence presentation contract');
+            const menu = Object.getOwnPropertyDescriptor(suppliedComponents, 'menu');
+            if ('menu' in suppliedComponents && (!menu || !('value' in menu) || !menu.enumerable))
+                throw new Error('Invalid menu presentation contract');
+            const menuOverflow = Object.getOwnPropertyDescriptor(
+                suppliedComponents,
+                'menuOverflow',
+            );
+            if (
+                'menuOverflow' in suppliedComponents &&
+                (!menuOverflow || !('value' in menuOverflow) || !menuOverflow.enumerable)
+            )
+                throw new Error('Invalid menu overflow presentation contract');
             const components = { ...suppliedComponents };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
                     typeof component === 'function'
                         ? reflectComponentType<unknown>(component)
                         : null;
+                if (key === 'menuOverflow') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 1 ||
+                        mirror.ngContentSelectors[0] !== '*' ||
+                        typeof component.prototype?.focus !== 'function' ||
+                        typeof component.prototype?.activeTarget !== 'function'
+                    )
+                        throw new Error('Invalid menu overflow presentation contract');
+                    continue;
+                }
+                if (key === 'menu') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 0 ||
+                        typeof component.prototype?.focus !== 'function' ||
+                        typeof component.prototype?.activeTarget !== 'function' ||
+                        typeof component.prototype?.reconcile !== 'function'
+                    )
+                        throw new Error('Invalid menu presentation contract');
+                    continue;
+                }
                 if (key === 'presence') {
                     if (
                         !mirror?.isStandalone ||
@@ -278,13 +316,17 @@ export class ThemeResolver {
         throw new UnknownIconError();
     }
     resolveComponent<K extends keyof ThemeComponents>(key: K): NonNullable<ThemeComponents[K]> {
-        if (!['form', 'listGrid', 'detailGrid', 'presence'].includes(key))
+        if (!['form', 'listGrid', 'detailGrid', 'presence', 'menu', 'menuOverflow'].includes(key))
             throw new Error('Unknown theme component');
         return (this.service.current().components[key] ??
             this.registry.require(ThemeId.Default).components[key] ??
             (key === 'presence'
                 ? AurPresencePresentation
-                : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
+                : key === 'menu'
+                  ? AurMenuPresentation
+                  : key === 'menuOverflow'
+                    ? AurMenuOverflowPresentation
+                    : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
     }
     resolveControl(id: string, instance?: ControlRequest): ControlResolution {
         const requested = this.registry.controls.find((control) => control.id === id);

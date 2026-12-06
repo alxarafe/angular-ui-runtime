@@ -133,3 +133,28 @@ test('long labels and enlarged high contrast controls remain reachable without h
         true,
     );
 });
+
+for (const operation of ['Block', 'Remove']) {
+    test(`typed menu ${operation.toLowerCase()} revokes a captured action before retained view updates`, async ({
+        page,
+    }) => {
+        await page.goto('/default-theme/?scenario=menus');
+        await page.getByRole('button', { name: 'menu-race', exact: true }).click();
+        await page.getByRole('button', { name: 'More menus', exact: true }).click();
+        const first = page
+            .locator('aur-menu-view')
+            .filter({ has: page.locator('[data-aur-menu="primary0"]') });
+        await first.getByRole('button', { name: 'Capture menu action' }).click();
+        await page
+            .getByRole('button', { name: `${operation} menu and replay`, exact: true })
+            .click();
+        await expect(page.getByTestId('menu-alive-at-replay')).toHaveText('true');
+        await expect(page.getByTestId('menu-replay')).toHaveText('false');
+        await expect(page.getByTestId('menu-intent')).toHaveText('');
+        await page.getByRole('button', { name: 'Many menus', exact: true }).click();
+        await expect(first).toHaveCount(1);
+        await first.locator('summary').click();
+        await first.getByRole('button', { name: 'Repeated action', exact: true }).click();
+        await expect(page.getByTestId('menu-intent')).toHaveText('primary0/action');
+    });
+}

@@ -5,6 +5,9 @@ of MENU-003. It uses the existing `ThemeShellOutlet`, theme resolver and named s
 projection regions. The fourteen mandatory artifacts, legacy navigation interfaces,
 registration rules and independent application extension facilities are unchanged.
 
+The separately scoped [controlled menu presentation port](menu-presentation.md) is
+connected to this subsystem by AUR-THEME-MENU-001C.
+
 ## Public definitions and admission
 
 `MenuDefinition` has readonly `id`, `kind`, `label`, `items`. `MenuKind` is exactly
@@ -43,8 +46,8 @@ new input references; modifying an already supplied object in place is unsupport
 selects typed-menu mode. The host binds an empty tree to the legacy shell navigation,
 and suppresses its legacy selection output. Supplying both menus and nonempty legacy
 navigation emits `mixed-navigation`; typed menus win. No simultaneous projection into
-the legacy navigation tree occurs. The new menus use a host-owned default presentation,
-not an additional theme registry or a new required component artifact.
+the legacy navigation tree occurs. Typed menus use the independent controlled menu
+presentation port, resolved through the existing theme registry, with a neutral fallback.
 
 `MenuPlacement` is `{menuId, region}`. Regions are shell selectors of the existing form
 `[aur-theme-region="tools"]`. Explicit named projection support is the theme's opt-in
@@ -65,8 +68,10 @@ reading order rather than a single flattened DOM order.
 
 Every admitted nonempty menu and each tree item has exactly one mounted instance,
 either projected into a supported region or retained in the mandatory host overflow.
-Host-owned menu views, disclosure state and application views survive structural and
-CSS-only theme changes. A theme losing its region moves the same menu to overflow;
+Host-owned menu containers, disclosure state and application views survive structural and
+CSS-only theme changes. Inner menu DOM is retained when the presentation implementation
+is unchanged; replacement preserves compatible logical focus and disclosure state.
+A theme losing its region moves the same menu to overflow;
 if that menu contains focus, overflow opens so the focused control remains available.
 The fallback lives outside replaceable shell views and does not rely on a shell's
 catch-all. Themes must keep their explicitly claimed regions visible and usable;
@@ -74,10 +79,14 @@ AUR cannot prove arbitrary third-party CSS does not obscure a claimed region.
 
 ## Interaction and application boundary
 
-The overflow is a labelled region with a native toggle exposing `aria-expanded`, a
+The neutral overflow is a labelled region with a native toggle exposing `aria-expanded`, a
 close button and Escape handling that restores focus to the toggle. It is not modal
 and does not trap focus. Closed overflow keeps owned DOM mounted but hidden from
-keyboard/assistive navigation. Each menu is a named `nav`; native `details/summary`
+keyboard/assistive navigation. AUR-THEME-MENU-001D allows themes to replace the
+surrounding frame through `components.menuOverflow`; the shell retains the content
+node and open state. See the [presentation contract](menu-presentation.md) for
+projection, focus and accessibility obligations. In the neutral menu presentation,
+each menu is a named `nav`; native `details/summary`
 provide labelled nested disclosures and expanded/collapsed semantics. Native Tab,
 Shift+Tab, Enter and Space interactions apply; this is navigation, not an ARIA desktop
 menubar and does not implement arrow-key roving. Controls wrap long labels, inherit
