@@ -7,6 +7,7 @@ import type { FormCollection } from '../grid/grid-definition.js';
 import type { PresencePresentation } from '../editor/presence-presentation.js';
 import type { MenuPresentation } from '../menu/menu-presentation.js';
 import type { MenuOverflowPresentation } from '../menu/menu-overflow-presentation.js';
+import type { FormActionsPresentation } from './form-actions-presentation.js';
 
 export type PathSegment =
     | { readonly kind: 'property'; readonly name: string }
@@ -138,4 +139,6 @@ export interface ThemeComponents {
     readonly menu?: Type<MenuPresentation>;
     /** Controlled overflow frame with retained menu content. */
     readonly menuOverflow?: Type<MenuOverflowPresentation>;
+    /** Controlled contextual action group. */
+    readonly formActions?: Type<FormActionsPresentation>;
 }

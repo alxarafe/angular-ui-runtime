@@ -23,6 +23,7 @@ import { AurEditorValuePresentation } from '../editor/editor-value-presentation.
 import { AurPresencePresentation } from '../editor/presence-presentation.js';
 import { AurMenuPresentation } from '../menu/menu-presentation.js';
 import { AurMenuOverflowPresentation } from '../menu/menu-overflow-presentation.js';
+import { AurFormActionsPresentation } from '../form/form-actions-presentation.js';
 
 import {
     OptionalControlDefinition,
@@ -158,12 +159,29 @@ export class ThemeRegistry {
                 (!menuOverflow || !('value' in menuOverflow) || !menuOverflow.enumerable)
             )
                 throw new Error('Invalid menu overflow presentation contract');
+            const formActions = Object.getOwnPropertyDescriptor(suppliedComponents, 'formActions');
+            if (
+                'formActions' in suppliedComponents &&
+                (!formActions || !('value' in formActions) || !formActions.enumerable)
+            )
+                throw new Error('Invalid form actions presentation contract');
             const components = { ...suppliedComponents };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
                     typeof component === 'function'
                         ? reflectComponentType<unknown>(component)
                         : null;
+                if (key === 'formActions') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 0 ||
+                        typeof component.prototype?.focus !== 'function' ||
+                        typeof component.prototype?.activeAction !== 'function'
+                    )
+                        throw new Error('Invalid form actions presentation contract');
+                    continue;
+                }
                 if (key === 'menuOverflow') {
                     if (
                         !mirror?.isStandalone ||
@@ -316,7 +334,17 @@ export class ThemeResolver {
         throw new UnknownIconError();
     }
     resolveComponent<K extends keyof ThemeComponents>(key: K): NonNullable<ThemeComponents[K]> {
-        if (!['form', 'listGrid', 'detailGrid', 'presence', 'menu', 'menuOverflow'].includes(key))
+        if (
+            ![
+                'form',
+                'listGrid',
+                'detailGrid',
+                'presence',
+                'menu',
+                'menuOverflow',
+                'formActions',
+            ].includes(key)
+        )
             throw new Error('Unknown theme component');
         return (this.service.current().components[key] ??
             this.registry.require(ThemeId.Default).components[key] ??
@@ -326,7 +354,9 @@ export class ThemeResolver {
                   ? AurMenuPresentation
                   : key === 'menuOverflow'
                     ? AurMenuOverflowPresentation
-                    : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
+                    : key === 'formActions'
+                      ? AurFormActionsPresentation
+                      : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
     }
     resolveControl(id: string, instance?: ControlRequest): ControlResolution {
         const requested = this.registry.controls.find((control) => control.id === id);

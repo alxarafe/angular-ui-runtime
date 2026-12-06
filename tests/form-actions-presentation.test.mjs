@@ -1,0 +1,167 @@
+/** SPDX-License-Identifier: Apache-2.0 */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { Injector } from '@angular/core';
+import {
+    AurFormActionsPresentation,
+    ThemeRegistry,
+    ThemeResolver,
+    ThemeService,
+    provideThemeRuntime,
+    THEME_ARTIFACTS,
+    EDITOR_KEYS,
+} from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
+import { FormActionsGate } from '../out-tsc/tests/projects/ui-runtime/src/form/form-actions-gate.js';
+import { DEFAULT_THEME, FieldProbe } from '../out-tsc/tests/tests/fixtures/theme-components.js';
+import {
+    ActionsProbe,
+    ProjectingActionsProbe,
+} from '../out-tsc/tests/tests/fixtures/form-actions-presentations.js';
+
+const external = { id: 'external', cssClass: 'theme-external' };
+const css = { id: 'css-only', cssClass: 'theme-css-only' };
+test('form actions resolve independently through active, Default and neutral', () => {
+    const injector = Injector.create({
+        providers: provideThemeRuntime([
+            { ...DEFAULT_THEME, components: { formActions: ActionsProbe } },
+            { ...external, components: { formActions: AurFormActionsPresentation } },
+            css,
+        ]),
+    });
+    const neutral = Injector.create({ providers: provideThemeRuntime([DEFAULT_THEME, css]) });
+    try {
+        const resolver = injector.get(ThemeResolver),
+            service = injector.get(ThemeService);
+        const form = resolver.resolveComponent('form');
+        assert.equal(resolver.resolveComponent('formActions'), ActionsProbe);
+        service.activate('external');
+        assert.equal(resolver.resolveComponent('formActions'), AurFormActionsPresentation);
+        assert.equal(resolver.resolveComponent('form'), form);
+        service.activate('css-only');
+        assert.equal(resolver.resolveComponent('formActions'), ActionsProbe);
+        assert.equal(
+            neutral.get(ThemeResolver).resolveComponent('formActions'),
+            AurFormActionsPresentation,
+        );
+        assert.equal(THEME_ARTIFACTS.length, 14);
+        assert.equal(EDITOR_KEYS.length, 13);
+    } finally {
+        injector.destroy();
+        neutral.destroy();
+    }
+});
+test('form actions registration validates and freezes an independent non-projecting port', () => {
+    const components = { formActions: ActionsProbe };
+    const registry = new ThemeRegistry([DEFAULT_THEME, { ...external, components }]);
+    components.formActions = AurFormActionsPresentation;
+    assert.equal(registry.require('external').components.formActions, ActionsProbe);
+    assert(Object.isFrozen(registry.require('external').components));
+    for (const value of [undefined, null, {}, FieldProbe, ProjectingActionsProbe]) {
+        assert.throws(
+            () =>
+                new ThemeRegistry([
+                    DEFAULT_THEME,
+                    { ...external, components: { formActions: value } },
+                ]),
+            /Invalid form actions presentation contract/,
+        );
+    }
+    for (const components of [
+        Object.create({ formActions: ActionsProbe }),
+        Object.defineProperty({}, 'formActions', { value: ActionsProbe }),
+        Object.defineProperty({}, 'formActions', {
+            enumerable: true,
+            get() {
+                throw new Error('getter invoked');
+            },
+        }),
+    ]) {
+        assert.throws(
+            () => new ThemeRegistry([DEFAULT_THEME, { ...external, components }]),
+            /Invalid form actions presentation contract/,
+        );
+    }
+});
+const action = (id, enabled = true, label = id) => ({ id, label, enabled });
+function probe() {
+    let state = {
+        id: 'root',
+        label: 'Actions',
+        active: true,
+        actions: [action('save'), action('other')],
+    };
+    let implementation = ActionsProbe;
+    const emitted = [];
+    const gate = new FormActionsGate(
+        (id) => emitted.push(id),
+        () => update(),
+    );
+    const update = () => gate.update(state, implementation);
+    return {
+        gate,
+        emitted,
+        update,
+        set: (next) => {
+            state = next && { ...state, ...next };
+        },
+        theme: (next) => {
+            implementation = next;
+        },
+    };
+}
+test('form actions project immutable ordered effective actions and keep label/reorder callbacks', () => {
+    const h = probe(),
+        old = h.update();
+    assert(Object.isFrozen(old.context));
+    assert(Object.isFrozen(old.context.actions));
+    assert(Object.isFrozen(old.context.actions[0]));
+    h.set({ label: 'Translated', actions: [action('other'), action('save', true, 'Guardar')] });
+    assert.equal(old.context.request('save'), true);
+    assert.equal(old.context.request('forged'), false);
+    assert.deepEqual(h.emitted, ['save']);
+    assert.equal(h.update().mount, old.mount);
+});
+test('form actions refresh before admission and never revive removed or disabled captured actions', () => {
+    const h = probe(),
+        old = h.update().context;
+    h.set({ actions: [action('save', false), action('other')] });
+    assert.equal(old.request('save'), false);
+    assert.equal(old.request('other'), true);
+    h.set({ actions: [action('save'), action('other')] });
+    assert.equal(old.request('save'), false);
+    const fresh = h.update().context;
+    h.set({ actions: [action('other')] });
+    assert.equal(fresh.request('save'), false);
+    h.set({ actions: [action('save'), action('other')] });
+    assert.equal(fresh.request('save'), false);
+    assert.equal(h.update().context.request('save'), true);
+    assert.deepEqual(h.emitted, ['other', 'save']);
+});
+test('form action visibility, scope, theme and destruction retire captured activation', () => {
+    const h = probe(),
+        old = h.update();
+    h.set({ active: false });
+    assert.equal(old.context.request('save'), false);
+    h.set({ active: true });
+    assert.equal(old.context.request('save'), false);
+    const next = h.update();
+    assert.equal(next.mount, old.mount);
+    h.theme(AurFormActionsPresentation);
+    assert.equal(next.context.request('save'), false);
+    const themed = h.update();
+    assert.equal(themed.binding, old.binding);
+    assert.notEqual(themed.mount, old.mount);
+    h.set({ id: 'section' });
+    assert.equal(themed.context.request('save'), false);
+    const moved = h.update();
+    assert.notEqual(moved.binding, old.binding);
+    h.set(undefined);
+    assert.equal(moved.context.request('save'), false);
+    h.set({ id: 'section', active: true, label: 'New', actions: [action('save')] });
+    assert.equal(moved.context.request('save'), false);
+    const live = h.update();
+    h.gate.destroy();
+    assert.equal(live.context.request('save'), false);
+    assert.equal(h.update(), undefined);
+    assert.deepEqual(h.emitted, []);
+});

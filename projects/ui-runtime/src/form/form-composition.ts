@@ -17,6 +17,8 @@ import {
     viewChildren,
 } from '@angular/core';
 import { FormSlot, FormSlotOutlet } from './form-slot.js';
+import { FormActionsOutlet, type FormActionScope } from './form-actions-outlet.js';
+import type { FormActionsState } from './form-actions-gate.js';
 import { beginFocusNavigation } from '../structure/user-interaction.js';
 import { ThemeService } from '../theme/theme-runtime.js';
 import { validateFormContexts } from './form-contexts.js';
@@ -52,23 +54,17 @@ import {
 /** Application data is input/output only; the host owns solely visual navigation state. */
 @Component({
     selector: 'aur-form',
-    imports: [FormFrame, FormFieldOutlet, DetailGrid, FormSlotOutlet],
+    imports: [FormFrame, FormFieldOutlet, DetailGrid, FormSlotOutlet, FormActionsOutlet],
     host: { '[class]': 'theme.current().cssClass' },
     template: `
         <aur-form-frame [context]="{ id: definition().id, label: definition().label }">
             <form [attr.aria-labelledby]="domId('heading')" (submit)="$event.preventDefault()">
                 <h2 [id]="domId('heading')">{{ definition().label }}</h2>
-                <div role="group" [attr.aria-label]="i18n.translate({ id: 'aur.form.actions' })">
-                    @for (action of composition().actions; track action.id) {
-                        <button
-                            type="button"
-                            [disabled]="!action.enabled"
-                            (click)="dispatch(action)"
-                        >
-                            {{ action.label }}
-                        </button>
-                    }
-                </div>
+                <aur-form-actions-outlet
+                    [scope]="['root']"
+                    [source]="actionSource"
+                    (selected)="actionSelected.emit($event)"
+                />
                 @if (composition().tabs.length) {
                     <div
                         role="tablist"
@@ -103,27 +99,11 @@ import {
                             [hidden]="selectedTab() !== tab.id"
                             tabindex="0"
                         >
-                            <div
-                                role="group"
-                                [attr.aria-label]="
-                                    i18n.translate({
-                                        id: (tab.label ?? tab.id).trim()
-                                            ? 'aur.form.contextActions'
-                                            : 'aur.form.unnamedActions',
-                                        parameters: { label: tab.label ?? tab.id },
-                                    })
-                                "
-                            >
-                                @for (action of tab.actions; track action.id) {
-                                    <button
-                                        type="button"
-                                        [disabled]="!action.enabled"
-                                        (click)="dispatch(action)"
-                                    >
-                                        {{ action.label }}
-                                    </button>
-                                }
-                            </div>
+                            <aur-form-actions-outlet
+                                [scope]="['tab', tab.id]"
+                                [source]="actionSource"
+                                (selected)="actionSelected.emit($event)"
+                            />
                             @if (!tab.sections.length && !tab.actions.length) {
                                 <p>{{ i18n.translate({ id: 'aur.form.emptyTab' }) }}</p>
                             }
@@ -151,29 +131,11 @@ import {
                                         [id]="domId('section-content', tab.id, section.id)"
                                         [hidden]="collapsed(tab.id, section)"
                                     >
-                                        <div
-                                            role="group"
-                                            [attr.aria-label]="
-                                                i18n.translate({
-                                                    id: (section.label ?? section.id).trim()
-                                                        ? 'aur.form.contextActions'
-                                                        : 'aur.form.unnamedActions',
-                                                    parameters: {
-                                                        label: section.label ?? section.id,
-                                                    },
-                                                })
-                                            "
-                                        >
-                                            @for (action of section.actions; track action.id) {
-                                                <button
-                                                    type="button"
-                                                    [disabled]="!action.enabled"
-                                                    (click)="dispatch(action)"
-                                                >
-                                                    {{ action.label }}
-                                                </button>
-                                            }
-                                        </div>
+                                        <aur-form-actions-outlet
+                                            [scope]="['section', tab.id, section.id]"
+                                            [source]="actionSource"
+                                            (selected)="actionSelected.emit($event)"
+                                        />
                                         @if (!section.groups.length && !section.actions.length) {
                                             <p>
                                                 {{
@@ -464,9 +426,37 @@ export class FormComposition {
         this.selectTab(tabs[next]!.id);
         this.root.nativeElement.querySelectorAll<HTMLButtonElement>('[role=tab]')[next]?.focus();
     }
-    protected dispatch(action: ContextAction): void {
-        if (action.enabled) this.actionSelected.emit(action.id);
-    }
+    /** Resolve at admission time; never authorize using a captured catalogue entry. */
+    protected readonly actionSource = (scope: FormActionScope): FormActionsState | undefined => {
+        const composition = this.composition();
+        const id = this.domId('actions', ...scope);
+        let actions: readonly ContextAction[];
+        let label: string;
+        let active = true;
+        if (scope[0] === 'root') {
+            actions = composition.actions;
+            label = this.i18n.translate({ id: 'aur.form.actions' });
+        } else {
+            const tab = composition.tabs.find((item) => item.id === scope[1]);
+            if (!tab) return undefined;
+            active = this.selectedTab() === tab.id;
+            if (scope[0] === 'tab') {
+                actions = tab.actions;
+                label = tab.label ?? tab.id;
+            } else {
+                const section = tab.sections.find((item) => item.id === scope[2]);
+                if (!section) return undefined;
+                actions = section.actions;
+                label = section.label ?? section.id;
+                active = active && !this.collapsed(tab.id, section);
+            }
+            label = this.i18n.translate({
+                id: label.trim() ? 'aur.form.contextActions' : 'aur.form.unnamedActions',
+                parameters: { label },
+            });
+        }
+        return { id, label, active, actions };
+    };
     /** Reveal a header, keyed cell, row or collection. Optional completion reports actual focus. */
     revealPath(path: ValuePath, completed?: (focused: boolean) => void): boolean {
         beginFocusNavigation(this.root.nativeElement.ownerDocument);
