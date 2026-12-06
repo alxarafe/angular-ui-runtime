@@ -28,6 +28,7 @@ import type { FormSectionState } from './form-section-gate.js';
 import { FormTabsOutlet } from './form-tabs-outlet.js';
 import { FormBodyOutlet } from './form-body-outlet.js';
 import type { FormTabsState } from './form-tabs-gate.js';
+import { FormRevealLifetime, revealCollection, isOwnedFormField } from './form-reveal.js';
 import { beginFocusNavigation } from '../structure/user-interaction.js';
 import { ThemeService } from '../theme/theme-runtime.js';
 import { validateFormContexts } from './form-contexts.js';
@@ -579,21 +580,17 @@ export class FormComposition {
         }
         return { id, label, active, actions };
     };
+    private readonly revealLifetime = new FormRevealLifetime();
     /** Reveal a header, keyed cell, row or collection. Optional completion reports actual focus. */
     revealPath(path: ValuePath, completed?: (focused: boolean) => void): boolean {
         beginFocusNavigation(this.root.nativeElement.ownerDocument);
+        const current = this.revealLifetime.begin();
         if (this.destroyRef.destroyed || !path.length) {
             completed?.(false);
             return false;
         }
-        if (this.revealHeader(path, completed)) return true;
-        const prefix = (base: ValuePath) =>
-            base.length <= path.length &&
-            formPathKey(path.slice(0, base.length)) === formPathKey(base);
-        const catalogue = (this.definition().collections ?? [])
-            .filter((item) => !item.excluded && prefix(item.path))
-            .sort((a, b) => b.path.length - a.path.length);
-        const collection = catalogue[0];
+        if (this.revealHeader(path, current, completed)) return true;
+        const collection = revealCollection(this.definition(), path);
         if (!collection) {
             completed?.(false);
             return false;
@@ -604,10 +601,21 @@ export class FormComposition {
                     if (group.collections.some((item) => item.id === collection.id))
                         this.expand(tab, section, false);
         this.scheduleFocus(
-            () =>
-                this.detailGrids()
-                    .find((grid) => grid.context().id === collection.id)
-                    ?.revealPath(path) ?? false,
+            () => {
+                const latest = revealCollection(this.definition(), path);
+                if (
+                    !latest ||
+                    latest.id !== collection.id ||
+                    formPathKey(latest.path) !== formPathKey(collection.path)
+                )
+                    return false;
+                return (
+                    this.detailGrids()
+                        .find((grid) => grid.context().id === collection.id)
+                        ?.revealPath(path) ?? false
+                );
+            },
+            current,
             completed,
         );
         return true;
@@ -615,11 +623,20 @@ export class FormComposition {
     /** External validation/error hosts may reveal a path without importing a document engine. */
     revealField(path: ValuePath): boolean {
         beginFocusNavigation(this.root.nativeElement.ownerDocument);
-        return this.revealHeader(path);
+        const current = this.revealLifetime.begin();
+        return !this.destroyRef.destroyed && this.revealHeader(path, current);
     }
-    private scheduleFocus(focus: () => boolean, completed?: (focused: boolean) => void): void {
+    private scheduleFocus(
+        focus: () => boolean,
+        current: () => boolean,
+        completed?: (focused: boolean) => void,
+    ): void {
         const document = this.root.nativeElement.ownerDocument;
         const origin = document.activeElement;
+        if (this.destroyRef.destroyed) {
+            completed?.(false);
+            return;
+        }
         let done = false;
         const finish = (focused: boolean) => {
             if (done) return;
@@ -636,12 +653,16 @@ export class FormComposition {
         afterNextRender(
             () => {
                 const active = document.activeElement;
-                finish((active === origin || active === document.body) && focus());
+                finish(current() && (active === origin || active === document.body) && focus());
             },
             { injector: this.injector },
         );
     }
-    private revealHeader(path: ValuePath, completed?: (focused: boolean) => void): boolean {
+    private revealHeader(
+        path: ValuePath,
+        current: () => boolean,
+        completed?: (focused: boolean) => void,
+    ): boolean {
         const key = formPathKey(path),
             composition = this.composition();
         let match = composition.unplaced.find((field) => formPathKey(field.path) === key);
@@ -656,33 +677,51 @@ export class FormComposition {
                 }
         if (!match) return false;
         const fieldId = match.id;
-        this.scheduleFocus(() => {
-            const context = this.boundContexts()[fieldId];
-            if (!context || context.disabled) return false;
-            const outlet = this.fieldOutlets?.().find((item) => item.field().id === fieldId);
-            if (outlet?.focus()) {
-                this.root.nativeElement.ownerDocument.activeElement?.scrollIntoView({
-                    block: 'nearest',
-                    inline: 'nearest',
-                    behavior: 'instant',
-                });
-                return true;
-            }
-            const wrapper = [
-                ...this.root.nativeElement.querySelectorAll<HTMLElement>(
-                    'aur-form-field[data-aur-form-field]',
-                ),
-            ].find((node) => node.dataset['aurField'] === fieldId);
-            const controls = wrapper?.querySelectorAll<HTMLElement>(
-                'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)',
-            );
-            for (const target of controls ?? []) {
-                if (target.tagName === 'BUTTON' && target.id !== context.id) continue;
-                target.focus();
-                if (target.ownerDocument.activeElement === target) return true;
-            }
-            return false;
-        }, completed);
+        this.scheduleFocus(
+            () => {
+                if (
+                    !this.definition().fields.some(
+                        (field) =>
+                            field.id === fieldId &&
+                            !field.excluded &&
+                            formPathKey(field.path) === key,
+                    )
+                )
+                    return false;
+                const context = this.boundContexts()[fieldId];
+                if (!context || context.disabled) return false;
+                const outlet = this.fieldOutlets?.().find((item) => item.field().id === fieldId);
+                if (outlet?.focus()) {
+                    this.root.nativeElement.ownerDocument.activeElement?.scrollIntoView({
+                        block: 'nearest',
+                        inline: 'nearest',
+                        behavior: 'instant',
+                    });
+                    return true;
+                }
+                const wrapper = [
+                    ...this.root.nativeElement.querySelectorAll<HTMLElement>(
+                        'aur-form-field[data-aur-form-field]',
+                    ),
+                ].find((node) => isOwnedFormField(node, this.root.nativeElement, fieldId));
+                const controls = wrapper?.querySelectorAll<HTMLElement>(
+                    'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)',
+                );
+                for (const target of controls ?? []) {
+                    if (
+                        target.closest('aur-form-field') !== wrapper ||
+                        target.closest('aur-form') !== this.root.nativeElement
+                    )
+                        continue;
+                    if (target.tagName === 'BUTTON' && target.id !== context.id) continue;
+                    target.focus();
+                    if (target.ownerDocument.activeElement === target) return true;
+                }
+                return false;
+            },
+            current,
+            completed,
+        );
         return true;
     }
 }

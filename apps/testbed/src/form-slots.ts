@@ -9,6 +9,7 @@ import {
     type FormDiagnostic,
     type FormLayout,
     type FormCollectionContexts,
+    type ValuePath,
 } from '@alxarafe/ui-runtime';
 let created = 0;
 let destroyed = 0;
@@ -82,9 +83,16 @@ const path = (name: string) => [{ kind: 'property' as const, name }];
                     <ng-template aurFormSlot="second" let-readOnly="readOnly">
                         <qa-slot-editor label="Custom second" [readOnly]="readOnly" />
                     </ng-template>
-                    <ng-template aurFormSlot="third"
-                        ><button type="button">Custom third</button></ng-template
-                    >
+                    <ng-template aurFormSlot="third">
+                        <button type="button">Custom third</button>
+                        @if (foreignTabs) {
+                            <div role="tablist" aria-label="Application tabs">
+                                <button type="button" role="tab" aria-selected="true">
+                                    Application tab
+                                </button>
+                            </div>
+                        }
+                    </ng-template>
                     <ng-template aurFormSlot="unused"
                         ><qa-slot-editor label="Must stay uncreated"
                     /></ng-template>
@@ -102,13 +110,25 @@ const path = (name: string) => [{ kind: 'property' as const, name }];
     ],
 })
 export class FormSlotsTestbed {
+    readonly foreignTabs = new URLSearchParams(location.search).has('foreign-tabs');
     readonly mounted = signal(true);
     readonly form = viewChild(FormComposition);
     constructor() {
         const target = globalThis as typeof globalThis & {
-            __aurSlotsQa?: { diagnostics: () => readonly FormDiagnostic[] };
+            __aurSlotsQa?: {
+                diagnostics: () => readonly FormDiagnostic[];
+                revealPath: (path: ValuePath, completed: (focused: boolean) => void) => boolean;
+            };
         };
-        const api = { diagnostics: () => this.form()?.composition().diagnostics ?? [] };
+        const api = {
+            diagnostics: () => this.form()?.composition().diagnostics ?? [],
+            revealPath: (path: ValuePath, completed: (focused: boolean) => void) => {
+                const form = this.form();
+                if (form) return form.revealPath(path, completed);
+                completed(false);
+                return false;
+            },
+        };
         target.__aurSlotsQa = api;
         inject(DestroyRef).onDestroy(() => {
             if (target.__aurSlotsQa === api) delete target.__aurSlotsQa;

@@ -23,9 +23,13 @@ test('mixed slots mount once in group order and retain local state, DOM and focu
             .locator('fieldset')
             .first()
             .evaluate((el) =>
-                Array.from(el.children)
-                    .map((child) => child.tagName)
-                    .filter((tag) => tag.startsWith('AUR-')),
+                Array.from(
+                    el.querySelectorAll(
+                        'aur-form-field[data-aur-form-field], aur-detail-grid, aur-form-slot[data-aur-form-slot]',
+                    ),
+                )
+                    .filter((child) => child.closest('fieldset') === el)
+                    .map((child) => child.tagName),
             ),
     ).toEqual(['AUR-FORM-FIELD', 'AUR-DETAIL-GRID', 'AUR-FORM-SLOT', 'AUR-FORM-SLOT']);
     expect(
