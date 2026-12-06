@@ -29,6 +29,7 @@ import {
     AurFormSectionPresentation,
 } from '../form/form-container-presentation.js';
 import { AurFormTabsPresentation } from '../form/form-tabs-presentation.js';
+import { AurFormBodyPresentation } from '../form/form-body-presentation.js';
 
 import {
     OptionalControlDefinition,
@@ -184,12 +185,28 @@ export class ThemeRegistry {
                 (!formTabs || !('value' in formTabs) || !formTabs.enumerable)
             )
                 throw new Error('Invalid form tabs presentation contract');
+            const formBody = Object.getOwnPropertyDescriptor(suppliedComponents, 'formBody');
+            if (
+                'formBody' in suppliedComponents &&
+                (!formBody || !('value' in formBody) || !formBody.enumerable)
+            )
+                throw new Error('Invalid form body presentation contract');
             const components = { ...suppliedComponents };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
                     typeof component === 'function'
                         ? reflectComponentType<unknown>(component)
                         : null;
+                if (key === 'formBody') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 1 ||
+                        mirror.ngContentSelectors[0] !== '*'
+                    )
+                        throw new Error('Invalid form body presentation contract');
+                    continue;
+                }
                 if (key === 'formTabs') {
                     if (
                         !mirror?.isStandalone ||
@@ -390,6 +407,7 @@ export class ThemeResolver {
                 'formGroup',
                 'formSection',
                 'formTabs',
+                'formBody',
             ].includes(key)
         )
             throw new Error('Unknown theme component');
@@ -409,7 +427,9 @@ export class ThemeResolver {
                           ? AurFormSectionPresentation
                           : key === 'formTabs'
                             ? AurFormTabsPresentation
-                            : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
+                            : key === 'formBody'
+                              ? AurFormBodyPresentation
+                              : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
     }
     resolveControl(id: string, instance?: ControlRequest): ControlResolution {
         const requested = this.registry.controls.find((control) => control.id === id);

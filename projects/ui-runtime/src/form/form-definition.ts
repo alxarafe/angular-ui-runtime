@@ -13,6 +13,7 @@ import type {
     FormSectionPresentation,
 } from './form-container-presentation.js';
 import type { FormTabsPresentation } from './form-tabs-presentation.js';
+import type { FormBodyPresentation } from './form-body-presentation.js';
 
 export type PathSegment =
     | { readonly kind: 'property'; readonly name: string }
@@ -149,4 +150,5 @@ export interface ThemeComponents {
     readonly formGroup?: Type<FormGroupPresentation>;
     readonly formSection?: Type<FormSectionPresentation>;
     readonly formTabs?: Type<FormTabsPresentation>;
+    readonly formBody?: Type<FormBodyPresentation>;
 }

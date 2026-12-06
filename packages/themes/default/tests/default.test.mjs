@@ -21,6 +21,7 @@ import {
     DefaultFormGroupPresentation,
     DefaultFormSectionPresentation,
     DefaultFormTabsPresentation,
+    DefaultFormBodyPresentation,
 } from '../out-tests/src/public-api.js';
 
 test('independent compiled default is complete and backs sparse and unknown selection', () => {
@@ -47,7 +48,10 @@ test('independent compiled default is complete and backs sparse and unknown sele
         assert.equal(resolver.resolveComponent('formSection'), DefaultFormSectionPresentation);
         assert.equal(DEFAULT_THEME.components.formTabs, DefaultFormTabsPresentation);
         assert.equal(resolver.resolveComponent('formTabs'), DefaultFormTabsPresentation);
+        assert.equal(DEFAULT_THEME.components.formBody, DefaultFormBodyPresentation);
+        assert.equal(resolver.resolveComponent('formBody'), DefaultFormBodyPresentation);
         service.activate('empty');
+        assert.equal(resolver.resolveComponent('formBody'), DefaultFormBodyPresentation);
         assert.equal(resolver.resolveComponent('formTabs'), DefaultFormTabsPresentation);
         assert.equal(resolver.resolveComponent('formActions'), DefaultFormActionsPresentation);
         assert.equal(resolver.resolveComponent('formGroup'), DefaultFormGroupPresentation);
