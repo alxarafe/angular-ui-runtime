@@ -141,6 +141,12 @@ export class FormSlotsTestbed {
         'vintage',
         'high-contrast',
         'form-frame',
+        'form-external-body',
+        'form-external-tabs',
+        'form-external-section',
+        'form-external-group',
+        'form-external-actions',
+        'form-external-all',
     ];
     readonly theme = inject(ThemeService);
     readonly readOnly = signal(new URLSearchParams(location.search).get('readonly') === '1');

@@ -172,9 +172,13 @@ test('integrated editor: exact states, simultaneous feedback, keyboard reveal, m
     });
     expect(
         await mixed.evaluate((el) =>
-            Array.from(el.children)
-                .map((node) => node.tagName)
-                .filter((tag) => tag.startsWith('AUR-')),
+            Array.from(
+                el.querySelectorAll(
+                    'aur-form-field[data-aur-form-field], aur-form-slot[data-aur-form-slot]',
+                ),
+            )
+                .filter((node) => node.closest('fieldset') === el)
+                .map((node) => node.tagName),
         ),
     ).toEqual(['AUR-FORM-FIELD', 'AUR-FORM-SLOT']);
     await extension(page).fill('Retained extension draft');
