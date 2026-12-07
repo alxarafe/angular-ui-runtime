@@ -372,8 +372,8 @@ In particular, a frame around projected content cannot replace its internal layo
 | Actions | ContextAction and actionSelected; independent `components.formActions` for form action groups | Controlled root/tab/section presentations implemented; external acceptance pending FORM-001F. Shared cross-host action presentation remains pending. |
 | Forms                      | Public `FormComposition`, definitions/layouts/events, `FormSlot` and `components.form` frame          | Independent retained body and action/tab/section/group ports; external and combined acceptance pending FORM-001E/F                                                   |
 | Groups, tabs, sections     | Public layout/view-state descriptions and interaction/reveal behavior                                 | Independent retained group/section/tab ports implemented; external acceptance pending FORM-001F                                                   |
-| ListGrid                   | Public controlled selection/range/paging/query ports, contexts/events and `components.listGrid` frame | Partial: wrapping is replaceable; internal table/query/selection composition is not a general theme port                                                     |
-| DetailGrid                 | Public keyed editing/structural/reveal ports and `components.detailGrid` frame                        | Partial: wrapping does not replace internal cells, editing controls or row-action layout                                                                     |
+| ListGrid | Independent `listQuery`, `listGridBody` and `listPagination` ports, controlled selection/range/paging/query and projecting frame | External query, body and pager can be composed independently; runtime owns order, selection, admission and exact values. Data policy and full external conformance remain separate. |
+| DetailGrid | Independent `detailGridBody`, `detailRowActions` and `detailCollectionActions` ports, keyed editing/reveal and projecting frame | External body uses retained cell and row-action placements; runtime owns typed identity, exact drafts, validation feedback and reveal. Arbitrary external implementation conformance remains separate. |
 | FeedbackSummary            | Exported reusable summary with semantic feedback and public reveal/focus interaction                  | Direct composition is possible; no registry slot substitutes its internal grouping/actions/status presentation                                               |
 | Iconography                | Public AurIcon, static collections, typed semantic identities and active/Default resolution           | Reference collection implemented; integration into existing functional surfaces and final theme identities remain pending                                    |
 | External theme conformance | Registry validation, public APF fixtures and partial composition/browser evidence                     | Not full behavioral/visual certification; progressively cover fully external presentations and their functional obligations                                  |
@@ -486,6 +486,13 @@ Completed foundations:
   host integration implemented. Full acceptance evidence is governed by the
   specialized contract; exhaustive external conformance is still pending.
 
+- **AUR-THEME-GRID-001:** six independent grid presentation ports, retained
+  detail placements and logical reveal implemented; the combined installed-APF
+  QA fixture exercises all six together. See the [grid presentation acceptance
+  scope](../qa/grid-presentation-acceptance.md) for the required final evidence
+  and remaining limits. This is not official-theme redesign or full external
+  theme certification.
+
 Pending presentation tasks (each needs separately authorized scope). These are
 theme-presentation tasks, distinct from the historical functional AUR-MENU-001,
 AUR-FORM-001 and AUR-GRID-001 contracts. Shared action presentation scope must
@@ -496,19 +503,18 @@ order of the remaining editor conformance and new ports requires agreement.
 2. AUR-THEME-PRESENCE-001.
 3. AUR-THEME-MENU-001.
 4. AUR-THEME-FORM-001.
-5. AUR-THEME-GRID-001.
-6. AUR-THEME-FEEDBACK-001.
-7. AUR-THEME-CONFORMANCE-001.
-8. AUR-THEME-DEFAULT-001.
-9. AUR-THEME-ALTERNATIVE-001.
-10. AUR-THEME-CYBERPUNK-001.
-11. AUR-THEME-VINTAGE-001.
-12. AUR-THEME-ACCESSIBILITY-001.
-13. AUR-SHOWCASE-THEMES-001.
-14. AUR-RELEASE-009.
-15. AUR-NPM-001.
-16. AUR-NPM-002.
-17. AUR-SHOWCASE-NPM-001.
+5. AUR-THEME-FEEDBACK-001.
+6. AUR-THEME-CONFORMANCE-001.
+7. AUR-THEME-DEFAULT-001.
+8. AUR-THEME-ALTERNATIVE-001.
+9. AUR-THEME-CYBERPUNK-001.
+10. AUR-THEME-VINTAGE-001.
+11. AUR-THEME-ACCESSIBILITY-001.
+12. AUR-SHOWCASE-THEMES-001.
+13. AUR-RELEASE-009.
+14. AUR-NPM-001.
+15. AUR-NPM-002.
+16. AUR-SHOWCASE-NPM-001.
 
 Public publication targets **0.9.0**, subject to later acceptance and explicit
 authorization. This document changes no version, manifest or lockfile and prepares

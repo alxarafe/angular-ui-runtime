@@ -38,5 +38,8 @@ Focused tests cover registration/fallback, immutable context and stale admission
 exact keyed intents, row ordering and boundaries, and installed-APF desktop/mobile
 replacement of the two ports independently. Existing grid and feedback behavior
 remains a regression requirement. The alternative action list is a private QA
-consumer, not a distributed theme. Structural detail-body replacement, retained
-cell views across layouts, and full APF/conformance acceptance are separate tasks.
+consumer, not a distributed theme. [Detail body presentation](detail-grid-body-presentation.md)
+retains cell and row-action views independently of these action ports. See the
+[combined integration scenario](../qa/grid-integration.md) and
+[acceptance scope](../qa/grid-presentation-acceptance.md) for combined coverage and
+final evidence requirements.

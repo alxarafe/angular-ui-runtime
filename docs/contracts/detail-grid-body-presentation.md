@@ -43,5 +43,6 @@ runtime order, skipping disabled or unfocusable targets. Unknown or removed path
 return false. The field outlet owns focus of its own editor, including a lossless
 draft next to a disabled primary chooser. Successful reveal scrolls the actual
 focused control into view even if it already had focus. No body-specific DOM
-selectors or theme-provided cell focus callbacks are required. Full combined
-presentation acceptance remains GRID-001H/I.
+selectors or theme-provided cell focus callbacks are required. GRID-001H covers
+combined external presentation in the [installed-APF scenario](../qa/grid-integration.md).
+Final evidence is governed by the [acceptance scope](../qa/grid-presentation-acceptance.md).

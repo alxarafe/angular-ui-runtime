@@ -1,7 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 // Private installed-APF composition probe; no runtime internals or new application contracts.
-import { Component, inject } from '@angular/core';
-import { NgComponentOutlet } from '@angular/common';
+import { Component, ViewContainerRef, inject, viewChild, type AfterViewInit } from '@angular/core';
 import { ThemeService, type ThemeDefinition } from '@alxarafe/ui-runtime';
 import { LIST_QUERY_THEME } from './list-query-presentation';
 import { LIST_PAGINATION_THEME } from './list-pagination-presentation';
@@ -29,7 +28,6 @@ export const GRID_INTEGRATION_THEME: ThemeDefinition = {
 @Component({
     selector: 'qa-testbed',
     standalone: true,
-    imports: [NgComponentOutlet],
     template: `<h1>Combined external grid presentation QA</h1>
         <div class="toolbar" data-testid="combined-themes">
             @for (id of themes; track id) {
@@ -43,19 +41,19 @@ export const GRID_INTEGRATION_THEME: ThemeDefinition = {
             }
         </div>
         <section data-testid="combined-list" aria-label="List integration probe">
-            <ng-container *ngComponentOutlet="list; inputs: listInputs" />
+            <ng-container #list />
         </section>
         <section data-testid="combined-grid" aria-label="Detail integration probe">
-            <ng-container *ngComponentOutlet="grid" />
+            <ng-container #grid />
         </section>
         <section data-testid="combined-feedback" aria-label="Document integration probe">
-            <ng-container *ngComponentOutlet="feedback" />
+            <ng-container #feedback />
         </section>`,
     styles: [
         ':host{display:block;min-width:0;padding:.5rem}.toolbar{display:flex;flex-wrap:wrap;gap:.25rem}section{min-width:0;margin-block:1rem}button{font:inherit;max-width:100%;overflow-wrap:anywhere}',
     ],
 })
-export class GridIntegrationTestbed {
+export class GridIntegrationTestbed implements AfterViewInit {
     protected readonly theme = inject(ThemeService);
     protected readonly themes = [
         'default',
@@ -63,8 +61,17 @@ export class GridIntegrationTestbed {
         'list-body-external',
         'detail-body-external',
     ];
-    protected readonly list = ListPortsTestbed;
-    protected readonly listInputs = { embedded: true };
-    protected readonly grid = GridTestbed;
-    protected readonly feedback = FeedbackTestbed;
+    private readonly list = viewChild.required('list', { read: ViewContainerRef });
+    private readonly grid = viewChild.required('grid', { read: ViewContainerRef });
+    private readonly feedback = viewChild.required('feedback', { read: ViewContainerRef });
+
+    ngAfterViewInit(): void {
+        // The three standalone QA hosts share the same root selector. Mount them
+        // at separate anchors using the already permitted Angular core API.
+        const list = this.list().createComponent(ListPortsTestbed);
+        list.setInput('embedded', true);
+        list.changeDetectorRef.detectChanges();
+        this.grid().createComponent(GridTestbed).changeDetectorRef.detectChanges();
+        this.feedback().createComponent(FeedbackTestbed).changeDetectorRef.detectChanges();
+    }
 }
