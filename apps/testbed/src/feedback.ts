@@ -18,6 +18,7 @@ import {
     type FormFieldEdit,
     type DetailGridEdit,
 } from '@alxarafe/ui-runtime';
+import { clearSummaryRequest, replaySummaryRequest } from './feedback-summary-presentation';
 const p = (name: string) => ({ kind: 'property' as const, name });
 const path = (name: string): ValuePath => [p(name)];
 const key = 'opaque /?#';
@@ -106,6 +107,18 @@ const layout: FormLayout = {
                 <button (click)="theme.activate(id)">{{ id }}</button>
             }
             <button (click)="theme.activate('detail-body-external')">External detail body</button>
+            @if (summaryProbe) {
+                <button (click)="theme.activate('feedback-summary-external')">
+                    External summary
+                </button>
+                <button (click)="summaryRevision.update(increment)">
+                    Replace feedback snapshot
+                </button>
+                <button (click)="holdNext.set(true)">Hold next reveal</button>
+                <button (click)="releaseHeld()">Release held reveal</button>
+                <button (click)="replayCaptured()">Replay captured request</button>
+                <output data-testid="summary-replay">{{ replayed() }}</output>
+            }
             <button (click)="summary()?.focus()">Return to feedback</button>
             <button (click)="refresh.update(increment)">Refresh unrelated context</button>
             <button (click)="interrupt()">Move focus during reveal</button>
@@ -158,6 +171,20 @@ export class FeedbackTestbed {
     readonly form = viewChild(FormComposition);
     readonly summary = viewChild(FeedbackSummary);
     readonly outside = viewChild('outside', { read: ElementRef });
+    readonly summaryProbe = new URLSearchParams(location.search).has('summary-probes');
+    readonly summaryRevision = signal(0);
+    readonly holdNext = signal(false);
+    readonly replayed = signal('');
+    private replayCount = 0;
+    private held?: (cancel: boolean) => void;
+    replayCaptured(): void {
+        this.replayed.set(++this.replayCount + ':' + replaySummaryRequest());
+    }
+    releaseHeld(cancel = false): void {
+        const held = this.held;
+        this.held = undefined;
+        held?.(cancel);
+    }
     readonly mounted = signal(true);
     readonly tick = signal(0);
     readonly refresh = signal(0);
@@ -199,6 +226,8 @@ export class FeedbackTestbed {
     private readonly unsubscribe = this.session.subscribe(() => this.tick.update(this.increment));
     ngOnDestroy(): void {
         this.unsubscribe();
+        clearSummaryRequest();
+        this.releaseHeld(true);
     }
     readonly binding = computed(() => {
         this.tick();
@@ -232,28 +261,32 @@ export class FeedbackTestbed {
             },
         });
     });
-    readonly feedback = computed<readonly EditorFeedback[]>(() => [
-        { source: 'server', path: [], message: 'Root failure one' },
-        { source: 'server', path: [], message: 'Root failure two' },
-        { source: 'server', path: path('unknown'), message: 'Unknown field failure' },
-        ...this.binding().feedback,
-        { source: 'server', path: path('rows'), message: 'Collection failure' },
-        { source: 'server', path: row, message: 'Row failure' },
-        { source: 'server', path: cell, message: 'Cell failure one' },
-        { source: 'server', path: cell, message: 'Cell failure two' },
-        { source: 'server', path: [...row, p('unknown')], message: 'Unknown cell failure' },
-        { source: 'server', path: [...row, p('blocked')], message: 'Disabled cell failure' },
-        {
-            source: 'server',
-            path: [p('excluded'), { kind: 'row', key }, p('value')],
-            message: 'Excluded collection failure',
-        },
-        {
-            source: 'server',
-            path: [p('rows'), { kind: 'row', key: 'missing' }],
-            message: 'Removed row failure',
-        },
-    ]);
+    readonly feedback = computed<readonly EditorFeedback[]>(() => this.summaryFeedback());
+    private summaryFeedback(): readonly EditorFeedback[] {
+        this.summaryRevision();
+        return [
+            { source: 'server', path: [], message: 'Root failure one' },
+            { source: 'server', path: [], message: 'Root failure two' },
+            { source: 'server', path: path('unknown'), message: 'Unknown field failure' },
+            ...this.binding().feedback,
+            { source: 'server', path: path('rows'), message: 'Collection failure' },
+            { source: 'server', path: row, message: 'Row failure' },
+            { source: 'server', path: cell, message: 'Cell failure one' },
+            { source: 'server', path: cell, message: 'Cell failure two' },
+            { source: 'server', path: [...row, p('unknown')], message: 'Unknown cell failure' },
+            { source: 'server', path: [...row, p('blocked')], message: 'Disabled cell failure' },
+            {
+                source: 'server',
+                path: [p('excluded'), { kind: 'row', key }, p('value')],
+                message: 'Excluded collection failure',
+            },
+            {
+                source: 'server',
+                path: [p('rows'), { kind: 'row', key: 'missing' }],
+                message: 'Removed row failure',
+            },
+        ];
+    }
     readonly label = (value: ValuePath): string => {
         if (!value.length) return 'Document';
         if (value.length > 1) return value.length === 2 ? 'Keyed row' : 'Keyed cell';
@@ -275,10 +308,18 @@ export class FeedbackTestbed {
                 resolve(false);
                 return;
             }
-            form.revealPath(value, (focused) => {
-                this.results.update((results) => [...results, focused]);
-                resolve(focused);
-            });
+            const perform = () =>
+                form.revealPath(value, (focused) => {
+                    this.results.update((results) => [...results, focused]);
+                    resolve(focused);
+                });
+            if (this.holdNext()) {
+                this.holdNext.set(false);
+                this.held = (cancel) => {
+                    if (cancel) resolve(false);
+                    else perform();
+                };
+            } else perform();
         });
     interrupt(): void {
         void this.reveal(path('hidden'));

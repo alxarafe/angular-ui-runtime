@@ -82,6 +82,8 @@ export interface FeedbackSummaryPresentation {
             :host {
                 display: block;
                 min-width: 0;
+                padding: var(--aur-space-3, 0.75rem);
+                border: var(--aur-border-width, 1px) solid var(--aur-border, currentColor);
                 overflow-wrap: anywhere;
             }
             button {

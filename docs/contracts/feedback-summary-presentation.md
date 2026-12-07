@@ -1,4 +1,4 @@
-# Interactive feedback summary presentation (AUR-THEME-FEEDBACK-001E)
+# Interactive feedback summary presentation (AUR-THEME-FEEDBACK-001E/F)
 
 ## Optional independent port
 
@@ -45,8 +45,17 @@ methods identify actual focused controls by current action ID and return true
 only on actual focus. IDs may be used for focus restoration only within the
 same feedback/reveal snapshot; do not steal independently moved focus.
 
-Unit E defines and tests registration, resolution, the neutral representation
-and admission. It does not replace the existing `FeedbackSummary` template.
-Unit F connects the host, verifies actual navigation, focus restoration and
-announcements, and exercises external installed-APF presentations. This is
-not a final visual or accessibility-conformance acceptance.
+`FeedbackSummary` connects the port through a private outlet, retaining its
+public inputs and methods. It continues to work without a configured theme
+registry through the neutral representation. The host refreshes admission on
+both busy transitions, including operations that settle before a render.
+The outer region and status node survive presentation replacement. The
+neutral presentation owns the panel border and padding; the status remains
+outside the replaceable subtree. On a replacement during navigation, logical
+focus restoration is deferred until the operation settles, and only occurs
+for the same snapshot if focus has not moved independently. Successful reveal
+wins. Translation and same-type theme refresh preserve the mounted component.
+
+Unit F exercises external installed-APF presentation, actual typed navigation,
+logical focus, stale requests and status ownership. This is not a final visual
+or accessibility-conformance acceptance.
