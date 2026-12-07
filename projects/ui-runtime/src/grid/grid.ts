@@ -27,6 +27,8 @@ import {
 } from '@angular/core';
 import { ThemeService } from '../theme/theme-runtime.js';
 import { FormFrame, FormFieldOutlet } from '../form/form-outlets.js';
+import { ListQueryOutlet } from './list-query-outlet.js';
+import type { ListQueryState } from './list-query-gate.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormFieldDefinition, ValuePath } from '../form/form-definition.js';
 import type { ChoicePageDirection } from '../selector/choice-options.js';
@@ -99,10 +101,10 @@ function rowLabels(rows: readonly GridRow[], i18n: AurI18n): Map<string, string>
 const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:100%; } .scroll { overflow-x:auto; max-width:100%; padding:var(--aur-space-1,.25rem); } table { border-collapse:collapse; width:100%; } th,td { padding:var(--aur-cell-padding,.5rem); border:var(--aur-border-width,1px) solid var(--aur-border,currentColor); text-align:start; } caption { text-align:start; font-weight:bold; padding:var(--aur-cell-padding,.5rem); } button { min-height:var(--aur-control-min-height,auto); font:inherit; padding:var(--aur-control-padding,.5rem); margin:.25rem; } :focus-visible { outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor); outline-offset:var(--aur-focus-offset,2px); } aur-form-field { display:block; min-width:12rem; }`;
 @Component({
     selector: 'aur-list-grid',
-    imports: [FormFrame, FormFieldOutlet],
+    imports: [FormFrame, FormFieldOutlet, ListQueryOutlet],
     styles: [
         styles,
-        '.query{display:flex;flex-wrap:wrap;gap:.75rem;min-width:0}.query aur-form-field{flex:1 1 14rem;min-width:0;max-width:100%}nav{display:flex;flex-wrap:wrap;align-items:center}button{max-width:100%;white-space:normal;overflow-wrap:anywhere}',
+        'aur-form-field{flex:var(--_aur-list-query-field-flex,0 1 auto);min-width:0;max-width:100%}nav{display:flex;flex-wrap:wrap;align-items:center}button{max-width:100%;white-space:normal;overflow-wrap:anywhere}',
         visualScopeStyles,
         visualControlStyles,
     ],
@@ -112,13 +114,7 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
         [context]="{ id: grid().id, label: grid().label }"
     >
         @if (queryContext(); as query) {
-            <div
-                class="query"
-                role="group"
-                [attr.aria-label]="
-                    i18n.translate({ id: 'aur.grid.query', parameters: { label: grid().label } })
-                "
-            >
+            <aur-list-query-outlet [source]="queryPresentationState" (applied)="applyQuery()">
                 @for (control of query.inputs; track control.id) {
                     <aur-form-field
                         [presentationOnly]="true"
@@ -127,10 +123,7 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                         (fieldChange)="editQuery(control.id, $event.value)"
                     />
                 }
-                <button type="button" [disabled]="blocked()" (click)="applyQuery()">
-                    {{ query.applyLabel ?? i18n.translate({ id: 'aur.grid.apply' }) }}
-                </button>
-            </div>
+            </aur-list-query-outlet>
         }
         @if (keys(); as selected) {
             <p role="status">
@@ -337,6 +330,20 @@ export class ListGrid {
     protected readonly queryContext = computed(() =>
         this.query() === undefined ? undefined : snapshotListQuery(this.query()!),
     );
+    protected readonly queryPresentationState = (): ListQueryState | undefined => {
+        const query = this.queryContext();
+        if (!query) return undefined;
+        return {
+            id: this.grid().id,
+            shape: JSON.stringify(query.inputs.map((control) => [control.id, !!control.choices])),
+            label: this.i18n.translate({
+                id: 'aur.grid.query',
+                parameters: { label: this.grid().label },
+            }),
+            applyLabel: query.applyLabel ?? this.i18n.translate({ id: 'aur.grid.apply' }),
+            enabled: !this.blocked(),
+        };
+    };
     protected readonly outsideCount = computed(
         () =>
             this.keys()?.filter((key) => !this.grid().rows.some((row) => row.key === key)).length ??

@@ -92,6 +92,11 @@ export type {
 } from './form/compose-form.js';
 export { FormComposition } from './form/form-composition.js';
 export { ListGrid, DetailGrid } from './grid/grid.js';
+export { AurListQueryPresentation } from './grid/list-query-presentation.js';
+export type {
+    ListQueryPresentation,
+    ListQueryPresentationContext,
+} from './grid/list-query-presentation.js';
 export type {
     GridColumn,
     GridRow,

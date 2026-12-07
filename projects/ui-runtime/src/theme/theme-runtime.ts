@@ -30,6 +30,7 @@ import {
 } from '../form/form-container-presentation.js';
 import { AurFormTabsPresentation } from '../form/form-tabs-presentation.js';
 import { AurFormBodyPresentation } from '../form/form-body-presentation.js';
+import { AurListQueryPresentation } from '../grid/list-query-presentation.js';
 
 import {
     OptionalControlDefinition,
@@ -191,12 +192,30 @@ export class ThemeRegistry {
                 (!formBody || !('value' in formBody) || !formBody.enumerable)
             )
                 throw new Error('Invalid form body presentation contract');
+            const listQuery = Object.getOwnPropertyDescriptor(suppliedComponents, 'listQuery');
+            if (
+                'listQuery' in suppliedComponents &&
+                (!listQuery || !('value' in listQuery) || !listQuery.enumerable)
+            )
+                throw new Error('Invalid list query presentation contract');
             const components = { ...suppliedComponents };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
                     typeof component === 'function'
                         ? reflectComponentType<unknown>(component)
                         : null;
+                if (key === 'listQuery') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 1 ||
+                        mirror.ngContentSelectors[0] !== '*' ||
+                        typeof component.prototype?.focusApply !== 'function' ||
+                        typeof component.prototype?.activeApply !== 'function'
+                    )
+                        throw new Error('Invalid list query presentation contract');
+                    continue;
+                }
                 if (key === 'formBody') {
                     if (
                         !mirror?.isStandalone ||
@@ -408,6 +427,7 @@ export class ThemeResolver {
                 'formSection',
                 'formTabs',
                 'formBody',
+                'listQuery',
             ].includes(key)
         )
             throw new Error('Unknown theme component');
@@ -429,7 +449,9 @@ export class ThemeResolver {
                             ? AurFormTabsPresentation
                             : key === 'formBody'
                               ? AurFormBodyPresentation
-                              : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
+                              : key === 'listQuery'
+                                ? AurListQueryPresentation
+                                : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
     }
     resolveControl(id: string, instance?: ControlRequest): ControlResolution {
         const requested = this.registry.controls.find((control) => control.id === id);

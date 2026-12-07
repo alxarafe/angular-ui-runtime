@@ -7,6 +7,9 @@ entirely pending. It adds opt-in lossless editing channels, derived contexts and
 keyed reveal without replacing the existing state/validation engines. Full catalogue,
 consumer and visual acceptance remain separate.
 
+AUR-THEME-GRID-001B adds the independent [retained query presentation](list-query-presentation.md).
+The functional ListQuery contract and all existing list interaction channels remain unchanged.
+
 The core public APF entry exports standalone `ListGrid` (`aur-list-grid`) and
 `DetailGrid` (`aur-detail-grid`). These hosts render semantic tables and neutral
 intents; applications supply effective values and capabilities through immutable

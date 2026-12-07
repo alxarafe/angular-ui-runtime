@@ -14,6 +14,7 @@ import type {
 } from './form-container-presentation.js';
 import type { FormTabsPresentation } from './form-tabs-presentation.js';
 import type { FormBodyPresentation } from './form-body-presentation.js';
+import type { ListQueryPresentation } from '../grid/list-query-presentation.js';
 
 export type PathSegment =
     | { readonly kind: 'property'; readonly name: string }
@@ -151,4 +152,5 @@ export interface ThemeComponents {
     readonly formSection?: Type<FormSectionPresentation>;
     readonly formTabs?: Type<FormTabsPresentation>;
     readonly formBody?: Type<FormBodyPresentation>;
+    readonly listQuery?: Type<ListQueryPresentation>;
 }
