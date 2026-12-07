@@ -21,3 +21,14 @@ export function projectFeedbackMessages(
         ) ?? (legacy ?? []).map((text) => Object.freeze({ text }));
     return Object.freeze({ scope, messages: Object.freeze(messages) });
 }
+
+/** Internal projection of already localized operational text, not validation feedback. */
+export function projectOperationalFeedback(
+    scope: Exclude<FeedbackMessagesScope, 'field' | 'row' | 'collection'>,
+    text: string,
+): FeedbackMessagesPresentationContext {
+    return Object.freeze({
+        scope,
+        messages: Object.freeze(text === '' ? [] : [Object.freeze({ text })]),
+    });
+}

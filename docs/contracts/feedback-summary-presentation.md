@@ -50,8 +50,10 @@ public inputs and methods. It continues to work without a configured theme
 registry through the neutral representation. The host refreshes admission on
 both busy transitions, including operations that settle before a render.
 The outer region and status node survive presentation replacement. The
-neutral presentation owns the panel border and padding; the status remains
-outside the replaceable subtree. On a replacement during navigation, logical
+neutral presentation owns the panel border and padding; the status region remains
+outside the replaceable interactive subtree. Unit G delegates its passive contents
+to `feedbackMessages` with scope `summary-status`, keeping the single runtime-owned
+atomic status region and its lifetime. On a replacement during navigation, logical
 focus restoration is deferred until the operation settles, and only occurs
 for the same snapshot if focus has not moved independently. Successful reveal
 wins. Translation and same-type theme refresh preserve the mounted component.

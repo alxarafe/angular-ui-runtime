@@ -15,6 +15,8 @@ import type { EditorFeedback } from '../editor/document-bindings.js';
 import type { ValuePath } from '../form/form-definition.js';
 import { formPathKey } from '../form/value-path.js';
 import { FeedbackSummaryOutlet } from './feedback-summary-outlet.js';
+import { FeedbackMessagesOutlet } from './feedback-messages-outlet.js';
+import { projectOperationalFeedback } from './feedback-messages-projection.js';
 import type { FeedbackSummaryState, FeedbackSummaryTarget } from './feedback-summary-gate.js';
 
 /** True means focus was actually placed, not merely that a path was recognized. */
@@ -29,12 +31,14 @@ export type FeedbackReveal = (path: ValuePath) => boolean | Promise<boolean>;
         '[attr.aria-label]': 'heading()',
         '[attr.aria-busy]': 'busy()',
     },
-    imports: [FeedbackSummaryOutlet],
+    imports: [FeedbackSummaryOutlet, FeedbackMessagesOutlet],
     template: `<aur-feedback-summary-outlet
             [source]="presentationState"
             (requested)="request($event)"
         />
-        <p role="status" aria-atomic="true">{{ status() }}</p>`,
+        <div role="status" aria-atomic="true">
+            <aur-feedback-messages-outlet [context]="statusFeedback()" />
+        </div>`,
     styles: [
         `
             :host {
@@ -125,6 +129,9 @@ export class FeedbackSummary {
             ? this.i18n.translate({ id: 'aur.' + result.message })
             : '';
     });
+    protected readonly statusFeedback = computed(() =>
+        projectOperationalFeedback('summary-status', this.status()),
+    );
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly owner = inject(DestroyRef);
     protected text(item: EditorFeedback): string {

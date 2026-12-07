@@ -12,6 +12,8 @@ import type {
 import { editorSurfaceKey } from './editor-lifecycle.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
+import { FeedbackMessagesOutlet } from '../feedback/feedback-messages-outlet.js';
+import { projectOperationalFeedback } from '../feedback/feedback-messages-projection.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
     Component,
@@ -43,14 +45,16 @@ import { editingText, fieldEditsBlocked } from './input-behavior.js';
 /** Scalar optional controls stay unchanged; this adapter owns lossless states and outward events. */
 @Component({
     selector: 'aur-document-control',
-    imports: [DocumentInput, AurEditorPresentationOutlet],
+    imports: [DocumentInput, AurEditorPresentationOutlet, FeedbackMessagesOutlet],
     host: {
         role: 'group',
         '[attr.aria-describedby]': "context().describedBy?.join(' ') || null",
         '[attr.aria-invalid]': 'context().invalid || null',
     },
     template: `@if (!binding().component) {
-            <p role="status">{{ i18n.translate({ id: 'aur.editor.losslessFallback' }) }}</p>
+            <div role="status">
+                <aur-feedback-messages-outlet [context]="fallbackFeedback()" />
+            </div>
         }
         <aur-editor-presentation-outlet [context]="presentation()" />
         <aur-document-input
@@ -68,6 +72,12 @@ import { editingText, fieldEditsBlocked } from './input-behavior.js';
 })
 export class DocumentControl {
     protected readonly i18n = inject(AurI18n);
+    protected readonly fallbackFeedback = computed(() =>
+        projectOperationalFeedback(
+            'control-fallback',
+            this.i18n.translate({ id: 'aur.editor.losslessFallback' }),
+        ),
+    );
     readonly field = input.required<OptionalControlFormField>();
     readonly context = input.required<FieldRendererContext>();
     readonly editChange = output<EditingInput>();

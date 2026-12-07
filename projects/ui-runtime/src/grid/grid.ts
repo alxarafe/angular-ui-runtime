@@ -1,7 +1,10 @@
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n, AurFormatter } from '../i18n/i18n.js';
 import { FeedbackMessagesOutlet } from '../feedback/feedback-messages-outlet.js';
-import { projectFeedbackMessages } from '../feedback/feedback-messages-projection.js';
+import {
+    projectFeedbackMessages,
+    projectOperationalFeedback,
+} from '../feedback/feedback-messages-projection.js';
 import type { FeedbackMessagesPresentationContext } from '../feedback/feedback-messages-presentation.js';
 import {
     validateSelectedKeys,
@@ -126,6 +129,7 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
         ListQueryOutlet,
         ListPaginationOutlet,
         ListGridBodyOutlet,
+        FeedbackMessagesOutlet,
     ],
     styles: [
         styles,
@@ -150,23 +154,15 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                 }
             </aur-list-query-outlet>
         }
-        @if (keys(); as selected) {
-            <p role="status">
-                {{
-                    i18n.translate({
-                        id: regionalCounts() ? 'aur.grid.regionalSelection' : 'aur.grid.selection',
-                        parameters: {
-                            selected: formatCount(selected.length),
-                            outside: formatCount(outsideCount()),
-                            anchor: anchorLabel() ?? i18n.translate({ id: 'aur.grid.noAnchor' }),
-                        },
-                        count: selected.length,
-                    })
-                }}
-            </p>
+        @if (keys()) {
+            <div role="status">
+                <aur-feedback-messages-outlet [context]="selectionFeedback()" />
+            </div>
         }
         @if (busy()) {
-            <p role="status">{{ i18n.translate({ id: 'aur.grid.loading' }) }}</p>
+            <div role="status">
+                <aur-feedback-messages-outlet [context]="loadingFeedback()" />
+            </div>
         }
         <aur-list-grid-body-outlet
             #body
@@ -196,6 +192,24 @@ export class ListGrid {
         return displayValue(row, column, this.formatter);
     }
     protected readonly i18n = inject(AurI18n);
+    protected readonly selectionFeedback = computed(() => {
+        const count = this.keys()?.length ?? 0;
+        return projectOperationalFeedback(
+            'list-selection',
+            this.i18n.translate({
+                id: this.regionalCounts() ? 'aur.grid.regionalSelection' : 'aur.grid.selection',
+                parameters: {
+                    selected: this.formatCount(count),
+                    outside: this.formatCount(this.outsideCount()),
+                    anchor: this.anchorLabel() ?? this.i18n.translate({ id: 'aur.grid.noAnchor' }),
+                },
+                count,
+            }),
+        );
+    });
+    protected readonly loadingFeedback = computed(() =>
+        projectOperationalFeedback('list-loading', this.i18n.translate({ id: 'aur.grid.loading' })),
+    );
     readonly context = input.required<ListGridContext>();
     readonly rowSelected = output<string>();
     readonly selectedKeys = input<readonly string[]>();

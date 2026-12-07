@@ -242,7 +242,14 @@ export class OptionalEditorTestbed {
         };
     });
     readonly theme = inject(ThemeService);
-    readonly themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
+    readonly themes = [
+        'default',
+        'alternative',
+        'cyberpunk',
+        'vintage',
+        'high-contrast',
+        'feedback-messages-external',
+    ];
     readonly tick = signal(0);
     readonly mode = signal('regular');
     readonly subset = signal(false);
