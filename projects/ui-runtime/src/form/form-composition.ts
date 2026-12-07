@@ -17,6 +17,18 @@ import {
     viewChildren,
 } from '@angular/core';
 import { FormSlot, FormSlotOutlet } from './form-slot.js';
+import { FormActionsOutlet, type FormActionScope } from './form-actions-outlet.js';
+import type { FormActionsState } from './form-actions-gate.js';
+import {
+    FormGroupOutlet,
+    FormSectionOutlet,
+    type FormSectionScope,
+} from './form-container-outlets.js';
+import type { FormSectionState } from './form-section-gate.js';
+import { FormTabsOutlet } from './form-tabs-outlet.js';
+import { FormBodyOutlet } from './form-body-outlet.js';
+import type { FormTabsState } from './form-tabs-gate.js';
+import { FormRevealLifetime, revealCollection, isOwnedFormField } from './form-reveal.js';
 import { beginFocusNavigation } from '../structure/user-interaction.js';
 import { ThemeService } from '../theme/theme-runtime.js';
 import { validateFormContexts } from './form-contexts.js';
@@ -52,236 +64,280 @@ import {
 /** Application data is input/output only; the host owns solely visual navigation state. */
 @Component({
     selector: 'aur-form',
-    imports: [FormFrame, FormFieldOutlet, DetailGrid, FormSlotOutlet],
+    imports: [
+        FormFrame,
+        FormFieldOutlet,
+        DetailGrid,
+        FormSlotOutlet,
+        FormActionsOutlet,
+        FormGroupOutlet,
+        FormSectionOutlet,
+        FormTabsOutlet,
+        FormBodyOutlet,
+    ],
     host: { '[class]': 'theme.current().cssClass' },
     template: `
         <aur-form-frame [context]="{ id: definition().id, label: definition().label }">
             <form [attr.aria-labelledby]="domId('heading')" (submit)="$event.preventDefault()">
-                <h2 [id]="domId('heading')">{{ definition().label }}</h2>
-                <div role="group" [attr.aria-label]="i18n.translate({ id: 'aur.form.actions' })">
-                    @for (action of composition().actions; track action.id) {
-                        <button
-                            type="button"
-                            [disabled]="!action.enabled"
-                            (click)="dispatch(action)"
-                        >
-                            {{ action.label }}
-                        </button>
-                    }
-                </div>
-                @if (composition().tabs.length) {
-                    <div
-                        role="tablist"
-                        [attr.aria-label]="
-                            i18n.translate({
-                                id: 'aur.form.tabs',
-                                parameters: { label: definition().label },
-                            })
-                        "
-                    >
-                        @for (tab of composition().tabs; track tab.id; let index = $index) {
-                            <button
-                                type="button"
-                                role="tab"
-                                [id]="domId('tab', tab.id)"
-                                [attr.data-aur-tab]="tab.id"
-                                [attr.aria-controls]="domId('panel', tab.id)"
-                                [attr.aria-selected]="selectedTab() === tab.id"
-                                [tabIndex]="selectedTab() === tab.id ? 0 : -1"
-                                (click)="selectTab(tab.id)"
-                                (keydown)="tabKey($event, index)"
+                <aur-form-body-outlet
+                    [context]="{
+                        id: definition().id,
+                        label: definition().label,
+                        headingId: domId('heading'),
+                    }"
+                >
+                    <div data-aur-form-body style="display: contents">
+                        <aur-form-actions-outlet
+                            [scope]="['root']"
+                            [source]="actionSource"
+                            (selected)="actionSelected.emit($event)"
+                        />
+                        @if (composition().tabs.length) {
+                            <aur-form-tabs-outlet
+                                [source]="tabsSource"
+                                (selected)="selectTab($event)"
                             >
-                                {{ tab.label ?? tab.id }}
-                            </button>
-                        }
-                    </div>
-                    @for (tab of composition().tabs; track tab.id) {
-                        <div
-                            role="tabpanel"
-                            [id]="domId('panel', tab.id)"
-                            [attr.aria-labelledby]="domId('tab', tab.id)"
-                            [hidden]="selectedTab() !== tab.id"
-                            tabindex="0"
-                        >
-                            <div
-                                role="group"
-                                [attr.aria-label]="
-                                    i18n.translate({
-                                        id: (tab.label ?? tab.id).trim()
-                                            ? 'aur.form.contextActions'
-                                            : 'aur.form.unnamedActions',
-                                        parameters: { label: tab.label ?? tab.id },
-                                    })
-                                "
-                            >
-                                @for (action of tab.actions; track action.id) {
-                                    <button
-                                        type="button"
-                                        [disabled]="!action.enabled"
-                                        (click)="dispatch(action)"
-                                    >
-                                        {{ action.label }}
-                                    </button>
-                                }
-                            </div>
-                            @if (!tab.sections.length && !tab.actions.length) {
-                                <p>{{ i18n.translate({ id: 'aur.form.emptyTab' }) }}</p>
-                            }
-                            @for (section of tab.sections; track section.id) {
-                                <section
-                                    [attr.aria-labelledby]="domId('section', tab.id, section.id)"
-                                >
-                                    <h3 [id]="domId('section', tab.id, section.id)">
-                                        @if (section.collapsible) {
-                                            <button
-                                                type="button"
-                                                [attr.aria-expanded]="!collapsed(tab.id, section)"
-                                                [attr.aria-controls]="
-                                                    domId('section-content', tab.id, section.id)
-                                                "
-                                                (click)="toggleSection(tab.id, section)"
-                                            >
-                                                {{ section.label ?? section.id }}
-                                            </button>
-                                        } @else {
-                                            {{ section.label ?? section.id }}
-                                        }
-                                    </h3>
-                                    <div
-                                        [id]="domId('section-content', tab.id, section.id)"
-                                        [hidden]="collapsed(tab.id, section)"
-                                    >
+                                <div data-aur-form-panels style="display: contents">
+                                    @for (tab of composition().tabs; track tab.id) {
                                         <div
-                                            role="group"
-                                            [attr.aria-label]="
-                                                i18n.translate({
-                                                    id: (section.label ?? section.id).trim()
-                                                        ? 'aur.form.contextActions'
-                                                        : 'aur.form.unnamedActions',
-                                                    parameters: {
-                                                        label: section.label ?? section.id,
-                                                    },
-                                                })
-                                            "
+                                            role="tabpanel"
+                                            [id]="domId('panel', tab.id)"
+                                            [attr.aria-labelledby]="domId('tab', tab.id)"
+                                            [hidden]="selectedTab() !== tab.id"
+                                            tabindex="0"
                                         >
-                                            @for (action of section.actions; track action.id) {
-                                                <button
-                                                    type="button"
-                                                    [disabled]="!action.enabled"
-                                                    (click)="dispatch(action)"
+                                            <aur-form-actions-outlet
+                                                [scope]="['tab', tab.id]"
+                                                [source]="actionSource"
+                                                (selected)="actionSelected.emit($event)"
+                                            />
+                                            @if (!tab.sections.length && !tab.actions.length) {
+                                                <p>
+                                                    {{
+                                                        i18n.translate({ id: 'aur.form.emptyTab' })
+                                                    }}
+                                                </p>
+                                            }
+                                            @for (section of tab.sections; track section.id) {
+                                                <aur-form-section-outlet
+                                                    [scope]="[tab.id, section.id]"
+                                                    [source]="sectionSource"
+                                                    (collapsedChange)="
+                                                        setSectionCollapsed(
+                                                            tab.id,
+                                                            section.id,
+                                                            $event
+                                                        )
+                                                    "
                                                 >
-                                                    {{ action.label }}
-                                                </button>
+                                                    <div
+                                                        [id]="
+                                                            domId(
+                                                                'section-content',
+                                                                tab.id,
+                                                                section.id
+                                                            )
+                                                        "
+                                                        [hidden]="collapsed(tab.id, section)"
+                                                    >
+                                                        <aur-form-actions-outlet
+                                                            [scope]="[
+                                                                'section',
+                                                                tab.id,
+                                                                section.id,
+                                                            ]"
+                                                            [source]="actionSource"
+                                                            (selected)="actionSelected.emit($event)"
+                                                        />
+                                                        @if (
+                                                            !section.groups.length &&
+                                                            !section.actions.length
+                                                        ) {
+                                                            <p>
+                                                                {{
+                                                                    i18n.translate({
+                                                                        id: 'aur.form.emptySection',
+                                                                    })
+                                                                }}
+                                                            </p>
+                                                        }
+                                                        @for (
+                                                            group of section.groups;
+                                                            track group.id
+                                                        ) {
+                                                            <aur-form-group-outlet
+                                                                [context]="{
+                                                                    id: domId(
+                                                                        'group',
+                                                                        tab.id,
+                                                                        section.id,
+                                                                        group.id
+                                                                    ),
+                                                                    label: group.label ?? group.id,
+                                                                }"
+                                                            >
+                                                                <div
+                                                                    data-aur-form-group-content
+                                                                    style="display: contents"
+                                                                >
+                                                                    @for (
+                                                                        field of group.fields;
+                                                                        track field.id
+                                                                    ) {
+                                                                        <aur-form-field
+                                                                            data-aur-form-field
+                                                                            [field]="field"
+                                                                            [context]="
+                                                                                boundContexts()[
+                                                                                    field.id
+                                                                                ]!
+                                                                            "
+                                                                            [readOnly]="readOnly()"
+                                                                            (fieldChange)="
+                                                                                fieldChange.emit(
+                                                                                    $event
+                                                                                )
+                                                                            "
+                                                                            (fieldEdit)="
+                                                                                fieldEdit.emit(
+                                                                                    $event
+                                                                                )
+                                                                            "
+                                                                            (fieldPage)="
+                                                                                fieldPage.emit(
+                                                                                    $event
+                                                                                )
+                                                                            "
+                                                                            (fieldTouched)="
+                                                                                fieldTouched.emit(
+                                                                                    $event
+                                                                                )
+                                                                            "
+                                                                        />
+                                                                    }
+                                                                    @for (
+                                                                        collection of group.collections;
+                                                                        track collection.id
+                                                                    ) {
+                                                                        <aur-detail-grid
+                                                                            [context]="
+                                                                                boundCollections()[
+                                                                                    collection.id
+                                                                                ]!
+                                                                            "
+                                                                            [readOnly]="readOnly()"
+                                                                            (gridChange)="
+                                                                                collectionChange.emit(
+                                                                                    $event
+                                                                                )
+                                                                            "
+                                                                            (gridEdit)="
+                                                                                collectionEdit.emit(
+                                                                                    $event
+                                                                                )
+                                                                            "
+                                                                            (gridPage)="
+                                                                                collectionPage.emit(
+                                                                                    $event
+                                                                                )
+                                                                            "
+                                                                            (gridTouched)="
+                                                                                collectionTouched.emit(
+                                                                                    $event
+                                                                                )
+                                                                            "
+                                                                        />
+                                                                    }
+                                                                    @for (
+                                                                        slot of group.slots;
+                                                                        track slot.id
+                                                                    ) {
+                                                                        <aur-form-slot
+                                                                            data-aur-form-slot
+                                                                            [attr.data-aur-slot]="
+                                                                                slot.id
+                                                                            "
+                                                                            [template]="
+                                                                                slotTemplates().get(
+                                                                                    slot.id
+                                                                                )!
+                                                                            "
+                                                                            [readOnly]="readOnly()"
+                                                                        />
+                                                                    }
+                                                                    @if (
+                                                                        !group.slots.length &&
+                                                                        !group.fields.length &&
+                                                                        !group.collections.length
+                                                                    ) {
+                                                                        <p>
+                                                                            {{
+                                                                                i18n.translate({
+                                                                                    id: 'aur.form.emptyGroup',
+                                                                                })
+                                                                            }}
+                                                                        </p>
+                                                                    }
+                                                                </div>
+                                                            </aur-form-group-outlet>
+                                                        }
+                                                    </div>
+                                                </aur-form-section-outlet>
                                             }
                                         </div>
-                                        @if (!section.groups.length && !section.actions.length) {
-                                            <p>
-                                                {{
-                                                    i18n.translate({ id: 'aur.form.emptySection' })
-                                                }}
-                                            </p>
-                                        }
-                                        @for (group of section.groups; track group.id) {
-                                            <fieldset>
-                                                <legend>{{ group.label ?? group.id }}</legend>
-                                                @for (field of group.fields; track field.id) {
-                                                    <aur-form-field
-                                                        data-aur-form-field
-                                                        [field]="field"
-                                                        [context]="boundContexts()[field.id]!"
-                                                        [readOnly]="readOnly()"
-                                                        (fieldChange)="fieldChange.emit($event)"
-                                                        (fieldEdit)="fieldEdit.emit($event)"
-                                                        (fieldPage)="fieldPage.emit($event)"
-                                                        (fieldTouched)="fieldTouched.emit($event)"
-                                                    />
-                                                }
-                                                @for (
-                                                    collection of group.collections;
-                                                    track collection.id
-                                                ) {
-                                                    <aur-detail-grid
-                                                        [context]="
-                                                            boundCollections()[collection.id]!
-                                                        "
-                                                        [readOnly]="readOnly()"
-                                                        (gridChange)="collectionChange.emit($event)"
-                                                        (gridEdit)="collectionEdit.emit($event)"
-                                                        (gridPage)="collectionPage.emit($event)"
-                                                        (gridTouched)="
-                                                            collectionTouched.emit($event)
-                                                        "
-                                                    />
-                                                }
-                                                @for (slot of group.slots; track slot.id) {
-                                                    <aur-form-slot
-                                                        data-aur-form-slot
-                                                        [attr.data-aur-slot]="slot.id"
-                                                        [template]="slotTemplates().get(slot.id)!"
-                                                        [readOnly]="readOnly()"
-                                                    />
-                                                }
-                                                @if (
-                                                    !group.slots.length &&
-                                                    !group.fields.length &&
-                                                    !group.collections.length
-                                                ) {
-                                                    <p>
-                                                        {{
-                                                            i18n.translate({
-                                                                id: 'aur.form.emptyGroup',
-                                                            })
-                                                        }}
-                                                    </p>
-                                                }
-                                            </fieldset>
-                                        }
-                                    </div>
-                                </section>
-                            }
-                        </div>
-                    }
-                }
-                @if (composition().unplaced.length) {
-                    <fieldset>
-                        <legend>
-                            {{
-                                i18n.translate({
-                                    id: layout() ? 'aur.form.additionalFields' : 'aur.form.fields',
-                                })
-                            }}
-                        </legend>
-                        @for (field of composition().unplaced; track field.id) {
-                            <aur-form-field
-                                data-aur-form-field
-                                [field]="field"
-                                [context]="boundContexts()[field.id]!"
+                                    }
+                                </div>
+                            </aur-form-tabs-outlet>
+                        }
+                        @if (composition().unplaced.length) {
+                            <aur-form-group-outlet
+                                [context]="{
+                                    id: domId('fallback-fields'),
+                                    label: i18n.translate({
+                                        id: layout()
+                                            ? 'aur.form.additionalFields'
+                                            : 'aur.form.fields',
+                                    }),
+                                }"
+                            >
+                                <div style="display: contents">
+                                    @for (field of composition().unplaced; track field.id) {
+                                        <aur-form-field
+                                            data-aur-form-field
+                                            [field]="field"
+                                            [context]="boundContexts()[field.id]!"
+                                            [readOnly]="readOnly()"
+                                            (fieldChange)="fieldChange.emit($event)"
+                                            (fieldEdit)="fieldEdit.emit($event)"
+                                            (fieldPage)="fieldPage.emit($event)"
+                                            (fieldTouched)="fieldTouched.emit($event)"
+                                        />
+                                    }
+                                </div>
+                            </aur-form-group-outlet>
+                        }
+                        @for (
+                            collection of composition().unplacedCollections;
+                            track collection.id
+                        ) {
+                            <aur-detail-grid
+                                [context]="boundCollections()[collection.id]!"
                                 [readOnly]="readOnly()"
-                                (fieldChange)="fieldChange.emit($event)"
-                                (fieldEdit)="fieldEdit.emit($event)"
-                                (fieldPage)="fieldPage.emit($event)"
-                                (fieldTouched)="fieldTouched.emit($event)"
+                                (gridChange)="collectionChange.emit($event)"
+                                (gridEdit)="collectionEdit.emit($event)"
+                                (gridPage)="collectionPage.emit($event)"
+                                (gridTouched)="collectionTouched.emit($event)"
                             />
                         }
-                    </fieldset>
-                }
-                @for (collection of composition().unplacedCollections; track collection.id) {
-                    <aur-detail-grid
-                        [context]="boundCollections()[collection.id]!"
-                        [readOnly]="readOnly()"
-                        (gridChange)="collectionChange.emit($event)"
-                        (gridEdit)="collectionEdit.emit($event)"
-                        (gridPage)="collectionPage.emit($event)"
-                        (gridTouched)="collectionTouched.emit($event)"
-                    />
-                }
-                @if (
-                    !composition().tabs.length &&
-                    !composition().unplaced.length &&
-                    !composition().unplacedCollections.length
-                ) {
-                    <p>{{ i18n.translate({ id: 'aur.form.empty' }) }}</p>
-                }
+                        @if (
+                            !composition().tabs.length &&
+                            !composition().unplaced.length &&
+                            !composition().unplacedCollections.length
+                        ) {
+                            <p>{{ i18n.translate({ id: 'aur.form.empty' }) }}</p>
+                        }
+                    </div>
+                </aur-form-body-outlet>
             </form>
         </aur-form-frame>
     `,
@@ -447,41 +503,94 @@ export class FormComposition {
         const tab = this.composition().tabs.find((tab) => tab.id === tabId);
         if (tab && section.collapsible) this.expand(tab, section, !this.collapsed(tabId, section));
     }
-    protected tabKey(event: KeyboardEvent, index: number): void {
+    /** Read the authoritative composition at admission time, not captured tab inputs. */
+    protected readonly tabsSource = (): FormTabsState | undefined => {
         const tabs = this.composition().tabs;
-        const next =
-            event.key === 'Home'
-                ? 0
-                : event.key === 'End'
-                  ? tabs.length - 1
-                  : event.key === 'ArrowRight'
-                    ? (index + 1) % tabs.length
-                    : event.key === 'ArrowLeft'
-                      ? (index + tabs.length - 1) % tabs.length
-                      : undefined;
-        if (next === undefined) return;
-        event.preventDefault();
-        this.selectTab(tabs[next]!.id);
-        this.root.nativeElement.querySelectorAll<HTMLButtonElement>('[role=tab]')[next]?.focus();
+        const selectedTab = this.selectedTab();
+        if (!tabs.length || selectedTab === undefined) return undefined;
+        return {
+            id: this.domId('tabs'),
+            label: this.i18n.translate({
+                id: 'aur.form.tabs',
+                parameters: { label: this.definition().label },
+            }),
+            tabs: tabs.map((tab) => ({
+                id: tab.id,
+                label: tab.label ?? tab.id,
+                tabId: this.domId('tab', tab.id),
+                panelId: this.domId('panel', tab.id),
+            })),
+            selectedTab,
+        };
+    };
+    protected readonly sectionSource = (scope: FormSectionScope): FormSectionState | undefined => {
+        const tab = this.composition().tabs.find((item) => item.id === scope[0]);
+        const section = tab?.sections.find((item) => item.id === scope[1]);
+        if (!tab || !section) return undefined;
+        const headingId = this.domId('section', tab.id, section.id);
+        return {
+            id: headingId,
+            headingId,
+            contentId: this.domId('section-content', tab.id, section.id),
+            label: section.label ?? section.id,
+            collapsible: section.collapsible,
+            collapsed: this.collapsed(tab.id, section),
+            active: this.selectedTab() === tab.id,
+        };
+    };
+    protected setSectionCollapsed(tabId: string, sectionId: string, collapsed: boolean): void {
+        const tab = this.composition().tabs.find((item) => item.id === tabId);
+        const section = tab?.sections.find((item) => item.id === sectionId);
+        if (
+            tab &&
+            section?.collapsible &&
+            this.selectedTab() === tab.id &&
+            this.collapsed(tab.id, section) !== collapsed
+        )
+            this.expand(tab, section, collapsed);
     }
-    protected dispatch(action: ContextAction): void {
-        if (action.enabled) this.actionSelected.emit(action.id);
-    }
+    /** Resolve at admission time; never authorize using a captured catalogue entry. */
+    protected readonly actionSource = (scope: FormActionScope): FormActionsState | undefined => {
+        const composition = this.composition();
+        const id = this.domId('actions', ...scope);
+        let actions: readonly ContextAction[];
+        let label: string;
+        let active = true;
+        if (scope[0] === 'root') {
+            actions = composition.actions;
+            label = this.i18n.translate({ id: 'aur.form.actions' });
+        } else {
+            const tab = composition.tabs.find((item) => item.id === scope[1]);
+            if (!tab) return undefined;
+            active = this.selectedTab() === tab.id;
+            if (scope[0] === 'tab') {
+                actions = tab.actions;
+                label = tab.label ?? tab.id;
+            } else {
+                const section = tab.sections.find((item) => item.id === scope[2]);
+                if (!section) return undefined;
+                actions = section.actions;
+                label = section.label ?? section.id;
+                active = active && !this.collapsed(tab.id, section);
+            }
+            label = this.i18n.translate({
+                id: label.trim() ? 'aur.form.contextActions' : 'aur.form.unnamedActions',
+                parameters: { label },
+            });
+        }
+        return { id, label, active, actions };
+    };
+    private readonly revealLifetime = new FormRevealLifetime();
     /** Reveal a header, keyed cell, row or collection. Optional completion reports actual focus. */
     revealPath(path: ValuePath, completed?: (focused: boolean) => void): boolean {
         beginFocusNavigation(this.root.nativeElement.ownerDocument);
+        const current = this.revealLifetime.begin();
         if (this.destroyRef.destroyed || !path.length) {
             completed?.(false);
             return false;
         }
-        if (this.revealHeader(path, completed)) return true;
-        const prefix = (base: ValuePath) =>
-            base.length <= path.length &&
-            formPathKey(path.slice(0, base.length)) === formPathKey(base);
-        const catalogue = (this.definition().collections ?? [])
-            .filter((item) => !item.excluded && prefix(item.path))
-            .sort((a, b) => b.path.length - a.path.length);
-        const collection = catalogue[0];
+        if (this.revealHeader(path, current, completed)) return true;
+        const collection = revealCollection(this.definition(), path);
         if (!collection) {
             completed?.(false);
             return false;
@@ -492,10 +601,21 @@ export class FormComposition {
                     if (group.collections.some((item) => item.id === collection.id))
                         this.expand(tab, section, false);
         this.scheduleFocus(
-            () =>
-                this.detailGrids()
-                    .find((grid) => grid.context().id === collection.id)
-                    ?.revealPath(path) ?? false,
+            () => {
+                const latest = revealCollection(this.definition(), path);
+                if (
+                    !latest ||
+                    latest.id !== collection.id ||
+                    formPathKey(latest.path) !== formPathKey(collection.path)
+                )
+                    return false;
+                return (
+                    this.detailGrids()
+                        .find((grid) => grid.context().id === collection.id)
+                        ?.revealPath(path) ?? false
+                );
+            },
+            current,
             completed,
         );
         return true;
@@ -503,11 +623,20 @@ export class FormComposition {
     /** External validation/error hosts may reveal a path without importing a document engine. */
     revealField(path: ValuePath): boolean {
         beginFocusNavigation(this.root.nativeElement.ownerDocument);
-        return this.revealHeader(path);
+        const current = this.revealLifetime.begin();
+        return !this.destroyRef.destroyed && this.revealHeader(path, current);
     }
-    private scheduleFocus(focus: () => boolean, completed?: (focused: boolean) => void): void {
+    private scheduleFocus(
+        focus: () => boolean,
+        current: () => boolean,
+        completed?: (focused: boolean) => void,
+    ): void {
         const document = this.root.nativeElement.ownerDocument;
         const origin = document.activeElement;
+        if (this.destroyRef.destroyed) {
+            completed?.(false);
+            return;
+        }
         let done = false;
         const finish = (focused: boolean) => {
             if (done) return;
@@ -524,12 +653,16 @@ export class FormComposition {
         afterNextRender(
             () => {
                 const active = document.activeElement;
-                finish((active === origin || active === document.body) && focus());
+                finish(current() && (active === origin || active === document.body) && focus());
             },
             { injector: this.injector },
         );
     }
-    private revealHeader(path: ValuePath, completed?: (focused: boolean) => void): boolean {
+    private revealHeader(
+        path: ValuePath,
+        current: () => boolean,
+        completed?: (focused: boolean) => void,
+    ): boolean {
         const key = formPathKey(path),
             composition = this.composition();
         let match = composition.unplaced.find((field) => formPathKey(field.path) === key);
@@ -544,33 +677,51 @@ export class FormComposition {
                 }
         if (!match) return false;
         const fieldId = match.id;
-        this.scheduleFocus(() => {
-            const context = this.boundContexts()[fieldId];
-            if (!context || context.disabled) return false;
-            const outlet = this.fieldOutlets?.().find((item) => item.field().id === fieldId);
-            if (outlet?.focus()) {
-                this.root.nativeElement.ownerDocument.activeElement?.scrollIntoView({
-                    block: 'nearest',
-                    inline: 'nearest',
-                    behavior: 'instant',
-                });
-                return true;
-            }
-            const wrapper = [
-                ...this.root.nativeElement.querySelectorAll<HTMLElement>(
-                    'aur-form-field[data-aur-form-field]',
-                ),
-            ].find((node) => node.dataset['aurField'] === fieldId);
-            const controls = wrapper?.querySelectorAll<HTMLElement>(
-                'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)',
-            );
-            for (const target of controls ?? []) {
-                if (target.tagName === 'BUTTON' && target.id !== context.id) continue;
-                target.focus();
-                if (target.ownerDocument.activeElement === target) return true;
-            }
-            return false;
-        }, completed);
+        this.scheduleFocus(
+            () => {
+                if (
+                    !this.definition().fields.some(
+                        (field) =>
+                            field.id === fieldId &&
+                            !field.excluded &&
+                            formPathKey(field.path) === key,
+                    )
+                )
+                    return false;
+                const context = this.boundContexts()[fieldId];
+                if (!context || context.disabled) return false;
+                const outlet = this.fieldOutlets?.().find((item) => item.field().id === fieldId);
+                if (outlet?.focus()) {
+                    this.root.nativeElement.ownerDocument.activeElement?.scrollIntoView({
+                        block: 'nearest',
+                        inline: 'nearest',
+                        behavior: 'instant',
+                    });
+                    return true;
+                }
+                const wrapper = [
+                    ...this.root.nativeElement.querySelectorAll<HTMLElement>(
+                        'aur-form-field[data-aur-form-field]',
+                    ),
+                ].find((node) => isOwnedFormField(node, this.root.nativeElement, fieldId));
+                const controls = wrapper?.querySelectorAll<HTMLElement>(
+                    'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)',
+                );
+                for (const target of controls ?? []) {
+                    if (
+                        target.closest('aur-form-field') !== wrapper ||
+                        target.closest('aur-form') !== this.root.nativeElement
+                    )
+                        continue;
+                    if (target.tagName === 'BUTTON' && target.id !== context.id) continue;
+                    target.focus();
+                    if (target.ownerDocument.activeElement === target) return true;
+                }
+                return false;
+            },
+            current,
+            completed,
+        );
         return true;
     }
 }

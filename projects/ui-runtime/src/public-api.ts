@@ -181,6 +181,32 @@ export { NavigationProtection, protectBeforeUnload } from './state/navigation-pr
 export type { BeforeUnloadTarget } from './state/navigation-protection.js';
 export { AurMenuPresentation } from './menu/menu-presentation.js';
 export { AurMenuPresentationOutlet } from './menu/menu-presentation-outlet.js';
+export { AurFormActionsPresentation } from './form/form-actions-presentation.js';
+export { AurFormBodyPresentation } from './form/form-body-presentation.js';
+export type {
+    FormBodyPresentation,
+    FormBodyPresentationContext,
+} from './form/form-body-presentation.js';
+export { AurFormTabsPresentation } from './form/form-tabs-presentation.js';
+export type {
+    FormTabsPresentation,
+    FormTabsPresentationContext,
+    FormTabPresentationItem,
+} from './form/form-tabs-presentation.js';
+export {
+    AurFormGroupPresentation,
+    AurFormSectionPresentation,
+} from './form/form-container-presentation.js';
+export type {
+    FormGroupPresentation,
+    FormGroupPresentationContext,
+    FormSectionPresentation,
+    FormSectionPresentationContext,
+} from './form/form-container-presentation.js';
+export type {
+    FormActionsPresentation,
+    FormActionsPresentationContext,
+} from './form/form-actions-presentation.js';
 export { AurMenuOverflowPresentation } from './menu/menu-overflow-presentation.js';
 export type {
     MenuOverflowPresentation,

@@ -281,9 +281,16 @@ export class FormTestbed {
     constructor() {
         // QA-only memory access to public diagnostics. No diagnostic metadata enters DOM.
         const target = globalThis as typeof globalThis & {
-            __aurFormQa?: { diagnostics: () => readonly FormDiagnostic[] };
+            __aurFormQa?: {
+                diagnostics: () => readonly FormDiagnostic[];
+                revealPath: (path: ValuePath, completed: (focused: boolean) => void) => boolean;
+            };
         };
-        const api = { diagnostics: () => this.form().composition().diagnostics };
+        const api = {
+            diagnostics: () => this.form().composition().diagnostics,
+            revealPath: (path: ValuePath, completed: (focused: boolean) => void) =>
+                this.form().revealPath(path, completed),
+        };
         target.__aurFormQa = api;
         inject(DestroyRef).onDestroy(() => {
             if (target.__aurFormQa === api) delete target.__aurFormQa;

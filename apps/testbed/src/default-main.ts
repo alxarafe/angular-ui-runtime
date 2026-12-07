@@ -16,6 +16,7 @@ import { NestedEditorTestbed } from './nested-editor';
 import { ListPortsTestbed } from './list-ports';
 import { FeedbackTestbed } from './feedback';
 import { FormSlotsTestbed } from './form-slots';
+import { FORM_EXTERNAL_THEMES } from './form-external-presentations';
 import { EditorTestbed } from './editor';
 import { SelectorTestbed } from './selector';
 import { MenusTestbed, MENU_THEMES } from './menus';
@@ -143,7 +144,9 @@ bootstrapApplication(
                             integrated ||
                             nestedEditor ||
                             scalarEditor
-                          ? GRID_THEMES
+                          ? slots
+                              ? [...GRID_THEMES, ...FORM_EXTERNAL_THEMES]
+                              : GRID_THEMES
                           : form
                             ? FORM_THEMES
                             : DEFAULT_PACKAGE_THEMES,

@@ -1,5 +1,18 @@
 # Reusable form composition (AUR-FORM-001)
 
+AUR-THEME-FORM-001A connects root, tab and section action groups to the independent
+[controlled contextual action presentation](form-actions-presentation.md).
+The existing action catalogue and `actionSelected` event remain unchanged.
+
+AUR-THEME-FORM-001B adds independent [retained group and section presentations](form-container-presentation.md).
+The runtime retains content and visual navigation state.
+
+AUR-THEME-FORM-001C adds the independent [tab presentation](form-tabs-presentation.md).
+Panels remain runtime-owned, mounted and controlled by the existing visual state.
+
+AUR-THEME-FORM-001D adds the independent [form body presentation](form-body-presentation.md).
+The runtime retains the native form and its contents; fallback fields use the group port.
+
 AUR-EDITOR-BINDINGS-001 now connects these implemented public APIs through
 [document editor bindings](editor-bindings.md). That contract supersedes historical
 statements below that form/grid session integration and validation feedback are

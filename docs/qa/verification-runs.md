@@ -1,5 +1,29 @@
 # Isolated verification executions (AUR-QA-OPTIMIZATION-001A)
 
+## Focused unit suites (AUR-QA-FOCUSED-001)
+
+Use `./bin/test` without arguments for the existing complete unit suite. To run
+only named Node suites during development, pass one or more exact file stems:
+
+```bash
+./bin/test form
+./bin/test form-slots form-actions-presentation
+./bin/test verification-run verification-launcher verification-focused
+```
+
+A stem identifies `tests/<stem>.test.mjs` in the fixed source snapshot. Missing,
+invalid or duplicate stems fail preparation; wildcards, paths and Node options
+are not accepted. The launcher passes the selection as separate arguments, and
+preparation records `parameters.testScope` (`all` or `focused`), `testSuites` and,
+for a valid focused selection, `testFiles`. The focused command recompiles the
+existing Angular test project, then runs exactly those files. Dependency installation,
+Docker isolation and the complete source snapshot remain unchanged. No argument
+changes `./bin/check`, and `test` runs never set `accepted: true`.
+
+Select all suites relevant to changed behavior and affected shared boundaries;
+file selection is explicit, not dependency inference. The full `check` remains
+necessary at the authorized final acceptance milestone.
+
 ## Execution contract, version 1
 
 Every `bin/run` task creates a unique `artifacts/runs/<UTC>-<task>-<random>/`

@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-case "${1:-}" in test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check) task="$1" ;; *) echo 'Usage: bin/run {test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check}' >&2; exit 2 ;; esac
+case "${1:-}" in test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check) task="$1" ;; *) echo 'Usage: bin/run {test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check} [suite ...]' >&2; exit 2 ;; esac
+shift
+if [[ "$task" != test && "$#" -gt 0 ]]; then
+  echo 'Suite selection is supported only by bin/test.' >&2
+  exit 2
+fi
 mkdir -p "$root/artifacts"
 node_image='node:24.22.2-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9'
 browser_image='mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0'
@@ -86,7 +91,7 @@ if [[ "$task" == theme-pack || "$task" == theme-default || "$task" == distributi
   inputs+=(--env "AUR_PACKAGE_INPUT=$packages" --mount "type=bind,src=$packages,dst=/packages,readonly")
 fi
 docker_phase prepare --mount "type=bind,src=$root,dst=/source,readonly" "${inputs[@]}" \
-  "$node_image" node /source/scripts/verification-run.mjs prepare /run
+  "$node_image" node /source/scripts/verification-run.mjs prepare /run "$@"
 ports=()
 if [[ "$task" == testbed-preview ]]; then ports=(--publish 127.0.0.1:4173:4173 --env AUR_TESTBED_HOST=0.0.0.0); fi
 if [[ "$task" == format ]]; then ports+=(--mount "type=bind,src=$root,dst=/project"); fi

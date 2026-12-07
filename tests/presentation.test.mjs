@@ -292,10 +292,16 @@ test('blur evidence requires a native Tab departure or completed pointer action 
 test('header reveal skips disabled contexts and auxiliary buttons before focusing the actual draft', () => {
     const origin = {},
         document = { activeElement: origin };
+    const closest = (selector) => {
+        if (selector === 'aur-form-field') return wrapper;
+        if (selector === 'aur-form') return root;
+        return null;
+    };
     const action = {
         tagName: 'BUTTON',
         id: 'auxiliary',
         ownerDocument: document,
+        closest,
         focus() {
             document.activeElement = this;
         },
@@ -304,26 +310,40 @@ test('header reveal skips disabled contexts and auxiliary buttons before focusin
         tagName: 'TEXTAREA',
         id: 'native-draft',
         ownerDocument: document,
+        closest,
         focus() {
             document.activeElement = this;
         },
     };
     const context = { id: 'native', disabled: true };
     let result;
-    const wrapper = { dataset: { aurField: 'one' }, querySelectorAll: () => [action, draft] };
+    const wrapper = {
+        dataset: { aurField: 'one' },
+        closest,
+        querySelectorAll: () => [action, draft],
+    };
+    const root = { querySelectorAll: () => [wrapper] };
+    const field = { id: 'one', path: path('one'), artifact: 'field.STRING' };
     const form = {
-        composition: () => ({ unplaced: [{ id: 'one', path: path('one') }], tabs: [] }),
+        definition: () => ({ id: 'form', label: 'Form', fields: [field] }),
+        composition: () => ({ unplaced: [field], tabs: [] }),
         boundContexts: () => ({ one: context }),
-        root: { nativeElement: { querySelectorAll: () => [wrapper] } },
-        scheduleFocus: (focus) => {
-            result = focus();
+        root: { nativeElement: root },
+        scheduleFocus: (focus, current) => {
+            result = current() && focus();
         },
     };
-    assert.equal(FormComposition.prototype.revealHeader.call(form, path('one')), true);
+    assert.equal(
+        FormComposition.prototype.revealHeader.call(form, path('one'), () => true),
+        true,
+    );
     assert.equal(result, false);
     assert.equal(document.activeElement, origin);
     context.disabled = false;
-    assert.equal(FormComposition.prototype.revealHeader.call(form, path('one')), true);
+    assert.equal(
+        FormComposition.prototype.revealHeader.call(form, path('one'), () => true),
+        true,
+    );
     assert.equal(result, true);
     assert.equal(document.activeElement, draft);
 });

@@ -1,0 +1,83 @@
+/** SPDX-License-Identifier: Apache-2.0 */
+import { Component, ElementRef, input, viewChild, type InputSignal } from '@angular/core';
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+
+export interface FormGroupPresentationContext {
+    readonly id: string;
+    readonly label: string;
+}
+/** Wrap exactly one retained, host-owned group content projection. */
+export interface FormGroupPresentation {
+    readonly context: InputSignal<FormGroupPresentationContext>;
+}
+export interface FormSectionPresentationContext {
+    readonly id: string;
+    readonly label: string;
+    readonly headingId: string;
+    readonly contentId: string;
+    readonly collapsible: boolean;
+    readonly collapsed: boolean;
+    /** Request an explicit collapsed state. True means admitted, not necessarily echoed. */
+    readonly request: (collapsed: boolean) => boolean;
+}
+/** Wrap exactly one retained content projection; runtime controls visibility. */
+export interface FormSectionPresentation {
+    readonly context: InputSignal<FormSectionPresentationContext>;
+    focus(): boolean;
+    activeToggle(): boolean;
+}
+@Component({
+    selector: 'aur-form-group-presentation',
+    standalone: true,
+    template: '<fieldset><legend>{{ context().label }}</legend><ng-content /></fieldset>',
+    styles: [
+        ':host{display:block;min-width:0}fieldset{min-width:0;margin:var(--aur-group-gap,var(--aur-space-3,.75rem)) 0}legend{overflow-wrap:anywhere}',
+        visualScopeStyles,
+        visualControlStyles,
+    ],
+})
+export class AurFormGroupPresentation implements FormGroupPresentation {
+    readonly context = input.required<FormGroupPresentationContext>();
+}
+@Component({
+    selector: 'aur-form-section-presentation',
+    standalone: true,
+    template: `<section [attr.aria-labelledby]="context().headingId">
+        <h3 [id]="context().headingId">
+            @if (context().collapsible) {
+                <button
+                    type="button"
+                    #toggle
+                    data-aur-section-toggle
+                    [attr.aria-expanded]="!context().collapsed"
+                    [attr.aria-controls]="context().contentId"
+                    (click)="context().request(!context().collapsed)"
+                >
+                    {{ context().label }}
+                </button>
+            } @else {
+                {{ context().label }}
+            }
+        </h3>
+        <ng-content />
+    </section>`,
+    styles: [
+        ':host{display:block;min-width:0}h3{overflow-wrap:anywhere}button{min-height:var(--aur-control-min-height,auto);max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:var(--aur-control-padding,.5rem);margin:.25rem;font:inherit;cursor:pointer}',
+        visualScopeStyles,
+        visualControlStyles,
+    ],
+})
+export class AurFormSectionPresentation implements FormSectionPresentation {
+    readonly context = input.required<FormSectionPresentationContext>();
+    private readonly toggle = viewChild<ElementRef<HTMLButtonElement>>('toggle');
+    focus(): boolean {
+        const toggle = this.toggle()?.nativeElement;
+        if (!toggle) return false;
+        toggle.focus({ preventScroll: true });
+        return toggle.ownerDocument.activeElement === toggle;
+    }
+    activeToggle(): boolean {
+        const toggle = this.toggle()?.nativeElement;
+        return !!toggle && toggle.ownerDocument.activeElement === toggle;
+    }
+}
