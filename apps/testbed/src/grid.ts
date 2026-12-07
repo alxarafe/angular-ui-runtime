@@ -36,6 +36,11 @@ export const GRID_THEMES = [
     ...DETAIL_ACTION_THEMES,
     DETAIL_BODY_THEME,
     FEEDBACK_MESSAGES_THEME,
+    {
+        id: 'detail-feedback-external',
+        cssClass: 'theme-default',
+        components: { ...DETAIL_BODY_THEME.components, ...FEEDBACK_MESSAGES_THEME.components },
+    },
 ];
 const path = (name: string) => [{ kind: 'property' as const, name }];
 const row = (key: string): DetailGridRow => ({
@@ -76,6 +81,18 @@ const row = (key: string): DetailGridRow => ({
                 </button>
             }
             <button (click)="theme.activate('detail-body-external')">External detail body</button>
+            @if (aggregateProbe) {
+                <button (click)="theme.activate('feedback-messages-external')">
+                    External feedback
+                </button>
+                <button (click)="theme.activate('detail-feedback-external')">
+                    External body and feedback
+                </button>
+                <button (click)="feedbackMode.set('legacy')">Legacy aggregates</button>
+                <button (click)="feedbackMode.set('semantic')">Semantic aggregates</button>
+                <button (click)="feedbackMode.set('empty')">Empty semantic aggregates</button>
+                <button (click)="feedbackMode.set('blank')">Blank aggregates</button>
+            }
             <button (click)="theme.activate('detail-row-external')">External row actions</button>
             <button (click)="theme.activate('detail-collection-external')">
                 External collection actions
@@ -120,6 +137,31 @@ export class GridTestbed {
         'high-contrast',
         'grid-frame',
     ];
+    readonly aggregateProbe = new URLSearchParams(location.search).has('aggregate-feedback');
+    readonly feedbackMode = signal<'none' | 'legacy' | 'semantic' | 'empty' | 'blank'>('none');
+    aggregateFeedback(label: string): Pick<DetailGridRow, 'message' | 'feedbackMessages'> {
+        const mode = this.feedbackMode();
+        if (mode === 'none') return {};
+        if (mode === 'blank')
+            return { message: 'Hidden legacy text', feedbackMessages: [{ message: '' }] };
+        const message = 'Legacy <b>' + label + '</b>';
+        if (mode === 'legacy') return { message };
+        return {
+            message,
+            feedbackMessages:
+                mode === 'empty'
+                    ? []
+                    : [
+                          { message: label + ' literal' },
+                          {
+                              message: 'Authoritative check pending.',
+                              source: 'deferred',
+                              messageDescriptor: { id: 'aur.feedback.authoritativePending' },
+                          },
+                          { message: label + ' literal' },
+                      ],
+        };
+    }
     readonly title = signal<import('@alxarafe/ui-runtime').FieldValue>('Parent header');
     readonly readOnly = signal(false);
     readonly disabled = signal(false);
@@ -180,6 +222,7 @@ export class GridTestbed {
                 {
                     id,
                     label: id === 'first' ? 'First rows' : 'Second rows',
+                    ...this.aggregateFeedback(id),
                     path: path(id),
                     ordered: id === 'first',
                     readOnly: false,
@@ -214,7 +257,12 @@ export class GridTestbed {
                             artifact: 'field.STRING',
                         },
                     ],
-                    rows: this.data()[id]!,
+                    rows: this.aggregateProbe
+                        ? this.data()[id]!.map((row) => ({
+                              ...row,
+                              ...this.aggregateFeedback(row.key),
+                          }))
+                        : this.data()[id]!,
                 } satisfies DetailGridContext,
             ]),
         ),

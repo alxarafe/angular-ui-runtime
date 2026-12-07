@@ -52,7 +52,16 @@ rendered markup. Theme changes remount only the passive implementation when
 its resolved type changes; context and language updates reuse the same type.
 No presentation may insert focusable controls, new live regions or duplicate
 IDs into this passive boundary. The field/selector hosts retain editing,
-permissions, validation and reveal. Unit D will connect row and collection
-feedback. Interactive summary feedback and operational states are separate
-later units. The installed-APF field, selector and query probes are not final
-external conformance or visual acceptance.
+permissions, validation and reveal. Unit D connects collection and row aggregates
+in `DetailGrid`. The host preserves its existing joined-text visibility rule
+(including explicitly empty semantic arrays and empty display text), the
+collection description ID and the keyed row description ID. These aggregates
+remain descriptions, not new live regions. The collection outlet stays outside
+the replaceable body; the row outlet stays inside the retained row fragment.
+The runtime provides separate localized items without joining them for the
+theme; neutral rendering still joins them. Body placement, actions, typed-path
+reveal and cell editing are unchanged. Replacing a passive component does not
+replace the accessible anchor, editor or row fragment. Retiring a row retires
+its feedback anchor with it. Interactive summary feedback and operational states
+are separate later units. The installed-APF probes are not final external
+conformance or visual acceptance.

@@ -77,12 +77,14 @@ test('external field and cell feedback retains accessible anchors, editor focus 
     const cell = page.getByRole('textbox', { name: /^Editable cell/ });
     await expect(cell).toBeFocused();
     await replaceFeedback(page, cell, feedbackRegion(cell), text, 'feedback');
-    // Collection and row presentations are deliberately not connected in Unit C.
-    await expect(
-        page.locator(
-            'aur-detail-grid qa-feedback-messages [data-scope="collection"], aur-detail-grid qa-feedback-messages [data-scope="row"]',
-        ),
-    ).toHaveCount(0);
+    // Aggregate scopes are now connected independently of the cell presentation.
+    for (const scope of ['collection', 'row']) {
+        const aggregate = page.locator(
+            `aur-detail-grid qa-feedback-messages [data-scope="${scope}"]`,
+        );
+        await expect(aggregate).toHaveCount(1);
+        await expect(aggregate.locator('[data-source="local"]')).toContainText(text);
+    }
 });
 
 test('standalone and form selectors share passive feedback without duplicating live regions', async ({
