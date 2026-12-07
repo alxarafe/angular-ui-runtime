@@ -30,6 +30,7 @@ import { ValidationTestbed } from './validation';
 import { DocumentValidationTestbed } from './document-validation';
 import { FormTestbed, FORM_THEMES, FORM_CONTROLS } from './form';
 import { GridTestbed, GRID_THEMES } from './grid';
+import { GridIntegrationTestbed, GRID_INTEGRATION_THEME } from './grid-integration';
 import { GridRetentionTestbed } from './grid-retention';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
@@ -54,7 +55,8 @@ const state = new URLSearchParams(location.search).get('scenario') === 'state';
 const validation = new URLSearchParams(location.search).get('scenario') === 'validation';
 const documentValidation =
     new URLSearchParams(location.search).get('scenario') === 'document-validation';
-const grid = new URLSearchParams(location.search).get('scenario') === 'grid';
+const gridIntegration = new URLSearchParams(location.search).get('scenario') === 'grid-integration';
+const grid = gridIntegration || new URLSearchParams(location.search).get('scenario') === 'grid';
 const menus = new URLSearchParams(location.search).get('scenario') === 'menus';
 const editor = new URLSearchParams(location.search).get('scenario') === 'editor';
 const selector = new URLSearchParams(location.search).get('scenario') === 'selector';
@@ -110,7 +112,9 @@ bootstrapApplication(
                                       : state
                                         ? StateTestbed
                                         : grid
-                                          ? GridTestbed
+                                          ? gridIntegration
+                                              ? GridIntegrationTestbed
+                                              : GridTestbed
                                           : form
                                             ? FormTestbed
                                             : new URLSearchParams(location.search).get(
@@ -154,12 +158,13 @@ bootstrapApplication(
                             scalarEditor
                           ? slots
                               ? [...GRID_THEMES, ...FORM_EXTERNAL_THEMES]
-                              : listPorts
+                              : listPorts || gridIntegration
                                 ? [
                                       ...GRID_THEMES,
                                       LIST_QUERY_THEME,
                                       LIST_PAGINATION_THEME,
                                       LIST_BODY_THEME,
+                                      ...(gridIntegration ? [GRID_INTEGRATION_THEME] : []),
                                   ]
                                 : GRID_THEMES
                           : form
