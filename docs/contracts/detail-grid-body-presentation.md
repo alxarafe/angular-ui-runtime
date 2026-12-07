@@ -33,6 +33,15 @@ placement inputs; conditionally destroying and recreating an anchor is not a
 retained transfer. A body must not omit/offscreen-virtualize supplied placements,
 and does not own lazy mounting, editing or sorting policy. Placement completeness
 is checked after rendering; this is not certification of arbitrary external
-component behavior, accessibility or performance. The previous cell reveal
-seam remains until GRID-001G; collection-region reveal already uses the new
-logical port. Full combined-presentation acceptance remains GRID-001H/I.
+component behavior, accessibility or performance.
+
+GRID-001G resolves collection reveal through `focusRegion()` and row/cell reveal
+through the runtime-owned fragment identity and registered field outlet. The
+registration travels with the retained embedded view; it is released on actual
+view destruction, not structural transfer. Row reveal tries current columns in
+runtime order, skipping disabled or unfocusable targets. Unknown or removed paths
+return false. The field outlet owns focus of its own editor, including a lossless
+draft next to a disabled primary chooser. Successful reveal scrolls the actual
+focused control into view even if it already had focus. No body-specific DOM
+selectors or theme-provided cell focus callbacks are required. Full combined
+presentation acceptance remains GRID-001H/I.

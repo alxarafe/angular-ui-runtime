@@ -24,7 +24,6 @@ import {
     linkedSignal,
     output,
     viewChild,
-    viewChildren,
 } from '@angular/core';
 import { ThemeService } from '../theme/theme-runtime.js';
 import { FormFrame, FormFieldOutlet } from '../form/form-outlets.js';
@@ -41,6 +40,7 @@ import { ListGridBodyOutlet } from './list-grid-body-outlet.js';
 import type { ListGridBodyState } from './list-grid-body-gate.js';
 import { DetailActionsOutlet } from './detail-actions-outlet.js';
 import { DetailGridFragments } from './detail-grid-fragments.js';
+import { DetailGridCellFocus, DetailGridCellFocusRegistry } from './detail-grid-cell-focus.js';
 import { DetailGridBodyOutlet } from './detail-grid-body-outlet.js';
 import type { DetailGridBodyState } from './detail-grid-placement.js';
 import type { DetailActionsState } from './detail-actions-gate.js';
@@ -481,7 +481,13 @@ export class ListGrid {
 }
 @Component({
     selector: 'aur-detail-grid',
-    imports: [FormFrame, FormFieldOutlet, DetailActionsOutlet, DetailGridBodyOutlet],
+    imports: [
+        FormFrame,
+        FormFieldOutlet,
+        DetailActionsOutlet,
+        DetailGridBodyOutlet,
+        DetailGridCellFocus,
+    ],
     providers: [DetailGridFragments],
     styles: [styles, visualScopeStyles, visualControlStyles],
     host: { '[class]': 'theme.current().cssClass' },
@@ -495,6 +501,8 @@ export class ListGrid {
         <ng-template #cellFragment let-row let-column="column">
             <aur-form-field
                 [attr.data-aur-cell]="cell(row, column).id"
+                [aurDetailCellFocus]="fragmentKey(row, column)"
+                [focusRegistry]="cellFocus"
                 [field]="field(row, column)"
                 [context]="cell(row, column)"
                 (fieldChange)="edit(row.key, column.field, $event.value)"
@@ -694,7 +702,7 @@ export class DetailGrid {
         else if (id === 'move-down') this.step(key, 1);
     }
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef, { optional: true });
-    private readonly fieldOutlets = viewChildren(FormFieldOutlet);
+    protected readonly cellFocus = new DetailGridCellFocusRegistry();
     private readonly detailBody = viewChild(DetailGridBodyOutlet);
     /** Exact typed path lookup; no CSS selector interpolation or positional row identity. */
     revealPath(path: ValuePath): boolean {
@@ -721,33 +729,9 @@ export class DetailGrid {
                 : undefined;
         if (field && !column) return false;
         if (path.length > prefix.length + 2) return false;
-        const cells = [...root.querySelectorAll<HTMLElement>('aur-form-field[data-aur-cell]')];
         for (const candidate of column ? [column] : this.grid().columns) {
-            const context = this.cell(entry, candidate);
-            if (context.disabled) continue;
-            const outlet = this.fieldOutlets?.().find((item) => item.context().id === context.id);
-            if (outlet?.focus()) {
-                root.ownerDocument.activeElement?.scrollIntoView({
-                    block: 'nearest',
-                    inline: 'nearest',
-                    behavior: 'instant',
-                });
-                return true;
-            }
-            const cell = cells.find((item) => item.dataset['aurCell'] === context.id);
-            // A renderer can expose a lossless draft beside a disabled primary chooser.
-            // Stay in the exact keyed cell; only an identified primary button is a field target.
-            const controls = cell?.querySelectorAll<HTMLElement>(
-                'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)',
-            );
-            for (const target of controls ?? []) {
-                if (target.tagName === 'BUTTON' && target.id !== context.id) continue;
-                target.focus({ preventScroll: true });
-                if (target.ownerDocument.activeElement !== target) continue;
-                // Repeated reveal must also work when a focused cell was scrolled away.
-                target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-                return true;
-            }
+            if (this.cell(entry, candidate).disabled) continue;
+            if (this.cellFocus.focus(this.fragmentKey(entry, candidate))) return true;
         }
         return false;
     }
