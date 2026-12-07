@@ -76,6 +76,9 @@ const scalar = {
             ><button (click)="flags.set({})">Enable selectors</button>
             <button (click)="input({ kind: 'value', value: 'UNKNOWN' })">Unknown selection</button>
             <button (click)="input({ kind: 'raw', text: 'invalid draft' })">Raw selection</button>
+            <button (click)="feedbackMode.set('legacy')">Legacy selector feedback</button>
+            <button (click)="feedbackMode.set('semantic')">Semantic selector feedback</button>
+            <button (click)="feedbackMode.set('empty')">Empty semantic feedback</button>
         </div>
         <aur-theme-panel>
             <form aria-label="Ordinary form">
@@ -113,8 +116,16 @@ const scalar = {
     ],
 })
 export class SelectorTestbed {
-    readonly themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
+    readonly themes = [
+        'default',
+        'alternative',
+        'cyberpunk',
+        'vintage',
+        'high-contrast',
+        'feedback-messages-external',
+    ];
     readonly theme = inject(ThemeService);
+    readonly feedbackMode = signal<'none' | 'legacy' | 'semantic' | 'empty'>('none');
     readonly pageA = pageA;
     readonly pageB = pageB;
     readonly definition = definition;
@@ -166,6 +177,19 @@ export class SelectorTestbed {
         label: 'Ordinary choice',
         value: this.legacyValue(),
         selector: this.selector({ kind: 'value', value: this.legacyValue() }),
+        ...(this.feedbackMode() !== 'none' ? { feedback: ['Literal <b>guidance</b>'] } : {}),
+        ...(this.feedbackMode() === 'empty' ? { feedbackMessages: [] } : {}),
+        ...(this.feedbackMode() === 'semantic'
+            ? {
+                  feedbackMessages: [
+                      {
+                          source: 'deferred' as const,
+                          message: 'Authoritative check pending.',
+                          messageDescriptor: { id: 'aur.feedback.authoritativePending' },
+                      },
+                  ],
+              }
+            : {}),
         ...this.flags(),
     }));
     readonly binding = computed(() => {

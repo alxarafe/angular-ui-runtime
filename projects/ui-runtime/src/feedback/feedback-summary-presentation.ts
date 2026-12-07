@@ -1,0 +1,156 @@
+/** SPDX-License-Identifier: Apache-2.0 */
+import { Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
+import type { AurFeedbackMessage } from '../i18n/contracts.js';
+import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+
+/** Snapshot-local logical action identifiers; never document paths or row keys. */
+export type FeedbackSummaryActionId = 'first-invalid' | `item-${number}`;
+export interface FeedbackSummaryItem {
+    readonly id: number;
+    readonly source: NonNullable<AurFeedbackMessage['source']>;
+    readonly text: string;
+    readonly action?: FeedbackSummaryActionId;
+}
+export interface FeedbackSummaryGroup {
+    readonly kind: 'errors' | 'deferred';
+    readonly label: string;
+    readonly heading: string;
+    readonly emptyText: string;
+    readonly items: readonly FeedbackSummaryItem[];
+}
+export interface FeedbackSummaryPresentationContext {
+    readonly heading: string;
+    readonly errors: FeedbackSummaryGroup;
+    readonly deferred: FeedbackSummaryGroup;
+    readonly firstInvalid?: { readonly label: string; readonly enabled: boolean };
+    readonly busy: boolean;
+    /** True means admitted for navigation, never that a reveal succeeded. */
+    readonly request: (id: FeedbackSummaryActionId) => boolean;
+}
+/** The runtime owns the summary region, status announcements and reveal authority. */
+export interface FeedbackSummaryPresentation {
+    readonly context: InputSignal<FeedbackSummaryPresentationContext>;
+    focus(id: FeedbackSummaryActionId): boolean;
+    activeAction(): FeedbackSummaryActionId | undefined;
+}
+
+@Component({
+    selector: 'aur-feedback-summary-presentation',
+    standalone: true,
+    template: `<h2>{{ context().heading }}</h2>
+        @for (group of [context().errors, context().deferred]; track group.kind) {
+            <section [attr.aria-label]="group.label">
+                <h3>{{ group.heading }}</h3>
+                @if (group.kind === 'errors') {
+                    @if (context().firstInvalid; as first) {
+                        <button
+                            type="button"
+                            data-aur-summary-action="first-invalid"
+                            [disabled]="!first.enabled"
+                            [attr.aria-disabled]="context().busy || !first.enabled"
+                            (click)="context().request('first-invalid')"
+                        >
+                            {{ first.label }}
+                        </button>
+                    }
+                }
+                <ul>
+                    @for (item of group.items; track item.id) {
+                        <li>
+                            @if (item.action; as action) {
+                                <button
+                                    type="button"
+                                    [attr.data-aur-summary-action]="action"
+                                    [attr.aria-disabled]="context().busy"
+                                    (click)="context().request(action)"
+                                >
+                                    {{ item.text }}
+                                </button>
+                            } @else {
+                                <span>{{ item.text }}</span>
+                            }
+                        </li>
+                    }
+                </ul>
+                @if (!group.items.length) {
+                    <p>{{ group.emptyText }}</p>
+                }
+            </section>
+        }`,
+    styles: [
+        `
+            :host {
+                display: block;
+                min-width: 0;
+                padding: var(--aur-space-3, 0.75rem);
+                border: var(--aur-border-width, 1px) solid var(--aur-border, currentColor);
+                overflow-wrap: anywhere;
+            }
+            button {
+                min-height: var(--aur-control-min-height, auto);
+                font: inherit;
+                color: var(--aur-control-text, inherit);
+                background: transparent;
+                border: var(--aur-border-width, 1px) solid var(--aur-border, currentColor);
+                max-width: 100%;
+                white-space: normal;
+                text-align: start;
+                padding: var(--aur-control-padding, 0.5rem);
+                cursor: pointer;
+            }
+            li {
+                margin-block: 0.25rem;
+            }
+            ul {
+                padding-inline-start: 1.5rem;
+            }
+            button:focus-visible {
+                outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, currentColor);
+                outline-offset: var(--aur-focus-offset, 2px);
+            }
+            button[aria-disabled='true'] {
+                cursor: wait;
+            }
+        `,
+        visualScopeStyles,
+        visualControlStyles,
+        `
+            button:hover {
+                background: var(--aur-hover-surface, transparent);
+            }
+            button:active {
+                background: var(--aur-active-surface, transparent);
+            }
+            section:first-of-type {
+                color: var(--aur-error-color, inherit);
+            }
+            section:nth-of-type(2) {
+                color: var(--aur-info-color, inherit);
+            }
+        `,
+    ],
+})
+export class AurFeedbackSummaryPresentation implements FeedbackSummaryPresentation {
+    readonly context = input.required<FeedbackSummaryPresentationContext>();
+    private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
+    private buttons(): HTMLButtonElement[] {
+        return [
+            ...this.root.nativeElement.querySelectorAll<HTMLButtonElement>(
+                'button[data-aur-summary-action]',
+            ),
+        ];
+    }
+    focus(id: FeedbackSummaryActionId): boolean {
+        const node = this.buttons().find(
+            (button) => button.dataset['aurSummaryAction'] === id && !button.disabled,
+        );
+        if (!node) return false;
+        node.focus({ preventScroll: true });
+        return node.ownerDocument.activeElement === node;
+    }
+    activeAction(): FeedbackSummaryActionId | undefined {
+        const active = this.root.nativeElement.ownerDocument.activeElement;
+        const node = this.buttons().find((button) => button === active && !button.disabled);
+        return node?.dataset['aurSummaryAction'] as FeedbackSummaryActionId | undefined;
+    }
+}

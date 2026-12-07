@@ -10,6 +10,8 @@ import { DETAIL_BODY_THEME } from './detail-grid-body-presentation';
 import { ListPortsTestbed } from './list-ports';
 import { GridTestbed } from './grid';
 import { FeedbackTestbed } from './feedback';
+import { FEEDBACK_MESSAGES_THEME } from './feedback-messages-presentation';
+import { FEEDBACK_SUMMARY_THEME } from './feedback-summary-presentation';
 
 export const GRID_INTEGRATION_THEME: ThemeDefinition = {
     id: 'grid-integration-external',
@@ -22,6 +24,18 @@ export const GRID_INTEGRATION_THEME: ThemeDefinition = {
         ...DETAIL_BODY_THEME.components,
         ...DETAIL_ACTION_THEMES[0]!.components,
         ...DETAIL_ACTION_THEMES[1]!.components,
+    },
+};
+
+// Exercise both feedback ports alongside the existing six independent grid ports.
+// This is an application-owned QA registration, not a distributed theme.
+export const FEEDBACK_INTEGRATION_THEME: ThemeDefinition = {
+    ...GRID_INTEGRATION_THEME,
+    id: 'feedback-integration-external',
+    components: {
+        ...GRID_INTEGRATION_THEME.components,
+        ...FEEDBACK_MESSAGES_THEME.components,
+        ...FEEDBACK_SUMMARY_THEME.components,
     },
 };
 
@@ -58,6 +72,7 @@ export class GridIntegrationTestbed implements AfterViewInit {
     protected readonly themes = [
         'default',
         'grid-integration-external',
+        'feedback-integration-external',
         'list-body-external',
         'detail-body-external',
     ];

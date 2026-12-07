@@ -340,3 +340,8 @@ descriptors and source captions reactively; an explicitly empty array suppresses
 messages. Bindings retain the English string projection for legacy consumers.
 Language changes do not validate or emit field intents. See the
 [semantic message contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004).
+
+AUR-THEME-FEEDBACK-001 delegates the contents of field and selector feedback to
+[the passive presentation port](feedback-messages-presentation.md). Functional
+hosts retain visibility, IDs, description references and live-region policy;
+replacing the presentation does not replace the editor or alter field intents.

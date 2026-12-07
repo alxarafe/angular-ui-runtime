@@ -445,11 +445,18 @@ respect owner lifetime and focus changes while awaiting their own work.
 
 `focus(): boolean` is an explicit application return target: it focuses the named
 summary region. Rendering or refreshing feedback never moves focus, marks touched,
-edits data or submits. The summary uses native type=button controls, semantic lists,
-named error/deferred sections, a named focusable region and a polite result status.
-It inherits typography/colors and provides visible focus and wrapping. Place it in
-existing theme content (for example `aur-theme-panel`) for themed typography,
-including High Contrast. No theme artifact, registry or dependency is added.
+edits data or submits. The neutral summary uses native type=button controls,
+semantic lists, named error/deferred sections, a named focusable region and a
+polite result status. It inherits typography/colors and provides visible focus
+and wrapping. Place it in existing theme content (for example `aur-theme-panel`)
+for themed typography, including High Contrast. AUR-THEME-FEEDBACK-001 adds the
+optional [interactive summary presentation](feedback-summary-presentation.md) port
+and delegates the result text to the [passive port](feedback-messages-presentation.md).
+The outer region and single atomic status remain runtime-owned; the public
+inputs and focus/reveal methods are unchanged. Replacing the presentation can
+restore the same logical action only within the current feedback/reveal snapshot
+and without interrupting navigation or stealing independently moved focus.
+Without a theme registry the neutral implementation remains available.
 
 `FormComposition.revealPath(path, completed?)` adds an optional completion callback.
 Its existing immediate boolean still means the path was recognized for scheduling;

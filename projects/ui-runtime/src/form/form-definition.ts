@@ -19,6 +19,8 @@ import type { ListPaginationPresentation } from '../grid/list-pagination-present
 import type { ListGridBodyPresentation } from '../grid/list-grid-body.js';
 import type { DetailActionsPresentation } from '../grid/detail-actions-presentation.js';
 import type { DetailGridBodyPresentation } from '../grid/detail-grid-body.js';
+import type { FeedbackMessagesPresentation } from '../feedback/feedback-messages-presentation.js';
+import type { FeedbackSummaryPresentation } from '../feedback/feedback-summary-presentation.js';
 
 export type PathSegment =
     | { readonly kind: 'property'; readonly name: string }
@@ -162,4 +164,6 @@ export interface ThemeComponents {
     readonly detailRowActions?: Type<DetailActionsPresentation>;
     readonly detailCollectionActions?: Type<DetailActionsPresentation>;
     readonly detailGridBody?: Type<DetailGridBodyPresentation>;
+    readonly feedbackMessages?: Type<FeedbackMessagesPresentation>;
+    readonly feedbackSummary?: Type<FeedbackSummaryPresentation>;
 }

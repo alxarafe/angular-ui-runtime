@@ -30,7 +30,11 @@ import { ValidationTestbed } from './validation';
 import { DocumentValidationTestbed } from './document-validation';
 import { FormTestbed, FORM_THEMES, FORM_CONTROLS } from './form';
 import { GridTestbed, GRID_THEMES } from './grid';
-import { GridIntegrationTestbed, GRID_INTEGRATION_THEME } from './grid-integration';
+import {
+    GridIntegrationTestbed,
+    GRID_INTEGRATION_THEME,
+    FEEDBACK_INTEGRATION_THEME,
+} from './grid-integration';
 import { GridRetentionTestbed } from './grid-retention';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
@@ -164,7 +168,9 @@ bootstrapApplication(
                                       LIST_QUERY_THEME,
                                       LIST_PAGINATION_THEME,
                                       LIST_BODY_THEME,
-                                      ...(gridIntegration ? [GRID_INTEGRATION_THEME] : []),
+                                      ...(gridIntegration
+                                          ? [GRID_INTEGRATION_THEME, FEEDBACK_INTEGRATION_THEME]
+                                          : []),
                                   ]
                                 : GRID_THEMES
                           : form

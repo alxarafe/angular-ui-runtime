@@ -1,10 +1,23 @@
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n, AUR_EN_CATALOG } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, DestroyRef, ElementRef, computed, inject, input, signal } from '@angular/core';
+import {
+    Component,
+    DestroyRef,
+    ElementRef,
+    computed,
+    inject,
+    input,
+    signal,
+    viewChild,
+} from '@angular/core';
 import type { EditorFeedback } from '../editor/document-bindings.js';
 import type { ValuePath } from '../form/form-definition.js';
 import { formPathKey } from '../form/value-path.js';
+import { FeedbackSummaryOutlet } from './feedback-summary-outlet.js';
+import { FeedbackMessagesOutlet } from './feedback-messages-outlet.js';
+import { projectOperationalFeedback } from './feedback-messages-projection.js';
+import type { FeedbackSummaryState, FeedbackSummaryTarget } from './feedback-summary-gate.js';
 
 /** True means focus was actually placed, not merely that a path was recognized. */
 export type FeedbackReveal = (path: ValuePath) => boolean | Promise<boolean>;
@@ -18,120 +31,28 @@ export type FeedbackReveal = (path: ValuePath) => boolean | Promise<boolean>;
         '[attr.aria-label]': 'heading()',
         '[attr.aria-busy]': 'busy()',
     },
-    template: `<h2>{{ heading() }}</h2>
-        <section [attr.aria-label]="i18n.translate({ id: 'aur.feedback.errors' })">
-            <h3>
-                {{ i18n.translate({ id: 'aur.feedback.errorsCount', count: errors().length }) }}
-            </h3>
-            @if (reveal() && errors().length) {
-                <button
-                    type="button"
-                    [disabled]="!hasErrorPath()"
-                    [attr.aria-disabled]="busy() || !hasErrorPath()"
-                    (click)="focusFirstInvalid()"
-                >
-                    {{ i18n.translate({ id: 'aur.feedback.focusFirst' }) }}
-                </button>
-            }
-            <ul>
-                @for (item of errors(); track $index) {
-                    <li>
-                        @if (reveal() && item.path.length) {
-                            <button
-                                type="button"
-                                [attr.aria-disabled]="busy()"
-                                (click)="focusFeedback(item)"
-                            >
-                                {{ text(item) }}
-                            </button>
-                        } @else {
-                            <span>{{ text(item) }}</span>
-                        }
-                    </li>
-                }
-            </ul>
-            @if (!errors().length) {
-                <p>{{ i18n.translate({ id: 'aur.feedback.noErrors' }) }}</p>
-            }
-        </section>
-        <section [attr.aria-label]="i18n.translate({ id: 'aur.feedback.deferred' })">
-            <h3>
-                {{ i18n.translate({ id: 'aur.feedback.deferredCount', count: deferred().length }) }}
-            </h3>
-            <ul>
-                @for (item of deferred(); track $index) {
-                    <li>
-                        @if (reveal() && item.path.length) {
-                            <button
-                                type="button"
-                                [attr.aria-disabled]="busy()"
-                                (click)="focusFeedback(item)"
-                            >
-                                {{ text(item) }}
-                            </button>
-                        } @else {
-                            <span>{{ text(item) }}</span>
-                        }
-                    </li>
-                }
-            </ul>
-            @if (!deferred().length) {
-                <p>{{ i18n.translate({ id: 'aur.feedback.noDeferred' }) }}</p>
-            }
-        </section>
-        <p role="status" aria-atomic="true">{{ status() }}</p>`,
+    imports: [FeedbackSummaryOutlet, FeedbackMessagesOutlet],
+    template: `<aur-feedback-summary-outlet
+            [source]="presentationState"
+            (requested)="request($event)"
+        />
+        <div role="status" aria-atomic="true">
+            <aur-feedback-messages-outlet [context]="statusFeedback()" />
+        </div>`,
     styles: [
         `
             :host {
                 display: block;
                 min-width: 0;
-                padding: var(--aur-space-3, 0.75rem);
-                border: var(--aur-border-width, 1px) solid var(--aur-border, currentColor);
                 overflow-wrap: anywhere;
             }
-            button {
-                min-height: var(--aur-control-min-height, auto);
-                font: inherit;
-                color: var(--aur-control-text, inherit);
-                background: transparent;
-                border: var(--aur-border-width, 1px) solid var(--aur-border, currentColor);
-                max-width: 100%;
-                white-space: normal;
-                text-align: start;
-                padding: var(--aur-control-padding, 0.5rem);
-                cursor: pointer;
-            }
-            li {
-                margin-block: 0.25rem;
-            }
-            ul {
-                padding-inline-start: 1.5rem;
-            }
-            :host:focus-visible,
-            button:focus-visible {
+            :host:focus-visible {
                 outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, currentColor);
                 outline-offset: var(--aur-focus-offset, 2px);
-            }
-            button[aria-disabled='true'] {
-                cursor: wait;
             }
         `,
         visualScopeStyles,
         visualControlStyles,
-        `
-            button:hover {
-                background: var(--aur-hover-surface, transparent);
-            }
-            button:active {
-                background: var(--aur-active-surface, transparent);
-            }
-            section:first-of-type {
-                color: var(--aur-error-color, inherit);
-            }
-            section:nth-of-type(2) {
-                color: var(--aur-info-color, inherit);
-            }
-        `,
     ],
 })
 export class FeedbackSummary {
@@ -162,6 +83,39 @@ export class FeedbackSummary {
         this.errors().some((item) => item.path.length),
     );
     protected readonly busy = signal(false);
+    private readonly presentation = viewChild(FeedbackSummaryOutlet);
+    protected readonly presentationState = (): FeedbackSummaryState => ({
+        feedback: this.feedback(),
+        reveal: this.reveal(),
+        busy: this.busy(),
+        heading: this.heading(),
+        errors: {
+            label: this.i18n.translate({ id: 'aur.feedback.errors' }),
+            heading: this.i18n.translate({
+                id: 'aur.feedback.errorsCount',
+                count: this.errors().length,
+            }),
+            emptyText: this.i18n.translate({ id: 'aur.feedback.noErrors' }),
+        },
+        deferred: {
+            label: this.i18n.translate({ id: 'aur.feedback.deferred' }),
+            heading: this.i18n.translate({
+                id: 'aur.feedback.deferredCount',
+                count: this.deferred().length,
+            }),
+            emptyText: this.i18n.translate({ id: 'aur.feedback.noDeferred' }),
+        },
+        firstInvalidLabel: this.i18n.translate({ id: 'aur.feedback.focusFirst' }),
+        text: (item) => this.text(item),
+    });
+    protected request(target: FeedbackSummaryTarget): void {
+        void (target === 'first-invalid' ? this.focusFirstInvalid() : this.focusFeedback(target));
+    }
+    private setBusy(busy: boolean): void {
+        this.busy.set(busy);
+        // Observe both transitions even if navigation settles between Angular renders.
+        this.presentation()?.refreshAdmission();
+    }
     private readonly result = signal<
         | {
               feedback: readonly EditorFeedback[];
@@ -175,6 +129,9 @@ export class FeedbackSummary {
             ? this.i18n.translate({ id: 'aur.' + result.message })
             : '';
     });
+    protected readonly statusFeedback = computed(() =>
+        projectOperationalFeedback('summary-status', this.status()),
+    );
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly owner = inject(DestroyRef);
     protected text(item: EditorFeedback): string {
@@ -210,7 +167,7 @@ export class FeedbackSummary {
         const document = this.root.nativeElement.ownerDocument;
         const origin = document.activeElement;
         const seen = new Set<string>();
-        this.busy.set(true);
+        this.setBusy(true);
         this.result.set(undefined);
         try {
             for (const item of items) {
@@ -243,7 +200,7 @@ export class FeedbackSummary {
                 this.result.set({ feedback, message: 'feedback.revealFailed' });
             return false;
         } finally {
-            if (!this.owner.destroyed) this.busy.set(false);
+            if (!this.owner.destroyed) this.setBusy(false);
         }
     }
 }

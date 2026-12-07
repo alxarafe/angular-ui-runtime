@@ -1,5 +1,11 @@
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n, AurFormatter } from '../i18n/i18n.js';
+import { FeedbackMessagesOutlet } from '../feedback/feedback-messages-outlet.js';
+import {
+    projectFeedbackMessages,
+    projectOperationalFeedback,
+} from '../feedback/feedback-messages-projection.js';
+import type { FeedbackMessagesPresentationContext } from '../feedback/feedback-messages-presentation.js';
 import {
     validateSelectedKeys,
     validateListPaging,
@@ -123,6 +129,7 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
         ListQueryOutlet,
         ListPaginationOutlet,
         ListGridBodyOutlet,
+        FeedbackMessagesOutlet,
     ],
     styles: [
         styles,
@@ -147,23 +154,15 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                 }
             </aur-list-query-outlet>
         }
-        @if (keys(); as selected) {
-            <p role="status">
-                {{
-                    i18n.translate({
-                        id: regionalCounts() ? 'aur.grid.regionalSelection' : 'aur.grid.selection',
-                        parameters: {
-                            selected: formatCount(selected.length),
-                            outside: formatCount(outsideCount()),
-                            anchor: anchorLabel() ?? i18n.translate({ id: 'aur.grid.noAnchor' }),
-                        },
-                        count: selected.length,
-                    })
-                }}
-            </p>
+        @if (keys()) {
+            <div role="status">
+                <aur-feedback-messages-outlet [context]="selectionFeedback()" />
+            </div>
         }
         @if (busy()) {
-            <p role="status">{{ i18n.translate({ id: 'aur.grid.loading' }) }}</p>
+            <div role="status">
+                <aur-feedback-messages-outlet [context]="loadingFeedback()" />
+            </div>
         }
         <aur-list-grid-body-outlet
             #body
@@ -193,6 +192,24 @@ export class ListGrid {
         return displayValue(row, column, this.formatter);
     }
     protected readonly i18n = inject(AurI18n);
+    protected readonly selectionFeedback = computed(() => {
+        const count = this.keys()?.length ?? 0;
+        return projectOperationalFeedback(
+            'list-selection',
+            this.i18n.translate({
+                id: this.regionalCounts() ? 'aur.grid.regionalSelection' : 'aur.grid.selection',
+                parameters: {
+                    selected: this.formatCount(count),
+                    outside: this.formatCount(this.outsideCount()),
+                    anchor: this.anchorLabel() ?? this.i18n.translate({ id: 'aur.grid.noAnchor' }),
+                },
+                count,
+            }),
+        );
+    });
+    protected readonly loadingFeedback = computed(() =>
+        projectOperationalFeedback('list-loading', this.i18n.translate({ id: 'aur.grid.loading' })),
+    );
     readonly context = input.required<ListGridContext>();
     readonly rowSelected = output<string>();
     readonly selectedKeys = input<readonly string[]>();
@@ -487,6 +504,7 @@ export class ListGrid {
         DetailActionsOutlet,
         DetailGridBodyOutlet,
         DetailGridCellFocus,
+        FeedbackMessagesOutlet,
     ],
     providers: [DetailGridFragments],
     styles: [styles, visualScopeStyles, visualControlStyles],
@@ -496,7 +514,9 @@ export class ListGrid {
         [context]="{ id: grid().id, label: grid().label }"
     >
         @if (collectionMessage()) {
-            <p [id]="grid().id + '-message'">{{ collectionMessage() }}</p>
+            <div [id]="grid().id + '-message'">
+                <aur-feedback-messages-outlet [context]="collectionFeedback()" />
+            </div>
         }
         <ng-template #cellFragment let-row let-column="column">
             <aur-form-field
@@ -516,7 +536,9 @@ export class ListGrid {
         </ng-template>
         <ng-template #rowFragment let-row>
             @if (rowMessage(row)) {
-                <p [id]="messageId(row.key)">{{ rowMessage(row) }}</p>
+                <div [id]="messageId(row.key)">
+                    <aur-feedback-messages-outlet [context]="rowFeedback(row)" />
+                </div>
             }
             <aur-detail-actions-outlet
                 port="detailRowActions"
@@ -552,20 +574,41 @@ export class DetailGrid {
             (context?.documentInput === undefined || context.documentInput.kind === 'value')
         );
     }
-    protected readonly collectionMessage = computed(
+    protected readonly collectionFeedback = computed(() =>
+        this.projectAggregateFeedback('collection', this.grid()),
+    );
+    private readonly rowFeedbacks = computed(
         () =>
-            this.grid()
-                .feedbackMessages?.map((item) => this.i18n.feedback(item))
-                .join(' ') ??
-            this.grid().message ??
-            '',
+            new Map(
+                this.grid().rows.map(
+                    (row) => [row, this.projectAggregateFeedback('row', row)] as const,
+                ),
+            ),
+    );
+    private projectAggregateFeedback(
+        scope: 'collection' | 'row',
+        source: Pick<GridRow, 'feedbackMessages' | 'message'>,
+    ): FeedbackMessagesPresentationContext {
+        return projectFeedbackMessages(
+            scope,
+            source.feedbackMessages,
+            source.message === undefined ? undefined : [source.message],
+            (item) => this.i18n.feedback(item),
+        );
+    }
+    protected rowFeedback(row: GridRow): FeedbackMessagesPresentationContext {
+        return this.rowFeedbacks().get(row) ?? this.projectAggregateFeedback('row', row);
+    }
+    // Preserve the aggregate text and its historical empty-text visibility policy.
+    protected readonly collectionMessage = computed(() =>
+        this.collectionFeedback()
+            .messages.map((item) => item.text)
+            .join(' '),
     );
     rowMessage(row: GridRow): string {
-        return (
-            row.feedbackMessages?.map((item) => this.i18n.feedback(item)).join(' ') ??
-            row.message ??
-            ''
-        );
+        return this.projectAggregateFeedback('row', row)
+            .messages.map((item) => item.text)
+            .join(' ');
     }
     protected readonly i18n = inject(AurI18n);
     readonly context = input.required<DetailGridContext>();

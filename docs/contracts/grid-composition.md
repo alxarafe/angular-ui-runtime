@@ -479,6 +479,13 @@ projection. These are resolved at presentation, preserving individual descriptor
 through aggregation. See the [semantic message contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004)
 for consumer priority, serialization and reactive state guarantees.
 
+AUR-THEME-FEEDBACK-001 delegates detail row/collection messages and list
+selection/loading text to [the passive port](feedback-messages-presentation.md).
+Existing anchors, retained row placements, accessible references, live-region
+policy and controlled grid interactions remain functional-host responsibilities.
+The two feedback ports can coexist with the six independent grid ports in the
+[combined installed-APF fixture](../qa/feedback-integration.md).
+
 ## Explicit regional presentation (AUR-I18N-005)
 
 Columns may opt into `valueFormat`; rows may supply literal `displayValues` which

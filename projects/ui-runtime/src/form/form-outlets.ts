@@ -2,6 +2,8 @@ import { ScalarEditor } from '../editor/scalar-editor.js';
 import { controlValueInput } from '../editor/document-control-binding.js';
 import { EditorLifecycle } from '../editor/editor-lifecycle.js';
 import { AurI18n } from '../i18n/i18n.js';
+import { FeedbackMessagesOutlet } from '../feedback/feedback-messages-outlet.js';
+import { projectFeedbackMessages } from '../feedback/feedback-messages-projection.js';
 import { fieldEditMode } from '../editor/field-edit-mode.js';
 import { fieldEditsBlocked } from '../editor/input-behavior.js';
 import { DocumentControl } from '../editor/document-control.js';
@@ -116,15 +118,14 @@ export class FormFrame {
 }
 @Component({
     selector: 'aur-form-field',
+    imports: [FeedbackMessagesOutlet],
     template: `<ng-container #target />
         @if (context().help) {
             <p [id]="context().id + '-help'">{{ context().help }}</p>
         }
-        @if (feedbackText().length && (!context().selector || presentationOnly())) {
+        @if (hasFeedback() && (!context().selector || presentationOnly())) {
             <div [id]="context().id + '-feedback'" aria-live="polite">
-                @for (message of feedbackText(); track $index) {
-                    <p>{{ message }}</p>
-                }
+                <aur-feedback-messages-outlet [context]="feedbackPresentation()" />
             </div>
         }`,
     host: {
@@ -137,11 +138,16 @@ export class FormFrame {
 })
 export class FormFieldOutlet {
     private readonly i18n = inject(AurI18n);
-    protected readonly feedbackText = computed(
-        () =>
-            this.context().feedbackMessages?.map((item) => this.i18n.feedback(item)) ??
-            this.context().feedback ??
-            [],
+    protected readonly hasFeedback = computed(
+        () => (this.context().feedbackMessages?.length ?? this.context().feedback?.length ?? 0) > 0,
+    );
+    protected readonly feedbackPresentation = computed(() =>
+        projectFeedbackMessages(
+            'field',
+            this.context().feedbackMessages,
+            this.context().feedback,
+            (item) => this.i18n.feedback(item),
+        ),
     );
 
     /** Internal list query presentation: reuse scalar theme artifacts without document editing UI. */
@@ -149,11 +155,13 @@ export class FormFieldOutlet {
     protected readonly description = computed(
         () =>
             [
-                ...(this.context().describedBy ?? []),
-                ...(this.context().help ? [this.context().id + '-help'] : []),
-                ...(this.presentationOnly() && this.feedbackText().length
-                    ? [this.context().id + '-feedback']
-                    : []),
+                ...new Set([
+                    ...(this.context().describedBy ?? []),
+                    ...(this.context().help ? [this.context().id + '-help'] : []),
+                    ...(this.presentationOnly() && this.hasFeedback()
+                        ? [this.context().id + '-feedback']
+                        : []),
+                ]),
             ].join(' ') || null,
     );
     readonly field = input.required<FormFieldDefinition>();
@@ -179,9 +187,11 @@ export class FormFieldOutlet {
             ...this.context(),
             readOnly: this.readOnly() || this.context().readOnly,
             describedBy: [
-                ...(this.context().describedBy ?? []),
-                ...(this.context().help ? [this.context().id + '-help'] : []),
-                ...(this.feedbackText().length ? [this.context().id + '-feedback'] : []),
+                ...new Set([
+                    ...(this.context().describedBy ?? []),
+                    ...(this.context().help ? [this.context().id + '-help'] : []),
+                    ...(this.hasFeedback() ? [this.context().id + '-feedback'] : []),
+                ]),
             ],
         };
         const mode = fieldEditMode(this.field(), context, this.presentationOnly());
