@@ -331,43 +331,97 @@ test('keyboard range boundaries do not wrap and preserve the anchor while focus 
     const f = fixture();
     try {
         const focused = [];
-        const nodes = context.rows.map(({ key }) => ({
-            dataset: { rowKey: key },
-            querySelector: () => ({ focus: () => focused.push(key) }),
-        }));
-        const event = (key) => ({
-            key,
-            shiftKey: true,
-            preventDefault() {},
-            currentTarget: { parentElement: { children: nodes } },
-            target: { tagName: 'INPUT' },
-        });
-        f.list.rowKeydown('a /?#', event('ArrowUp'));
+        const body = {
+            focus: (target) => {
+                focused.push(target);
+                return true;
+            },
+        };
+        const step = (key, direction, kind = 'selection') =>
+            f.list.stepRange({ key, direction, kind }, body);
+        step('a /?#', 'previous');
         assert.deepEqual(f.ranges, []);
-        f.list.rowKeydown('a /?#', event('ArrowDown'));
-        assert.deepEqual(focused, ['b']);
+        step('a /?#', 'next');
+        assert.deepEqual(focused, [{ kind: 'selection', key: 'b' }]);
         assert.deepEqual(f.ranges[0], {
             anchorKey: 'a /?#',
             targetKey: 'b',
             keys: ['a /?#', 'b'],
             selected: true,
         });
-        f.list.rowKeydown('b', event('ArrowDown'));
+        step('b', 'next');
         assert.equal(f.ranges.length, 1);
-        f.list.rowKeydown('b', event('ArrowUp'));
+        step('b', 'previous', 'activation');
         assert.deepEqual(f.ranges.at(-1).keys, ['a /?#']);
         for (const flag of ['busy', 'disabled', 'readOnly']) {
             f.list[flag].set(true);
-            f.list.rowKeydown('a /?#', event('ArrowDown'));
+            step('a /?#', 'next');
             f.list[flag].set(false);
         }
         assert.equal(f.ranges.length, 2);
-        assert.deepEqual(focused, ['b', 'a /?#']);
-        f.list.rowKeydown('a /?#', event(' '));
-        f.list.rowKeydown('a /?#', { ...event('ArrowDown'), shiftKey: false });
-        f.list.rowKeydown('missing', event('ArrowDown'));
+        assert.deepEqual(focused, [
+            { kind: 'selection', key: 'b' },
+            { kind: 'activation', key: 'a /?#' },
+        ]);
+        step('a /?#', 'invalid');
+        step('a /?#', 'next', 'invalid');
+        step('missing', 'next');
+        f.list.context.set({ ...context, selectable: false });
+        step('a /?#', 'next', 'activation');
         assert.equal(f.ranges.length, 2);
         assert.deepEqual([f.selection, f.single], [[], []]);
+        step('a /?#', 'next', 'row');
+        assert.deepEqual(focused.at(-1), { kind: 'row', key: 'b' });
+        assert.deepEqual(f.ranges.at(-1).keys, ['a /?#', 'b']);
+        f.list.selectedKeys.set(undefined);
+        step('a /?#', 'next', 'row');
+        assert.equal(f.ranges.length, 3);
+    } finally {
+        f.close();
+    }
+});
+
+test('list body model owns only immutable localized display values and effective interaction capabilities', () => {
+    const f = fixture();
+    try {
+        f.list.selectedKeys.set(['outside', 'a /?#']);
+        f.list.setSelected('a /?#', true);
+        const model = f.list.bodyContext();
+        assert.equal(model.id, context.id);
+        assert.equal(model.multiple, true);
+        assert.equal(model.selectable, true);
+        assert.equal(model.blocked, false);
+        assert.deepEqual(model.columns, [{ id: 'value', label: 'Value' }]);
+        assert.deepEqual(
+            model.rows.map((r) => r.key),
+            ['a /?#', 'b'],
+        );
+        assert.deepEqual(model.rows[0].cells, [{ id: 'value', text: '18446744073709551615' }]);
+        assert.equal(model.rows[0].selected, true);
+        assert.equal(model.rows[0].anchor, true);
+        assert.notEqual(model.rows[0].includeLabel, model.rows[1].includeLabel);
+        for (const value of [
+            model,
+            model.columns,
+            model.columns[0],
+            model.rows,
+            model.rows[0],
+            model.rows[0].cells,
+            model.rows[0].cells[0],
+        ])
+            assert(Object.isFrozen(value));
+        f.list.context.set({
+            ...context,
+            rows: [{ ...context.rows[0], displayValues: { value: '' } }],
+        });
+        assert.equal(f.list.bodyContext().rows[0].cells[0].text, '');
+        f.list.busy.set(true);
+        assert.equal(f.list.bodyContext().blocked, true);
+        f.list.selectedKeys.set(undefined);
+        assert.equal(f.list.bodyContext().multiple, false);
+        assert.equal(f.list.bodyContext().rows[0].selected, false);
+        assert.equal(f.list.bodyContext().rows[0].anchor, false);
+        assert.deepEqual([f.single, f.selection, f.ranges], [[], [], []]);
     } finally {
         f.close();
     }

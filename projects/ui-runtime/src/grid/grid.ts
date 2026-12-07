@@ -31,6 +31,7 @@ import { ListQueryOutlet } from './list-query-outlet.js';
 import type { ListQueryState } from './list-query-gate.js';
 import { ListPaginationOutlet } from './list-pagination-outlet.js';
 import type { ListPaginationState } from './list-pagination-gate.js';
+import { ListGridBody, type ListGridBodyModel, type ListGridRangeStep } from './list-grid-body.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormFieldDefinition, ValuePath } from '../form/form-definition.js';
 import type { ChoicePageDirection } from '../selector/choice-options.js';
@@ -103,7 +104,7 @@ function rowLabels(rows: readonly GridRow[], i18n: AurI18n): Map<string, string>
 const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:100%; } .scroll { overflow-x:auto; max-width:100%; padding:var(--aur-space-1,.25rem); } table { border-collapse:collapse; width:100%; } th,td { padding:var(--aur-cell-padding,.5rem); border:var(--aur-border-width,1px) solid var(--aur-border,currentColor); text-align:start; } caption { text-align:start; font-weight:bold; padding:var(--aur-cell-padding,.5rem); } button { min-height:var(--aur-control-min-height,auto); font:inherit; padding:var(--aur-control-padding,.5rem); margin:.25rem; } :focus-visible { outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor); outline-offset:var(--aur-focus-offset,2px); } aur-form-field { display:block; min-width:12rem; }`;
 @Component({
     selector: 'aur-list-grid',
-    imports: [FormFrame, FormFieldOutlet, ListQueryOutlet, ListPaginationOutlet],
+    imports: [FormFrame, FormFieldOutlet, ListQueryOutlet, ListPaginationOutlet, ListGridBody],
     styles: [
         styles,
         'aur-form-field{flex:var(--_aur-list-query-field-flex,0 1 auto);min-width:0;max-width:100%}button{max-width:100%;white-space:normal;overflow-wrap:anywhere}',
@@ -145,95 +146,15 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
         @if (busy()) {
             <p role="status">{{ i18n.translate({ id: 'aur.grid.loading' }) }}</p>
         }
-        <div class="scroll" role="region" [attr.aria-label]="grid().label" tabindex="0">
-            <table>
-                <caption>
-                    {{
-                        grid().label
-                    }}
-                </caption>
-                <thead>
-                    <tr>
-                        @for (column of grid().columns; track column.id) {
-                            <th scope="col">{{ column.label }}</th>
-                        }
-                        @if (keys()) {
-                            <th scope="col">
-                                {{ i18n.translate({ id: 'aur.grid.multipleSelection' }) }}
-                            </th>
-                        }
-                        @if (grid().selectable) {
-                            <th scope="col">
-                                {{ i18n.translate({ id: 'aur.grid.singleSelection' }) }}
-                            </th>
-                        }
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (row of grid().rows; track row.key) {
-                        <tr
-                            [attr.tabindex]="keys() && !blocked() ? 0 : null"
-                            [attr.aria-selected]="keys() ? isSelected(row.key) : null"
-                            [attr.data-selection-anchor]="anchor() === row.key ? '' : null"
-                            [attr.data-row-key]="row.key"
-                            (click)="rowClick(row.key, $event)"
-                            (keydown)="rowKeydown(row.key, $event)"
-                        >
-                            @for (column of grid().columns; track column.id) {
-                                <td>
-                                    {{ displayCell(row, column) }}
-                                </td>
-                            }
-                            @if (keys()) {
-                                <td>
-                                    <input
-                                        type="checkbox"
-                                        [attr.aria-label]="
-                                            i18n.translate({
-                                                id: 'aur.grid.includeRow',
-                                                parameters: { row: rowLabel(row) },
-                                            })
-                                        "
-                                        [checked]="isSelected(row.key)"
-                                        [disabled]="blocked()"
-                                        (change)="selectionEvent(row.key, $event)"
-                                    />
-                                </td>
-                            }
-                            @if (grid().selectable) {
-                                <td>
-                                    <button
-                                        type="button"
-                                        (click)="selectClick(row.key, $event)"
-                                        [disabled]="blocked()"
-                                        [attr.aria-label]="
-                                            i18n.translate({
-                                                id: 'aur.grid.selectRow',
-                                                parameters: { row: rowLabel(row) },
-                                            })
-                                        "
-                                    >
-                                        {{ i18n.translate({ id: 'aur.grid.select' }) }}
-                                    </button>
-                                </td>
-                            }
-                        </tr>
-                    } @empty {
-                        <tr>
-                            <td
-                                [attr.colspan]="
-                                    grid().columns.length +
-                                    (grid().selectable ? 1 : 0) +
-                                    (keys() ? 1 : 0)
-                                "
-                            >
-                                {{ grid().emptyLabel ?? i18n.translate({ id: 'aur.grid.empty' }) }}
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        <aur-list-grid-body
+            #body
+            [context]="bodyContext()"
+            [selected]="bodySelected"
+            (selectionRequested)="setSelected($event.key, $event.selected)"
+            (rangeRequested)="selectRange($event)"
+            (activated)="select($event)"
+            (rangeStep)="stepRange($event, body)"
+        />
         @if (page()) {
             <aur-list-pagination-outlet
                 [source]="paginationPresentationState"
@@ -355,11 +276,49 @@ export class ListGrid {
     protected isSelected(key: string): boolean {
         return this.keys()?.includes(key) ?? false;
     }
-    protected selectionEvent(key: string, event: Event): void {
-        const target = event.target as HTMLInputElement;
-        this.setSelected(key, target.checked);
-        target.checked = this.isSelected(key);
-    }
+    protected readonly bodySelected = (key: string): boolean => this.isSelected(key);
+    protected readonly bodyContext = computed<ListGridBodyModel>(() => {
+        const grid = this.grid();
+        return Object.freeze({
+            id: grid.id,
+            label: grid.label,
+            columns: Object.freeze(
+                grid.columns.map(({ id, label }) => Object.freeze({ id, label })),
+            ),
+            rows: Object.freeze(
+                grid.rows.map((row) =>
+                    Object.freeze({
+                        key: row.key,
+                        cells: Object.freeze(
+                            grid.columns.map((column) =>
+                                Object.freeze({
+                                    id: column.id,
+                                    text: this.displayCell(row, column),
+                                }),
+                            ),
+                        ),
+                        selected: this.isSelected(row.key),
+                        anchor: this.anchor() === row.key,
+                        includeLabel: this.i18n.translate({
+                            id: 'aur.grid.includeRow',
+                            parameters: { row: this.rowLabel(row) },
+                        }),
+                        selectLabel: this.i18n.translate({
+                            id: 'aur.grid.selectRow',
+                            parameters: { row: this.rowLabel(row) },
+                        }),
+                    }),
+                ),
+            ),
+            multiple: this.keys() !== undefined,
+            selectable: !!grid.selectable,
+            blocked: this.blocked(),
+            multipleLabel: this.i18n.translate({ id: 'aur.grid.multipleSelection' }),
+            singleLabel: this.i18n.translate({ id: 'aur.grid.singleSelection' }),
+            selectCaption: this.i18n.translate({ id: 'aur.grid.select' }),
+            emptyLabel: grid.emptyLabel ?? this.i18n.translate({ id: 'aur.grid.empty' }),
+        });
+    });
     setSelected(key: string, selected: boolean): void {
         if (this.blocked() || !this.keys() || !this.grid().rows.some((row) => row.key === key))
             return;
@@ -391,49 +350,21 @@ export class ListGrid {
             }),
         );
     }
-    protected selectClick(key: string, event: MouseEvent): void {
-        if (this.keys() && (event.shiftKey || event.ctrlKey || event.metaKey)) return;
-        this.select(key);
-    }
-    protected rowClick(key: string, event: MouseEvent): void {
-        if (!this.keys()) return;
-        const control = (event.target as HTMLElement).closest('input,button');
-        const modified = event.shiftKey || event.ctrlKey || event.metaKey;
-        if (control && !modified) return;
-        // Cancel native checkbox activation for modified clicks: exactly one intent channel.
-        event.preventDefault();
-        if (control?.tagName === 'INPUT') {
-            const checkbox = control as HTMLInputElement;
-            queueMicrotask(() => {
-                if (checkbox.isConnected) checkbox.checked = this.isSelected(key);
-            });
-        }
-        if (event.shiftKey) this.selectRange(key);
-        else this.setSelected(key, !this.isSelected(key));
-    }
-    protected rowKeydown(key: string, event: KeyboardEvent): void {
-        if (!event.shiftKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+    /** Resolve the ordered target and range in the runtime, not in presentation DOM. */
+    protected stepRange(intent: ListGridRangeStep, body: Pick<ListGridBody, 'focus'>): void {
         if (this.blocked() || !this.keys()) return;
-        event.preventDefault();
+        if (intent.direction !== 'previous' && intent.direction !== 'next') return;
+        if (intent.kind !== 'row' && intent.kind !== 'selection' && intent.kind !== 'activation')
+            return;
+        if (intent.kind === 'activation' && !this.grid().selectable) return;
         const rows = this.grid().rows;
-        const index = rows.findIndex((row) => row.key === key);
+        const index = rows.findIndex((row) => row.key === intent.key);
         if (index < 0) return;
-        const target = rows[index + (event.key === 'ArrowUp' ? -1 : 1)];
+        const target = rows[index + (intent.direction === 'previous' ? -1 : 1)];
         if (!target) return;
-        if (this.anchor() === undefined) this.anchor.set(key);
-        // Resolve focus before emitting: a consumer may synchronously replace the visible page.
-        const current = event.currentTarget as HTMLElement;
-        const next = [...current.parentElement!.children].find(
-            (row) => (row as HTMLElement).dataset['rowKey'] === target.key,
-        ) as HTMLElement | undefined;
-        const tag = (event.target as HTMLElement).tagName;
-        const focus =
-            tag === 'INPUT'
-                ? next?.querySelector<HTMLElement>('input')
-                : tag === 'BUTTON'
-                  ? next?.querySelector<HTMLElement>('button')
-                  : next;
-        focus?.focus();
+        if (this.anchor() === undefined) this.anchor.set(intent.key);
+        // Focus before emission: the consumer may synchronously replace the visible page.
+        body.focus({ kind: intent.kind, key: target.key });
         this.selectRange(target.key);
     }
     protected canPage(direction: ChoicePageDirection): boolean {
