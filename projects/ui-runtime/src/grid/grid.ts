@@ -39,6 +39,7 @@ import type {
 import { ListGridBodyOutlet } from './list-grid-body-outlet.js';
 import type { ListGridBodyState } from './list-grid-body-gate.js';
 import { DetailActionsOutlet } from './detail-actions-outlet.js';
+import { DetailGridFragmentOutlet, DetailGridFragments } from './detail-grid-fragments.js';
 import type { DetailActionsState } from './detail-actions-gate.js';
 import type { DetailAction, DetailActionId } from './detail-actions-presentation.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
@@ -477,7 +478,8 @@ export class ListGrid {
 }
 @Component({
     selector: 'aur-detail-grid',
-    imports: [FormFrame, FormFieldOutlet, DetailActionsOutlet],
+    imports: [FormFrame, FormFieldOutlet, DetailActionsOutlet, DetailGridFragmentOutlet],
+    providers: [DetailGridFragments],
     styles: [styles, visualScopeStyles, visualControlStyles],
     host: { '[class]': 'theme.current().cssClass' },
     template: `<aur-form-frame
@@ -487,6 +489,31 @@ export class ListGrid {
         @if (collectionMessage()) {
             <p [id]="grid().id + '-message'">{{ collectionMessage() }}</p>
         }
+        <ng-template #cellFragment let-row let-column="column">
+            <aur-form-field
+                [attr.data-aur-cell]="cell(row, column).id"
+                [field]="field(row, column)"
+                [context]="cell(row, column)"
+                (fieldChange)="edit(row.key, column.field, $event.value)"
+                (fieldEdit)="editInput(row.key, column.field, $event.input)"
+                (fieldPage)="page(row.key, column.field, $event.direction)"
+                (fieldTouched)="touch(row.key, column.field)"
+            />
+            @if (regionalCell(row, column)) {
+                <span data-aur-regional>{{ displayCell(row, column) }}</span>
+            }
+        </ng-template>
+        <ng-template #rowFragment let-row>
+            @if (rowMessage(row)) {
+                <p [id]="messageId(row.key)">{{ rowMessage(row) }}</p>
+            }
+            <aur-detail-actions-outlet
+                port="detailRowActions"
+                [rowKey]="row.key"
+                [source]="detailActionsState"
+                (requested)="requestDetailAction(row.key, $event)"
+            />
+        </ng-template>
         <div
             [attr.aria-describedby]="collectionMessage() ? grid().id + '-message' : null"
             class="scroll"
@@ -513,31 +540,18 @@ export class ListGrid {
                         <tr>
                             @for (column of grid().columns; track column.id) {
                                 <td>
-                                    <aur-form-field
-                                        [attr.data-aur-cell]="cell(row, column).id"
-                                        [field]="field(row, column)"
-                                        [context]="cell(row, column)"
-                                        (fieldChange)="edit(row.key, column.field, $event.value)"
-                                        (fieldEdit)="editInput(row.key, column.field, $event.input)"
-                                        (fieldPage)="page(row.key, column.field, $event.direction)"
-                                        (fieldTouched)="touch(row.key, column.field)"
+                                    <ng-container
+                                        [aurDetailFragment]="cellFragment"
+                                        [fragmentKey]="fragmentKey(row, column)"
+                                        [fragmentContext]="{ $implicit: row, column }"
                                     />
-                                    @if (regionalCell(row, column)) {
-                                        <span data-aur-regional>{{
-                                            displayCell(row, column)
-                                        }}</span>
-                                    }
                                 </td>
                             }
                             <td>
-                                @if (rowMessage(row)) {
-                                    <p [id]="messageId(row.key)">{{ rowMessage(row) }}</p>
-                                }
-                                <aur-detail-actions-outlet
-                                    port="detailRowActions"
-                                    [rowKey]="row.key"
-                                    [source]="detailActionsState"
-                                    (requested)="requestDetailAction(row.key, $event)"
+                                <ng-container
+                                    [aurDetailFragment]="rowFragment"
+                                    [fragmentKey]="fragmentKey(row)"
+                                    [fragmentContext]="{ $implicit: row }"
                                 />
                             </td>
                         </tr>
@@ -609,6 +623,16 @@ export class DetailGrid {
     });
     protected rowLabel(row: DetailGridRow): string {
         return this.rowLabels().get(row.key)!;
+    }
+    private readonly fragmentScope = computed(
+        () => [this.grid().id, formPathKey(this.grid().path)] as const,
+    );
+    protected fragmentKey(row: DetailGridRow, column?: DetailGridColumn): string {
+        return JSON.stringify([
+            ...this.fragmentScope(),
+            row.key,
+            column ? ['cell', column.id, column.field] : ['row'],
+        ]);
     }
     private readonly actionRowIndexes = computed(
         () => new Map(this.grid().rows.map((row, index) => [row.key, index] as const)),
