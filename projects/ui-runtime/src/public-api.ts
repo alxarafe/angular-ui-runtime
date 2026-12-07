@@ -304,6 +304,14 @@ export type { FormSlotReference } from './form/form-definition.js';
 export { FeedbackSummary } from './feedback/feedback-summary.js';
 export type { FeedbackReveal } from './feedback/feedback-summary.js';
 export { AurFeedbackMessagesPresentation } from './feedback/feedback-messages-presentation.js';
+export { AurFeedbackSummaryPresentation } from './feedback/feedback-summary-presentation.js';
+export type {
+    FeedbackSummaryActionId,
+    FeedbackSummaryItem,
+    FeedbackSummaryGroup,
+    FeedbackSummaryPresentationContext,
+    FeedbackSummaryPresentation,
+} from './feedback/feedback-summary-presentation.js';
 export type {
     FeedbackMessagesScope,
     FeedbackMessagePresentationItem,

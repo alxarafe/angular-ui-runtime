@@ -36,6 +36,7 @@ import { AurListGridBodyPresentation } from '../grid/list-grid-body.js';
 import { AurDetailActionsPresentation } from '../grid/detail-actions-presentation.js';
 import { AurDetailGridBodyPresentation } from '../grid/detail-grid-body.js';
 import { AurFeedbackMessagesPresentation } from '../feedback/feedback-messages-presentation.js';
+import { AurFeedbackSummaryPresentation } from '../feedback/feedback-summary-presentation.js';
 
 import {
     OptionalControlDefinition,
@@ -249,12 +250,38 @@ export class ThemeRegistry {
                     !feedbackMessages.enumerable)
             )
                 throw new Error('Invalid feedback messages presentation contract');
+            const feedbackSummary = Object.getOwnPropertyDescriptor(
+                suppliedComponents,
+                'feedbackSummary',
+            );
+            if (
+                'feedbackSummary' in suppliedComponents &&
+                (!feedbackSummary || !('value' in feedbackSummary) || !feedbackSummary.enumerable)
+            )
+                throw new Error('Invalid feedback summary presentation contract');
             const components = { ...suppliedComponents };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
                     typeof component === 'function'
                         ? reflectComponentType<unknown>(component)
                         : null;
+                if (key === 'feedbackSummary') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some(
+                            (input) =>
+                                input.templateName === 'context' &&
+                                input.propName === 'context' &&
+                                input.isSignal,
+                        ) ||
+                        mirror.ngContentSelectors.length !== 0 ||
+                        mirror.outputs.length !== 0 ||
+                        typeof component.prototype?.focus !== 'function' ||
+                        typeof component.prototype?.activeAction !== 'function'
+                    )
+                        throw new Error('Invalid feedback summary presentation contract');
+                    continue;
+                }
                 if (key === 'feedbackMessages') {
                     if (
                         !mirror?.isStandalone ||
@@ -544,6 +571,7 @@ export class ThemeResolver {
                 'detailCollectionActions',
                 'detailGridBody',
                 'feedbackMessages',
+                'feedbackSummary',
             ].includes(key)
         )
             throw new Error('Unknown theme component');
@@ -578,7 +606,9 @@ export class ThemeResolver {
                                         ? AurDetailGridBodyPresentation
                                         : key === 'feedbackMessages'
                                           ? AurFeedbackMessagesPresentation
-                                          : DefaultFormPresentation)) as NonNullable<
+                                          : key === 'feedbackSummary'
+                                            ? AurFeedbackSummaryPresentation
+                                            : DefaultFormPresentation)) as NonNullable<
             ThemeComponents[K]
         >;
     }

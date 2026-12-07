@@ -19,6 +19,7 @@ import {
     AurDetailActionsPresentation,
     AurDetailGridBodyPresentation,
     AurFeedbackMessagesPresentation,
+    AurFeedbackSummaryPresentation,
     type EditorKey,
     type EditorPresentation,
 } from '@alxarafe/ui-runtime';
@@ -40,6 +41,7 @@ export { AurListGridBodyPresentation as DefaultListGridBodyPresentation } from '
 export { AurDetailActionsPresentation as DefaultDetailActionsPresentation } from '@alxarafe/ui-runtime';
 export { AurDetailGridBodyPresentation as DefaultDetailGridBodyPresentation } from '@alxarafe/ui-runtime';
 export { AurFeedbackMessagesPresentation as DefaultFeedbackMessagesPresentation } from '@alxarafe/ui-runtime';
+export { AurFeedbackSummaryPresentation as DefaultFeedbackSummaryPresentation } from '@alxarafe/ui-runtime';
 export const DEFAULT_EDITORS = Object.freeze({
     'field.BOOLEAN': AurEditorValuePresentation,
     'field.STRING': AurEditorValuePresentation,
@@ -120,5 +122,6 @@ export const DEFAULT_THEME: ThemeDefinition = Object.freeze({
         detailCollectionActions: AurDetailActionsPresentation,
         detailGridBody: AurDetailGridBodyPresentation,
         feedbackMessages: AurFeedbackMessagesPresentation,
+        feedbackSummary: AurFeedbackSummaryPresentation,
     }),
 });

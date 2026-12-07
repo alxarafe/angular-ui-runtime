@@ -28,6 +28,7 @@ import {
     DefaultDetailActionsPresentation,
     DefaultDetailGridBodyPresentation,
     DefaultFeedbackMessagesPresentation,
+    DefaultFeedbackSummaryPresentation,
 } from '../out-tests/src/public-api.js';
 
 test('independent compiled default is complete and backs sparse and unknown selection', () => {
@@ -82,7 +83,16 @@ test('independent compiled default is complete and backs sparse and unknown sele
             resolver.resolveComponent('detailGridBody'),
             DefaultDetailGridBodyPresentation,
         );
+        assert.equal(DEFAULT_THEME.components.feedbackSummary, DefaultFeedbackSummaryPresentation);
+        assert.equal(
+            resolver.resolveComponent('feedbackSummary'),
+            DefaultFeedbackSummaryPresentation,
+        );
         service.activate('empty');
+        assert.equal(
+            resolver.resolveComponent('feedbackSummary'),
+            DefaultFeedbackSummaryPresentation,
+        );
         assert.equal(
             resolver.resolveComponent('feedbackMessages'),
             DefaultFeedbackMessagesPresentation,
