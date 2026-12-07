@@ -2,6 +2,7 @@ import { provideAurI18n } from '../out-tsc/tests/projects/ui-runtime/src/public-
 import { ElementRef, Injector, runInInjectionContext, signal } from '@angular/core';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { attachRevealRegion, registerRevealCell } from './fixtures/detail-grid-reveal.mjs';
 import {
     DocumentSession,
     DetailGrid,
@@ -351,19 +352,12 @@ test('keyed reveal compares canonical typed paths; lossless cells emit one chann
         },
         scrollIntoView() {},
     };
-    const root = {
+    const root = { ownerDocument: document };
+    const region = {
         ownerDocument: document,
-        querySelector() {
-            return {
-                ownerDocument: document,
-                focus() {
-                    document.activeElement = this;
-                    focused = 'collection';
-                },
-            };
-        },
-        querySelectorAll() {
-            return [{ dataset: { aurCell: cell.id }, querySelectorAll: () => [cell] }];
+        focus() {
+            document.activeElement = this;
+            focused = 'collection';
         },
     };
     const injector = Injector.create({
@@ -377,6 +371,8 @@ test('keyed reveal compares canonical typed paths; lossless cells emit one chann
         const grid = runInInjectionContext(injector, () => new DetailGrid());
         grid.context = signal(bindDocumentEditor(session, options).collectionContexts.rows);
         grid.readOnly = signal(false);
+        attachRevealRegion(grid, region);
+        registerRevealCell(grid, injector, 'a', 'text', cell);
         assert(
             grid.revealPath([
                 { name: 'rows', kind: 'property' },

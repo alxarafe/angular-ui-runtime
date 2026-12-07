@@ -105,6 +105,7 @@ const layout: FormLayout = {
             @for (id of themes; track id) {
                 <button (click)="theme.activate(id)">{{ id }}</button>
             }
+            <button (click)="theme.activate('detail-body-external')">External detail body</button>
             <button (click)="summary()?.focus()">Return to feedback</button>
             <button (click)="refresh.update(increment)">Refresh unrelated context</button>
             <button (click)="interrupt()">Move focus during reveal</button>

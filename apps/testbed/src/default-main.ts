@@ -14,6 +14,9 @@ import { ScalarEditorTestbed } from './scalar-editor';
 import { IntegratedTestbed } from './integrated';
 import { NestedEditorTestbed } from './nested-editor';
 import { ListPortsTestbed } from './list-ports';
+import { LIST_QUERY_THEME } from './list-query-presentation';
+import { LIST_PAGINATION_THEME } from './list-pagination-presentation';
+import { LIST_BODY_THEME } from './list-grid-body-presentation';
 import { FeedbackTestbed } from './feedback';
 import { FormSlotsTestbed } from './form-slots';
 import { FORM_EXTERNAL_THEMES } from './form-external-presentations';
@@ -27,6 +30,8 @@ import { ValidationTestbed } from './validation';
 import { DocumentValidationTestbed } from './document-validation';
 import { FormTestbed, FORM_THEMES, FORM_CONTROLS } from './form';
 import { GridTestbed, GRID_THEMES } from './grid';
+import { GridIntegrationTestbed, GRID_INTEGRATION_THEME } from './grid-integration';
+import { GridRetentionTestbed } from './grid-retention';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
     provideThemeRuntime,
@@ -50,7 +55,8 @@ const state = new URLSearchParams(location.search).get('scenario') === 'state';
 const validation = new URLSearchParams(location.search).get('scenario') === 'validation';
 const documentValidation =
     new URLSearchParams(location.search).get('scenario') === 'document-validation';
-const grid = new URLSearchParams(location.search).get('scenario') === 'grid';
+const gridIntegration = new URLSearchParams(location.search).get('scenario') === 'grid-integration';
+const grid = gridIntegration || new URLSearchParams(location.search).get('scenario') === 'grid';
 const menus = new URLSearchParams(location.search).get('scenario') === 'menus';
 const editor = new URLSearchParams(location.search).get('scenario') === 'editor';
 const selector = new URLSearchParams(location.search).get('scenario') === 'selector';
@@ -106,7 +112,9 @@ bootstrapApplication(
                                       : state
                                         ? StateTestbed
                                         : grid
-                                          ? GridTestbed
+                                          ? gridIntegration
+                                              ? GridIntegrationTestbed
+                                              : GridTestbed
                                           : form
                                             ? FormTestbed
                                             : new URLSearchParams(location.search).get(
@@ -117,7 +125,11 @@ bootstrapApplication(
                                                       'scenario',
                                                   ) === 'i18n'
                                                 ? I18nTestbed
-                                                : DefaultThemeTestbed,
+                                                : new URLSearchParams(location.search).get(
+                                                        'scenario',
+                                                    ) === 'grid-retention'
+                                                  ? GridRetentionTestbed
+                                                  : DefaultThemeTestbed,
     {
         providers: composePresentation(
             editorHosts
@@ -146,7 +158,15 @@ bootstrapApplication(
                             scalarEditor
                           ? slots
                               ? [...GRID_THEMES, ...FORM_EXTERNAL_THEMES]
-                              : GRID_THEMES
+                              : listPorts || gridIntegration
+                                ? [
+                                      ...GRID_THEMES,
+                                      LIST_QUERY_THEME,
+                                      LIST_PAGINATION_THEME,
+                                      LIST_BODY_THEME,
+                                      ...(gridIntegration ? [GRID_INTEGRATION_THEME] : []),
+                                  ]
+                                : GRID_THEMES
                           : form
                             ? FORM_THEMES
                             : DEFAULT_PACKAGE_THEMES,

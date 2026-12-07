@@ -30,6 +30,11 @@ import {
 } from '../form/form-container-presentation.js';
 import { AurFormTabsPresentation } from '../form/form-tabs-presentation.js';
 import { AurFormBodyPresentation } from '../form/form-body-presentation.js';
+import { AurListQueryPresentation } from '../grid/list-query-presentation.js';
+import { AurListPaginationPresentation } from '../grid/list-pagination-presentation.js';
+import { AurListGridBodyPresentation } from '../grid/list-grid-body.js';
+import { AurDetailActionsPresentation } from '../grid/detail-actions-presentation.js';
+import { AurDetailGridBodyPresentation } from '../grid/detail-grid-body.js';
 
 import {
     OptionalControlDefinition,
@@ -191,12 +196,109 @@ export class ThemeRegistry {
                 (!formBody || !('value' in formBody) || !formBody.enumerable)
             )
                 throw new Error('Invalid form body presentation contract');
+            const listQuery = Object.getOwnPropertyDescriptor(suppliedComponents, 'listQuery');
+            if (
+                'listQuery' in suppliedComponents &&
+                (!listQuery || !('value' in listQuery) || !listQuery.enumerable)
+            )
+                throw new Error('Invalid list query presentation contract');
+            const listPagination = Object.getOwnPropertyDescriptor(
+                suppliedComponents,
+                'listPagination',
+            );
+            if (
+                'listPagination' in suppliedComponents &&
+                (!listPagination || !('value' in listPagination) || !listPagination.enumerable)
+            )
+                throw new Error('Invalid list pagination presentation contract');
+            const listGridBody = Object.getOwnPropertyDescriptor(
+                suppliedComponents,
+                'listGridBody',
+            );
+            if (
+                'listGridBody' in suppliedComponents &&
+                (!listGridBody || !('value' in listGridBody) || !listGridBody.enumerable)
+            )
+                throw new Error('Invalid list grid body presentation contract');
+            for (const key of ['detailRowActions', 'detailCollectionActions'] as const) {
+                const descriptor = Object.getOwnPropertyDescriptor(suppliedComponents, key);
+                if (
+                    key in suppliedComponents &&
+                    (!descriptor || !('value' in descriptor) || !descriptor.enumerable)
+                )
+                    throw new Error('Invalid detail actions presentation contract');
+            }
+            const detailGridBody = Object.getOwnPropertyDescriptor(
+                suppliedComponents,
+                'detailGridBody',
+            );
+            if (
+                'detailGridBody' in suppliedComponents &&
+                (!detailGridBody || !('value' in detailGridBody) || !detailGridBody.enumerable)
+            )
+                throw new Error('Invalid detail grid body presentation contract');
             const components = { ...suppliedComponents };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
                     typeof component === 'function'
                         ? reflectComponentType<unknown>(component)
                         : null;
+                if (key === 'detailGridBody') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 0 ||
+                        typeof component.prototype?.focusRegion !== 'function' ||
+                        typeof component.prototype?.activeRegion !== 'function'
+                    )
+                        throw new Error('Invalid detail grid body presentation contract');
+                    continue;
+                }
+                if (key === 'detailRowActions' || key === 'detailCollectionActions') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 0 ||
+                        typeof component.prototype?.focus !== 'function' ||
+                        typeof component.prototype?.activeAction !== 'function'
+                    )
+                        throw new Error('Invalid detail actions presentation contract');
+                    continue;
+                }
+                if (key === 'listGridBody') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 0 ||
+                        typeof component.prototype?.focus !== 'function' ||
+                        typeof component.prototype?.activeTarget !== 'function'
+                    )
+                        throw new Error('Invalid list grid body presentation contract');
+                    continue;
+                }
+                if (key === 'listPagination') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 0 ||
+                        typeof component.prototype?.focus !== 'function' ||
+                        typeof component.prototype?.activeDirection !== 'function'
+                    )
+                        throw new Error('Invalid list pagination presentation contract');
+                    continue;
+                }
+                if (key === 'listQuery') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 1 ||
+                        mirror.ngContentSelectors[0] !== '*' ||
+                        typeof component.prototype?.focusApply !== 'function' ||
+                        typeof component.prototype?.activeApply !== 'function'
+                    )
+                        throw new Error('Invalid list query presentation contract');
+                    continue;
+                }
                 if (key === 'formBody') {
                     if (
                         !mirror?.isStandalone ||
@@ -408,6 +510,12 @@ export class ThemeResolver {
                 'formSection',
                 'formTabs',
                 'formBody',
+                'listQuery',
+                'listPagination',
+                'listGridBody',
+                'detailRowActions',
+                'detailCollectionActions',
+                'detailGridBody',
             ].includes(key)
         )
             throw new Error('Unknown theme component');
@@ -429,7 +537,20 @@ export class ThemeResolver {
                             ? AurFormTabsPresentation
                             : key === 'formBody'
                               ? AurFormBodyPresentation
-                              : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
+                              : key === 'listQuery'
+                                ? AurListQueryPresentation
+                                : key === 'listPagination'
+                                  ? AurListPaginationPresentation
+                                  : key === 'listGridBody'
+                                    ? AurListGridBodyPresentation
+                                    : key === 'detailRowActions' ||
+                                        key === 'detailCollectionActions'
+                                      ? AurDetailActionsPresentation
+                                      : key === 'detailGridBody'
+                                        ? AurDetailGridBodyPresentation
+                                        : DefaultFormPresentation)) as NonNullable<
+            ThemeComponents[K]
+        >;
     }
     resolveControl(id: string, instance?: ControlRequest): ControlResolution {
         const requested = this.registry.controls.find((control) => control.id === id);

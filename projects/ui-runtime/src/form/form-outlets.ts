@@ -226,13 +226,15 @@ export class FormFieldOutlet {
     private editor?: { focus(): boolean };
     focus(): boolean {
         if (this.editor?.focus()) return true;
-        const node = [
-            ...this.root.nativeElement.querySelectorAll<HTMLElement>(
-                'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)',
-            ),
-        ].find((node) => node.tagName !== 'BUTTON' || node.id === this.context().id);
-        node?.focus({ preventScroll: true });
-        return !!node && node.ownerDocument.activeElement === node;
+        // A disabled or hidden primary chooser may have a separate focusable draft.
+        for (const node of this.root.nativeElement.querySelectorAll<HTMLElement>(
+            'input:not(:disabled),select:not(:disabled),textarea:not(:disabled),button:not(:disabled)',
+        )) {
+            if (node.tagName === 'BUTTON' && node.id !== this.context().id) continue;
+            node.focus({ preventScroll: true });
+            if (node.ownerDocument.activeElement === node) return true;
+        }
+        return false;
     }
     private generation = 0;
     constructor() {

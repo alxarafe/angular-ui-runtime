@@ -7,11 +7,27 @@ entirely pending. It adds opt-in lossless editing channels, derived contexts and
 keyed reveal without replacing the existing state/validation engines. Full catalogue,
 consumer and visual acceptance remain separate.
 
+AUR-THEME-GRID-001B adds the independent [retained query presentation](list-query-presentation.md).
+The functional ListQuery contract and all existing list interaction channels remain unchanged.
+AUR-THEME-GRID-001C adds [independent pagination presentation](list-pagination-presentation.md)
+without changing the functional ListPaging contract.
+AUR-THEME-GRID-001D2 adds an independent [list body presentation](list-grid-body-presentation.md).
+The neutral implementation remains a semantic table.
+AUR-THEME-GRID-001E adds independent [detail row and collection action presentations](detail-actions-presentation.md).
+Cell rendering, feedback and reveal remain unchanged by the action ports.
+AUR-THEME-GRID-001F2 adds [independent detail body presentation and retained placements](detail-grid-body-presentation.md).
+The neutral body remains a semantic table.
+AUR-THEME-GRID-001G resolves collection, row and cell reveal independently of body markup.
+AUR-THEME-GRID-001H exercises all six ports together in the installed-APF
+[combined presentation scenario](../qa/grid-integration.md). See the
+[acceptance scope](../qa/grid-presentation-acceptance.md) for the final evidence.
+
 The core public APF entry exports standalone `ListGrid` (`aur-list-grid`) and
-`DetailGrid` (`aur-detail-grid`). These hosts render semantic tables and neutral
-intents; applications supply effective values and capabilities through immutable
-input updates. No document session, backend, navigation, authorization, validation,
-dirty tracking, defaults, save/discard or persistence is implemented.
+`DetailGrid` (`aur-detail-grid`). Their neutral bodies render semantic tables;
+external bodies may use different accessible structures. Applications supply
+values and capabilities through immutable input updates. The hosts emit neutral
+intents and do not implement a document session, backend, navigation,
+authorization, validation, dirty tracking, defaults, save/discard or persistence.
 
 ## List API
 
@@ -106,9 +122,10 @@ Malformed paths and duplicate catalogue identities/paths throw.
 ## Keyed error reveal (AUR-GRID-REVEAL-001)
 
 `DetailGrid.revealPath(path)` reuses the supplied typed collection path, stable row
-key and immediate column property. Collection reveal focuses the named scroll
-region; row reveal tries eligible columns in order; cell reveal stays within that
-exact keyed cell. Unknown paths, missing rows and omitted columns return false.
+key and immediate column property. Collection reveal delegates to the body's
+logical region focus; row reveal tries eligible columns in runtime order; cell
+reveal uses the exact retained field outlet. Unknown paths, missing rows and
+omitted columns return false.
 `FormComposition.revealPath(path, completed)` already opens the owning tab/section
 and delegates to the longest matching eligible collection. Its immediate boolean
 reports scheduling; `completed` reports actual focus. `FeedbackSummary` consumes
@@ -117,13 +134,15 @@ that completion through the existing application reveal callback.
 The original implementation focused only a control with the exact cell ID and
 relied on native focus scrolling. This missed a lossless draft beside a disabled
 primary chooser, and did not scroll a control that was already focused after the
-user scrolled it out of view. Reveal now searches native field controls inside the
-exact cell, skips disabled cells/controls and correction/action buttons, and scrolls
-the successfully focused control using nearest horizontal/vertical alignment.
-A primary button renderer remains eligible when its button uses the supplied cell
-ID. Readonly text/draft controls may receive focus for inspection; readonly native
-choosers that use disabled semantics remain disabled. Reveal never clicks a control
-or emits an edit. It retains DOM identity, field order, row keys and document state.
+user scrolled it out of view. GRID-001G resolves the registered retained editor
+without body-specific DOM queries. The field outlet owns its own focusable
+controls, including lossless drafts and the primary button identified by the
+supplied cell ID. Disabled targets and correction/action buttons are skipped.
+Successful reveal scrolls the focused control into view with nearest alignment,
+including repeated reveal of an already focused target. Readonly text/draft
+controls may receive focus for inspection; readonly native choosers that use
+disabled semantics remain disabled. Reveal never clicks a control or emits an
+edit. It retains editor identity, field order, row keys and document state.
 
 There is no column visibility or hidden-column state in `DetailGridColumn`.
 Applications supply only eligible/authorized columns. Omitted columns and excluded
@@ -142,17 +161,23 @@ Existing editor tests retain nested keyed row and hidden-tab/section coverage.
 
 ## Themes, accessibility and exact values
 
-Optional `ThemeComponents.listGrid` and `.detailGrid` are projecting presentation
+Optional `ThemeComponents.listGrid` and `.detailGrid` remain projecting presentation
 frames with the same `{id,label}` context/one catch-all projection contract as
-`FormPresentation`. Hosts own tables, captions, headers, controls and all events.
-The existing registry validates these ports, and the resolver falls directly from
-active theme to application default to the core frame. Fourteen mandatory artifacts
-remain unchanged; no theme package dependency is added. Unchanged resolved component
-types retain their instances. Frame replacement retains projected views; renderer
-replacement restores scoped logical focus without overriding a user focus move.
+`FormPresentation`. The six independent interior ports resolve active theme,
+Default and neutral fallback separately; they do not depend on the resolved frame.
+Query controls are retained through projection; list body and pagination use
+controlled presentation contexts and logical focus. Detail body placement retains
+host-owned editors and row feedback/actions across supported structural transfers;
+row and collection actions are independently replaceable. The runtime owns
+identities, state, localized semantics and event admission. Theme components own
+accessible representation subject to the specialized port contracts.
+Fourteen mandatory artifacts remain unchanged; no theme package dependency is added.
+Frame replacement retains projected views; logical/native focus restoration does
+not override a user focus move.
 
-Tables have captions and scoped column headers; editable controls have column/row
-labels. Both grid types share the same internal row-label disambiguation.
+Neutral tables have captions and scoped column headers; editable controls have column/row
+labels. External bodies must preserve accessible names and logical interaction.
+Both grid types share the same internal row-label disambiguation.
 List selection buttons, detail cells and detail row actions include row labels.
 When row labels repeat, these accessible names append a presentation-only ` (row N)` suffix using the
 current one-based position. If that name collides with another supplied label, the

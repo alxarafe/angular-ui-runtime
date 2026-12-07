@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ElementRef, Injector, runInInjectionContext, signal } from '@angular/core';
 import { FeedbackSummary } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
+import { attachRevealRegion, registerRevealCell } from './fixtures/detail-grid-reveal.mjs';
 const p = (name) => [{ kind: 'property', name }];
 const item = (source, path, message = 'Feedback') => ({ source, path, message });
 function fixture(feedback, reveal) {
@@ -132,15 +133,7 @@ test('grid reveal reports real focus and row reveal skips disabled cells without
                 document.activeElement = this;
             },
         };
-    const cells = [disabled, editable].map((control) => ({
-        dataset: { aurCell: control.id },
-        querySelectorAll: () => [control],
-    }));
-    const root = {
-        ownerDocument: document,
-        querySelector: () => scroll,
-        querySelectorAll: () => cells,
-    };
+    const root = { ownerDocument: document };
     const injector = Injector.create({
         providers: [
             provideAurI18n(),
@@ -167,6 +160,11 @@ test('grid reveal reports real focus and row reveal skips disabled cells without
     const row = [...p('rows'), { kind: 'row', key: 'opaque /?#' }];
     try {
         const origin = document.activeElement;
+        assert.equal(grid.revealPath(row), false);
+        assert.equal(grid.revealPath(p('rows')), false);
+        attachRevealRegion(grid, scroll);
+        registerRevealCell(grid, injector, 'opaque /?#', 'disabled', disabled);
+        const retire = registerRevealCell(grid, injector, 'opaque /?#', 'editable', editable);
         assert.equal(grid.revealPath([...row, { kind: 'property', name: 'disabled' }]), false);
         assert.equal(document.activeElement, origin);
         assert.equal(scrolled.length, 0);
@@ -199,6 +197,10 @@ test('grid reveal reports real focus and row reveal skips disabled cells without
         assert.equal(grid.revealPath([...row, { kind: 'property', name: 'missing' }]), false);
         assert.equal(grid.revealPath(p('rows')), true);
         assert.equal(document.activeElement, scroll);
+        retire();
+        assert.equal(grid.revealPath(row), false);
+        assert.equal(document.activeElement, scroll);
+        assert.equal(scrolled.length, count);
     } finally {
         injector.destroy();
     }

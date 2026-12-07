@@ -48,13 +48,15 @@ const choices = [
             <button (click)="reversed.set(!reversed())">Reverse rows</button>
             <button (click)="refresh.update(increment)">Refresh list context</button
             ><button (click)="available.set(!available())">Toggle next availability</button>
+            <button (click)="showQuery.set(!showQuery())">Toggle query presence</button>
+            <button (click)="showPaging.set(!showPaging())">Toggle pagination presence</button>
         </div>
         <aur-theme-panel
             ><aur-list-grid
                 [context]="context()"
                 [selectedKeys]="selected()"
-                [paging]="paging()"
-                [query]="query()"
+                [paging]="showPaging() ? paging() : undefined"
+                [query]="showQuery() ? query() : undefined"
                 [busy]="busy()"
                 [disabled]="disabled()"
                 [readOnly]="readOnly()"
@@ -94,7 +96,12 @@ export class ListPortsTestbed {
         'vintage',
         'high-contrast',
         'grid-frame',
+        'list-query-external',
+        'list-pagination-external',
+        'list-body-external',
     ];
+    readonly showQuery = signal(true);
+    readonly showPaging = signal(true);
     readonly mode = signal('a');
     readonly reversed = signal(false);
     readonly selected = signal<readonly string[]>(['outside', 'a /?#']);
