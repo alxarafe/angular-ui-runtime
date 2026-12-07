@@ -3,6 +3,8 @@ import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, computed, inject, input, output, viewChild } from '@angular/core';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
+import { FeedbackMessagesOutlet } from '../feedback/feedback-messages-outlet.js';
+import { projectFeedbackMessages } from '../feedback/feedback-messages-projection.js';
 import type { EditingInput } from '../state/document-state.js';
 import { documentNodeProblem } from '../state/document-state.js';
 import { DocumentInput } from '../editor/document-input.js';
@@ -19,7 +21,7 @@ export interface ChoiceSelectorContext extends FieldRendererContext {
 /** Controlled selector: all input state is application/session-owned. */
 @Component({
     selector: 'aur-choice-selector',
-    imports: [DocumentInput],
+    imports: [DocumentInput, FeedbackMessagesOutlet],
     template: `<aur-document-input
             [context]="binding()"
             [enumeration]="true"
@@ -28,11 +30,9 @@ export interface ChoiceSelectorContext extends FieldRendererContext {
             (editChange)="edit($event)"
             (pageChange)="pageChange.emit($event)"
         />
-        @if (feedbackText().length) {
+        @if (hasFeedback()) {
             <div [id]="context().id + '-feedback'" aria-live="polite">
-                @for (message of feedbackText(); track $index) {
-                    <p>{{ message }}</p>
-                }
+                <aur-feedback-messages-outlet [context]="feedbackPresentation()" />
             </div>
         }`,
     styles: [
@@ -44,11 +44,16 @@ export interface ChoiceSelectorContext extends FieldRendererContext {
 })
 export class ChoiceSelector {
     private readonly i18n = inject(AurI18n);
-    protected readonly feedbackText = computed(
-        () =>
-            this.context().feedbackMessages?.map((item) => this.i18n.feedback(item)) ??
-            this.context().feedback ??
-            [],
+    protected readonly hasFeedback = computed(
+        () => (this.context().feedbackMessages?.length ?? this.context().feedback?.length ?? 0) > 0,
+    );
+    protected readonly feedbackPresentation = computed(() =>
+        projectFeedbackMessages(
+            'field',
+            this.context().feedbackMessages,
+            this.context().feedback,
+            (item) => this.i18n.feedback(item),
+        ),
     );
 
     readonly context = input.required<ChoiceSelectorContext>();
@@ -84,7 +89,7 @@ export class ChoiceSelector {
             describedBy: [
                 ...new Set([
                     ...(this.context().describedBy ?? []),
-                    ...(this.feedbackText().length ? [this.context().id + '-feedback'] : []),
+                    ...(this.hasFeedback() ? [this.context().id + '-feedback'] : []),
                     ...(this.context().selector.error
                         ? [this.context().id + '-choices-error']
                         : []),

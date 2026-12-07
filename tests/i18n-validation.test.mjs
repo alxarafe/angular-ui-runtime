@@ -511,7 +511,10 @@ test('bindings, nested objects, row/collection aggregates and visibility preserv
         };
         for (const language of ['en', 'es', 'en']) {
             i18n.setLanguage(language);
-            assert.match(selector.feedbackText()[0], language === 'es' ? /Introduzca/ : /Use/);
+            assert.equal(selector.hasFeedback(), true);
+            const projection = selector.feedbackPresentation();
+            assert.equal(projection.scope, 'field');
+            assert.match(projection.messages[0].text, language === 'es' ? /Introduzca/ : /Use/);
             assert.equal(grid.rowLabel(row), (language === 'es' ? 'Fila ' : 'Row ') + row.key);
             assert.equal(grid.rowMessage(row), grid.collectionMessage());
             assert.match(summary.text(bound.feedback[0]), language === 'es' ? /Introduzca/ : /Use/);

@@ -17,6 +17,7 @@ import { FORM_THEMES } from './form';
 import { ratingRequest } from './rating-configuration';
 import { DETAIL_ACTION_THEMES } from './detail-actions-presentation';
 import { DETAIL_BODY_THEME } from './detail-grid-body-presentation';
+import { FEEDBACK_MESSAGES_THEME } from './feedback-messages-presentation';
 @Component({
     template: '<aside class="grid-frame"><ng-content /></aside>',
     styles: ['.grid-frame {border:3px dashed currentColor;padding:.5rem;min-width:0;}'],
@@ -34,6 +35,7 @@ export const GRID_THEMES = [
     },
     ...DETAIL_ACTION_THEMES,
     DETAIL_BODY_THEME,
+    FEEDBACK_MESSAGES_THEME,
 ];
 const path = (name: string) => [{ kind: 'property' as const, name }];
 const row = (key: string): DetailGridRow => ({

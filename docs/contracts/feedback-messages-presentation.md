@@ -40,8 +40,19 @@ live regions or duplicate host-owned IDs. It must not issue navigation or edit
 requests, run validation, hide messages or interpret literal strings as markup.
 
 Unit B defines registration, resolution, the neutral representation and the
-internal immutable projection. No existing host selects the port yet. Units C
-and D will connect field/selector and row/collection feedback and verify the
-stable accessible boundary and retained views. Interactive summary feedback and
-operational states are separate later units. This document does not claim host
-integration, external conformance or final visual acceptance.
+internal immutable projection. Unit C connects `FormFieldOutlet` and
+`ChoiceSelector`, including standalone selectors, detail cells and list query
+fields. Each existing host retains its conditional feedback region, generated
+ID and polite announcement policy; the internal outlet replaces only the
+passive contents. An ordinary form selector renders feedback once in its
+`ChoiceSelector`, not again in the outer field. The query-only scalar route
+continues to own its own feedback region and accessible group description.
+Message presence depends on the selected array's length, not translation or
+rendered markup. Theme changes remount only the passive implementation when
+its resolved type changes; context and language updates reuse the same type.
+No presentation may insert focusable controls, new live regions or duplicate
+IDs into this passive boundary. The field/selector hosts retain editing,
+permissions, validation and reveal. Unit D will connect row and collection
+feedback. Interactive summary feedback and operational states are separate
+later units. The installed-APF field, selector and query probes are not final
+external conformance or visual acceptance.

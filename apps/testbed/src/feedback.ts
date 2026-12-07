@@ -153,6 +153,7 @@ export class FeedbackTestbed {
         'vintage',
         'high-contrast',
         'form-frame',
+        'feedback-messages-external',
     ];
     readonly form = viewChild(FormComposition);
     readonly summary = viewChild(FeedbackSummary);
