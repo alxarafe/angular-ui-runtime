@@ -1,12 +1,8 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
-    Directive,
     Injectable,
-    ViewContainerRef,
-    inject,
-    input,
+    type ViewContainerRef,
     type EmbeddedViewRef,
-    type OnChanges,
     type OnDestroy,
     type TemplateRef,
 } from '@angular/core';
@@ -100,27 +96,5 @@ export class DetailGridFragments implements OnDestroy {
         const index = target?.indexOf(fragment.view) ?? -1;
         if (target && index >= 0) target.remove(index);
         else fragment.view.destroy();
-    }
-}
-
-/** Internal neutral-table insertion point. It declares placement, not editor ownership. */
-@Directive({ selector: '[aurDetailFragment]', standalone: true })
-export class DetailGridFragmentOutlet implements OnChanges, OnDestroy {
-    readonly aurDetailFragment = input.required<TemplateRef<DetailGridFragmentContext>>();
-    readonly fragmentKey = input.required<string>();
-    readonly fragmentContext = input.required<DetailGridFragmentContext>();
-    private readonly target = inject(ViewContainerRef);
-    private readonly owner = inject(DetailGridFragments);
-    private key?: string;
-
-    ngOnChanges(): void {
-        const key = this.fragmentKey();
-        if (this.key !== undefined && this.key !== key) this.owner.release(this.key, this.target);
-        this.owner.mount(key, this.aurDetailFragment(), this.fragmentContext(), this.target);
-        this.key = key;
-    }
-
-    ngOnDestroy(): void {
-        if (this.key !== undefined) this.owner.release(this.key, this.target);
     }
 }

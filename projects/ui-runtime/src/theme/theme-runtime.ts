@@ -34,6 +34,7 @@ import { AurListQueryPresentation } from '../grid/list-query-presentation.js';
 import { AurListPaginationPresentation } from '../grid/list-pagination-presentation.js';
 import { AurListGridBodyPresentation } from '../grid/list-grid-body.js';
 import { AurDetailActionsPresentation } from '../grid/detail-actions-presentation.js';
+import { AurDetailGridBodyPresentation } from '../grid/detail-grid-body.js';
 
 import {
     OptionalControlDefinition,
@@ -227,12 +228,32 @@ export class ThemeRegistry {
                 )
                     throw new Error('Invalid detail actions presentation contract');
             }
+            const detailGridBody = Object.getOwnPropertyDescriptor(
+                suppliedComponents,
+                'detailGridBody',
+            );
+            if (
+                'detailGridBody' in suppliedComponents &&
+                (!detailGridBody || !('value' in detailGridBody) || !detailGridBody.enumerable)
+            )
+                throw new Error('Invalid detail grid body presentation contract');
             const components = { ...suppliedComponents };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
                     typeof component === 'function'
                         ? reflectComponentType<unknown>(component)
                         : null;
+                if (key === 'detailGridBody') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 0 ||
+                        typeof component.prototype?.focusRegion !== 'function' ||
+                        typeof component.prototype?.activeRegion !== 'function'
+                    )
+                        throw new Error('Invalid detail grid body presentation contract');
+                    continue;
+                }
                 if (key === 'detailRowActions' || key === 'detailCollectionActions') {
                     if (
                         !mirror?.isStandalone ||
@@ -494,6 +515,7 @@ export class ThemeResolver {
                 'listGridBody',
                 'detailRowActions',
                 'detailCollectionActions',
+                'detailGridBody',
             ].includes(key)
         )
             throw new Error('Unknown theme component');
@@ -524,7 +546,9 @@ export class ThemeResolver {
                                     : key === 'detailRowActions' ||
                                         key === 'detailCollectionActions'
                                       ? AurDetailActionsPresentation
-                                      : DefaultFormPresentation)) as NonNullable<
+                                      : key === 'detailGridBody'
+                                        ? AurDetailGridBodyPresentation
+                                        : DefaultFormPresentation)) as NonNullable<
             ThemeComponents[K]
         >;
     }

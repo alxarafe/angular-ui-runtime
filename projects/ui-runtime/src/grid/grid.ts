@@ -23,6 +23,7 @@ import {
     input,
     linkedSignal,
     output,
+    viewChild,
     viewChildren,
 } from '@angular/core';
 import { ThemeService } from '../theme/theme-runtime.js';
@@ -39,7 +40,9 @@ import type {
 import { ListGridBodyOutlet } from './list-grid-body-outlet.js';
 import type { ListGridBodyState } from './list-grid-body-gate.js';
 import { DetailActionsOutlet } from './detail-actions-outlet.js';
-import { DetailGridFragmentOutlet, DetailGridFragments } from './detail-grid-fragments.js';
+import { DetailGridFragments } from './detail-grid-fragments.js';
+import { DetailGridBodyOutlet } from './detail-grid-body-outlet.js';
+import type { DetailGridBodyState } from './detail-grid-placement.js';
 import type { DetailActionsState } from './detail-actions-gate.js';
 import type { DetailAction, DetailActionId } from './detail-actions-presentation.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
@@ -478,7 +481,7 @@ export class ListGrid {
 }
 @Component({
     selector: 'aur-detail-grid',
-    imports: [FormFrame, FormFieldOutlet, DetailActionsOutlet, DetailGridFragmentOutlet],
+    imports: [FormFrame, FormFieldOutlet, DetailActionsOutlet, DetailGridBodyOutlet],
     providers: [DetailGridFragments],
     styles: [styles, visualScopeStyles, visualControlStyles],
     host: { '[class]': 'theme.current().cssClass' },
@@ -514,57 +517,11 @@ export class ListGrid {
                 (requested)="requestDetailAction(row.key, $event)"
             />
         </ng-template>
-        <div
-            [attr.aria-describedby]="collectionMessage() ? grid().id + '-message' : null"
-            class="scroll"
-            role="region"
-            [attr.aria-label]="grid().label"
-            tabindex="0"
-        >
-            <table>
-                <caption>
-                    {{
-                        grid().label
-                    }}
-                </caption>
-                <thead>
-                    <tr>
-                        @for (column of grid().columns; track column.id) {
-                            <th scope="col">{{ column.label }}</th>
-                        }
-                        <th scope="col">{{ i18n.translate({ id: 'aur.grid.rowActions' }) }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for (row of grid().rows; track row.key) {
-                        <tr>
-                            @for (column of grid().columns; track column.id) {
-                                <td>
-                                    <ng-container
-                                        [aurDetailFragment]="cellFragment"
-                                        [fragmentKey]="fragmentKey(row, column)"
-                                        [fragmentContext]="{ $implicit: row, column }"
-                                    />
-                                </td>
-                            }
-                            <td>
-                                <ng-container
-                                    [aurDetailFragment]="rowFragment"
-                                    [fragmentKey]="fragmentKey(row)"
-                                    [fragmentContext]="{ $implicit: row }"
-                                />
-                            </td>
-                        </tr>
-                    } @empty {
-                        <tr>
-                            <td [attr.colspan]="grid().columns.length + 1">
-                                {{ grid().emptyLabel ?? i18n.translate({ id: 'aur.grid.empty' }) }}
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        <aur-detail-grid-body-outlet
+            [source]="detailBodyState"
+            [cellTemplate]="cellFragment"
+            [rowTemplate]="rowFragment"
+        />
         <aur-detail-actions-outlet
             port="detailCollectionActions"
             [source]="detailActionsState"
@@ -634,6 +591,27 @@ export class DetailGrid {
             column ? ['cell', column.id, column.field] : ['row'],
         ]);
     }
+    protected readonly detailBodyState = (): DetailGridBodyState => {
+        const grid = this.grid();
+        return {
+            id: JSON.stringify(this.fragmentScope()),
+            label: grid.label,
+            describedBy: this.collectionMessage() ? grid.id + '-message' : undefined,
+            emptyLabel: grid.emptyLabel ?? this.i18n.translate({ id: 'aur.grid.empty' }),
+            actionsLabel: this.i18n.translate({ id: 'aur.grid.rowActions' }),
+            columns: grid.columns,
+            rows: grid.rows.map((row) => ({
+                key: row.key,
+                label: this.rowLabel(row),
+                cells: grid.columns.map((column) => ({
+                    columnId: column.id,
+                    key: this.fragmentKey(row, column),
+                    context: { $implicit: row, column },
+                })),
+                actions: { key: this.fragmentKey(row), context: { $implicit: row } },
+            })),
+        };
+    };
     private readonly actionRowIndexes = computed(
         () => new Map(this.grid().rows.map((row, index) => [row.key, index] as const)),
     );
@@ -717,6 +695,7 @@ export class DetailGrid {
     }
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef, { optional: true });
     private readonly fieldOutlets = viewChildren(FormFieldOutlet);
+    private readonly detailBody = viewChild(DetailGridBodyOutlet);
     /** Exact typed path lookup; no CSS selector interpolation or positional row identity. */
     revealPath(path: ValuePath): boolean {
         const root = this.root?.nativeElement;
@@ -731,9 +710,7 @@ export class DetailGrid {
         const row = path[prefix.length],
             field = path[prefix.length + 1];
         if (path.length === prefix.length) {
-            const target = root.querySelector<HTMLElement>('.scroll');
-            target?.focus();
-            return !!target && target.ownerDocument.activeElement === target;
+            return this.detailBody()?.focusRegion() ?? false;
         }
         const entry =
             row?.kind === 'row' ? this.grid().rows.find((item) => item.key === row.key) : undefined;

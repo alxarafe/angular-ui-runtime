@@ -119,6 +119,14 @@ export type {
     DetailActionsPresentationContext,
     DetailActionsPresentation,
 } from './grid/detail-actions-presentation.js';
+export { AurDetailGridBodyPresentation } from './grid/detail-grid-body.js';
+export { AurDetailGridPlacement } from './grid/detail-grid-placement.js';
+export type {
+    DetailGridBodyPresentation,
+    DetailGridBodyContext,
+    DetailGridBodyRow,
+    DetailGridPlacement,
+} from './grid/detail-grid-body.js';
 export type {
     GridColumn,
     GridRow,
