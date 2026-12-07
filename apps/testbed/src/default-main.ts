@@ -27,6 +27,7 @@ import { ValidationTestbed } from './validation';
 import { DocumentValidationTestbed } from './document-validation';
 import { FormTestbed, FORM_THEMES, FORM_CONTROLS } from './form';
 import { GridTestbed, GRID_THEMES } from './grid';
+import { GridRetentionTestbed } from './grid-retention';
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
     provideThemeRuntime,
@@ -117,7 +118,11 @@ bootstrapApplication(
                                                       'scenario',
                                                   ) === 'i18n'
                                                 ? I18nTestbed
-                                                : DefaultThemeTestbed,
+                                                : new URLSearchParams(location.search).get(
+                                                        'scenario',
+                                                    ) === 'grid-retention'
+                                                  ? GridRetentionTestbed
+                                                  : DefaultThemeTestbed,
     {
         providers: composePresentation(
             editorHosts
