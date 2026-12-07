@@ -98,6 +98,7 @@ export class ListPortsTestbed {
         'grid-frame',
         'list-query-external',
         'list-pagination-external',
+        'list-body-external',
     ];
     readonly showQuery = signal(true);
     readonly showPaging = signal(true);

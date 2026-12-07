@@ -1,5 +1,5 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, ElementRef, inject, input, output } from '@angular/core';
+import { Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import type { ListSelectionChange } from './list-ports.js';
 
@@ -10,7 +10,7 @@ export interface ListGridFocusTarget {
 export interface ListGridRangeStep extends ListGridFocusTarget {
     readonly direction: 'previous' | 'next';
 }
-interface ListGridBodyRow {
+export interface ListGridBodyRow {
     readonly key: string;
     readonly cells: readonly { readonly id: string; readonly text: string }[];
     readonly selected: boolean;
@@ -18,7 +18,7 @@ interface ListGridBodyRow {
     readonly includeLabel: string;
     readonly selectLabel: string;
 }
-/** Internal immutable display model. No raw application values or field definitions. */
+/** Immutable display model. No raw application values or field definitions. */
 export interface ListGridBodyModel {
     readonly id: string;
     readonly label: string;
@@ -33,7 +33,25 @@ export interface ListGridBodyModel {
     readonly emptyLabel: string;
 }
 
-/** Internal neutral body. Owns native DOM, not row ordering or selection state. */
+/** Logical region or keyed control; independent of the presentation's DOM. */
+export type ListGridBodyFocusTarget = ListGridFocusTarget | { readonly kind: 'region' };
+export type ListGridBodyIntent =
+    | { readonly kind: 'activate'; readonly key: string }
+    | ({ readonly kind: 'select' } & ListSelectionChange)
+    | { readonly kind: 'range'; readonly key: string }
+    | { readonly kind: 'step'; readonly target: ListGridRangeStep };
+export interface ListGridBodyPresentationContext extends ListGridBodyModel {
+    readonly request: (intent: ListGridBodyIntent) => boolean;
+    /** Read current controlled selection, including after a rejected intent. */
+    readonly selected: (key: string) => boolean;
+}
+export interface ListGridBodyPresentation {
+    readonly context: InputSignal<ListGridBodyPresentationContext>;
+    focus(target: ListGridBodyFocusTarget): boolean;
+    activeTarget(): ListGridBodyFocusTarget | undefined;
+}
+
+/** Neutral body. Owns native DOM, not row ordering or selection state. */
 @Component({
     selector: 'aur-list-grid-body',
     standalone: true,
@@ -116,24 +134,18 @@ export interface ListGridBodyModel {
         visualControlStyles,
     ],
 })
-export class ListGridBody {
-    readonly context = input.required<ListGridBodyModel>();
-    /** Read current controlled selection after an intent, including a rejected edit. */
-    readonly selected = input.required<(key: string) => boolean>();
-    readonly activated = output<string>();
-    readonly selectionRequested = output<ListSelectionChange>();
-    readonly rangeRequested = output<string>();
-    readonly rangeStep = output<ListGridRangeStep>();
+export class AurListGridBodyPresentation implements ListGridBodyPresentation {
+    readonly context = input.required<ListGridBodyPresentationContext>();
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
 
     protected selectionEvent(key: string, event: Event): void {
         const target = event.target as HTMLInputElement;
-        this.selectionRequested.emit({ key, selected: target.checked });
-        target.checked = this.selected()(key);
+        this.context().request({ kind: 'select', key, selected: target.checked });
+        target.checked = this.context().selected(key);
     }
     protected selectClick(key: string, event: MouseEvent): void {
         if (this.context().multiple && (event.shiftKey || event.ctrlKey || event.metaKey)) return;
-        this.activated.emit(key);
+        this.context().request({ kind: 'activate', key });
     }
     protected rowClick(key: string, event: MouseEvent): void {
         if (!this.context().multiple) return;
@@ -145,25 +157,38 @@ export class ListGridBody {
         if (control?.tagName === 'INPUT') {
             const checkbox = control as HTMLInputElement;
             queueMicrotask(() => {
-                if (checkbox.isConnected) checkbox.checked = this.selected()(key);
+                if (checkbox.isConnected) checkbox.checked = this.context().selected(key);
             });
         }
-        if (event.shiftKey) this.rangeRequested.emit(key);
-        else this.selectionRequested.emit({ key, selected: !this.selected()(key) });
+        if (event.shiftKey) this.context().request({ kind: 'range', key });
+        else
+            this.context().request({
+                kind: 'select',
+                key,
+                selected: !this.context().selected(key),
+            });
     }
     protected rowKeydown(key: string, event: KeyboardEvent): void {
         if (!event.shiftKey || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
         if (this.context().blocked || !this.context().multiple) return;
         event.preventDefault();
         const tag = (event.target as HTMLElement).tagName;
-        this.rangeStep.emit({
-            key,
-            kind: tag === 'INPUT' ? 'selection' : tag === 'BUTTON' ? 'activation' : 'row',
-            direction: event.key === 'ArrowUp' ? 'previous' : 'next',
+        this.context().request({
+            kind: 'step',
+            target: {
+                key,
+                kind: tag === 'INPUT' ? 'selection' : tag === 'BUTTON' ? 'activation' : 'row',
+                direction: event.key === 'ArrowUp' ? 'previous' : 'next',
+            },
         });
     }
     /** Match opaque keys as data, never interpolate them into a CSS selector. */
-    focus(target: ListGridFocusTarget): boolean {
+    focus(target: ListGridBodyFocusTarget): boolean {
+        if (target.kind === 'region') {
+            const region = this.root.nativeElement.querySelector<HTMLElement>('.scroll');
+            region?.focus();
+            return !!region && region.ownerDocument.activeElement === region;
+        }
         if (target.kind !== 'row' && target.kind !== 'selection' && target.kind !== 'activation')
             return false;
         const context = this.context();
@@ -185,5 +210,18 @@ export class ListGridBody {
         if (!node?.isConnected || node.matches(':disabled')) return false;
         node.focus();
         return root.ownerDocument.activeElement === node;
+    }
+    activeTarget(): ListGridBodyFocusTarget | undefined {
+        const root = this.root.nativeElement;
+        const node = root.ownerDocument.activeElement;
+        if (!node || !root.contains(node)) return undefined;
+        if (node === root.querySelector('.scroll')) return { kind: 'region' };
+        const row = node.closest<HTMLElement>('[data-row-key]');
+        const key = row?.dataset['rowKey'];
+        if (key === undefined) return undefined;
+        if (node === row) return { kind: 'row', key };
+        if (node === row?.querySelector('input')) return { kind: 'selection', key };
+        if (node === row?.querySelector('button')) return { kind: 'activation', key };
+        return undefined;
     }
 }

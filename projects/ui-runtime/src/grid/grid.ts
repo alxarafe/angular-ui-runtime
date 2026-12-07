@@ -31,7 +31,13 @@ import { ListQueryOutlet } from './list-query-outlet.js';
 import type { ListQueryState } from './list-query-gate.js';
 import { ListPaginationOutlet } from './list-pagination-outlet.js';
 import type { ListPaginationState } from './list-pagination-gate.js';
-import { ListGridBody, type ListGridBodyModel, type ListGridRangeStep } from './list-grid-body.js';
+import type {
+    ListGridBodyModel,
+    ListGridBodyPresentation,
+    ListGridRangeStep,
+} from './list-grid-body.js';
+import { ListGridBodyOutlet } from './list-grid-body-outlet.js';
+import type { ListGridBodyState } from './list-grid-body-gate.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormFieldDefinition, ValuePath } from '../form/form-definition.js';
 import type { ChoicePageDirection } from '../selector/choice-options.js';
@@ -104,7 +110,13 @@ function rowLabels(rows: readonly GridRow[], i18n: AurI18n): Map<string, string>
 const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:100%; } .scroll { overflow-x:auto; max-width:100%; padding:var(--aur-space-1,.25rem); } table { border-collapse:collapse; width:100%; } th,td { padding:var(--aur-cell-padding,.5rem); border:var(--aur-border-width,1px) solid var(--aur-border,currentColor); text-align:start; } caption { text-align:start; font-weight:bold; padding:var(--aur-cell-padding,.5rem); } button { min-height:var(--aur-control-min-height,auto); font:inherit; padding:var(--aur-control-padding,.5rem); margin:.25rem; } :focus-visible { outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor); outline-offset:var(--aur-focus-offset,2px); } aur-form-field { display:block; min-width:12rem; }`;
 @Component({
     selector: 'aur-list-grid',
-    imports: [FormFrame, FormFieldOutlet, ListQueryOutlet, ListPaginationOutlet, ListGridBody],
+    imports: [
+        FormFrame,
+        FormFieldOutlet,
+        ListQueryOutlet,
+        ListPaginationOutlet,
+        ListGridBodyOutlet,
+    ],
     styles: [
         styles,
         'aur-form-field{flex:var(--_aur-list-query-field-flex,0 1 auto);min-width:0;max-width:100%}button{max-width:100%;white-space:normal;overflow-wrap:anywhere}',
@@ -146,10 +158,9 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
         @if (busy()) {
             <p role="status">{{ i18n.translate({ id: 'aur.grid.loading' }) }}</p>
         }
-        <aur-list-grid-body
+        <aur-list-grid-body-outlet
             #body
-            [context]="bodyContext()"
-            [selected]="bodySelected"
+            [source]="bodyPresentationState"
             (selectionRequested)="setSelected($event.key, $event.selected)"
             (rangeRequested)="selectRange($event)"
             (activated)="select($event)"
@@ -276,7 +287,6 @@ export class ListGrid {
     protected isSelected(key: string): boolean {
         return this.keys()?.includes(key) ?? false;
     }
-    protected readonly bodySelected = (key: string): boolean => this.isSelected(key);
     protected readonly bodyContext = computed<ListGridBodyModel>(() => {
         const grid = this.grid();
         return Object.freeze({
@@ -319,6 +329,10 @@ export class ListGrid {
             emptyLabel: grid.emptyLabel ?? this.i18n.translate({ id: 'aur.grid.empty' }),
         });
     });
+    protected readonly bodyPresentationState = (): ListGridBodyState => ({
+        model: this.bodyContext(),
+        viewKey: this.rangeView(),
+    });
     setSelected(key: string, selected: boolean): void {
         if (this.blocked() || !this.keys() || !this.grid().rows.some((row) => row.key === key))
             return;
@@ -351,7 +365,10 @@ export class ListGrid {
         );
     }
     /** Resolve the ordered target and range in the runtime, not in presentation DOM. */
-    protected stepRange(intent: ListGridRangeStep, body: Pick<ListGridBody, 'focus'>): void {
+    protected stepRange(
+        intent: ListGridRangeStep,
+        body: Pick<ListGridBodyPresentation, 'focus'>,
+    ): void {
         if (this.blocked() || !this.keys()) return;
         if (intent.direction !== 'previous' && intent.direction !== 'next') return;
         if (intent.kind !== 'row' && intent.kind !== 'selection' && intent.kind !== 'activation')

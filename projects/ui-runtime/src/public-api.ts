@@ -102,6 +102,16 @@ export type {
     ListPaginationPresentation,
     ListPaginationPresentationContext,
 } from './grid/list-pagination-presentation.js';
+export { AurListGridBodyPresentation } from './grid/list-grid-body.js';
+export type {
+    ListGridBodyPresentation,
+    ListGridBodyPresentationContext,
+    ListGridBodyRow,
+    ListGridBodyIntent,
+    ListGridBodyFocusTarget,
+    ListGridFocusTarget,
+    ListGridRangeStep,
+} from './grid/list-grid-body.js';
 export type {
     GridColumn,
     GridRow,
