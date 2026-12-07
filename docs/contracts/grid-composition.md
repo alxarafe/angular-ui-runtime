@@ -9,6 +9,8 @@ consumer and visual acceptance remain separate.
 
 AUR-THEME-GRID-001B adds the independent [retained query presentation](list-query-presentation.md).
 The functional ListQuery contract and all existing list interaction channels remain unchanged.
+AUR-THEME-GRID-001C adds [independent pagination presentation](list-pagination-presentation.md)
+without changing the functional ListPaging contract.
 
 The core public APF entry exports standalone `ListGrid` (`aur-list-grid`) and
 `DetailGrid` (`aur-detail-grid`). These hosts render semantic tables and neutral

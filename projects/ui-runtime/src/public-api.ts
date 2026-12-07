@@ -97,6 +97,11 @@ export type {
     ListQueryPresentation,
     ListQueryPresentationContext,
 } from './grid/list-query-presentation.js';
+export { AurListPaginationPresentation } from './grid/list-pagination-presentation.js';
+export type {
+    ListPaginationPresentation,
+    ListPaginationPresentationContext,
+} from './grid/list-pagination-presentation.js';
 export type {
     GridColumn,
     GridRow,

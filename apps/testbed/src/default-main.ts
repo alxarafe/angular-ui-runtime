@@ -15,6 +15,7 @@ import { IntegratedTestbed } from './integrated';
 import { NestedEditorTestbed } from './nested-editor';
 import { ListPortsTestbed } from './list-ports';
 import { LIST_QUERY_THEME } from './list-query-presentation';
+import { LIST_PAGINATION_THEME } from './list-pagination-presentation';
 import { FeedbackTestbed } from './feedback';
 import { FormSlotsTestbed } from './form-slots';
 import { FORM_EXTERNAL_THEMES } from './form-external-presentations';
@@ -153,7 +154,7 @@ bootstrapApplication(
                           ? slots
                               ? [...GRID_THEMES, ...FORM_EXTERNAL_THEMES]
                               : listPorts
-                                ? [...GRID_THEMES, LIST_QUERY_THEME]
+                                ? [...GRID_THEMES, LIST_QUERY_THEME, LIST_PAGINATION_THEME]
                                 : GRID_THEMES
                           : form
                             ? FORM_THEMES

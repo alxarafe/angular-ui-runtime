@@ -14,6 +14,7 @@ import {
     AurFormTabsPresentation,
     AurFormBodyPresentation,
     AurListQueryPresentation,
+    AurListPaginationPresentation,
     type EditorKey,
     type EditorPresentation,
 } from '@alxarafe/ui-runtime';
@@ -30,6 +31,7 @@ export {
 export { AurFormTabsPresentation as DefaultFormTabsPresentation } from '@alxarafe/ui-runtime';
 export { AurFormBodyPresentation as DefaultFormBodyPresentation } from '@alxarafe/ui-runtime';
 export { AurListQueryPresentation as DefaultListQueryPresentation } from '@alxarafe/ui-runtime';
+export { AurListPaginationPresentation as DefaultListPaginationPresentation } from '@alxarafe/ui-runtime';
 export const DEFAULT_EDITORS = Object.freeze({
     'field.BOOLEAN': AurEditorValuePresentation,
     'field.STRING': AurEditorValuePresentation,
@@ -104,5 +106,6 @@ export const DEFAULT_THEME: ThemeDefinition = Object.freeze({
         formTabs: AurFormTabsPresentation,
         formBody: AurFormBodyPresentation,
         listQuery: AurListQueryPresentation,
+        listPagination: AurListPaginationPresentation,
     }),
 });

@@ -29,6 +29,8 @@ import { ThemeService } from '../theme/theme-runtime.js';
 import { FormFrame, FormFieldOutlet } from '../form/form-outlets.js';
 import { ListQueryOutlet } from './list-query-outlet.js';
 import type { ListQueryState } from './list-query-gate.js';
+import { ListPaginationOutlet } from './list-pagination-outlet.js';
+import type { ListPaginationState } from './list-pagination-gate.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormFieldDefinition, ValuePath } from '../form/form-definition.js';
 import type { ChoicePageDirection } from '../selector/choice-options.js';
@@ -101,10 +103,10 @@ function rowLabels(rows: readonly GridRow[], i18n: AurI18n): Map<string, string>
 const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:100%; } .scroll { overflow-x:auto; max-width:100%; padding:var(--aur-space-1,.25rem); } table { border-collapse:collapse; width:100%; } th,td { padding:var(--aur-cell-padding,.5rem); border:var(--aur-border-width,1px) solid var(--aur-border,currentColor); text-align:start; } caption { text-align:start; font-weight:bold; padding:var(--aur-cell-padding,.5rem); } button { min-height:var(--aur-control-min-height,auto); font:inherit; padding:var(--aur-control-padding,.5rem); margin:.25rem; } :focus-visible { outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor); outline-offset:var(--aur-focus-offset,2px); } aur-form-field { display:block; min-width:12rem; }`;
 @Component({
     selector: 'aur-list-grid',
-    imports: [FormFrame, FormFieldOutlet, ListQueryOutlet],
+    imports: [FormFrame, FormFieldOutlet, ListQueryOutlet, ListPaginationOutlet],
     styles: [
         styles,
-        'aur-form-field{flex:var(--_aur-list-query-field-flex,0 1 auto);min-width:0;max-width:100%}nav{display:flex;flex-wrap:wrap;align-items:center}button{max-width:100%;white-space:normal;overflow-wrap:anywhere}',
+        'aur-form-field{flex:var(--_aur-list-query-field-flex,0 1 auto);min-width:0;max-width:100%}button{max-width:100%;white-space:normal;overflow-wrap:anywhere}',
         visualScopeStyles,
         visualControlStyles,
     ],
@@ -232,43 +234,11 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                 </tbody>
             </table>
         </div>
-        @if (page(); as page) {
-            <nav
-                [attr.aria-label]="
-                    i18n.translate({
-                        id: 'aur.grid.pagination',
-                        parameters: { label: grid().label },
-                    })
-                "
-            >
-                <button
-                    type="button"
-                    [disabled]="blocked() || !canPage('previous')"
-                    (click)="requestPage('previous')"
-                >
-                    {{ i18n.translate({ id: 'aur.grid.previous' }) }}
-                </button>
-                <span>{{
-                    i18n.translate({
-                        id: 'aur.grid.pageSummary',
-                        parameters: {
-                            offset: formatCount(page.offset),
-                            size: formatCount(page.pageSize),
-                            total:
-                                page.total === undefined
-                                    ? i18n.translate({ id: 'aur.grid.totalUnknown' })
-                                    : formatCount(page.total),
-                        },
-                    })
-                }}</span>
-                <button
-                    type="button"
-                    [disabled]="blocked() || !canPage('next')"
-                    (click)="requestPage('next')"
-                >
-                    {{ i18n.translate({ id: 'aur.grid.next' }) }}
-                </button>
-            </nav>
+        @if (page()) {
+            <aur-list-pagination-outlet
+                [source]="paginationPresentationState"
+                (requested)="requestPage($event)"
+            />
         }
     </aur-form-frame>`,
 })
@@ -342,6 +312,39 @@ export class ListGrid {
             }),
             applyLabel: query.applyLabel ?? this.i18n.translate({ id: 'aur.grid.apply' }),
             enabled: !this.blocked(),
+        };
+    };
+    protected readonly paginationPresentationState = (): ListPaginationState | undefined => {
+        const page = this.page();
+        if (!page) return undefined;
+        return {
+            id: this.grid().id,
+            pageKey: JSON.stringify([
+                page.offset,
+                page.pageSize,
+                page.total,
+                page.previous,
+                page.next,
+            ]),
+            label: this.i18n.translate({
+                id: 'aur.grid.pagination',
+                parameters: { label: this.grid().label },
+            }),
+            summary: this.i18n.translate({
+                id: 'aur.grid.pageSummary',
+                parameters: {
+                    offset: this.formatCount(page.offset),
+                    size: this.formatCount(page.pageSize),
+                    total:
+                        page.total === undefined
+                            ? this.i18n.translate({ id: 'aur.grid.totalUnknown' })
+                            : this.formatCount(page.total),
+                },
+            }),
+            previousLabel: this.i18n.translate({ id: 'aur.grid.previous' }),
+            nextLabel: this.i18n.translate({ id: 'aur.grid.next' }),
+            previousEnabled: !this.blocked() && this.canPage('previous'),
+            nextEnabled: !this.blocked() && this.canPage('next'),
         };
     };
     protected readonly outsideCount = computed(
