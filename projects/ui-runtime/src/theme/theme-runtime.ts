@@ -33,6 +33,7 @@ import { AurFormBodyPresentation } from '../form/form-body-presentation.js';
 import { AurListQueryPresentation } from '../grid/list-query-presentation.js';
 import { AurListPaginationPresentation } from '../grid/list-pagination-presentation.js';
 import { AurListGridBodyPresentation } from '../grid/list-grid-body.js';
+import { AurDetailActionsPresentation } from '../grid/detail-actions-presentation.js';
 
 import {
     OptionalControlDefinition,
@@ -218,12 +219,31 @@ export class ThemeRegistry {
                 (!listGridBody || !('value' in listGridBody) || !listGridBody.enumerable)
             )
                 throw new Error('Invalid list grid body presentation contract');
+            for (const key of ['detailRowActions', 'detailCollectionActions'] as const) {
+                const descriptor = Object.getOwnPropertyDescriptor(suppliedComponents, key);
+                if (
+                    key in suppliedComponents &&
+                    (!descriptor || !('value' in descriptor) || !descriptor.enumerable)
+                )
+                    throw new Error('Invalid detail actions presentation contract');
+            }
             const components = { ...suppliedComponents };
             for (const [key, component] of Object.entries(components)) {
                 const mirror =
                     typeof component === 'function'
                         ? reflectComponentType<unknown>(component)
                         : null;
+                if (key === 'detailRowActions' || key === 'detailCollectionActions') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some((input) => input.templateName === 'context') ||
+                        mirror.ngContentSelectors.length !== 0 ||
+                        typeof component.prototype?.focus !== 'function' ||
+                        typeof component.prototype?.activeAction !== 'function'
+                    )
+                        throw new Error('Invalid detail actions presentation contract');
+                    continue;
+                }
                 if (key === 'listGridBody') {
                     if (
                         !mirror?.isStandalone ||
@@ -472,6 +492,8 @@ export class ThemeResolver {
                 'listQuery',
                 'listPagination',
                 'listGridBody',
+                'detailRowActions',
+                'detailCollectionActions',
             ].includes(key)
         )
             throw new Error('Unknown theme component');
@@ -499,7 +521,12 @@ export class ThemeResolver {
                                   ? AurListPaginationPresentation
                                   : key === 'listGridBody'
                                     ? AurListGridBodyPresentation
-                                    : DefaultFormPresentation)) as NonNullable<ThemeComponents[K]>;
+                                    : key === 'detailRowActions' ||
+                                        key === 'detailCollectionActions'
+                                      ? AurDetailActionsPresentation
+                                      : DefaultFormPresentation)) as NonNullable<
+            ThemeComponents[K]
+        >;
     }
     resolveControl(id: string, instance?: ControlRequest): ControlResolution {
         const requested = this.registry.controls.find((control) => control.id === id);

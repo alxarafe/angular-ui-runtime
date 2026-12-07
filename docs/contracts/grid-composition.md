@@ -13,6 +13,8 @@ AUR-THEME-GRID-001C adds [independent pagination presentation](list-pagination-p
 without changing the functional ListPaging contract.
 AUR-THEME-GRID-001D2 adds an independent [list body presentation](list-grid-body-presentation.md).
 The neutral implementation remains a semantic table.
+AUR-THEME-GRID-001E adds independent [detail row and collection action presentations](detail-actions-presentation.md).
+Cell rendering, feedback and reveal remain unchanged.
 
 The core public APF entry exports standalone `ListGrid` (`aur-list-grid`) and
 `DetailGrid` (`aur-detail-grid`). These hosts render semantic tables and neutral

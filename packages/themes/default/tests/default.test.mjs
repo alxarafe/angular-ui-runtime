@@ -25,6 +25,7 @@ import {
     DefaultListQueryPresentation,
     DefaultListPaginationPresentation,
     DefaultListGridBodyPresentation,
+    DefaultDetailActionsPresentation,
 } from '../out-tests/src/public-api.js';
 
 test('independent compiled default is complete and backs sparse and unknown selection', () => {
@@ -62,7 +63,13 @@ test('independent compiled default is complete and backs sparse and unknown sele
         );
         assert.equal(DEFAULT_THEME.components.listGridBody, DefaultListGridBodyPresentation);
         assert.equal(resolver.resolveComponent('listGridBody'), DefaultListGridBodyPresentation);
+        for (const port of ['detailRowActions', 'detailCollectionActions']) {
+            assert.equal(DEFAULT_THEME.components[port], DefaultDetailActionsPresentation);
+            assert.equal(resolver.resolveComponent(port), DefaultDetailActionsPresentation);
+        }
         service.activate('empty');
+        for (const port of ['detailRowActions', 'detailCollectionActions'])
+            assert.equal(resolver.resolveComponent(port), DefaultDetailActionsPresentation);
         assert.equal(resolver.resolveComponent('listGridBody'), DefaultListGridBodyPresentation);
         assert.equal(
             resolver.resolveComponent('listPagination'),

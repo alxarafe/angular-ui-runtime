@@ -15,6 +15,7 @@ import {
 } from '@alxarafe/ui-runtime';
 import { FORM_THEMES } from './form';
 import { ratingRequest } from './rating-configuration';
+import { DETAIL_ACTION_THEMES } from './detail-actions-presentation';
 @Component({
     template: '<aside class="grid-frame"><ng-content /></aside>',
     styles: ['.grid-frame {border:3px dashed currentColor;padding:.5rem;min-width:0;}'],
@@ -30,6 +31,7 @@ export const GRID_THEMES = [
         overrides: {},
         components: { listGrid: GridFrame, detailGrid: GridFrame },
     },
+    ...DETAIL_ACTION_THEMES,
 ];
 const path = (name: string) => [{ kind: 'property' as const, name }];
 const row = (key: string): DetailGridRow => ({
@@ -69,6 +71,10 @@ const row = (key: string): DetailGridRow => ({
                     {{ id }}
                 </button>
             }
+            <button (click)="theme.activate('detail-row-external')">External row actions</button>
+            <button (click)="theme.activate('detail-collection-external')">
+                External collection actions
+            </button>
             <button (click)="readOnly.set(!readOnly())">Toggle read-only</button
             ><button (click)="disabled.set(!disabled())">Toggle disabled</button
             ><button (click)="explicit.set(!explicit())">Toggle placement</button

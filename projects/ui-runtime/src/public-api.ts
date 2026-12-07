@@ -112,6 +112,13 @@ export type {
     ListGridFocusTarget,
     ListGridRangeStep,
 } from './grid/list-grid-body.js';
+export { AurDetailActionsPresentation } from './grid/detail-actions-presentation.js';
+export type {
+    DetailActionId,
+    DetailAction,
+    DetailActionsPresentationContext,
+    DetailActionsPresentation,
+} from './grid/detail-actions-presentation.js';
 export type {
     GridColumn,
     GridRow,

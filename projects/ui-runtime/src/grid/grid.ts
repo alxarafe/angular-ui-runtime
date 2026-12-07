@@ -38,6 +38,9 @@ import type {
 } from './list-grid-body.js';
 import { ListGridBodyOutlet } from './list-grid-body-outlet.js';
 import type { ListGridBodyState } from './list-grid-body-gate.js';
+import { DetailActionsOutlet } from './detail-actions-outlet.js';
+import type { DetailActionsState } from './detail-actions-gate.js';
+import type { DetailAction, DetailActionId } from './detail-actions-presentation.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormFieldDefinition, ValuePath } from '../form/form-definition.js';
 import type { ChoicePageDirection } from '../selector/choice-options.js';
@@ -474,7 +477,7 @@ export class ListGrid {
 }
 @Component({
     selector: 'aur-detail-grid',
-    imports: [FormFrame, FormFieldOutlet],
+    imports: [FormFrame, FormFieldOutlet, DetailActionsOutlet],
     styles: [styles, visualScopeStyles, visualControlStyles],
     host: { '[class]': 'theme.current().cssClass' },
     template: `<aur-form-frame
@@ -506,7 +509,7 @@ export class ListGrid {
                     </tr>
                 </thead>
                 <tbody>
-                    @for (row of grid().rows; track row.key; let index = $index) {
+                    @for (row of grid().rows; track row.key) {
                         <tr>
                             @for (column of grid().columns; track column.id) {
                                 <td>
@@ -530,49 +533,12 @@ export class ListGrid {
                                 @if (rowMessage(row)) {
                                     <p [id]="messageId(row.key)">{{ rowMessage(row) }}</p>
                                 }
-                                @if (grid().allowRemove) {
-                                    <button
-                                        type="button"
-                                        [disabled]="blocked()"
-                                        [attr.aria-label]="
-                                            i18n.translate({
-                                                id: 'aur.grid.removeRow',
-                                                parameters: { row: rowLabel(row) },
-                                            })
-                                        "
-                                        (click)="remove(row.key)"
-                                    >
-                                        {{ i18n.translate({ id: 'aur.grid.remove' }) }}
-                                    </button>
-                                }
-                                @if (grid().ordered && grid().allowReorder) {
-                                    <button
-                                        type="button"
-                                        [disabled]="blocked() || index === 0"
-                                        [attr.aria-label]="
-                                            i18n.translate({
-                                                id: 'aur.grid.moveUpRow',
-                                                parameters: { row: rowLabel(row) },
-                                            })
-                                        "
-                                        (click)="step(row.key, -1)"
-                                    >
-                                        {{
-                                            i18n.translate({ id: 'aur.grid.moveUp' })
-                                        }}</button><button
-                                        type="button"
-                                        [disabled]="blocked() || index === grid().rows.length - 1"
-                                        [attr.aria-label]="
-                                            i18n.translate({
-                                                id: 'aur.grid.moveDownRow',
-                                                parameters: { row: rowLabel(row) },
-                                            })
-                                        "
-                                        (click)="step(row.key, 1)"
-                                    >
-                                        {{ i18n.translate({ id: 'aur.grid.moveDown' }) }}
-                                    </button>
-                                }
+                                <aur-detail-actions-outlet
+                                    port="detailRowActions"
+                                    [rowKey]="row.key"
+                                    [source]="detailActionsState"
+                                    (requested)="requestDetailAction(row.key, $event)"
+                                />
                             </td>
                         </tr>
                     } @empty {
@@ -585,18 +551,11 @@ export class ListGrid {
                 </tbody>
             </table>
         </div>
-        @if (grid().allowAdd) {
-            <button
-                type="button"
-                [disabled]="blocked()"
-                [attr.aria-label]="
-                    i18n.translate({ id: 'aur.grid.addRow', parameters: { label: grid().label } })
-                "
-                (click)="add()"
-            >
-                {{ i18n.translate({ id: 'aur.grid.add' }) }}
-            </button>
-        }
+        <aur-detail-actions-outlet
+            port="detailCollectionActions"
+            [source]="detailActionsState"
+            (requested)="requestDetailAction(undefined, $event)"
+        />
     </aur-form-frame>`,
 })
 export class DetailGrid {
@@ -650,6 +609,87 @@ export class DetailGrid {
     });
     protected rowLabel(row: DetailGridRow): string {
         return this.rowLabels().get(row.key)!;
+    }
+    private readonly actionRowIndexes = computed(
+        () => new Map(this.grid().rows.map((row, index) => [row.key, index] as const)),
+    );
+    private readonly actionViewKey = computed(() =>
+        JSON.stringify(this.grid().rows.map((row) => row.key)),
+    );
+    /** Presentation receives only the current effective actions, never the document rows. */
+    protected readonly detailActionsState = (
+        key: string | undefined,
+    ): DetailActionsState | undefined => {
+        const grid = this.grid();
+        const index = key === undefined ? -1 : (this.actionRowIndexes().get(key) ?? -1);
+        if (key !== undefined && index < 0) return undefined;
+        const label = key === undefined ? grid.label : this.rowLabel(grid.rows[index]!);
+        const actions: DetailAction[] = [];
+        const blocked = this.blocked();
+        if (key === undefined) {
+            if (grid.allowAdd)
+                actions.push({
+                    id: 'add',
+                    caption: this.i18n.translate({ id: 'aur.grid.add' }),
+                    label: this.i18n.translate({ id: 'aur.grid.addRow', parameters: { label } }),
+                    enabled: !blocked,
+                });
+        } else {
+            if (grid.allowRemove)
+                actions.push({
+                    id: 'remove',
+                    caption: this.i18n.translate({ id: 'aur.grid.remove' }),
+                    label: this.i18n.translate({
+                        id: 'aur.grid.removeRow',
+                        parameters: { row: label },
+                    }),
+                    enabled: !blocked,
+                });
+            if (grid.ordered && grid.allowReorder) {
+                actions.push(
+                    {
+                        id: 'move-up',
+                        caption: this.i18n.translate({ id: 'aur.grid.moveUp' }),
+                        label: this.i18n.translate({
+                            id: 'aur.grid.moveUpRow',
+                            parameters: { row: label },
+                        }),
+                        enabled: !blocked && index > 0,
+                    },
+                    {
+                        id: 'move-down',
+                        caption: this.i18n.translate({ id: 'aur.grid.moveDown' }),
+                        label: this.i18n.translate({
+                            id: 'aur.grid.moveDownRow',
+                            parameters: { row: label },
+                        }),
+                        enabled: !blocked && index < grid.rows.length - 1,
+                    },
+                );
+            }
+        }
+        if (!actions.length) return undefined;
+        return {
+            id: JSON.stringify([grid.id, formPathKey(grid.path), key ?? null]),
+            label,
+            viewKey: this.actionViewKey(),
+            actions,
+        };
+    };
+    protected requestDetailAction(key: string | undefined, id: DetailActionId): void {
+        if (
+            !this.detailActionsState(key)?.actions.some(
+                (action) => action.id === id && action.enabled,
+            )
+        )
+            return;
+        if (key === undefined) {
+            if (id === 'add') this.add();
+            return;
+        }
+        if (id === 'remove') this.remove(key);
+        else if (id === 'move-up') this.step(key, -1);
+        else if (id === 'move-down') this.step(key, 1);
     }
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef, { optional: true });
     private readonly fieldOutlets = viewChildren(FormFieldOutlet);
