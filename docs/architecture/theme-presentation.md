@@ -465,11 +465,13 @@ invent validation runs. Tests must exercise behavior as well as CSS declarations
 | D. One renderer replacement             | Implemented scalar artifact/compatible optional-control cases; does not imply replacement of every lossless editor                                              |
 | E. One navigation structure replacement | Public navigation artifact supports external implementations subject to native-link/intent/accessibility obligations                                            |
 | F. Combined partial replacements        | Existing independent artifacts and frames can be combined; host-owned document/view guarantees and component-local state limits still apply                     |
-| G. Entirely own external presentation   | **Future objective:** shell ownership alone is insufficient; progressively complete editor, presence, menu, form, grid, feedback, icon and conformance coverage |
+| G. Entirely own external presentation   | Verified complete external registry and mounted public-port probes; technical Default registration and semantic runtime hosts remain |
 
 Registry admission verifies specific structural contracts, not every behavioral or
 accessibility obligation of arbitrary external implementations. Do not certify G
-from an external shell fixture or a projected wrapper alone.
+from an external shell fixture or a projected wrapper alone. See the
+[final CONFORMANCE-001 acceptance](../qa/theme-conformance-acceptance.md)
+for measured installed-APF coverage and remaining limits.
 
 ## Roadmap
 
@@ -504,7 +506,13 @@ Completed foundations:
   and remaining limits. Implementation is distinct from full-run acceptance,
   official-theme redesign or external conformance certification.
 
-Pending presentation tasks (each needs separately authorized scope). These are
+The presence, menu and form presentation ports are implemented, and external
+editor and whole-theme conformance have passed the scoped CONFORMANCE-001H
+verification. See the [acceptance record](../qa/theme-conformance-acceptance.md).
+
+The following roadmap preserves historical task numbering. Items 1–5 have
+been implemented and covered within their exercised conformance scope; items
+6–15 remain subject to separate authorization. These are
 theme-presentation tasks, distinct from the historical functional AUR-MENU-001,
 AUR-FORM-001 and AUR-GRID-001 contracts. Shared action presentation scope must
 be agreed explicitly; do not infer a new API from the inventory. The relative

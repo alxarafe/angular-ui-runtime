@@ -30,6 +30,7 @@ import {
 } from '../form/form-container-presentation.js';
 import { AurFormTabsPresentation } from '../form/form-tabs-presentation.js';
 import { AurFormBodyPresentation } from '../form/form-body-presentation.js';
+import { AurFormTextPresentation } from '../form/form-text-presentation.js';
 import { AurListQueryPresentation } from '../grid/list-query-presentation.js';
 import { AurListPaginationPresentation } from '../grid/list-pagination-presentation.js';
 import { AurListGridBodyPresentation } from '../grid/list-grid-body.js';
@@ -239,6 +240,12 @@ export class ThemeRegistry {
                 (!detailGridBody || !('value' in detailGridBody) || !detailGridBody.enumerable)
             )
                 throw new Error('Invalid detail grid body presentation contract');
+            const formText = Object.getOwnPropertyDescriptor(suppliedComponents, 'formText');
+            if (
+                'formText' in suppliedComponents &&
+                (!formText || !('value' in formText) || !formText.enumerable)
+            )
+                throw new Error('Invalid form text presentation contract');
             const feedbackMessages = Object.getOwnPropertyDescriptor(
                 suppliedComponents,
                 'feedbackMessages',
@@ -280,6 +287,21 @@ export class ThemeRegistry {
                         typeof component.prototype?.activeAction !== 'function'
                     )
                         throw new Error('Invalid feedback summary presentation contract');
+                    continue;
+                }
+                if (key === 'formText') {
+                    if (
+                        !mirror?.isStandalone ||
+                        !mirror.inputs.some(
+                            (input) =>
+                                input.templateName === 'context' &&
+                                input.propName === 'context' &&
+                                input.isSignal,
+                        ) ||
+                        mirror.ngContentSelectors.length !== 0 ||
+                        mirror.outputs.length !== 0
+                    )
+                        throw new Error('Invalid form text presentation contract');
                     continue;
                 }
                 if (key === 'feedbackMessages') {
@@ -572,6 +594,7 @@ export class ThemeResolver {
                 'detailGridBody',
                 'feedbackMessages',
                 'feedbackSummary',
+                'formText',
             ].includes(key)
         )
             throw new Error('Unknown theme component');
@@ -608,7 +631,9 @@ export class ThemeResolver {
                                           ? AurFeedbackMessagesPresentation
                                           : key === 'feedbackSummary'
                                             ? AurFeedbackSummaryPresentation
-                                            : DefaultFormPresentation)) as NonNullable<
+                                            : key === 'formText'
+                                              ? AurFormTextPresentation
+                                              : DefaultFormPresentation)) as NonNullable<
             ThemeComponents[K]
         >;
     }

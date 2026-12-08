@@ -14,6 +14,7 @@ import type {
 } from './form-container-presentation.js';
 import type { FormTabsPresentation } from './form-tabs-presentation.js';
 import type { FormBodyPresentation } from './form-body-presentation.js';
+import type { FormTextPresentation } from './form-text-presentation.js';
 import type { ListQueryPresentation } from '../grid/list-query-presentation.js';
 import type { ListPaginationPresentation } from '../grid/list-pagination-presentation.js';
 import type { ListGridBodyPresentation } from '../grid/list-grid-body.js';
@@ -158,6 +159,8 @@ export interface ThemeComponents {
     readonly formSection?: Type<FormSectionPresentation>;
     readonly formTabs?: Type<FormTabsPresentation>;
     readonly formBody?: Type<FormBodyPresentation>;
+    /** Passive field help and composition-empty text, without feedback semantics. */
+    readonly formText?: Type<FormTextPresentation>;
     readonly listQuery?: Type<ListQueryPresentation>;
     readonly listPagination?: Type<ListPaginationPresentation>;
     readonly listGridBody?: Type<ListGridBodyPresentation>;

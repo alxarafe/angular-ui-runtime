@@ -3,6 +3,7 @@ import { controlValueInput } from '../editor/document-control-binding.js';
 import { EditorLifecycle } from '../editor/editor-lifecycle.js';
 import { AurI18n } from '../i18n/i18n.js';
 import { FeedbackMessagesOutlet } from '../feedback/feedback-messages-outlet.js';
+import { FormTextOutlet } from './form-text-outlet.js';
 import { projectFeedbackMessages } from '../feedback/feedback-messages-projection.js';
 import { fieldEditMode } from '../editor/field-edit-mode.js';
 import { fieldEditsBlocked } from '../editor/input-behavior.js';
@@ -118,10 +119,13 @@ export class FormFrame {
 }
 @Component({
     selector: 'aur-form-field',
-    imports: [FeedbackMessagesOutlet],
+    imports: [FeedbackMessagesOutlet, FormTextOutlet],
     template: `<ng-container #target />
         @if (context().help) {
-            <p [id]="context().id + '-help'">{{ context().help }}</p>
+            <aur-form-text-outlet
+                [attr.id]="context().id + '-help'"
+                [context]="{ scope: 'field-help', text: context().help! }"
+            />
         }
         @if (hasFeedback() && (!context().selector || presentationOnly())) {
             <div [id]="context().id + '-feedback'" aria-live="polite">

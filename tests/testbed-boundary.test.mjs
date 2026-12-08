@@ -6,8 +6,10 @@ import test from 'node:test';
 test('QA testbed is private, has independent dependencies and no library source aliases', () => {
     const root = resolve('apps/testbed/src');
     const pkg = JSON.parse(readFileSync('apps/testbed/package.json', 'utf8'));
+    const lock = JSON.parse(readFileSync('apps/testbed/package-lock.json', 'utf8'));
     const config = JSON.parse(readFileSync('apps/testbed/tsconfig.json', 'utf8'));
     assert.equal(pkg.private, true);
+    assert.deepEqual(lock.packages[''].dependencies, pkg.dependencies);
     assert.equal(config.extends, undefined);
     assert.equal(config.compilerOptions.paths, undefined);
     assert.equal(config.compilerOptions.baseUrl, undefined);
@@ -23,6 +25,7 @@ test('QA testbed is private, has independent dependencies and no library source 
             } else {
                 assert(
                     [
+                        '@angular/common',
                         '@angular/core',
                         '@angular/platform-browser',
                         '@alxarafe/ui-runtime',
@@ -35,6 +38,17 @@ test('QA testbed is private, has independent dependencies and no library source 
                     ].includes(specifier),
                     `Nonpublic import: ${specifier}`,
                 );
+                if (specifier.startsWith('@angular/')) {
+                    assert(
+                        Object.hasOwn(pkg.dependencies, specifier),
+                        `Undeclared Angular dependency: ${specifier}`,
+                    );
+                    assert.equal(
+                        lock.packages[`node_modules/${specifier}`]?.version,
+                        pkg.dependencies[specifier],
+                        `Angular dependency is not pinned to its installed version: ${specifier}`,
+                    );
+                }
             }
         }
     }
