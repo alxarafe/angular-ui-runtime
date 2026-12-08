@@ -1,3 +1,4 @@
+import { WholeThemeConformanceTestbed, WHOLE_THEME } from './whole-theme-conformance';
 import {
     ComponentConformanceTestbed,
     COMPONENT_CONFORMANCE_THEME,
@@ -89,6 +90,8 @@ const regional = new URLSearchParams(location.search).get('scenario') === 'regio
 const tokens = new URLSearchParams(location.search).get('scenario') === 'tokens';
 const editorHosts = new URLSearchParams(location.search).get('scenario') === 'editor-hosts';
 const editorPorts = new URLSearchParams(location.search).get('scenario') === 'editor-ports';
+const wholeConformance =
+    new URLSearchParams(location.search).get('scenario') === 'whole-theme-conformance';
 const componentConformance =
     new URLSearchParams(location.search).get('scenario') === 'component-conformance';
 const gridPortConformance =
@@ -98,155 +101,172 @@ const editorConformance =
 const artifactConformance =
     new URLSearchParams(location.search).get('scenario') === 'artifact-conformance';
 bootstrapApplication(
-    componentConformance
-        ? ComponentConformanceTestbed
-        : editorHosts
-          ? EditorHostsTestbed
-          : editorPorts
-            ? EditorPortsTestbed
-            : tokens
-              ? TokenTestbed
-              : regional
-                ? RegionalTestbed
-                : nestedEditor
-                  ? NestedEditorTestbed
-                  : integrated
-                    ? IntegratedTestbed
-                    : listPorts
-                      ? ListPortsTestbed
-                      : feedback
-                        ? FeedbackTestbed
-                        : slots
-                          ? FormSlotsTestbed
-                          : selector
-                            ? SelectorTestbed
-                            : editor || scalarEditor || optionalEditor
-                              ? optionalEditor
-                                  ? OptionalEditorTestbed
-                                  : scalarEditor
-                                    ? ScalarEditorTestbed
-                                    : EditorTestbed
-                              : menus
-                                ? MenusTestbed
-                                : new URLSearchParams(location.search).get('scenario') ===
-                                    'document-protection'
-                                  ? DocumentProtectionTestbed
-                                  : save
-                                    ? DocumentSaveTestbed
-                                    : documentValidation
-                                      ? DocumentValidationTestbed
-                                      : validation
-                                        ? ValidationTestbed
-                                        : state
-                                          ? StateTestbed
-                                          : grid
-                                            ? gridIntegration
-                                                ? GridIntegrationTestbed
-                                                : GridTestbed
-                                            : form
-                                              ? FormTestbed
-                                              : new URLSearchParams(location.search).get(
-                                                      'scenario',
-                                                  ) === 'navigation'
-                                                ? NavigationTestbed
+    wholeConformance
+        ? WholeThemeConformanceTestbed
+        : componentConformance
+          ? ComponentConformanceTestbed
+          : editorHosts
+            ? EditorHostsTestbed
+            : editorPorts
+              ? EditorPortsTestbed
+              : tokens
+                ? TokenTestbed
+                : regional
+                  ? RegionalTestbed
+                  : nestedEditor
+                    ? NestedEditorTestbed
+                    : integrated
+                      ? IntegratedTestbed
+                      : listPorts
+                        ? ListPortsTestbed
+                        : feedback
+                          ? FeedbackTestbed
+                          : slots
+                            ? FormSlotsTestbed
+                            : selector
+                              ? SelectorTestbed
+                              : editor || scalarEditor || optionalEditor
+                                ? optionalEditor
+                                    ? OptionalEditorTestbed
+                                    : scalarEditor
+                                      ? ScalarEditorTestbed
+                                      : EditorTestbed
+                                : menus
+                                  ? MenusTestbed
+                                  : new URLSearchParams(location.search).get('scenario') ===
+                                      'document-protection'
+                                    ? DocumentProtectionTestbed
+                                    : save
+                                      ? DocumentSaveTestbed
+                                      : documentValidation
+                                        ? DocumentValidationTestbed
+                                        : validation
+                                          ? ValidationTestbed
+                                          : state
+                                            ? StateTestbed
+                                            : grid
+                                              ? gridIntegration
+                                                  ? GridIntegrationTestbed
+                                                  : GridTestbed
+                                              : form
+                                                ? FormTestbed
                                                 : new URLSearchParams(location.search).get(
                                                         'scenario',
-                                                    ) === 'i18n'
-                                                  ? I18nTestbed
+                                                    ) === 'navigation'
+                                                  ? NavigationTestbed
                                                   : new URLSearchParams(location.search).get(
                                                           'scenario',
-                                                      ) === 'grid-retention'
-                                                    ? GridRetentionTestbed
-                                                    : artifactConformance
-                                                      ? ArtifactConformanceTestbed
-                                                      : editorConformance
-                                                        ? EditorConformanceTestbed
-                                                        : DefaultThemeTestbed,
+                                                      ) === 'i18n'
+                                                    ? I18nTestbed
+                                                    : new URLSearchParams(location.search).get(
+                                                            'scenario',
+                                                        ) === 'grid-retention'
+                                                      ? GridRetentionTestbed
+                                                      : artifactConformance
+                                                        ? ArtifactConformanceTestbed
+                                                        : editorConformance
+                                                          ? EditorConformanceTestbed
+                                                          : DefaultThemeTestbed,
     {
         providers: composePresentation(
-            componentConformance
+            wholeConformance
                 ? [
-                      ...(gridPortConformance ? GRID_THEMES : DEFAULT_PACKAGE_THEMES),
+                      DEFAULT_PACKAGE_THEMES[0]!,
+                      ...GRID_THEMES.filter((theme) => theme.id !== 'default'),
                       EDITOR_CONFORMANCE_THEME,
+                      EDITOR_ARTIFACT_THEME,
+                      ARTIFACT_CONFORMANCE_THEME,
                       COMPONENT_CONFORMANCE_THEME,
                       FRAME_CONFORMANCE_THEME,
-                      ...(gridPortConformance
-                          ? [GRID_FRAME_CONFORMANCE_THEME, GRID_PORT_CONFORMANCE_THEME]
-                          : []),
+                      GRID_FRAME_CONFORMANCE_THEME,
+                      GRID_PORT_CONFORMANCE_THEME,
+                      WHOLE_THEME,
                   ]
-                : editorHosts
-                  ? EDITOR_HOST_THEMES
-                  : editorPorts
-                    ? EDITOR_PORT_THEMES
-                    : tokens
-                      ? [...DEFAULT_PACKAGE_THEMES, ...TOKEN_THEMES]
-                      : optionalEditor
-                        ? OPTIONAL_EDITOR_THEMES
-                        : menus
-                          ? MENU_THEMES
-                          : regional ||
-                              grid ||
-                              state ||
-                              validation ||
-                              documentValidation ||
-                              save ||
-                              editor ||
-                              selector ||
-                              slots ||
-                              feedback ||
-                              listPorts ||
-                              integrated ||
-                              nestedEditor ||
-                              scalarEditor
-                            ? slots
-                                ? [...GRID_THEMES, ...FORM_EXTERNAL_THEMES]
-                                : listPorts || gridIntegration
-                                  ? [
-                                        ...GRID_THEMES,
-                                        LIST_QUERY_THEME,
-                                        LIST_PAGINATION_THEME,
-                                        LIST_BODY_THEME,
-                                        ...(gridIntegration
-                                            ? [GRID_INTEGRATION_THEME, FEEDBACK_INTEGRATION_THEME]
-                                            : []),
-                                    ]
-                                  : GRID_THEMES
-                            : form
-                              ? FORM_THEMES
-                              : artifactConformance
-                                ? [...DEFAULT_PACKAGE_THEMES, ARTIFACT_CONFORMANCE_THEME]
-                                : editorConformance
-                                  ? [
-                                        ...DEFAULT_PACKAGE_THEMES,
-                                        EDITOR_CONFORMANCE_THEME,
-                                        EDITOR_ARTIFACT_THEME,
-                                    ]
-                                  : DEFAULT_PACKAGE_THEMES,
-            editorConformance || componentConformance
-                ? gridPortConformance
-                    ? [...EDITOR_CONFORMANCE_CONTROLS, ...FORM_CONTROLS]
-                    : EDITOR_CONFORMANCE_CONTROLS
-                : tokens || editorHosts
-                  ? FORM_CONTROLS
-                  : optionalEditor
-                    ? OPTIONAL_EDITOR_CONTROLS
-                    : regional ||
-                        grid ||
-                        form ||
-                        state ||
-                        validation ||
-                        documentValidation ||
-                        save ||
-                        editor ||
-                        selector ||
-                        slots ||
-                        feedback ||
-                        listPorts ||
-                        integrated ||
-                        nestedEditor ||
-                        scalarEditor
-                      ? FORM_CONTROLS
-                      : [],
+                : componentConformance
+                  ? [
+                        ...(gridPortConformance ? GRID_THEMES : DEFAULT_PACKAGE_THEMES),
+                        EDITOR_CONFORMANCE_THEME,
+                        COMPONENT_CONFORMANCE_THEME,
+                        FRAME_CONFORMANCE_THEME,
+                        ...(gridPortConformance
+                            ? [GRID_FRAME_CONFORMANCE_THEME, GRID_PORT_CONFORMANCE_THEME]
+                            : []),
+                    ]
+                  : editorHosts
+                    ? EDITOR_HOST_THEMES
+                    : editorPorts
+                      ? EDITOR_PORT_THEMES
+                      : tokens
+                        ? [...DEFAULT_PACKAGE_THEMES, ...TOKEN_THEMES]
+                        : optionalEditor
+                          ? OPTIONAL_EDITOR_THEMES
+                          : menus
+                            ? MENU_THEMES
+                            : regional ||
+                                grid ||
+                                state ||
+                                validation ||
+                                documentValidation ||
+                                save ||
+                                editor ||
+                                selector ||
+                                slots ||
+                                feedback ||
+                                listPorts ||
+                                integrated ||
+                                nestedEditor ||
+                                scalarEditor
+                              ? slots
+                                  ? [...GRID_THEMES, ...FORM_EXTERNAL_THEMES]
+                                  : listPorts || gridIntegration
+                                    ? [
+                                          ...GRID_THEMES,
+                                          LIST_QUERY_THEME,
+                                          LIST_PAGINATION_THEME,
+                                          LIST_BODY_THEME,
+                                          ...(gridIntegration
+                                              ? [GRID_INTEGRATION_THEME, FEEDBACK_INTEGRATION_THEME]
+                                              : []),
+                                      ]
+                                    : GRID_THEMES
+                              : form
+                                ? FORM_THEMES
+                                : artifactConformance
+                                  ? [...DEFAULT_PACKAGE_THEMES, ARTIFACT_CONFORMANCE_THEME]
+                                  : editorConformance
+                                    ? [
+                                          ...DEFAULT_PACKAGE_THEMES,
+                                          EDITOR_CONFORMANCE_THEME,
+                                          EDITOR_ARTIFACT_THEME,
+                                      ]
+                                    : DEFAULT_PACKAGE_THEMES,
+            wholeConformance
+                ? [...EDITOR_CONFORMANCE_CONTROLS, ...FORM_CONTROLS]
+                : editorConformance || componentConformance
+                  ? gridPortConformance
+                      ? [...EDITOR_CONFORMANCE_CONTROLS, ...FORM_CONTROLS]
+                      : EDITOR_CONFORMANCE_CONTROLS
+                  : tokens || editorHosts
+                    ? FORM_CONTROLS
+                    : optionalEditor
+                      ? OPTIONAL_EDITOR_CONTROLS
+                      : regional ||
+                          grid ||
+                          form ||
+                          state ||
+                          validation ||
+                          documentValidation ||
+                          save ||
+                          editor ||
+                          selector ||
+                          slots ||
+                          feedback ||
+                          listPorts ||
+                          integrated ||
+                          nestedEditor ||
+                          scalarEditor
+                        ? FORM_CONTROLS
+                        : [],
         ),
     },
 )

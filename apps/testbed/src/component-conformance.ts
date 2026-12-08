@@ -114,7 +114,9 @@ export const GRID_PORT_CONFORMANCE_THEME: ThemeDefinition = {
 export class ComponentConformanceTestbed {
     readonly theme = inject(ThemeService);
     readonly frames = new URLSearchParams(location.search).has('frames');
-    readonly gridPorts = new URLSearchParams(location.search).has('grid-ports');
+    readonly gridPorts =
+        new URLSearchParams(location.search).has('grid-ports') ||
+        new URLSearchParams(location.search).get('scenario') === 'whole-theme-conformance';
     readonly external = this.gridPorts
         ? GRID_PORT_CONFORMANCE_THEME.id
         : this.frames
@@ -192,7 +194,8 @@ export class ComponentConformanceTestbed {
         this.links.update(this.append({ menuId: activation.menuId, itemId: activation.itemId }));
     };
     constructor() {
-        this.theme.activate(this.external);
+        if (new URLSearchParams(location.search).get('scenario') !== 'whole-theme-conformance')
+            this.theme.activate(this.external);
     }
     select(event: MenuSelection): void {
         this.selections.update(this.append(event));

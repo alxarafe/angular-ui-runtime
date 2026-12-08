@@ -48,6 +48,7 @@ import {
     </article>`,
     styles: [
         ':host{display:block;min-width:0}article{display:grid;gap:.5rem;min-width:0;border:2px solid currentColor;padding:.5rem}header,main,aside,footer{min-width:0;overflow-wrap:anywhere}',
+        ':host-context(.qa-whole-conformance) .shell{color:var(--aur-text);background:var(--aur-background);font-family:var(--aur-font-family);font-size:var(--aur-font-size);line-height:var(--aur-line-height);border-color:var(--aur-border);border-width:var(--aur-border-width);gap:var(--aur-space-4);padding:var(--aur-space-5)}:host-context(.qa-whole-conformance) header{font-weight:var(--aur-strong-weight)}:host-context(.qa-whole-conformance) footer{color:var(--aur-text-secondary);font-size:var(--aur-secondary-size)}',
     ],
 })
 class ConformanceShell implements ThemeShellComponent {
@@ -103,6 +104,7 @@ class ConformanceShell implements ThemeShellComponent {
     </nav>`,
     styles: [
         ':host{display:block}ul{padding-inline-start:1.25rem}li{overflow-wrap:anywhere}button,a{font:inherit}:focus-visible{outline:3px solid currentColor}',
+        ':host-context(.qa-whole-conformance) ul{padding-inline-start:var(--aur-space-6)}:host-context(.qa-whole-conformance) a{color:var(--aur-link)}:host-context(.qa-whole-conformance) [aria-current=page]{color:var(--aur-selected-text,var(--aur-accent));background:var(--aur-selected-surface,var(--aur-surface-secondary));font-weight:var(--aur-strong-weight)}:host-context(.qa-whole-conformance) :is(a,button):hover{background:var(--aur-hover-surface)}:host-context(.qa-whole-conformance) :is(a,button):active{background:var(--aur-active-surface)}:host-context(.qa-whole-conformance) :focus-visible{outline:var(--aur-focus-width) solid var(--aur-focus-color);outline-offset:var(--aur-focus-offset)}',
     ],
 })
 class ConformanceNavigation implements ThemeNavigationComponent {
@@ -117,6 +119,7 @@ class ConformanceNavigation implements ThemeNavigationComponent {
     template: '<section aria-label="External artifact panel"><ng-content /></section>',
     styles: [
         ':host{display:block;min-width:0}section{border:2px dashed currentColor;padding:.5rem;min-width:0}',
+        ':host-context(.qa-whole-conformance) section{background:var(--aur-surface);border-color:var(--aur-border);border-width:var(--aur-border-width);border-radius:var(--aur-radius);box-shadow:var(--aur-surface-shadow);padding:var(--aur-space-3)}',
     ],
 })
 class ConformancePanel {}
@@ -139,6 +142,7 @@ abstract class ConformanceField implements FieldRenderer {
 
 const fieldStyles = [
     ':host{display:block;min-width:0;max-width:100%}label{display:block;overflow-wrap:anywhere}input,textarea,select{box-sizing:border-box;font:inherit;max-width:100%;min-height:2.5rem}input[type=text],textarea,select{width:100%}output{display:block;overflow-wrap:anywhere}:focus-visible{outline:3px solid currentColor}',
+    ':host-context(.qa-whole-conformance){max-width:min(100%,var(--aur-field-max-width));margin-block-start:var(--aur-field-gap)}:host-context(.qa-whole-conformance) label{font-size:var(--aur-label-size);font-weight:var(--aur-label-weight)}:host-context(.qa-whole-conformance) :is(input,textarea,select){background:var(--aur-control-surface);color:var(--aur-control-text);border:var(--aur-border-width) solid var(--aur-control-border);border-radius:var(--aur-radius);min-height:var(--aur-control-min-height);padding:var(--aur-control-padding);accent-color:var(--aur-control-accent)}:host-context(.qa-whole-conformance) :is(input,textarea)::placeholder{color:var(--aur-control-placeholder)}:host-context(.qa-whole-conformance) :is(input,textarea)[readonly]{background:var(--aur-read-only-surface)}:host-context(.qa-whole-conformance) :disabled{opacity:var(--aur-disabled-opacity)}:host-context(.qa-whole-conformance) output{font-family:var(--aur-font-mono)}:host-context(.qa-whole-conformance) :focus-visible{outline:var(--aur-focus-width) solid var(--aur-focus-color);outline-offset:var(--aur-focus-offset)}',
 ];
 
 // Exact scalar strings use text inputs even for numbers and temporal artifacts.
@@ -394,7 +398,8 @@ export class ArtifactConformanceTestbed {
         this.recordNavigation('link', activation.itemId);
     };
     constructor() {
-        this.theme.activate(ARTIFACT_CONFORMANCE_THEME.id);
+        if (new URLSearchParams(location.search).get('scenario') !== 'whole-theme-conformance')
+            this.theme.activate(ARTIFACT_CONFORMANCE_THEME.id);
     }
     recordUnexpected(): void {
         this.unexpected.update((count) => count + 1);

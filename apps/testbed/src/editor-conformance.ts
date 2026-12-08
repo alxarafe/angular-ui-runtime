@@ -219,6 +219,7 @@ let replay: (() => boolean) | undefined;
     </section>`,
     styles: [
         ':host{display:block;min-width:0}section{display:grid;gap:.25rem;border-inline-start:3px solid currentColor;padding-inline-start:.5rem}.surface{min-width:0}label{display:block}input,select,textarea,button{box-sizing:border-box;font:inherit;max-width:100%;min-height:2.5rem}textarea,input[type=text]{width:100%}:focus-visible{outline:3px solid currentColor}',
+        ':host-context(.qa-whole-conformance) section{gap:var(--aur-field-gap);border-color:var(--aur-accent);padding-inline-start:var(--aur-space-1)}:host-context(.qa-whole-conformance) label{font-size:var(--aur-label-size);font-weight:var(--aur-label-weight)}:host-context(.qa-whole-conformance) :is(input,textarea,select,button){min-height:var(--aur-control-min-height);padding:var(--aur-control-padding);background:var(--aur-control-surface);color:var(--aur-control-text);border:var(--aur-border-width) solid var(--aur-control-border);border-radius:var(--aur-radius);accent-color:var(--aur-control-accent)}:host-context(.qa-whole-conformance) :is(input,textarea)[readonly]{background:var(--aur-read-only-surface)}:host-context(.qa-whole-conformance) :disabled{opacity:var(--aur-disabled-opacity)}:host-context(.qa-whole-conformance) :focus-visible{outline:var(--aur-focus-width) solid var(--aur-focus-color);outline-offset:var(--aur-focus-offset)}',
     ],
 })
 export class ConformanceEditor implements EditorPresentation {
@@ -315,6 +316,9 @@ export class ConformanceEditor implements EditorPresentation {
                 </option>
             }
         </select>`,
+    styles: [
+        ':host-context(.qa-whole-conformance) select{box-sizing:border-box;max-width:100%;font:inherit;min-height:var(--aur-control-min-height);padding:var(--aur-control-padding);background:var(--aur-control-surface);color:var(--aur-control-text);border:var(--aur-border-width) solid var(--aur-control-border);border-radius:var(--aur-radius)}:host-context(.qa-whole-conformance) label{display:block;font-size:var(--aur-label-size);font-weight:var(--aur-label-weight)}:host-context(.qa-whole-conformance) select:disabled{opacity:var(--aur-disabled-opacity)}:host-context(.qa-whole-conformance) :focus-visible{outline:var(--aur-focus-width) solid var(--aur-focus-color);outline-offset:var(--aur-focus-offset)}',
+    ],
 })
 class ConformanceChoice implements FieldRenderer {
     readonly context = input.required<FieldRendererContext>();
@@ -537,7 +541,8 @@ export class EditorConformanceTestbed {
         ),
     );
     constructor() {
-        this.theme.activate(EDITOR_CONFORMANCE_THEME.id);
+        if (new URLSearchParams(location.search).get('scenario') !== 'whole-theme-conformance')
+            this.theme.activate(EDITOR_CONFORMANCE_THEME.id);
     }
     scalar(event: FormFieldChange): void {
         this.events.update((events) => [...events, { channel: 'scalar', event }]);
