@@ -58,25 +58,26 @@ test('field help is plain text and describes header, readonly, disabled and keye
     await open(page);
     const state = await snapshot(page),
         counts = await events(page);
+    const fieldHelp = 'Keep <em>exact</em> text; application help only.';
     for (const theme of themes) {
         await unchanged(page, theme);
-        for (const scope of [
-            header(page),
-            page.locator('aur-form-field[data-aur-field="fixed"]'),
-            page.locator('aur-form-field[data-aur-field="disabled"]'),
-            rowField(page),
+        for (const [scope, expectedHelp] of [
+            [header(page), fieldHelp],
+            [page.locator('aur-form-field[data-aur-field="fixed"]'), fieldHelp],
+            [page.locator('aur-form-field[data-aur-field="disabled"]'), fieldHelp],
+            [rowField(page), 'Row help <script>is plain text</script>.'],
         ]) {
             await expect(scope.locator('em,script')).toHaveCount(0);
-            await expect(scope.locator('p[id$="-help"]')).toContainText('help');
-            for (const control of await scope.locator('select,textarea').all()) {
-                expect(
-                    await control.evaluate((el) => {
-                        const ids = el.getAttribute('aria-describedby')?.split(' ') ?? [];
-                        return ids.some((id) =>
-                            document.getElementById(id)?.textContent.includes('help'),
-                        );
-                    }),
-                ).toBe(true);
+            const help = scope.locator('[id$="-help"]');
+            await expect(help).toHaveCount(1);
+            await expect(help).toHaveText(expectedHelp);
+            const helpId = await help.getAttribute('id');
+            const controls = scope.locator('select,textarea');
+            await expect(controls).not.toHaveCount(0);
+            for (const control of await controls.all()) {
+                expect((await control.getAttribute('aria-describedby'))?.split(/\s+/)).toContain(
+                    helpId,
+                );
             }
         }
     }
