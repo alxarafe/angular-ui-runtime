@@ -1,5 +1,9 @@
 # Whole external theme conformance (AUR-THEME-CONFORMANCE-001E)
 
+Historical scope and intermediate findings are retained below. See the
+[final H acceptance](theme-conformance-acceptance.md) for the evaluated
+20-port catalogue, consumer status, verification results and remaining limits.
+
 ## Installed-APF composition
 
 `/default-theme/?scenario=whole-theme-conformance&aggregate-feedback=1&summary-probes=1`

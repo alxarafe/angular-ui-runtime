@@ -4,6 +4,10 @@ Reviewed baseline: `c130377ca0c38d92a845c35ddd50dd4b6f0007c1` (merge of
 AUR-THEME-FEEDBACK-001, PR #73). This is a static inventory and scope proposal,
 not an executed conformance matrix or approval of a visual design.
 
+Historical scope and intermediate findings are retained below. See the
+[final H acceptance](theme-conformance-acceptance.md) for the evaluated
+20-port catalogue, consumer status, verification results and remaining limits.
+
 ## Implementation status and evidence
 
 The architecture roadmap is not a reliable implementation checklist on its own.

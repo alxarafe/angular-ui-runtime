@@ -1,5 +1,9 @@
 # External consumer audit (AUR-THEME-CONFORMANCE-001G1)
 
+Historical scope and intermediate findings are retained below. See the
+[final H acceptance](theme-conformance-acceptance.md) for the evaluated
+20-port catalogue, consumer status, verification results and remaining limits.
+
 ## Scope and reproducible source identities
 
 This static audit follows the accepted A–F conformance work. It compares the
