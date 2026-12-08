@@ -27,6 +27,7 @@ import {
 import type { FormSectionState } from './form-section-gate.js';
 import { FormTabsOutlet } from './form-tabs-outlet.js';
 import { FormBodyOutlet } from './form-body-outlet.js';
+import { FormTextOutlet } from './form-text-outlet.js';
 import type { FormTabsState } from './form-tabs-gate.js';
 import { FormRevealLifetime, revealCollection, isOwnedFormField } from './form-reveal.js';
 import { beginFocusNavigation } from '../structure/user-interaction.js';
@@ -74,6 +75,7 @@ import {
         FormSectionOutlet,
         FormTabsOutlet,
         FormBodyOutlet,
+        FormTextOutlet,
     ],
     host: { '[class]': 'theme.current().cssClass' },
     template: `
@@ -112,11 +114,14 @@ import {
                                                 (selected)="actionSelected.emit($event)"
                                             />
                                             @if (!tab.sections.length && !tab.actions.length) {
-                                                <p>
-                                                    {{
-                                                        i18n.translate({ id: 'aur.form.emptyTab' })
-                                                    }}
-                                                </p>
+                                                <aur-form-text-outlet
+                                                    [context]="{
+                                                        scope: 'empty-tab',
+                                                        text: i18n.translate({
+                                                            id: 'aur.form.emptyTab',
+                                                        }),
+                                                    }"
+                                                />
                                             }
                                             @for (section of tab.sections; track section.id) {
                                                 <aur-form-section-outlet
@@ -153,13 +158,14 @@ import {
                                                             !section.groups.length &&
                                                             !section.actions.length
                                                         ) {
-                                                            <p>
-                                                                {{
-                                                                    i18n.translate({
+                                                            <aur-form-text-outlet
+                                                                [context]="{
+                                                                    scope: 'empty-section',
+                                                                    text: i18n.translate({
                                                                         id: 'aur.form.emptySection',
-                                                                    })
-                                                                }}
-                                                            </p>
+                                                                    }),
+                                                                }"
+                                                            />
                                                         }
                                                         @for (
                                                             group of section.groups;
@@ -270,13 +276,16 @@ import {
                                                                         !group.fields.length &&
                                                                         !group.collections.length
                                                                     ) {
-                                                                        <p>
-                                                                            {{
-                                                                                i18n.translate({
-                                                                                    id: 'aur.form.emptyGroup',
-                                                                                })
-                                                                            }}
-                                                                        </p>
+                                                                        <aur-form-text-outlet
+                                                                            [context]="{
+                                                                                scope: 'empty-group',
+                                                                                text: i18n.translate(
+                                                                                    {
+                                                                                        id: 'aur.form.emptyGroup',
+                                                                                    }
+                                                                                ),
+                                                                            }"
+                                                                        />
                                                                     }
                                                                 </div>
                                                             </aur-form-group-outlet>
@@ -334,7 +343,12 @@ import {
                             !composition().unplaced.length &&
                             !composition().unplacedCollections.length
                         ) {
-                            <p>{{ i18n.translate({ id: 'aur.form.empty' }) }}</p>
+                            <aur-form-text-outlet
+                                [context]="{
+                                    scope: 'empty-form',
+                                    text: i18n.translate({ id: 'aur.form.empty' }),
+                                }"
+                            />
                         }
                     </div>
                 </aur-form-body-outlet>

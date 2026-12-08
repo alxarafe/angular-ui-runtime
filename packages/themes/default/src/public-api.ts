@@ -13,6 +13,7 @@ import {
     AurFormSectionPresentation,
     AurFormTabsPresentation,
     AurFormBodyPresentation,
+    AurFormTextPresentation,
     AurListQueryPresentation,
     AurListPaginationPresentation,
     AurListGridBodyPresentation,
@@ -35,6 +36,7 @@ export {
 } from '@alxarafe/ui-runtime';
 export { AurFormTabsPresentation as DefaultFormTabsPresentation } from '@alxarafe/ui-runtime';
 export { AurFormBodyPresentation as DefaultFormBodyPresentation } from '@alxarafe/ui-runtime';
+export { AurFormTextPresentation as DefaultFormTextPresentation } from '@alxarafe/ui-runtime';
 export { AurListQueryPresentation as DefaultListQueryPresentation } from '@alxarafe/ui-runtime';
 export { AurListPaginationPresentation as DefaultListPaginationPresentation } from '@alxarafe/ui-runtime';
 export { AurListGridBodyPresentation as DefaultListGridBodyPresentation } from '@alxarafe/ui-runtime';
@@ -115,6 +117,7 @@ export const DEFAULT_THEME: ThemeDefinition = Object.freeze({
         formSection: AurFormSectionPresentation,
         formTabs: AurFormTabsPresentation,
         formBody: AurFormBodyPresentation,
+        formText: AurFormTextPresentation,
         listQuery: AurListQueryPresentation,
         listPagination: AurListPaginationPresentation,
         listGridBody: AurListGridBodyPresentation,

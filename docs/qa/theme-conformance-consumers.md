@@ -180,3 +180,10 @@ Keep AUR, Showcase and ARP changes in their respective repositories, with
 separate diffs, commits and evidence. Do not change versions, lockfiles, pins,
 remote branches or deployments in G1. The audit is documentary only; no Docker
 build, browser test, backend execution, or full AUR acceptance was performed.
+
+### G2 candidate update
+
+The residual text leaves identified above are addressed by the optional
+`formText` port in [the dedicated contract](../contracts/form-text-presentation.md).
+The G1 inspection describes its historical baseline; the new port requires
+focused acceptance and consumer adoption before claiming visual independence.

@@ -37,6 +37,7 @@ import { ComponentConformanceTestbed, GRID_PORT_CONFORMANCE_THEME } from './comp
 import { FormFrameConformanceTestbed } from './form-frame-conformance';
 import { ratingRequest } from './rating-configuration';
 import { FORM_CONTROLS } from './form';
+import { ConformanceFormText, FormTextConformanceTestbed } from './form-text-conformance';
 
 const flag = FORM_CONTROLS.find((definition) => definition.id === 'form-flag');
 if (!flag) throw new Error('Missing form flag definition');
@@ -66,6 +67,7 @@ export const WHOLE_THEME: ThemeDefinition = {
     id: 'whole-conformance-external',
     cssClass: 'qa-whole-conformance',
     icons: Object.fromEntries(OFFICIAL_ICON_NAMES.map((name) => [name, ConformanceIcon])),
+    components: { ...GRID_PORT_CONFORMANCE_THEME.components, formText: ConformanceFormText },
     controls: {
         ...GRID_PORT_CONFORMANCE_THEME.controls,
         'form-flag': { component: CONFORMANCE_ARTIFACTS['field.BOOLEAN'], domain: flag.domain },
@@ -122,12 +124,13 @@ const components = [
     'detailGridBody',
     'feedbackMessages',
     'feedbackSummary',
+    'formText',
 ] as const satisfies readonly (keyof ThemeComponents)[];
 const rating = ratingRequest({ minimum: '0', maximum: '5', step: '1', stars: 5, nullable: true });
 
 @Component({
     selector: 'qa-testbed',
-    imports: [AurIcon, FormComposition, FormFrameConformanceTestbed],
+    imports: [AurIcon, FormComposition, FormFrameConformanceTestbed, FormTextConformanceTestbed],
     template: `<div class="qa-whole-conformance" data-testid="whole-theme-scope">
         <h1>Whole external theme conformance</h1>
         <button type="button" (click)="theme.activate(id)">Whole external theme</button>
@@ -159,6 +162,9 @@ const rating = ratingRequest({ minimum: '0', maximum: '5', step: '1', stars: 5, 
         <section data-testid="whole-frames" aria-label="Contextual form actions and retained slots">
             <qa-form-frame-conformance />
         </section>
+        @if (textProbe) {
+            <qa-form-text-conformance />
+        }
         <section data-testid="whole-controls" aria-label="Direct optional control requests">
             <aur-form
                 [definition]="controlDefinition"
@@ -271,6 +277,7 @@ export class WholeThemeConformanceTestbed implements AfterViewInit {
     readonly id = WHOLE_THEME.id;
     readonly names = OFFICIAL_ICON_NAMES;
     readonly variants = WHOLE_FALLBACK_THEMES;
+    readonly textProbe = new URLSearchParams(location.search).has('form-text-probes');
     readonly encode = JSON.stringify;
     readonly degradations = signal<readonly IconDegradation[]>([]);
     readonly resolution = computed(() => {

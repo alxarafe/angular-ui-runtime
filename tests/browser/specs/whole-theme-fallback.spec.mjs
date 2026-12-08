@@ -33,6 +33,7 @@ const ports = [
     'detailGridBody',
     'feedbackMessages',
     'feedbackSummary',
+    'formText',
 ];
 const read = async (page, id) => JSON.parse(await page.getByTestId(id).textContent());
 const button = (owner, name) => owner.getByRole('button', { name, exact: true });

@@ -83,3 +83,18 @@ boolean fallback values and retired observations/menu/page/summary callbacks.
 A complete theme is restored after each transition. The existing per-port
 and whole-theme suites remain part of the final acceptance; this matrix is
 not a claim that every possible combination of omitted entries was exercised.
+
+## Residual passive text presentation (CONFORMANCE-001G2)
+
+The E/F historical catalogue of 19 component ports grows to 20 with `formText`.
+The whole external registration now includes an independent non-paragraph
+presentation for all five text leaves, and the complete/fallback resolution
+matrices enumerate the new port. The component-omission variant resolves the
+packaged Default paragraph. See [the contract](../contracts/form-text-presentation.md).
+The new installed-APF probe checks all five scopes, literal help, reactive
+localization, accessible description, retained help anchor and field, focus,
+exact draft, unchanged edit events, and host-owned empty-tab visibility.
+Registry tests cover independent resolution, neutral fallback and malformed
+registrations. E/F evidence remains historical; the updated suites must run
+against the new candidate. Consumer adoption and manual visual/accessibility
+review remain separate work.
