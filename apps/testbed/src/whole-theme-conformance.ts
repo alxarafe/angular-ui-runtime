@@ -134,50 +134,63 @@ const rating = ratingRequest({ minimum: '0', maximum: '5', step: '1', stars: 5, 
     template: `<div class="qa-whole-conformance" data-testid="whole-theme-scope">
         <h1>Whole external theme conformance</h1>
         <button type="button" (click)="theme.activate(id)">Whole external theme</button>
-        @for (variant of variants; track variant.id) {
-            <button type="button" (click)="theme.activate(variant.id)">{{ variant.id }}</button>
+        @if (retainedRoleProbe) {
+            <button type="button" (click)="theme.activate('default')">Default theme</button>
         }
-        <pre data-testid="whole-fallback-resolution">{{ encode(fallbackResolution()) }}</pre>
-        <pre data-testid="whole-resolution">{{ encode(resolution()) }}</pre>
-        <section data-testid="whole-icons" aria-label="External icon catalog">
-            @for (name of names; track name) {
-                <div class="icon-sample">
-                    <aur-icon
-                        [name]="name"
-                        mode="meaningful"
-                        [label]="name"
-                        (degraded)="record($event)"
-                    />
-                    <span>{{ name }}</span>
-                </div>
+        @if (!retainedRoleProbe) {
+            @for (variant of variants; track variant.id) {
+                <button type="button" (click)="theme.activate(variant.id)">{{ variant.id }}</button>
             }
-        </section>
-        <output data-testid="whole-icon-degradations">{{ degradations().length }}</output>
-        <section data-testid="whole-artifacts" aria-label="Scalar artifacts and legacy navigation">
-            <ng-container #artifacts />
-        </section>
+            <pre data-testid="whole-fallback-resolution">{{ encode(fallbackResolution()) }}</pre>
+            <pre data-testid="whole-resolution">{{ encode(resolution()) }}</pre>
+            <section data-testid="whole-icons" aria-label="External icon catalog">
+                @for (name of names; track name) {
+                    <div class="icon-sample">
+                        <aur-icon
+                            [name]="name"
+                            mode="meaningful"
+                            [label]="name"
+                            (degraded)="record($event)"
+                        />
+                        <span>{{ name }}</span>
+                    </div>
+                }
+            </section>
+            <output data-testid="whole-icon-degradations">{{ degradations().length }}</output>
+            <section
+                data-testid="whole-artifacts"
+                aria-label="Scalar artifacts and legacy navigation"
+            >
+                <ng-container #artifacts />
+            </section>
+        }
         <section data-testid="whole-editors" aria-label="Controlled editors">
             <ng-container #editors />
         </section>
-        <section data-testid="whole-frames" aria-label="Contextual form actions and retained slots">
-            <qa-form-frame-conformance />
-        </section>
-        @if (textProbe) {
-            <qa-form-text-conformance />
+        @if (!retainedRoleProbe) {
+            <section
+                data-testid="whole-frames"
+                aria-label="Contextual form actions and retained slots"
+            >
+                <qa-form-frame-conformance />
+            </section>
+            @if (textProbe) {
+                <qa-form-text-conformance />
+            }
+            <section data-testid="whole-controls" aria-label="Direct optional control requests">
+                <aur-form
+                    [definition]="controlDefinition"
+                    [contexts]="controlContexts()"
+                    (fieldEdit)="editControl($event)"
+                    (fieldChange)="unexpected.update(increment)"
+                />
+                <pre data-testid="whole-control-events">{{ encode(controlEvents()) }}</pre>
+                <output data-testid="whole-control-scalar">{{ unexpected() }}</output>
+            </section>
+            <section data-testid="whole-components" aria-label="Typed menus, grids and feedback">
+                <ng-container #ports />
+            </section>
         }
-        <section data-testid="whole-controls" aria-label="Direct optional control requests">
-            <aur-form
-                [definition]="controlDefinition"
-                [contexts]="controlContexts()"
-                (fieldEdit)="editControl($event)"
-                (fieldChange)="unexpected.update(increment)"
-            />
-            <pre data-testid="whole-control-events">{{ encode(controlEvents()) }}</pre>
-            <output data-testid="whole-control-scalar">{{ unexpected() }}</output>
-        </section>
-        <section data-testid="whole-components" aria-label="Typed menus, grids and feedback">
-            <ng-container #ports />
-        </section>
     </div>`,
     styles: [
         `
@@ -278,6 +291,7 @@ export class WholeThemeConformanceTestbed implements AfterViewInit {
     readonly names = OFFICIAL_ICON_NAMES;
     readonly variants = WHOLE_FALLBACK_THEMES;
     readonly textProbe = new URLSearchParams(location.search).has('form-text-probes');
+    readonly retainedRoleProbe = new URLSearchParams(location.search).has('editor-retained-role');
     readonly encode = JSON.stringify;
     readonly degradations = signal<readonly IconDegradation[]>([]);
     readonly resolution = computed(() => {
@@ -487,11 +501,17 @@ export class WholeThemeConformanceTestbed implements AfterViewInit {
         this.theme.activate(this.id);
     }
     ngAfterViewInit(): void {
-        this.artifacts()
-            .createComponent(ArtifactConformanceTestbed)
-            .changeDetectorRef.detectChanges();
+        if (!this.retainedRoleProbe) {
+            this.artifacts()
+                .createComponent(ArtifactConformanceTestbed)
+                .changeDetectorRef.detectChanges();
+        }
         this.editors().createComponent(EditorConformanceTestbed).changeDetectorRef.detectChanges();
-        this.ports().createComponent(ComponentConformanceTestbed).changeDetectorRef.detectChanges();
+        if (!this.retainedRoleProbe) {
+            this.ports()
+                .createComponent(ComponentConformanceTestbed)
+                .changeDetectorRef.detectChanges();
+        }
     }
     record(event: IconDegradation): void {
         this.degradations.update((events) => [...events, event]);

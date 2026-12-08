@@ -29,6 +29,7 @@ import type {
     selector: 'aur-editor-presentation-outlet',
     template: '<ng-container #target />',
     styles: [':host{display:contents}'],
+    host: { '(focusin)': 'rememberFocus($event)' },
 })
 export class AurEditorPresentationOutlet {
     readonly context = input.required<EditorPresentationContext>();
@@ -50,6 +51,11 @@ export class AurEditorPresentationOutlet {
     });
     private component?: ComponentRef<EditorPresentation>;
     private mount?: object;
+    private capturedFocus?: {
+        readonly node: Element;
+        readonly mount: object;
+        readonly role: EditorRole;
+    };
     private surfaceIds = new Set<EditorSurfaceIdentity>();
     constructor() {
         this.owner.onDestroy(() => this.gate.destroy());
@@ -61,9 +67,15 @@ export class AurEditorPresentationOutlet {
                 document = root.ownerDocument;
             const retained =
                 document.activeElement === document.body ? retainedFocusWithin(root) : undefined;
+            const captured = this.capturedFocus;
+            const retainedRole =
+                captured && retained === captured.node && captured.mount === this.mount
+                    ? captured.role
+                    : undefined;
             const inside = root.contains(document.activeElement) || !!retained;
             const role = inside
                 ? (this.component?.instance.activeRole?.() ??
+                  retainedRole ??
                   (retained?.dataset['aurEditorRole'] as EditorRole | undefined) ??
                   'value')
                 : undefined;
@@ -78,6 +90,7 @@ export class AurEditorPresentationOutlet {
                 return;
             }
             this.mount = mount;
+            this.capturedFocus = undefined;
             target.clear();
             this.component = target.createComponent(projection.resolution.component, {
                 bindings: [
@@ -90,6 +103,16 @@ export class AurEditorPresentationOutlet {
             });
             if (role) this.restoreFocus(role, mount);
         });
+    }
+    // A projecting parent can detach a still-owned editor before its replacement
+    // effect runs. Capture the presentation's role while its native node is active;
+    // external implementations need not expose the neutral editor's DOM markers.
+    protected rememberFocus(event: FocusEvent): void {
+        const root = this.root.nativeElement;
+        const node = root.ownerDocument.activeElement;
+        if (!node || event.target !== node || !root.contains(node)) return;
+        const role = this.component?.instance.activeRole?.();
+        this.capturedFocus = role && this.mount ? { node, mount: this.mount, role } : undefined;
     }
     private restoreFocus(role: EditorRole, mount: object): void {
         afterNextRender(
