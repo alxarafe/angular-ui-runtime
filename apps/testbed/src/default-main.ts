@@ -1,4 +1,8 @@
-import { WholeThemeConformanceTestbed, WHOLE_THEME } from './whole-theme-conformance';
+import {
+    WholeThemeConformanceTestbed,
+    WHOLE_THEME,
+    WHOLE_FALLBACK_THEMES,
+} from './whole-theme-conformance';
 import {
     ComponentConformanceTestbed,
     COMPONENT_CONFORMANCE_THEME,
@@ -181,6 +185,7 @@ bootstrapApplication(
                       GRID_FRAME_CONFORMANCE_THEME,
                       GRID_PORT_CONFORMANCE_THEME,
                       WHOLE_THEME,
+                      ...WHOLE_FALLBACK_THEMES,
                   ]
                 : componentConformance
                   ? [

@@ -8,9 +8,9 @@ lossless, form, menu, list/detail grid and feedback probes at once. Append
 `&facade=1` to exercise the other public provider path. No production theme or
 runtime source is changed. The earlier conformance registrations and existing QA
 registrations remain available to the embedded probes; the whole-theme resolution
-report applies only while the whole theme is selected. F will cover replacement
-and intentional fallback; do not treat these embedded fixture switches as E
-acceptance scenarios.
+report applies only while the whole theme is selected. The separate F matrix
+below covers replacement and intentional fallback; do not treat arbitrary
+embedded fixture switches as E acceptance scenarios.
 
 The complete registration inherits the independent cumulative D3 catalogue and
 adds all official semantic icons and the independent `form-flag` renderer. The
@@ -51,3 +51,35 @@ The fixed help and empty-state leaves previously recorded in A/D2 are still
 runtime-owned. This candidate does not change those contracts or certify total
 markup substitution, WCAG compliance, icon design quality or release acceptance.
 The real ARP consumer is reserved for G; no consumer repository is modified in E.
+
+## Intentional sparse registrations (AUR-THEME-CONFORMANCE-001F)
+
+The same installed consumer also registers five variants of the complete theme.
+Each omits entries rather than copying the fallback implementation into the
+external map. All variants retain the same CSS scope; visual differentiation
+and real ARP integration are separate G acceptance work.
+
+| Variant | Omitted entries |
+| --- | --- |
+| `whole-fallback-artifacts` | All 14 artifacts |
+| `whole-fallback-editors` | All 13 editor keys |
+| `whole-fallback-components` | All 19 component ports |
+| `whole-fallback-icons-controls` | All 53 icons and `form-flag` |
+| `whole-fallback-mixed` | INTEGER artifact/editor, menu, list pagination, feedback summary, save icon, form flag |
+
+The resolution report checks actual class identity against the complete theme
+and the installed Default registration; it distinguishes the three neutral
+runtime frames from registered Default presentations. Icon resolution reports
+Default without a degradation event when the external entry is absent. The
+optional-control resolver reports no compatible renderer for the omitted
+`form-flag`; the lossless host offers its finite-domain exact selection rather
+than inventing a renderer. The numeric alternative for rating stays available
+in the active theme, as does the conformance flag. This is intentionally not a
+scalar optional-control unavailability test.
+
+The browser suite checks the expected complete and sparse source matrices,
+actual mounted markup, consumer-owned data and retained nodes, focus, exact
+boolean fallback values and retired observations/menu/page/summary callbacks.
+A complete theme is restored after each transition. The existing per-port
+and whole-theme suites remain part of the final acceptance; this matrix is
+not a claim that every possible combination of omitted entries was exercised.

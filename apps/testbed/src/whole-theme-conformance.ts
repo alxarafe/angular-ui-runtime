@@ -7,6 +7,7 @@ import {
     inject,
     input,
     output,
+    reflectComponentType,
     signal,
     viewChild,
     type AfterViewInit,
@@ -71,6 +72,35 @@ export const WHOLE_THEME: ThemeDefinition = {
     },
 };
 
+// Omit own entries; never copy a Default implementation into an external registration.
+function without<T extends object, K extends keyof T>(source: T, keys: readonly K[]): T {
+    const result = { ...source };
+    for (const key of keys) Reflect.deleteProperty(result, key);
+    return result;
+}
+
+const partialTheme = (suffix: string, changes: Partial<ThemeDefinition>): ThemeDefinition => ({
+    ...WHOLE_THEME,
+    ...changes,
+    id: 'whole-fallback-' + suffix,
+});
+export const WHOLE_FALLBACK_THEMES: readonly ThemeDefinition[] = [
+    partialTheme('artifacts', { overrides: {} }),
+    partialTheme('editors', { editors: {} }),
+    partialTheme('components', { components: {} }),
+    partialTheme('icons-controls', {
+        icons: {},
+        controls: without(WHOLE_THEME.controls!, ['form-flag']),
+    }),
+    partialTheme('mixed', {
+        overrides: without(WHOLE_THEME.overrides!, ['field.INTEGER']),
+        editors: without(WHOLE_THEME.editors!, ['field.INTEGER']),
+        components: without(WHOLE_THEME.components!, ['menu', 'listPagination', 'feedbackSummary']),
+        icons: without(WHOLE_THEME.icons!, ['save']),
+        controls: without(WHOLE_THEME.controls!, ['form-flag']),
+    }),
+];
+
 // Independent enumeration, not derived from the supplied registration.
 const components = [
     'form',
@@ -101,6 +131,10 @@ const rating = ratingRequest({ minimum: '0', maximum: '5', step: '1', stars: 5, 
     template: `<div class="qa-whole-conformance" data-testid="whole-theme-scope">
         <h1>Whole external theme conformance</h1>
         <button type="button" (click)="theme.activate(id)">Whole external theme</button>
+        @for (variant of variants; track variant.id) {
+            <button type="button" (click)="theme.activate(variant.id)">{{ variant.id }}</button>
+        }
+        <pre data-testid="whole-fallback-resolution">{{ encode(fallbackResolution()) }}</pre>
         <pre data-testid="whole-resolution">{{ encode(resolution()) }}</pre>
         <section data-testid="whole-icons" aria-label="External icon catalog">
             @for (name of names; track name) {
@@ -236,6 +270,7 @@ export class WholeThemeConformanceTestbed implements AfterViewInit {
     private readonly registry = inject(ThemeRegistry);
     readonly id = WHOLE_THEME.id;
     readonly names = OFFICIAL_ICON_NAMES;
+    readonly variants = WHOLE_FALLBACK_THEMES;
     readonly encode = JSON.stringify;
     readonly degradations = signal<readonly IconDegradation[]>([]);
     readonly resolution = computed(() => {
@@ -299,6 +334,105 @@ export class WholeThemeConformanceTestbed implements AfterViewInit {
             };
         });
         return { theme: active.id, artifacts, editors, components: ports, icons, controls };
+    });
+    // Report actual identities, not merely whether the selected registration has a key.
+    // The three unregistered Default frames use the runtime's neutral projecting frame.
+    readonly fallbackResolution = computed(() => {
+        const active = this.theme.current();
+        if (active.id !== this.id && !this.variants.some((variant) => variant.id === active.id))
+            return { theme: active.id };
+        const defaults = this.registry.require('default');
+        const classify = (actual: unknown, external: unknown, fallback: unknown) =>
+            actual === external ? 'external' : actual === fallback ? 'default' : 'unexpected';
+        return {
+            theme: active.id,
+            artifacts: Object.fromEntries(
+                THEME_ARTIFACTS.map((key) => [
+                    key,
+                    classify(
+                        this.resolver.resolve(key),
+                        WHOLE_THEME.overrides?.[key],
+                        defaults.overrides[key],
+                    ),
+                ]),
+            ),
+            editors: Object.fromEntries(
+                EDITOR_KEYS.map((key) => {
+                    const result = this.resolver.resolveEditor(key);
+                    return [
+                        key,
+                        result.source === 'active' &&
+                        result.component === WHOLE_THEME.editors?.[key]
+                            ? 'external'
+                            : result.source === 'default' &&
+                                result.component === defaults.editors[key]
+                              ? 'default'
+                              : 'unexpected',
+                    ];
+                }),
+            ),
+            components: Object.fromEntries(
+                components.map((key) => {
+                    const actual = this.resolver.resolveComponent(key);
+                    return [
+                        key,
+                        !defaults.components[key] &&
+                        reflectComponentType<unknown>(actual)?.selector ===
+                            'aur-default-form-presentation'
+                            ? 'neutral'
+                            : classify(
+                                  actual,
+                                  WHOLE_THEME.components?.[key],
+                                  defaults.components[key],
+                              ),
+                    ];
+                }),
+            ),
+            icons: Object.fromEntries(
+                OFFICIAL_ICON_NAMES.map((key) => {
+                    const result = this.resolver.resolveIcon(key);
+                    return [
+                        key,
+                        result.theme === active.id && result.component === WHOLE_THEME.icons?.[key]
+                            ? 'external'
+                            : result.theme === 'default' && result.component === defaults.icons[key]
+                              ? 'default'
+                              : 'unexpected',
+                    ];
+                }),
+            ),
+            controls: Object.fromEntries(
+                this.registry.controls.map(({ id: key }) => {
+                    try {
+                        const result = this.resolver.resolveControl(
+                            key,
+                            key === 'rating' || key === 'numeric' ? rating : undefined,
+                        );
+                        return [
+                            key,
+                            {
+                                source:
+                                    result.theme === active.id &&
+                                    result.component ===
+                                        WHOLE_THEME.controls?.[result.control]?.component
+                                        ? 'external'
+                                        : 'unexpected',
+                                control: result.control,
+                            },
+                        ];
+                    } catch (error) {
+                        // The public resolver has no compatible renderer. The lossless host,
+                        // not the resolver, supplies the finite-domain selection surface.
+                        if (
+                            !(error instanceof Error) ||
+                            error.message !== 'No compatible optional control representation'
+                        )
+                            throw error;
+                        return [key, { source: 'unavailable', control: null }];
+                    }
+                }),
+            ),
+        };
     });
     readonly controlDefinition: FormDefinition = {
         id: 'whole-controls',
