@@ -18,6 +18,11 @@ import {
 import { EDITOR_CONFORMANCE_THEME } from './editor-conformance';
 import { EDITOR_HOST_THEMES } from './editor-hosts';
 import {
+    GRID_CONFORMANCE_COMPONENTS,
+    GRID_CONFORMANCE_CONTROLS,
+    GridPortConformanceTestbed,
+} from './grid-port-conformance';
+import {
     FRAME_CONFORMANCE_COMPONENTS,
     FormFrameConformanceTestbed,
 } from './form-frame-conformance';
@@ -46,9 +51,25 @@ export const FRAME_CONFORMANCE_THEME: ThemeDefinition = {
     components: { ...COMPONENT_CONFORMANCE_THEME.components, ...FRAME_CONFORMANCE_COMPONENTS },
 };
 
+export const GRID_FRAME_CONFORMANCE_THEME: ThemeDefinition = {
+    ...FRAME_CONFORMANCE_THEME,
+    id: 'grid-conformance-frames',
+    controls: { ...FRAME_CONFORMANCE_THEME.controls, ...GRID_CONFORMANCE_CONTROLS },
+};
+export const GRID_PORT_CONFORMANCE_THEME: ThemeDefinition = {
+    ...GRID_FRAME_CONFORMANCE_THEME,
+    id: 'grid-conformance-external',
+    components: { ...FRAME_CONFORMANCE_THEME.components, ...GRID_CONFORMANCE_COMPONENTS },
+};
+
 @Component({
     selector: 'qa-testbed',
-    imports: [ThemeShellOutlet, FormComposition, FormFrameConformanceTestbed],
+    imports: [
+        ThemeShellOutlet,
+        FormComposition,
+        FormFrameConformanceTestbed,
+        GridPortConformanceTestbed,
+    ],
     template: `<div class="toolbar">
             <button type="button" (click)="theme.activate(external)">External components</button>
             <button type="button" (click)="theme.activate(fallback)">Fallback components</button>
@@ -66,7 +87,9 @@ export const FRAME_CONFORMANCE_THEME: ThemeDefinition = {
         />
         <ng-template #heading><h1>External presence and menu composition</h1></ng-template>
         <ng-template #content>
-            @if (frames) {
+            @if (gridPorts) {
+                <qa-grid-port-conformance />
+            } @else if (frames) {
                 <qa-form-frame-conformance />
             } @else {
                 <aur-form
@@ -91,8 +114,15 @@ export const FRAME_CONFORMANCE_THEME: ThemeDefinition = {
 export class ComponentConformanceTestbed {
     readonly theme = inject(ThemeService);
     readonly frames = new URLSearchParams(location.search).has('frames');
-    readonly external = this.frames ? FRAME_CONFORMANCE_THEME.id : COMPONENT_CONFORMANCE_THEME.id;
-    readonly fallback = EDITOR_CONFORMANCE_THEME.id;
+    readonly gridPorts = new URLSearchParams(location.search).has('grid-ports');
+    readonly external = this.gridPorts
+        ? GRID_PORT_CONFORMANCE_THEME.id
+        : this.frames
+          ? FRAME_CONFORMANCE_THEME.id
+          : COMPONENT_CONFORMANCE_THEME.id;
+    readonly fallback = this.gridPorts
+        ? GRID_FRAME_CONFORMANCE_THEME.id
+        : EDITOR_CONFORMANCE_THEME.id;
     readonly value = signal<EditingInput>({ kind: 'raw', text: '18446744073709551615' });
     readonly edits = signal<readonly FormFieldEdit[]>([]);
     readonly selections = signal<readonly MenuSelection[]>([]);

@@ -2,6 +2,8 @@ import {
     ComponentConformanceTestbed,
     COMPONENT_CONFORMANCE_THEME,
     FRAME_CONFORMANCE_THEME,
+    GRID_FRAME_CONFORMANCE_THEME,
+    GRID_PORT_CONFORMANCE_THEME,
 } from './component-conformance';
 import {
     EditorConformanceTestbed,
@@ -89,6 +91,8 @@ const editorHosts = new URLSearchParams(location.search).get('scenario') === 'ed
 const editorPorts = new URLSearchParams(location.search).get('scenario') === 'editor-ports';
 const componentConformance =
     new URLSearchParams(location.search).get('scenario') === 'component-conformance';
+const gridPortConformance =
+    componentConformance && new URLSearchParams(location.search).has('grid-ports');
 const editorConformance =
     new URLSearchParams(location.search).get('scenario') === 'editor-conformance';
 const artifactConformance =
@@ -162,10 +166,13 @@ bootstrapApplication(
         providers: composePresentation(
             componentConformance
                 ? [
-                      ...DEFAULT_PACKAGE_THEMES,
+                      ...(gridPortConformance ? GRID_THEMES : DEFAULT_PACKAGE_THEMES),
                       EDITOR_CONFORMANCE_THEME,
                       COMPONENT_CONFORMANCE_THEME,
                       FRAME_CONFORMANCE_THEME,
+                      ...(gridPortConformance
+                          ? [GRID_FRAME_CONFORMANCE_THEME, GRID_PORT_CONFORMANCE_THEME]
+                          : []),
                   ]
                 : editorHosts
                   ? EDITOR_HOST_THEMES
@@ -216,7 +223,9 @@ bootstrapApplication(
                                     ]
                                   : DEFAULT_PACKAGE_THEMES,
             editorConformance || componentConformance
-                ? EDITOR_CONFORMANCE_CONTROLS
+                ? gridPortConformance
+                    ? [...EDITOR_CONFORMANCE_CONTROLS, ...FORM_CONTROLS]
+                    : EDITOR_CONFORMANCE_CONTROLS
                 : tokens || editorHosts
                   ? FORM_CONTROLS
                   : optionalEditor

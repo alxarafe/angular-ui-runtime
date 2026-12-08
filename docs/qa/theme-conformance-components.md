@@ -44,3 +44,27 @@ markup substitution; they are not failures of the eight public port contracts.
 Any new production presentation contract for these leaves requires separate
 scope approval. This is a candidate conformance record; passing browser
 results and whole-theme acceptance are separate evidence.
+
+## D3: list/detail grids and feedback
+
+The `component-conformance&grid-ports&aggregate-feedback=1&summary-probes=1`
+scenario extends the D2 theme with the six independent grid presentations and
+both independent feedback presentations, reused from the prior grid/feedback
+integration fixtures. The comparison theme keeps D1/D2, the B/C artifacts,
+editors and both optional-control representations unchanged and omits only the
+eight D3 ports. The application-specific rating request resolves to the
+existing consumer-owned numeric control in both themes. The scenario mounts
+the established list, detail and document probes inside the independent shell.
+The older fixture theme registrations remain available to their controls; they
+are not used as sources of visual implementations in the cumulative catalog.
+
+`grid-port-conformance.spec.mjs` verifies resolver identity and mounted markup,
+query/apply/page/selection channels, exact keyed cell edits and row actions,
+passive feedback anchors, typed-path summary reveal, retained editors and
+logical focus, rejection of captured callbacks during replacement and after
+reactivation, and admission of fresh intents. The two installed provider paths
+and desktop/mobile Chromium are covered. Dedicated port tests remain required.
+All nineteen component keys are now registered in the candidate cumulative
+theme. This does not yet prove simultaneous mounting of the complete public
+catalog, icon independence or visual differentiation; E–H address those
+claims. No runtime source, public contract or distributed package is changed.
