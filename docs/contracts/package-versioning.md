@@ -128,6 +128,9 @@ Evidence is outside all distributable packages:
 When byte reproducibility is required, retain the first pack (including the one
 inside `./bin/check`) and run a second independent `./bin/pack` with identical
 source/provenance and tooling inputs. Compare all seven metadata-derived archives.
+The [AUR-PACKAGE-REPRO-001 acceptance record](../qa/package-reproducibility.md)
+documents byte-identical output from two independent pack runs and the
+provenance-only differences relative to CONFORMANCE-001H.
 Do not add another pack merely to duplicate acceptance; see the
 [verification policy](../qa/verification-policy.md). Version contracts do
 not replace archive provenance or grant visual approval. Screenshots remain
