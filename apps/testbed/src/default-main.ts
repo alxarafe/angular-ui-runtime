@@ -1,3 +1,4 @@
+import { ArtifactConformanceTestbed, ARTIFACT_CONFORMANCE_THEME } from './artifact-conformance';
 import { EditorHostsTestbed, EDITOR_HOST_THEMES } from './editor-hosts';
 import { EditorPortsTestbed, EDITOR_PORT_THEMES } from './editor-ports';
 import { TokenTestbed, TOKEN_THEMES } from './tokens';
@@ -75,6 +76,8 @@ const regional = new URLSearchParams(location.search).get('scenario') === 'regio
 const tokens = new URLSearchParams(location.search).get('scenario') === 'tokens';
 const editorHosts = new URLSearchParams(location.search).get('scenario') === 'editor-hosts';
 const editorPorts = new URLSearchParams(location.search).get('scenario') === 'editor-ports';
+const artifactConformance =
+    new URLSearchParams(location.search).get('scenario') === 'artifact-conformance';
 bootstrapApplication(
     editorHosts
         ? EditorHostsTestbed
@@ -133,7 +136,9 @@ bootstrapApplication(
                                                         'scenario',
                                                     ) === 'grid-retention'
                                                   ? GridRetentionTestbed
-                                                  : DefaultThemeTestbed,
+                                                  : artifactConformance
+                                                    ? ArtifactConformanceTestbed
+                                                    : DefaultThemeTestbed,
     {
         providers: composePresentation(
             editorHosts
@@ -175,7 +180,9 @@ bootstrapApplication(
                                 : GRID_THEMES
                           : form
                             ? FORM_THEMES
-                            : DEFAULT_PACKAGE_THEMES,
+                            : artifactConformance
+                              ? [...DEFAULT_PACKAGE_THEMES, ARTIFACT_CONFORMANCE_THEME]
+                              : DEFAULT_PACKAGE_THEMES,
             tokens || editorHosts
                 ? FORM_CONTROLS
                 : optionalEditor
