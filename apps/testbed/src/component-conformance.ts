@@ -18,6 +18,10 @@ import {
 import { EDITOR_CONFORMANCE_THEME } from './editor-conformance';
 import { EDITOR_HOST_THEMES } from './editor-hosts';
 import {
+    FRAME_CONFORMANCE_COMPONENTS,
+    FormFrameConformanceTestbed,
+} from './form-frame-conformance';
+import {
     ExternalMenu,
     ExternalOverflow,
     replayExternalMenu,
@@ -36,9 +40,15 @@ export const COMPONENT_CONFORMANCE_THEME: ThemeDefinition = {
     components: { presence, menu: ExternalMenu, menuOverflow: ExternalOverflow },
 };
 
+export const FRAME_CONFORMANCE_THEME: ThemeDefinition = {
+    ...COMPONENT_CONFORMANCE_THEME,
+    id: 'frame-conformance-external',
+    components: { ...COMPONENT_CONFORMANCE_THEME.components, ...FRAME_CONFORMANCE_COMPONENTS },
+};
+
 @Component({
     selector: 'qa-testbed',
-    imports: [ThemeShellOutlet, FormComposition],
+    imports: [ThemeShellOutlet, FormComposition, FormFrameConformanceTestbed],
     template: `<div class="toolbar">
             <button type="button" (click)="theme.activate(external)">External components</button>
             <button type="button" (click)="theme.activate(fallback)">Fallback components</button>
@@ -56,12 +66,16 @@ export const COMPONENT_CONFORMANCE_THEME: ThemeDefinition = {
         />
         <ng-template #heading><h1>External presence and menu composition</h1></ng-template>
         <ng-template #content>
-            <aur-form
-                [definition]="definition"
-                [contexts]="contexts()"
-                (fieldEdit)="edit($event)"
-                (fieldChange)="scalarCount.update(increment)"
-            />
+            @if (frames) {
+                <qa-form-frame-conformance />
+            } @else {
+                <aur-form
+                    [definition]="definition"
+                    [contexts]="contexts()"
+                    (fieldEdit)="edit($event)"
+                    (fieldChange)="scalarCount.update(increment)"
+                />
+            }
             <p id="d1-destination">Application link destination</p>
         </ng-template>
         <pre data-testid="component-input">{{ encode(value()) }}</pre>
@@ -76,7 +90,8 @@ export const COMPONENT_CONFORMANCE_THEME: ThemeDefinition = {
 })
 export class ComponentConformanceTestbed {
     readonly theme = inject(ThemeService);
-    readonly external = COMPONENT_CONFORMANCE_THEME.id;
+    readonly frames = new URLSearchParams(location.search).has('frames');
+    readonly external = this.frames ? FRAME_CONFORMANCE_THEME.id : COMPONENT_CONFORMANCE_THEME.id;
     readonly fallback = EDITOR_CONFORMANCE_THEME.id;
     readonly value = signal<EditingInput>({ kind: 'raw', text: '18446744073709551615' });
     readonly edits = signal<readonly FormFieldEdit[]>([]);

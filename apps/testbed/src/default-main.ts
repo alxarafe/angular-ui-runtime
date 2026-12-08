@@ -1,4 +1,8 @@
-import { ComponentConformanceTestbed, COMPONENT_CONFORMANCE_THEME } from './component-conformance';
+import {
+    ComponentConformanceTestbed,
+    COMPONENT_CONFORMANCE_THEME,
+    FRAME_CONFORMANCE_THEME,
+} from './component-conformance';
 import {
     EditorConformanceTestbed,
     EDITOR_CONFORMANCE_THEME,
@@ -157,7 +161,12 @@ bootstrapApplication(
     {
         providers: composePresentation(
             componentConformance
-                ? [...DEFAULT_PACKAGE_THEMES, EDITOR_CONFORMANCE_THEME, COMPONENT_CONFORMANCE_THEME]
+                ? [
+                      ...DEFAULT_PACKAGE_THEMES,
+                      EDITOR_CONFORMANCE_THEME,
+                      COMPONENT_CONFORMANCE_THEME,
+                      FRAME_CONFORMANCE_THEME,
+                  ]
                 : editorHosts
                   ? EDITOR_HOST_THEMES
                   : editorPorts

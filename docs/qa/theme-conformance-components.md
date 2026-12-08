@@ -20,3 +20,27 @@ remain required; this integration does not replace their exhaustive assertions.
 No new runtime port, action registry, production theme or visual baseline is
 introduced. D2/D3 and the later whole-theme scenario remain separate. This
 record defines the candidate checks, not a claim that they have already passed.
+
+## D2: form and grid frames
+
+The `component-conformance&frames` scenario extends D1 with eight independent
+ports: `form`, `formBody`, `formTabs`, `formSection`, `formGroup`, `formActions`,
+`listGrid` and `detailGrid`. It reuses the six existing external form fixtures
+and introduces two consumer-owned projecting grid frames. The cumulative
+catalog retains the B/C artifacts, editors and controls and D1's three ports.
+Only the eight new entries differ from the D1 comparison theme. The remaining
+grid body, query, pagination, action and feedback ports intentionally fall back
+until D3. The tests verify resolver identity and mounted markup, retained slot,
+field and cell nodes, native form/tab semantics, scoped actions, exact edit
+channels, list selection, typed-path reveal, read-only propagation, and action
+callback retirement across frame replacement. Both installed provider paths
+are exercised on desktop and mobile.
+
+The runtime-owned field help paragraph and empty form/tab/section/group
+messages identified in A remain residual fixed presentation leaves. This
+fixture includes help and an empty group without replacing either through DOM
+selectors or theme-specific CSS. Their existence limits any claim of complete
+markup substitution; they are not failures of the eight public port contracts.
+Any new production presentation contract for these leaves requires separate
+scope approval. This is a candidate conformance record; passing browser
+results and whole-theme acceptance are separate evidence.
