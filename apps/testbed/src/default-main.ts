@@ -1,3 +1,9 @@
+import {
+    EditorConformanceTestbed,
+    EDITOR_CONFORMANCE_THEME,
+    EDITOR_ARTIFACT_THEME,
+    EDITOR_CONFORMANCE_CONTROLS,
+} from './editor-conformance';
 import { ArtifactConformanceTestbed, ARTIFACT_CONFORMANCE_THEME } from './artifact-conformance';
 import { EditorHostsTestbed, EDITOR_HOST_THEMES } from './editor-hosts';
 import { EditorPortsTestbed, EDITOR_PORT_THEMES } from './editor-ports';
@@ -76,6 +82,8 @@ const regional = new URLSearchParams(location.search).get('scenario') === 'regio
 const tokens = new URLSearchParams(location.search).get('scenario') === 'tokens';
 const editorHosts = new URLSearchParams(location.search).get('scenario') === 'editor-hosts';
 const editorPorts = new URLSearchParams(location.search).get('scenario') === 'editor-ports';
+const editorConformance =
+    new URLSearchParams(location.search).get('scenario') === 'editor-conformance';
 const artifactConformance =
     new URLSearchParams(location.search).get('scenario') === 'artifact-conformance';
 bootstrapApplication(
@@ -138,7 +146,9 @@ bootstrapApplication(
                                                   ? GridRetentionTestbed
                                                   : artifactConformance
                                                     ? ArtifactConformanceTestbed
-                                                    : DefaultThemeTestbed,
+                                                    : editorConformance
+                                                      ? EditorConformanceTestbed
+                                                      : DefaultThemeTestbed,
     {
         providers: composePresentation(
             editorHosts
@@ -182,28 +192,36 @@ bootstrapApplication(
                             ? FORM_THEMES
                             : artifactConformance
                               ? [...DEFAULT_PACKAGE_THEMES, ARTIFACT_CONFORMANCE_THEME]
-                              : DEFAULT_PACKAGE_THEMES,
-            tokens || editorHosts
-                ? FORM_CONTROLS
-                : optionalEditor
-                  ? OPTIONAL_EDITOR_CONTROLS
-                  : regional ||
-                      grid ||
-                      form ||
-                      state ||
-                      validation ||
-                      documentValidation ||
-                      save ||
-                      editor ||
-                      selector ||
-                      slots ||
-                      feedback ||
-                      listPorts ||
-                      integrated ||
-                      nestedEditor ||
-                      scalarEditor
-                    ? FORM_CONTROLS
-                    : [],
+                              : editorConformance
+                                ? [
+                                      ...DEFAULT_PACKAGE_THEMES,
+                                      EDITOR_CONFORMANCE_THEME,
+                                      EDITOR_ARTIFACT_THEME,
+                                  ]
+                                : DEFAULT_PACKAGE_THEMES,
+            editorConformance
+                ? EDITOR_CONFORMANCE_CONTROLS
+                : tokens || editorHosts
+                  ? FORM_CONTROLS
+                  : optionalEditor
+                    ? OPTIONAL_EDITOR_CONTROLS
+                    : regional ||
+                        grid ||
+                        form ||
+                        state ||
+                        validation ||
+                        documentValidation ||
+                        save ||
+                        editor ||
+                        selector ||
+                        slots ||
+                        feedback ||
+                        listPorts ||
+                        integrated ||
+                        nestedEditor ||
+                        scalarEditor
+                      ? FORM_CONTROLS
+                      : [],
         ),
     },
 )
