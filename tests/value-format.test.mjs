@@ -91,7 +91,8 @@ test('currencies pad but do not round to minor units; percentage semantics are e
                 }),
             );
             assert(output.includes(currency));
-            assert(output.includes('1234567890'));
+            assert(output.includes('123456789'));
+            assert(!output.includes('1234567890'));
         }
     }
     for (const locale of locales) {
@@ -139,7 +140,7 @@ test('currency precision adds padding to minor units and explicit placement reta
             currencyPosition: 'after',
             useGrouping: false,
         }),
-        '18446744073709551615.1234567890\u00a0EUR',
+        '18446744073709551615.123456789\u00a0EUR',
     );
     assert.equal(
         format('12', 'en-GB', { ...eur, precision: 1, minimumFractionDigits: 5 }),
@@ -152,7 +153,12 @@ test('currency precision adds padding to minor units and explicit placement reta
                 format('-12.3400', locale, { ...eur, currencyPosition: position }),
             );
             const start = output.indexOf('12');
-            assert(start >= 0 && output.includes('3400') && output.includes('-'));
+            assert(
+                start >= 0 &&
+                    output.includes('34') &&
+                    !output.includes('3400') &&
+                    output.includes('-'),
+            );
             assert(
                 position === 'before'
                     ? output.indexOf('EUR') < start
@@ -559,7 +565,9 @@ test('precision review cross-checks signed decimals and percent meanings across 
                     assert(output.includes(currency));
                     assert.equal(
                         decode(output, locale, numberingSystem).replace(currency, ''),
-                        value,
+                        value === '-0.0000'
+                            ? { JPY: '-0', EUR: '-0.00', KWD: '-0.000' }[currency]
+                            : value.replace(/0+$/, ''),
                     );
                 }
         }

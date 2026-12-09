@@ -87,8 +87,12 @@ may display `1.200`. Currency codes accepted by Intl need not be current currenc
 Currency `precision` is an additional non-negative integer (default zero) on top of
 Intl's currency minor units. For EUR, `precision: 2` pads to at least four decimals;
 for JPY it pads to at least two. The effective displayed scale is the maximum of
-source scale, `minimumFractionDigits` and minor units plus `precision`. A requested
-currency scale over 100 is a configuration error. No source digits are discarded.
+the significant fractional scale (excluding trailing zeros), `minimumFractionDigits`
+and minor units plus `precision`. Thus EUR `2000.0000` displays two decimal places
+by default, or four with `precision: 2`. Excess significant digits remain visible;
+no rounding or mutation of the stored string occurs. A requested currency scale
+over 100 is a configuration error. DECIMAL and percent formatting retain their
+existing represented-scale semantics.
 
 `currencyPosition` defaults to `auto` (the locale's complete Intl pattern).
 `before` and `after` place the currency label logically before or after the numeric

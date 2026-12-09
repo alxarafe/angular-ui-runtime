@@ -27,7 +27,7 @@ export type AurValueFormat =
           readonly kind: 'currency';
           readonly currency: string;
           readonly currencyDisplay?: 'symbol' | 'narrowSymbol' | 'code' | 'name';
-          /** Additional fractional places beyond the currency minor units; padding only. */
+          /** Additional fractional places beyond currency minor units; retain excess significant digits. */
           readonly precision?: number;
           /** Logical position relative to the numeric magnitude; auto retains Intl placement. */
           readonly currencyPosition?: 'auto' | 'before' | 'after';
@@ -198,6 +198,8 @@ function numeric(
     const exponent = Number(match[4] ?? '0'); // Bounded exponent metadata, never the value.
     const shift = format.kind === 'percent' && format.input === 'ratio' ? 2 : 0;
     const expected = expand(match[2]!, match[3] ?? '', exponent + shift);
+    // Currency scale is a display floor; excess trailing zeros carry no monetary value.
+    if (format.kind === 'currency' && expected) expected[1] = expected[1].replace(/0+$/, '');
     if (!expected || expected[1].length > 100) return text;
     const scale = Math.max(expected[1].length, format.minimumFractionDigits ?? 0, currencyScale);
     if (scale > 100) return text;
