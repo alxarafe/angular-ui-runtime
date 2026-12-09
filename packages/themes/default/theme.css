@@ -149,6 +149,15 @@ aur-default-navigation span {
     font-weight: var(--aur-label-weight, 600);
     margin-bottom: 0.4rem;
 }
+/* Default's own enumeration renderer shares the neutral editor's label rhythm. */
+aur-default-enum.aur-default-field {
+    margin-block: 0.35rem 0;
+}
+aur-default-enum.aur-default-field label {
+    font-size: var(--aur-label-size, inherit);
+    font-weight: var(--aur-label-weight, inherit);
+    margin-bottom: 0.2rem;
+}
 .aur-default-field input:not([type='checkbox']),
 .aur-default-field textarea,
 .aur-default-field select {

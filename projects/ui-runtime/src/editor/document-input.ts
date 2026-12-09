@@ -74,12 +74,16 @@ import { selectedTime, timeInputBounds } from './native-time.js';
                 display: grid;
                 grid-template-columns: minmax(0, 1fr) auto;
                 gap: 0.25rem;
-                align-items: end;
+                align-items: start;
             }
             :host(.compact-clear) > aur-editor-presentation-outlet,
             :host(.compact-clear) > aur-presence-presentation-outlet {
                 display: block;
                 min-width: 0;
+            }
+            :host(.compact-clear) > aur-presence-presentation-outlet {
+                font-size: var(--aur-label-size, inherit);
+                margin-block-start: calc(1lh + 0.55rem);
             }
         `,
         visualScopeStyles,
@@ -100,7 +104,12 @@ export class DocumentInput {
     readonly presenceOnly = input(false);
     private readonly outlet = viewChild(AurEditorPresentationOutlet);
     focus(): boolean {
-        return this.outlet()?.focus('value') || this.outlet()?.focus('draft') || false;
+        return (
+            this.outlet()?.focus('value') ||
+            this.outlet()?.focus('draft') ||
+            this.outlet()?.focus('assistant') ||
+            false
+        );
     }
     readonly editChange = output<EditingInput>();
     readonly pageChange = output<ChoicePageDirection>();
@@ -179,7 +188,12 @@ export class DocumentInput {
                 access,
             });
         }
-        if (!this.enumeration() || this.draft()) {
+        const nativeDateOnly =
+            !this.legacy() &&
+            this.date() &&
+            context.clearAction !== undefined &&
+            this.dateText() === this.text();
+        if ((!this.enumeration() || this.draft()) && !nativeDateOnly) {
             const textAccess = {
                 ...access,
                 id: this.textId(),
@@ -255,10 +269,12 @@ export class DocumentInput {
                 access: {
                     ...access,
                     id: context.id + '-date',
-                    label: this.i18n.translate({
-                        id: 'aur.editor.dateSelection',
-                        parameters: { label: context.label },
-                    }),
+                    label: nativeDateOnly
+                        ? context.label
+                        : this.i18n.translate({
+                              id: 'aur.editor.dateSelection',
+                              parameters: { label: context.label },
+                          }),
                 },
                 text: this.dateText(),
                 ...this.dateBounds(),

@@ -1,5 +1,7 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
+import { Component, ElementRef, forwardRef, inject, input, type InputSignal } from '@angular/core';
+import { AurIcon } from '../theme/aur-icon.js';
+import { ThemeRegistry } from '../theme/theme-runtime.js';
 import type { EditorBindingIdentity } from './editor-identity.js';
 import type { EditorAccess } from './editor-presentation.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
@@ -35,6 +37,7 @@ export interface PresencePresentation {
 @Component({
     selector: 'aur-presence-presentation',
     standalone: true,
+    imports: [forwardRef(() => AurIcon)],
     template: `@if (context().compact) {
             @for (action of context().actions; track action.id) {
                 <button
@@ -49,7 +52,14 @@ export interface PresencePresentation {
                     [attr.title]="action.label"
                     (click)="context().request(action.id)"
                 >
-                    <span aria-hidden="true">×</span>
+                    @if (hasIcons) {
+                        <aur-icon #graphic name="clear" />
+                        @if (graphic.status() === 'unavailable') {
+                            <span aria-hidden="true">×</span>
+                        }
+                    } @else {
+                        <span aria-hidden="true">×</span>
+                    }
                 </button>
             }
         } @else {
@@ -114,10 +124,27 @@ export interface PresencePresentation {
                 padding: var(--aur-control-padding, 0.25rem 0.4rem);
             }
             button.clear-action {
-                min-width: var(--aur-control-min-height, 2.25rem);
+                display: inline-grid;
+                place-items: center;
+                vertical-align: top;
+                inline-size: var(--aur-control-min-height, 2.25rem);
+                min-inline-size: 24px;
+                min-block-size: 24px;
+                block-size: var(--aur-control-min-height, 2.25rem);
+                margin: 0;
                 padding: 0.25rem;
-                font-size: 1.15em;
+                font-size: 1.125rem;
                 line-height: 1;
+                border: var(--aur-border-width, 1px) solid
+                    var(--aur-control-border, var(--aur-border, currentColor));
+                background: var(--aur-control-surface, var(--aur-surface, ButtonFace));
+                cursor: pointer;
+            }
+            button.clear-action:enabled:hover {
+                background: var(--aur-hover-surface, ButtonFace);
+            }
+            button.clear-action:disabled {
+                cursor: default;
             }
         `,
         visualScopeStyles,
@@ -126,6 +153,8 @@ export interface PresencePresentation {
 })
 export class AurPresencePresentation implements PresencePresentation {
     readonly context = input.required<PresencePresentationContext>();
+    protected readonly hasIcons =
+        inject(ThemeRegistry, { optional: true })?.hasDefaultIcons ?? false;
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     focus(action: PresenceAction): boolean {
         const node = [

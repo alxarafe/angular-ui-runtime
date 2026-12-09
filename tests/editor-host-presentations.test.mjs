@@ -428,3 +428,49 @@ test('presence-only adapter rejects readonly, disabled and retired document requ
         h.close();
     }
 });
+
+test('compact DATE shows one native editor and preserves unrepresentable recovery drafts', () => {
+    const h = host(
+        DocumentInput,
+        { ...context({ kind: 'value', value: '2026-12-06' }), clearAction: 'none' },
+        { date: true, editorKey: 'field.DATE' },
+    );
+    try {
+        const initial = h.update().context;
+        assert.equal(initial.surfaces.length, 1);
+        const native = initial.surfaces[0];
+        assert.equal(native.kind, 'native');
+        assert.equal(native.text, '2026-12-06');
+        assert.equal(native.access.label, 'Exact');
+        assert.equal(
+            initial.observe({ kind: 'native-input', surface: native.identity, text: '2026-12-09' })
+                .admitted,
+            true,
+        );
+        assert.deepEqual(h.edits, [{ kind: 'raw', text: '2026-12-09' }]);
+        h.state.set({ ...h.state(), documentInput: { kind: 'raw', text: '2026-12-' } });
+        const recovery = h.update().context;
+        assert.equal(recovery.surfaces.length, 2);
+        assert.equal(recovery.surfaces[0].text, '2026-12-');
+        assert.equal(recovery.surfaces[1].identity, native.identity);
+        assert.equal(recovery.surfaces[1].text, '');
+        h.state.set({ ...h.state(), documentInput: { kind: 'raw', text: '2026-12-09' } });
+        const corrected = h.update().context;
+        assert.equal(corrected.surfaces.length, 1);
+        assert.equal(corrected.surfaces[0].identity, native.identity);
+        assert.equal(corrected.surfaces[0].text, '2026-12-09');
+        assert.equal(
+            recovery.observe({
+                kind: 'text',
+                surface: recovery.surfaces[0].identity,
+                text: 'stale',
+            }).admitted,
+            false,
+        );
+        h.state.set({ ...h.state(), clearAction: undefined });
+        assert.equal(h.update().context.surfaces.length, 2);
+        assert.equal(h.edits.length, 1);
+    } finally {
+        h.close();
+    }
+});

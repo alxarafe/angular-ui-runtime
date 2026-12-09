@@ -124,7 +124,10 @@ export class AurEditorPresentationOutlet {
                     root.isConnected &&
                     root.ownerDocument.activeElement === root.ownerDocument.body
                 )
-                    this.focus(role) || this.focus('value') || this.focus('draft');
+                    this.focus(role) ||
+                        this.focus('value') ||
+                        this.focus('draft') ||
+                        this.focus('assistant');
             },
             { injector: this.injector },
         );

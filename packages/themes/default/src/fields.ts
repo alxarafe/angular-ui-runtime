@@ -60,7 +60,7 @@ export class DefaultTimeRenderer extends FieldRendererBase {
     selector: 'aur-default-enum',
     host: { class: 'aur-default-field' },
     templateUrl: './enum.html',
-    styles: [':host select { min-height: var(--aur-control-min-height, 2.6em); }'],
+    styles: [':host select { min-height: var(--aur-control-min-height, 2.25rem); }'],
 })
 export class DefaultEnumRenderer extends FieldRendererBase {
     readonly synchronousEdits = true as const;
