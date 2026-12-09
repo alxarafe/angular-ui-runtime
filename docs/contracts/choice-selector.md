@@ -96,6 +96,10 @@ keeps a raw input even if it matches a loaded option. Only explicit selection or
 the existing presence buttons changes representation. Page membership is not a
 validation or authorization rule; the existing document validation plan is separate.
 
+The neutral presentation omits paging controls for a single idle page with no
+previous or next page. Loading and error information remain available, and
+actual paging retains the existing controls and intents.
+
 Busy blocks edits and page intents, with aria-busy and a loading status. The select
 stays focusable, with disabled options and aria-disabled during loading. Error text
 is announced and associated with the control without discarding its value. Readonly

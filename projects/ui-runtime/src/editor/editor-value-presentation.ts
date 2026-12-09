@@ -138,46 +138,50 @@ import type {
             }
         }
         @if (context().paging; as page) {
-            <div
-                role="group"
-                [attr.aria-busy]="page.busy || null"
-                [attr.aria-label]="
-                    i18n.translate({
-                        id: 'aur.editor.choicePages',
-                        parameters: { label: context().surfaces[0]?.access?.label ?? '' },
-                    })
-                "
-            >
-                <button
-                    type="button"
-                    data-aur-editor-role="previous"
-                    [disabled]="page.busy || !page.previous || blocked()"
-                    (click)="context().observe({ kind: 'page', direction: 'previous' })"
+            @if (page.previous || page.next || page.busy || page.error || page.label) {
+                <div
+                    role="group"
+                    [attr.aria-busy]="page.busy || null"
+                    [attr.aria-label]="
+                        i18n.translate({
+                            id: 'aur.editor.choicePages',
+                            parameters: { label: context().surfaces[0]?.access?.label ?? '' },
+                        })
+                    "
                 >
-                    {{ i18n.translate({ id: 'aur.editor.previousChoices' }) }}
-                </button>
-                <button
-                    type="button"
-                    data-aur-editor-role="next"
-                    [disabled]="page.busy || !page.next || blocked()"
-                    (click)="context().observe({ kind: 'page', direction: 'next' })"
-                >
-                    {{ i18n.translate({ id: 'aur.editor.nextChoices' }) }}
-                </button>
-                @if (page.label) {
-                    <span>{{ page.label }}</span>
-                }
-                @if (page.busy) {
-                    <span role="status">{{
-                        i18n.translate({ id: 'aur.editor.loadingChoices' })
-                    }}</span>
-                }
-                @if (page.error) {
-                    <p role="alert" [id]="context().surfaces[0]?.access?.id + '-choices-error'">
-                        {{ page.error }}
-                    </p>
-                }
-            </div>
+                    @if (page.previous || page.next || page.busy || page.error) {
+                        <button
+                            type="button"
+                            data-aur-editor-role="previous"
+                            [disabled]="page.busy || !page.previous || blocked()"
+                            (click)="context().observe({ kind: 'page', direction: 'previous' })"
+                        >
+                            {{ i18n.translate({ id: 'aur.editor.previousChoices' }) }}
+                        </button>
+                        <button
+                            type="button"
+                            data-aur-editor-role="next"
+                            [disabled]="page.busy || !page.next || blocked()"
+                            (click)="context().observe({ kind: 'page', direction: 'next' })"
+                        >
+                            {{ i18n.translate({ id: 'aur.editor.nextChoices' }) }}
+                        </button>
+                    }
+                    @if (page.label) {
+                        <span>{{ page.label }}</span>
+                    }
+                    @if (page.busy) {
+                        <span role="status">{{
+                            i18n.translate({ id: 'aur.editor.loadingChoices' })
+                        }}</span>
+                    }
+                    @if (page.error) {
+                        <p role="alert" [id]="context().surfaces[0]?.access?.id + '-choices-error'">
+                            {{ page.error }}
+                        </p>
+                    }
+                </div>
+            }
         }`,
     styles: [
         ':host{display:contents}label{display:block;margin-block:.35rem .2rem}input,textarea,select,button{font:inherit;max-width:100%;box-sizing:border-box}input[type=text],textarea,select{width:var(--_aur-form-editor-width,min(100%,22rem));max-width:var(--aur-field-max-width,100%)}textarea{min-height:3rem;resize:vertical}button{min-height:var(--aur-control-min-height,auto);margin:.2rem;padding:var(--aur-control-padding,.35rem)}span{margin:.3rem}input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',

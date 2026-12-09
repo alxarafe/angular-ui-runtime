@@ -210,3 +210,43 @@ test('selector separates legacy and lossless states and forwards keyed grid page
     expect((await state(page)).properties.rows.rows.map((row) => row.key)).toEqual(['b', 'a /?#']);
     expect((await events(page)).unexpected).toBe(0);
 });
+
+test('single-page selectors omit redundant paging controls without discarding selection or status', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=selector');
+    const select = header(page);
+    await expect(select).toBeVisible();
+    const before = await state(page);
+    const node = await select.elementHandle();
+    await select.focus();
+    await page
+        .getByRole('button', { name: 'Apply single page', exact: true })
+        .evaluate((el) => el.click());
+    await expect(
+        field(page).getByRole('button', { name: 'Previous choices', exact: true }),
+    ).toHaveCount(0);
+    await expect(
+        field(page).getByRole('button', { name: 'Next choices', exact: true }),
+    ).toHaveCount(0);
+    await expect(select).toBeFocused();
+    expect(await select.evaluate((el, old) => el === old, node)).toBe(true);
+    expect(await state(page)).toEqual(before);
+    await page.getByRole('button', { name: 'Busy page', exact: true }).evaluate((el) => el.click());
+    await expect(select).toHaveAttribute('aria-busy', 'true');
+    await expect(
+        field(page)
+            .getByRole('status')
+            .filter({ hasText: /loading/i }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Fail page', exact: true }).evaluate((el) => el.click());
+    await expect(field(page).getByRole('alert')).toHaveText('Choices unavailable');
+    await page
+        .getByRole('button', { name: 'Apply page A', exact: true })
+        .evaluate((el) => el.click());
+    await expect(
+        field(page).getByRole('button', { name: 'Next choices', exact: true }),
+    ).toBeEnabled();
+    await expect(select).toBeFocused();
+    expect(await state(page)).toEqual(before);
+});
