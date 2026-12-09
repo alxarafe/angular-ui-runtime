@@ -1,6 +1,7 @@
 /** SPDX-License-Identifier: Apache-2.0; exact, bounded presentation without Angular. */
 import { integerMatch, parseNumeric } from '../state/numeric-syntax.js';
 import { parseTemporal } from '../validation/temporal-values.js';
+import { currencyScale as resolveCurrencyScale } from './currency-scale.js';
 
 interface NumericOptions {
     readonly useGrouping?: boolean;
@@ -180,10 +181,7 @@ function numeric(
     if (format.kind === 'percent') base.style = 'percent';
     const initial = new Intl.NumberFormat(locale, base); // Options reject even for invalid values.
     const currencyScale =
-        format.kind === 'currency'
-            ? (initial.resolvedOptions().minimumFractionDigits ?? 0) + (format.precision ?? 0)
-            : 0;
-    if (currencyScale > 100) throw new RangeError('Currency fractional scale exceeds 100');
+        format.kind === 'currency' ? resolveCurrencyScale(format.currency, format.precision) : 0;
     if (
         format.numberingSystem !== undefined &&
         initial.resolvedOptions().numberingSystem !== format.numberingSystem

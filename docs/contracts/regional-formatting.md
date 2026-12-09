@@ -226,3 +226,33 @@ See the [consumer guide](../internationalization-guide.md) for executable public
 patterns and the [readiness audit](../qa/internationalization-readiness.md) for
 consolidated coverage and accepted limits. External adapters, French examples and
 asynchronous transport remain consumer-owned; this consolidation adds no API.
+
+## Monetary profile (AUR-MONEY-001B)
+
+`createAurMoneyProfile(options, policy)` resolves a known currency into a regional
+currency format and an existing `DecimalFieldDefinition`. Both use the same minor
+unit resolver. A fixed currency is supplied explicitly; an application may also
+resolve a currency from its document before calling this function. This does not
+introduce a MONEY artifact, editor, document value type or currency selector.
+
+```ts
+const price = createAurMoneyProfile(
+    { currency: 'EUR', precision: 2, currencyPosition: 'after' },
+    { required: true, nullable: false, allowExponent: false },
+);
+// price.scale === 4
+// price.definition is an ordinary DECIMAL definition with constraints.scale === 4.
+// price.format can be used in AurFormattedValue or a grid column.
+```
+
+The monetary `precision` is additional fractional places, not DECIMAL's total
+significant digit constraint. The latter remains available in `policy.constraints`.
+A separate scale constraint is rejected rather than silently overriding the
+currency-derived scale. DECIMAL validation uses normalized mathematical scale:
+trailing zeroes are accepted and the original exact string is retained. Nonzero
+fractional digits beyond the scale are invalid; there is no automatic rounding.
+Formatting remains lossless even for a value that does not pass validation.
+Presence, nullability, bounds and exponent policy remain DECIMAL responsibilities.
+The profile accepts Intl currency codes, which do not by themselves prove that a
+currency is currently in circulation. The caller owns currency eligibility and
+re-resolution when a document's currency changes; no amount conversion occurs.
