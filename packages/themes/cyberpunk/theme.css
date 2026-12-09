@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes.
    Rail is reserved grid space, then normal flow on narrow screens, never fixed. */
 .theme-cyberpunk:not(:where(.theme-cyberpunk .theme-cyberpunk)) {
+    --theme-navigation-link-decoration: initial;
+    --theme-navigation-link-weight: initial;
     color: var(--aur-text, var(--theme-text, #f0edf8));
     --theme-background: #15142b;
     --theme-surface: #242139;
     --theme-text: #f0edf8;
     --theme-muted: #bdb5d3;
-    --theme-border: #645b7b;
+    --theme-border: #897e9d;
     --theme-accent: #dbdb61;
     --theme-on-accent: #15142b;
     --theme-link: #b9e9ef;
@@ -25,7 +27,7 @@ aur-cyberpunk-shell {
     --_aur-cyberpunk-legacy-surface: var(--theme-surface, #242139);
     --_aur-cyberpunk-legacy-text: var(--theme-text, #f0edf8);
     --_aur-cyberpunk-legacy-muted: var(--theme-muted, #bdb5d3);
-    --_aur-cyberpunk-legacy-border: var(--theme-border, #645b7b);
+    --_aur-cyberpunk-legacy-border: var(--theme-border, #897e9d);
     --_aur-cyberpunk-legacy-accent: var(--theme-accent, #dbdb61);
     --_aur-cyberpunk-legacy-on-accent: var(--theme-on-accent, #15142b);
     --_aur-cyberpunk-legacy-link: var(--theme-link, #b9e9ef);
@@ -37,7 +39,7 @@ aur-cyberpunk-shell {
     --theme-surface: var(--_aur-cyberpunk-legacy-surface, #242139);
     --theme-text: var(--_aur-cyberpunk-legacy-text, #f0edf8);
     --theme-muted: var(--_aur-cyberpunk-legacy-muted, #bdb5d3);
-    --theme-border: var(--_aur-cyberpunk-legacy-border, #645b7b);
+    --theme-border: var(--_aur-cyberpunk-legacy-border, #897e9d);
     --theme-accent: var(--_aur-cyberpunk-legacy-accent, #dbdb61);
     --theme-on-accent: var(--_aur-cyberpunk-legacy-on-accent, #15142b);
     --theme-link: var(--_aur-cyberpunk-legacy-link, #b9e9ef);

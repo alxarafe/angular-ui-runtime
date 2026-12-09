@@ -36,9 +36,20 @@ const metadata = {
     environment: { browserImage: receipt.environment.image },
 };
 
-test('visual references: the preserved bundle has real images, pinned provenance and unchanged approval status', () => {
+test('visual references: the reviewed bundle has real images, pinned provenance and unchanged design approval status', () => {
     const result = verifyVisualReferences(visualReferencePath, receipt.environment.image);
-    assert.equal(result.provenance.captureSourceCommit, '4f34b20bc01db38a45f76ab9dccc6621de2e28eb');
+    assert.equal(result.id, 'official-themes-accessibility-001d');
+    assert.equal(result.provenance.captureSourceCommit, '58d07084a8505d00aa2b8e3be62324c4200e0d16');
+    assert.equal(
+        result.provenance.captureSourceTreeSha256,
+        'c7ed86fdb8e0bda17df722d8188e49c9219d65f029d53adab60aa536f025dff7',
+    );
+    assert.match(result.provenance.captureSourceStatus, / M packages\/themes\/default\/theme\.css/);
+    assert.equal(result.provenance.previousReference.id, 'official-themes-pre-icons');
+    assert.equal(
+        result.provenance.previousReference.manifestSha256,
+        '32e10ca30ebde72f9bc84f2e260ec48e10da9e57e98cd75b235d83b52b6394fd',
+    );
     assert.equal(result.visualApproval, 'pending human review');
     assert.equal(receipt.files.length, 38);
     assert.equal(receipt.comparedImages, 20);

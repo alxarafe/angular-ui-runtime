@@ -1,5 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes.
    Deliberately no body/html, consumer-resource, login, or unscoped control rules. */
+.theme-default:not(:where(.theme-default .theme-default)) {
+    --theme-navigation-link-decoration: initial;
+    --theme-navigation-link-weight: initial;
+}
 /* Capture inherited legacy inputs on the host before exposing defaults on its
    owned root. Separate elements avoid cycles and preserve inherited overrides. */
 aur-default-shell {
@@ -7,7 +11,7 @@ aur-default-shell {
     --_aur-default-legacy-surface: var(--theme-surface, #fff);
     --_aur-default-legacy-text: var(--theme-text, #172c46);
     --_aur-default-legacy-muted: var(--theme-muted, #52647b);
-    --_aur-default-legacy-border: var(--theme-border, #dce3ed);
+    --_aur-default-legacy-border: var(--theme-border, #76859a);
     --_aur-default-legacy-accent: var(--theme-accent, #173e70);
     --_aur-default-legacy-on-accent: var(--theme-on-accent, #fff);
     --_aur-default-legacy-link: var(--theme-link, #164e9a);
@@ -19,7 +23,7 @@ aur-default-shell {
     --theme-surface: var(--_aur-default-legacy-surface, #fff);
     --theme-text: var(--_aur-default-legacy-text, #172c46);
     --theme-muted: var(--_aur-default-legacy-muted, #52647b);
-    --theme-border: var(--_aur-default-legacy-border, #dce3ed);
+    --theme-border: var(--_aur-default-legacy-border, #76859a);
     --theme-accent: var(--_aur-default-legacy-accent, #173e70);
     --theme-on-accent: var(--_aur-default-legacy-on-accent, #fff);
     --theme-link: var(--_aur-default-legacy-link, #164e9a);
@@ -49,11 +53,11 @@ aur-default-shell {
     padding: var(--aur-space-4, 1rem) var(--aur-space-5, 1.5rem);
     background: var(--aur-surface, var(--theme-surface, #fff));
     border-bottom: var(--aur-border-width, 1px) solid
-        var(--aur-border, var(--theme-border, #dce3ed));
+        var(--aur-border, var(--theme-border, #76859a));
 }
 .aur-default-navigation {
     padding: var(--aur-space-5, 1.5rem) var(--aur-space-4, 1rem);
-    border-right: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, #dce3ed));
+    border-right: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, #76859a));
     background: var(--aur-surface, var(--theme-surface, #fff));
     min-width: 0;
 }
@@ -111,6 +115,13 @@ aur-default-navigation button {
     text-align: left;
     cursor: pointer;
 }
+aur-default-navigation a {
+    text-decoration-line: var(
+        --aur-navigation-link-decoration,
+        var(--theme-navigation-link-decoration, none)
+    );
+    font-weight: var(--aur-navigation-link-weight, var(--theme-navigation-link-weight, inherit));
+}
 aur-default-navigation a:hover,
 aur-default-navigation button:hover {
     background: var(--aur-background, var(--theme-background, #f3f6fa));
@@ -145,7 +156,7 @@ aur-default-navigation span {
     min-width: 0;
     min-height: var(--aur-control-min-height, 2.6rem);
     border: var(--aur-border-width, 1px) solid
-        var(--aur-control-border, var(--aur-border, var(--theme-border, #dce3ed)));
+        var(--aur-control-border, var(--aur-border, var(--theme-border, #76859a)));
     border-radius: var(--aur-radius, 0.3rem);
     font: inherit;
     color: var(--aur-control-text, var(--aur-text, var(--theme-text, #172c46)));
@@ -180,7 +191,7 @@ aur-default-navigation :focus-visible {
     .aur-default-navigation {
         border-right: 0;
         border-bottom: var(--aur-border-width, 1px) solid
-            var(--aur-border, var(--theme-border, #dce3ed));
+            var(--aur-border, var(--theme-border, #76859a));
         padding: 0.5rem 1rem;
     }
     .aur-default-navigation
