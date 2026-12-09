@@ -113,3 +113,7 @@ are changed by this final documentation record. The reviewed H fixes may be
 committed with their existing verified source; a subsequent documentation-only
 commit does not warrant repeating the functional suite. CI and future releases
 have their own acceptance obligations.
+
+## Subsequent verification (2026-12-09)
+
+The historical SC-05 disposition and package mismatch above are superseded for the newly pinned distribution by [grid sizing acceptance](grid-sizing-acceptance.md). The new evidence does not retroactively identify the original Showcase archives. Clean-build reproducibility was separately established in [package reproducibility](package-reproducibility.md).
