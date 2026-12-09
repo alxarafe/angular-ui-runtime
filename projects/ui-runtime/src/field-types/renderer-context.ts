@@ -35,6 +35,8 @@ export interface FieldRendererContext {
     readonly interaction?: { readonly touched: boolean; readonly submitted: boolean };
     /** Opt-in lossless document editing; value is only a legacy display projection. */
     readonly documentInput?: EditingInput;
+    /** Optional user-facing clear policy. Omission retains the technical presence actions. */
+    readonly clearAction?: 'set-null' | 'empty-text' | 'unset' | 'none';
     /** Resolved monetary policy for a lossless DECIMAL editor; never stored in the value. */
     readonly moneyProfile?: AurMoneyProfile;
     /** Optional percent adornment for exact numeric editing; 10 means 10%, not 0.1. */

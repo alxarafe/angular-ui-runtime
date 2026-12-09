@@ -57,11 +57,33 @@ import { selectedTime, timeInputBounds } from './native-time.js';
 @Component({
     selector: 'aur-document-input',
     imports: [AurEditorPresentationOutlet, AurPresencePresentationOutlet],
+    host: { '[class.compact-clear]': 'compactClearLayout()' },
     template: `@if (!presenceOnly()) {
             <aur-editor-presentation-outlet [context]="presentation()" />
         }
-        <aur-presence-presentation-outlet [context]="presence()" />`,
-    styles: [':host{display:block;min-width:0}', visualScopeStyles],
+        @if (presence().actions.length) {
+            <aur-presence-presentation-outlet [context]="presence()" />
+        }`,
+    styles: [
+        `
+            :host {
+                display: block;
+                min-width: 0;
+            }
+            :host(.compact-clear) {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 0.25rem;
+                align-items: end;
+            }
+            :host(.compact-clear) > aur-editor-presentation-outlet,
+            :host(.compact-clear) > aur-presence-presentation-outlet {
+                display: block;
+                min-width: 0;
+            }
+        `,
+        visualScopeStyles,
+    ],
 })
 export class DocumentInput {
     protected readonly i18n = inject(AurI18n);
@@ -88,6 +110,12 @@ export class DocumentInput {
     private synchronousRenderer = false;
     private readonly identities = new DocumentPresentationIdentities();
     readonly editorKey = input<EditorKey>('field.STRING');
+    protected readonly compactClearLayout = computed(
+        () =>
+            !this.presenceOnly() &&
+            this.context().clearAction !== undefined &&
+            this.presence().actions.length > 0,
+    );
     protected readonly presence = computed(() => {
         const context = this.context();
         const state = this.presenceState();
@@ -105,16 +133,28 @@ export class DocumentInput {
             }),
             disabled,
         });
+        const clear = context.clearAction;
+        let entries: readonly PresenceActionPresentation[] = [];
+        if (clear === undefined) {
+            entries = [
+                ...(legacy ? [] : [action('unset', 'unset')]),
+                action('set-null', 'setNull'),
+                action('empty-text', 'emptyText'),
+            ];
+        } else if (clear !== 'none' && !(legacy && clear === 'unset')) {
+            const clearLabel = this.i18n.translate({
+                id: 'aur.editor.clearLabel',
+                parameters: { label: context.label },
+            });
+            entries = [{ id: clear, label: clearLabel, accessibleLabel: clearLabel, disabled }];
+        }
         const projection = {
             binding: this.identities.binding(context),
             access: editorAccess(context),
             state,
             stateLabel: this.i18n.translate({ id: `aur.value.${state}` }),
-            actions: [
-                ...(legacy ? [] : [action('unset', 'unset')]),
-                action('set-null', 'setNull'),
-                action('empty-text', 'emptyText'),
-            ],
+            actions: entries,
+            ...(clear !== undefined ? { compact: true } : {}),
             request: (id: PresenceAction) => this.requestPresence(id),
         } satisfies PresencePresentationContext;
         presenceHostChannels.set(projection, legacy ? 'scalar' : 'lossless');
@@ -342,6 +382,8 @@ export class DocumentInput {
     }
     private requestPresence(action: PresenceAction): boolean {
         if (this.blocked()) return false;
+        const clear = this.context().clearAction;
+        if (clear !== undefined && clear !== action) return false;
         switch (action) {
             case 'unset':
                 if (this.legacy()) return false;

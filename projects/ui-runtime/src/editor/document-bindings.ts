@@ -28,6 +28,8 @@ import {
     type DocumentValidationResult,
 } from '../validation/validate-document.js';
 
+import { resolveFieldClearAction } from './field-clear-policy.js';
+
 export interface EditorFeedback {
     readonly source: 'local' | 'deferred' | 'server' | 'definition';
     readonly path: ValuePath;
@@ -36,6 +38,8 @@ export interface EditorFeedback {
     readonly messageDescriptor?: AurMessageDescriptor;
 }
 export interface DocumentBindingOptions {
+    /** Opt in to one clear action per field, instead of the technical presence menu. */
+    readonly compactPresence?: boolean;
     readonly definition: FormDefinition;
     readonly plan: ObjectValidationPlan;
     readonly fields: Readonly<
@@ -191,12 +195,18 @@ export function bindDocumentEditor(
                 // The shared validation has already reported the invalid declaration.
             }
         }
+        const clearAction = resolveFieldClearAction(
+            definition,
+            base.clearAction,
+            options.compactPresence,
+        );
         const input = result.node.input;
         const messages = feedback.filter((item) => same(item.path, path));
         return Object.freeze({
             ...base,
             value: input.kind === 'raw' ? input.text : input.kind === 'value' ? input.value : '',
             documentInput: input,
+            ...(clearAction !== undefined ? { clearAction } : {}),
             editingIdentity: documentEditorIdentity(session, path),
             dateConstraints,
             timeDefinition: definition?.type === 'TIME' ? definition : undefined,

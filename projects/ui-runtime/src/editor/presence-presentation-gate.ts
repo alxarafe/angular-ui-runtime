@@ -35,7 +35,9 @@ export function snapshotPresenceContext(
         [...access.describedBy].some((id) => typeof id !== 'string') ||
         !states.includes(source.state) ||
         typeof source.stateLabel !== 'string' ||
+        (source.compact !== undefined && typeof source.compact !== 'boolean') ||
         !Array.isArray(source.actions) ||
+        (source.compact === true && source.actions.length > 1) ||
         typeof source.request !== 'function'
     )
         throw new Error('Invalid presence presentation context');
@@ -70,6 +72,7 @@ export function snapshotPresenceContext(
         }),
         state: source.state,
         stateLabel: source.stateLabel,
+        ...(source.compact !== undefined ? { compact: source.compact } : {}),
         actions: Object.freeze(entries),
         request: source.request,
     });

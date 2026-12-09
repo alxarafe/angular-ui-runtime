@@ -16,7 +16,7 @@ API, DocumentSession, validation semantics or official catalog changes.
 
 ## Consolidated capabilities and API
 
-English and Spanish have **187 matching keys each**, including runtime, five-theme,
+English and Spanish have **188 matching keys each**, including runtime, five-theme,
 validation, diagnostic and feedback messages. Earlier audits' 91/182 counts describe
 their historical phase, not current coverage. The regional selection message added
 by AUR-I18N-005, the two AUR-I18N-UNPLACED-001 legends and the two monetary

@@ -174,3 +174,21 @@ test('host rejection reconciles without manufacturing an accepted change', () =>
     const malformed = gate.update({ ...initial, request: () => 'yes' }, implementation);
     assert.throws(() => malformed.context.request('set-null'), /Invalid presence request result/);
 });
+
+test('compact presence exposes only the explicitly mapped action', () => {
+    const edits = [];
+    const input = source((action) => (edits.push(action), true));
+    const gate = new PresencePresentationGate(() => {});
+    const impl = {};
+    const original = gate.update(input, impl);
+    const compact = { ...input, compact: true, actions: [input.actions[1]] };
+    assert.throws(() => snapshotPresenceContext({ ...input, compact: true }), /Invalid presence/);
+    assert.throws(() => snapshotPresenceContext({ ...input, compact: 'yes' }), /Invalid presence/);
+    const next = gate.update(compact, impl);
+    assert.equal(next.context.compact, true);
+    assert.equal(original.context.request('unset'), false);
+    assert.equal(next.context.request('empty-text'), false);
+    assert.equal(next.context.request('set-null'), true);
+    assert.deepEqual(edits, ['set-null']);
+    gate.destroy();
+});

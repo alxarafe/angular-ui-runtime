@@ -18,6 +18,8 @@ export interface PresencePresentationContext {
     readonly access: EditorAccess;
     readonly state: PresenceState;
     readonly stateLabel: string;
+    /** Compact user-facing projection: at most one explicitly mapped clear action. */
+    readonly compact?: boolean;
     readonly actions: readonly PresenceActionPresentation[];
     /** Capture at the originating interaction. True means admitted, not valid or saved. */
     readonly request: (action: PresenceAction) => boolean;
@@ -33,16 +35,10 @@ export interface PresencePresentation {
 @Component({
     selector: 'aur-presence-presentation',
     standalone: true,
-    template: `<details data-aur-presence-options>
-        <summary
-            [attr.aria-label]="context().access.label + ': ' + context().stateLabel"
-            [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
-        >
-            {{ context().stateLabel }}
-        </summary>
-        <div class="actions">
+    template: `@if (context().compact) {
             @for (action of context().actions; track action.id) {
                 <button
+                    class="clear-action"
                     type="button"
                     [attr.data-aur-presence-action]="action.id"
                     [disabled]="
@@ -50,13 +46,40 @@ export interface PresencePresentation {
                     "
                     [attr.aria-label]="action.accessibleLabel"
                     [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
+                    [attr.title]="action.label"
                     (click)="context().request(action.id)"
                 >
-                    {{ action.label }}
+                    <span aria-hidden="true">×</span>
                 </button>
             }
-        </div>
-    </details>`,
+        } @else {
+            <details data-aur-presence-options>
+                <summary
+                    [attr.aria-label]="context().access.label + ': ' + context().stateLabel"
+                    [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
+                >
+                    {{ context().stateLabel }}
+                </summary>
+                <div class="actions">
+                    @for (action of context().actions; track action.id) {
+                        <button
+                            type="button"
+                            [attr.data-aur-presence-action]="action.id"
+                            [disabled]="
+                                action.disabled ||
+                                context().access.disabled ||
+                                context().access.readOnly
+                            "
+                            [attr.aria-label]="action.accessibleLabel"
+                            [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
+                            (click)="context().request(action.id)"
+                        >
+                            {{ action.label }}
+                        </button>
+                    }
+                </div>
+            </details>
+        }`,
     styles: [
         `
             :host {
@@ -89,6 +112,12 @@ export interface PresencePresentation {
                 box-sizing: border-box;
                 min-height: var(--aur-control-min-height, 1.75rem);
                 padding: var(--aur-control-padding, 0.25rem 0.4rem);
+            }
+            button.clear-action {
+                min-width: var(--aur-control-min-height, 2.25rem);
+                padding: 0.25rem;
+                font-size: 1.15em;
+                line-height: 1;
             }
         `,
         visualScopeStyles,

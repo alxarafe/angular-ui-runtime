@@ -162,3 +162,20 @@ order, access checks and the guarded intent channel remain unchanged.
 action; replacement can therefore restore action focus even when the new
 presentation starts collapsed. Disclosure expansion itself is not a public
 logical focus role. Custom presence implementations remain independent.
+
+
+## Compact field clearing
+
+`DocumentBindingOptions.compactPresence: true` opts a document into one user-facing
+clear action. The binding derives `set-null` for nullable fields, `empty-text`
+for non-nullable STRING/TEXT, and `none` otherwise. A consumer may override
+`FieldRendererContext.clearAction` per field with `set-null`, `empty-text`, `unset`
+or `none`. `unset` is never inferred and is not available in legacy scalar mode.
+Without an explicit override or document opt-in, the existing technical presence
+projection remains available for diagnostics and compatibility.
+
+The host supplies at most one action in a compact context. The neutral
+presentation renders a clear button with a translated accessible label. The
+appearance can be replaced by a theme; the action gate still owns admission and
+the document session still owns validation, including required and non-nullable
+constraints. No action silently changes a saved value or transports a PATCH.
