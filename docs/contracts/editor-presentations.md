@@ -253,3 +253,12 @@ mobile keyboard hint and shares MONEY's reversible editing conversion. The
 canonical strings, validation, grouping-free editing and identity remain unchanged.
 Monetary metadata and plain numeric metadata are mutually exclusive. Legacy scalar
 renderers are unchanged. Locale changes retire observations from the old separator.
+
+### Percentage adornment (AUR-NUMERIC-001B)
+
+Consumers may set `FieldRendererContext.numericUnit` to `'percent'` on a
+lossless INTEGER or DECIMAL field. The surface exposes optional `numeric.unit`
+metadata and the neutral editor displays `%` outside the editable text. `10`
+means 10 percent; there is no scaling or conversion. Decimal constraints remain
+consumer-owned. MONEY takes precedence when a monetary profile is present.
+Existing numeric contexts and legacy scalar renderers remain unchanged.

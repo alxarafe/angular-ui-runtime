@@ -37,6 +37,8 @@ export interface FieldRendererContext {
     readonly documentInput?: EditingInput;
     /** Resolved monetary policy for a lossless DECIMAL editor; never stored in the value. */
     readonly moneyProfile?: AurMoneyProfile;
+    /** Optional percent adornment for exact numeric editing; 10 means 10%, not 0.1. */
+    readonly numericUnit?: 'percent';
     /** Native DATE hints; validation remains authoritative. */
     readonly dateConstraints?: DateFieldDefinition['constraints'];
     /** Native TIME assistance uses the existing definition, never separate validation rules. */

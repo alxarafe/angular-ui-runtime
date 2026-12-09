@@ -67,6 +67,7 @@ export type EditorSurface =
           readonly numeric?: {
               readonly kind: 'integer' | 'decimal';
               readonly decimalSeparator: string;
+              readonly unit?: 'percent';
           };
       })
     | (SurfaceBase & {
@@ -260,6 +261,8 @@ export function snapshotEditorContext(
                             surface.money !== undefined ||
                             !object(surface.numeric) ||
                             !['integer', 'decimal'].includes(surface.numeric.kind) ||
+                            (surface.numeric.unit !== undefined &&
+                                surface.numeric.unit !== 'percent') ||
                             typeof surface.numeric.decimalSeparator !== 'string' ||
                             !/^[^\p{L}\p{N}\s+\-]$/u.test(surface.numeric.decimalSeparator) ||
                             (surface.numeric.kind === 'integer' &&
@@ -294,6 +297,9 @@ export function snapshotEditorContext(
                               numeric: Object.freeze({
                                   kind: surface.numeric.kind,
                                   decimalSeparator: surface.numeric.decimalSeparator,
+                                  ...(surface.numeric.unit === undefined
+                                      ? {}
+                                      : { unit: surface.numeric.unit }),
                               }),
                           }),
                     ...(surface.money === undefined

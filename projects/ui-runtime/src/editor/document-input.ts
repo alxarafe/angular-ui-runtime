@@ -189,6 +189,9 @@ export class DocumentInput {
                                       this.editorKey() === 'field.DECIMAL')
                                 ? {
                                       numeric: {
+                                          ...(context.numericUnit === 'percent'
+                                              ? { unit: 'percent' as const }
+                                              : {}),
                                           kind:
                                               this.editorKey() === 'field.INTEGER'
                                                   ? 'integer'

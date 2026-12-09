@@ -60,6 +60,7 @@ const protocol = (surface: EditorSurface) =>
                   surface.money?.decimalSeparator ?? '.',
                   surface.numeric?.kind,
                   surface.numeric?.decimalSeparator,
+                  surface.numeric?.unit,
               ]
             : undefined,
         surface.kind === 'selection'

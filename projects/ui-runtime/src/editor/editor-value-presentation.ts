@@ -76,6 +76,40 @@ import type {
                                     <span aria-hidden="true">{{ money.label }}</span>
                                 }
                             </div>
+                        } @else if (surface.numeric?.unit === 'percent') {
+                            <div class="numeric-percent" dir="ltr">
+                                <input
+                                    #text
+                                    type="text"
+                                    [id]="surface.access.id"
+                                    [value]="
+                                        numericText(surface.text, surface.numeric?.decimalSeparator)
+                                    "
+                                    [attr.inputmode]="
+                                        surface.numeric?.kind === 'integer' ? 'numeric' : 'decimal'
+                                    "
+                                    class="numeric-editor"
+                                    [disabled]="surface.access.disabled"
+                                    [readOnly]="surface.access.readOnly"
+                                    [attr.aria-label]="surface.access.label + ' (%)'"
+                                    [attr.data-aur-editor-role]="surface.role"
+                                    [attr.aria-describedby]="
+                                        surface.access.describedBy.join(' ') || null
+                                    "
+                                    [attr.aria-invalid]="surface.access.invalid || null"
+                                    (input)="
+                                        context().observe({
+                                            kind: 'text',
+                                            surface: surface.identity,
+                                            text: numericText(
+                                                text.value,
+                                                surface.numeric?.decimalSeparator
+                                            ),
+                                        })
+                                    "
+                                />
+                                <span aria-hidden="true">%</span>
+                            </div>
                         } @else {
                             <input
                                 #text
@@ -236,6 +270,7 @@ import type {
         visualScopeStyles,
         visualControlStyles,
         'input.numeric-editor{text-align:right;font-variant-numeric:tabular-nums}',
+        '.numeric-percent{display:flex;align-items:center;gap:.35rem;width:var(--_aur-form-editor-width,min(100%,22rem));max-width:var(--aur-field-max-width,100%);min-width:0}.numeric-percent input[type=text]{flex:1;min-width:0;width:0}.numeric-percent span{flex:none;margin:0;color:var(--aur-text,currentColor)}',
         '.money-editor{display:flex;align-items:center;gap:.35rem;width:var(--_aur-form-editor-width,min(100%,22rem));max-width:var(--aur-field-max-width,100%);min-width:0}.money-editor input[type=text]{flex:1;min-width:0;width:0;text-align:right;font-variant-numeric:tabular-nums}.money-editor span{flex:none;margin:0;color:var(--aur-text,currentColor)}',
     ],
 })
