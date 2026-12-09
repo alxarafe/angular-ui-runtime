@@ -225,6 +225,10 @@ const rating = ratingRequest({ minimum: '0', maximum: '5', step: '1', stars: 5, 
                 --aur-group-gap: 12px;
                 --aur-control-padding: 6px;
                 --aur-cell-padding: 8px;
+                --aur-grid-min-width: auto;
+                --aur-grid-white-space: normal;
+                --aur-grid-overflow-wrap: normal;
+                --aur-grid-word-break: normal;
                 --aur-action-gap: 8px;
                 --aur-control-min-height: 44px;
                 --aur-field-max-width: 42rem;

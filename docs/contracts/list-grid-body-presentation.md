@@ -40,3 +40,7 @@ purpose. Existing list events, query, pagination, additive ranges and outside-pa
 selection retain their functional contracts. DetailGrid, editable-cell retention,
 feedback ports, virtualization, sorting engines and visual approval are separate
 work. Automated tests are not a complete accessibility conformance audit.
+
+The optional [neutral grid layout tokens](design-tokens.md#neutral-grid-body-layout-aur-theme-grid-sizing-001)
+provide inherited sizing and cell wrapping for the built-in body. Independent
+body implementations remain free to choose their own representation.

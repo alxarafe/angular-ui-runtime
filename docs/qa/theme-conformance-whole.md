@@ -102,3 +102,7 @@ Registry tests cover independent resolution, neutral fallback and malformed
 registrations. E/F evidence remains historical; the updated suites must run
 against the new candidate. Consumer adoption and manual visual/accessibility
 review remain separate work.
+
+## Subsequent catalogue extension
+
+The 48-token counts above describe the original milestone. The current fixture and installed-package catalogue cover 52 tokens; see [grid sizing acceptance](grid-sizing-acceptance.md) and the [design-token contract](../contracts/design-tokens.md).

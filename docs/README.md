@@ -1,0 +1,27 @@
+# AUR documentation / Documentación de AUR
+
+## Start here
+
+- [Installation and configuration](getting-started.md) · [Guía rápida en español](es/inicio-rapido.md)
+- [Public API and feature status](api-overview.md)
+- [Internationalization guide](internationalization-guide.md)
+
+## Architecture and contracts
+
+- [Theme presentation architecture](architecture/theme-presentation.md)
+- [Public design tokens](contracts/design-tokens.md)
+- [List grid bodies](contracts/list-grid-body-presentation.md) and [detail grid bodies](contracts/detail-grid-body-presentation.md)
+- [Semantic icons](contracts/semantic-icons.md)
+- [Distribution](contracts/aur-distribution.md) and [package versioning](contracts/package-versioning.md)
+- [All public contracts](contracts/) · [Architecture](architecture/) · [Design](design/)
+
+## Development and quality
+
+- [Working agreement](../AGENTS.md)
+- [Verification policy](qa/verification-policy.md) and [execution evidence](qa/verification-runs.md)
+- [Theme conformance](qa/theme-conformance-acceptance.md)
+- [Grid sizing acceptance](qa/grid-sizing-acceptance.md)
+- [Binary reproducibility](qa/package-reproducibility.md)
+- [QA reports](qa/) · [Proposals](proposals/) · [History](history/)
+
+The [former repository overview](history/readme-before-grid-sizing-closure.md) is retained for historical reference. Use current contracts and guides for current behavior.
