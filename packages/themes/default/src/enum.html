@@ -1,5 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. -->
-<label [for]="context().id">{{ context().label }}</label>
+<label [for]="context().id" [class.compact-label]="context().compactLabel && !context().invalid"
+    >{{ context().label }}</label
+>
 <select
     #control
     [id]="context().id"

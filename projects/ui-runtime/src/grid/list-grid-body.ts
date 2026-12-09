@@ -1,5 +1,7 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
+import { forwardRef, Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
+import { AurIcon } from '../theme/aur-icon.js';
+import { ThemeRegistry } from '../theme/theme-runtime.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import type { ListSelectionChange } from './list-ports.js';
 
@@ -12,7 +14,11 @@ export interface ListGridRangeStep extends ListGridFocusTarget {
 }
 export interface ListGridBodyRow {
     readonly key: string;
-    readonly cells: readonly { readonly id: string; readonly text: string }[];
+    readonly cells: readonly {
+        readonly id: string;
+        readonly text: string;
+        readonly numeric?: boolean;
+    }[];
     readonly selected: boolean;
     readonly anchor: boolean;
     readonly includeLabel: string;
@@ -22,7 +28,11 @@ export interface ListGridBodyRow {
 export interface ListGridBodyModel {
     readonly id: string;
     readonly label: string;
-    readonly columns: readonly { readonly id: string; readonly label: string }[];
+    readonly columns: readonly {
+        readonly id: string;
+        readonly label: string;
+        readonly numeric?: boolean;
+    }[];
     readonly rows: readonly ListGridBodyRow[];
     readonly multiple: boolean;
     readonly selectable: boolean;
@@ -55,6 +65,7 @@ export interface ListGridBodyPresentation {
 @Component({
     selector: 'aur-list-grid-body',
     standalone: true,
+    imports: [forwardRef(() => AurIcon)],
     template: `<div class="scroll" role="region" [attr.aria-label]="context().label" tabindex="0">
         <table>
             <caption>
@@ -65,13 +76,13 @@ export interface ListGridBodyPresentation {
             <thead>
                 <tr>
                     @for (column of context().columns; track column.id) {
-                        <th scope="col">{{ column.label }}</th>
+                        <th scope="col" [class.numeric]="column.numeric">{{ column.label }}</th>
                     }
                     @if (context().multiple) {
-                        <th scope="col">{{ context().multipleLabel }}</th>
+                        <th scope="col" class="selection">{{ context().multipleLabel }}</th>
                     }
                     @if (context().selectable) {
-                        <th scope="col">{{ context().singleLabel }}</th>
+                        <th scope="col" class="selection">{{ context().singleLabel }}</th>
                     }
                 </tr>
             </thead>
@@ -86,10 +97,10 @@ export interface ListGridBodyPresentation {
                         (keydown)="rowKeydown(row.key, $event)"
                     >
                         @for (cell of row.cells; track cell.id) {
-                            <td>{{ cell.text }}</td>
+                            <td [class.numeric]="cell.numeric">{{ cell.text }}</td>
                         }
                         @if (context().multiple) {
-                            <td>
+                            <td class="selection">
                                 <input
                                     type="checkbox"
                                     [attr.aria-label]="row.includeLabel"
@@ -100,13 +111,16 @@ export interface ListGridBodyPresentation {
                             </td>
                         }
                         @if (context().selectable) {
-                            <td>
+                            <td class="selection">
                                 <button
                                     type="button"
                                     (click)="selectClick(row.key, $event)"
                                     [disabled]="context().blocked"
                                     [attr.aria-label]="row.selectLabel"
                                 >
+                                    @if (hasIcons) {
+                                        <aur-icon name="select" />
+                                    }
                                     {{ context().selectCaption }}
                                 </button>
                             </td>
@@ -129,12 +143,34 @@ export interface ListGridBodyPresentation {
         </table>
     </div>`,
     styles: [
-        ':host{display:block;min-width:0;max-width:100%}.scroll{overflow-x:auto;max-width:100%;padding:var(--aur-space-1,.25rem)}table{border-collapse:collapse;width:100%;min-width:var(--aur-grid-min-width,auto)}th,td{padding:var(--aur-cell-padding,.5rem);border-bottom:var(--aur-border-width,1px) solid var(--aur-border,var(--theme-border,currentColor));text-align:start;white-space:var(--aur-grid-white-space,inherit);overflow-wrap:var(--aur-grid-overflow-wrap,inherit);word-break:var(--aur-grid-word-break,inherit)}thead th{background:var(--aur-surface-secondary,var(--theme-code,transparent))}tbody tr[aria-selected=true]{background:var(--aur-selected-surface,var(--theme-code,transparent))}caption{text-align:start;font-weight:bold;padding:var(--aur-cell-padding,.5rem)}button{min-height:var(--aur-control-min-height,auto);font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:break-word}:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
+        ':host{display:block;min-width:0;max-width:100%}.scroll{overflow-x:auto;max-width:100%;padding:var(--aur-space-1,.25rem)}table{border-collapse:collapse;width:100%;min-width:var(--aur-grid-min-width,auto)}th,td{padding:var(--aur-cell-padding,.25rem .5rem);border-bottom:var(--aur-border-width,1px) solid var(--aur-border,var(--theme-border,currentColor));text-align:start;white-space:var(--aur-grid-white-space,inherit);overflow-wrap:var(--aur-grid-overflow-wrap,inherit);word-break:var(--aur-grid-word-break,inherit)}thead th{background:var(--aur-surface-secondary,var(--theme-code,transparent))}tbody tr[aria-selected=true]{background:var(--aur-selected-surface,var(--theme-code,transparent))}caption{text-align:start;font-weight:bold;padding:var(--aur-cell-padding,.5rem)}button{min-height:var(--aur-control-min-height,auto);font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:break-word}:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
+        `
+            td,
+            th {
+                vertical-align: middle;
+            }
+            .numeric {
+                text-align: end;
+                font-variant-numeric: tabular-nums;
+            }
+            .selection {
+                text-align: center;
+            }
+            button {
+                display: inline-flex;
+                align-items: center;
+                gap: 0.35rem;
+                margin: 0;
+                min-height: var(--aur-control-min-height, 2.25rem);
+            }
+        `,
         visualScopeStyles,
         visualControlStyles,
     ],
 })
 export class AurListGridBodyPresentation implements ListGridBodyPresentation {
+    protected readonly hasIcons =
+        inject(ThemeRegistry, { optional: true })?.hasDefaultIcons ?? false;
     readonly context = input.required<ListGridBodyPresentationContext>();
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
 

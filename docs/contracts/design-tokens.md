@@ -111,7 +111,7 @@ set each property alone, assert its real computed effect, and restore its fallba
 | `--aur-field-gap` | Vertical field separation | `1.25rem / .75rem` | `<length>` | Default/Alternative renderer margins and FormComposition field separation | — | `--aur-field-gap: 11px;` |
 | `--aur-group-gap` | Group separation | `.75rem` | `<length>` | FormComposition fieldsets | — | `--aur-group-gap: 11px;` |
 | `--aur-control-padding` | Control internal padding | `8px / .5rem / .4rem .55rem` | `one to four lengths/percentages` | Default/Alternative controls and runtime control/menu/action padding | — | `--aur-control-padding: 11px;` |
-| `--aur-cell-padding` | Grid cell padding | `.5rem` | `one to four lengths/percentages` | ListGrid/DetailGrid cells and captions | — | `--aur-cell-padding: 11px;` |
+| `--aur-cell-padding` | Grid cell padding | `.25rem .5rem` (list), `.35rem .5rem` (detail), `.5rem` (caption) | `one to four lengths/percentages` | ListGrid/DetailGrid cells and captions | — | `--aur-cell-padding: 11px;` |
 | `--aur-action-gap` | Tab action separation | `.5rem` | `<length>` | FormComposition tablist | — | `--aur-action-gap: 11px;` |
 
 ### Geometry (7)

@@ -20,7 +20,13 @@ import type {
             @if (surface.kind === 'renderer') {
                 <aur-editor-renderer-outlet [context]="context()" [surface]="surface" />
             } @else {
-                <label [for]="surface.access.id">{{ surface.access.label }}</label>
+                <label
+                    [for]="surface.access.id"
+                    [class.compact-label]="
+                        surface.access.compactLabel && context().surfaces.length === 1
+                    "
+                    >{{ surface.access.label }}</label
+                >
                 @switch (surface.kind) {
                     @case ('text') {
                         @if (surface.multiline) {
@@ -267,6 +273,18 @@ import type {
         }`,
     styles: [
         ':host{display:contents}label{display:block;margin-block:.35rem .2rem}input,textarea,select,button{font:inherit;max-width:100%;box-sizing:border-box}input[type=text],textarea,select{width:var(--_aur-form-editor-width,min(100%,22rem));max-width:var(--aur-field-max-width,100%)}textarea{min-height:3rem;resize:vertical}button{min-height:var(--aur-control-min-height,auto);margin:.2rem;padding:var(--aur-control-padding,.35rem)}span{margin:.3rem}input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
+        `
+            label.compact-label {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                padding: 0;
+                margin: -1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
+            }
+        `,
         visualScopeStyles,
         visualControlStyles,
         'input.numeric-editor{text-align:right;font-variant-numeric:tabular-nums}',

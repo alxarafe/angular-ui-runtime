@@ -57,7 +57,10 @@ import { selectedTime, timeInputBounds } from './native-time.js';
 @Component({
     selector: 'aur-document-input',
     imports: [AurEditorPresentationOutlet, AurPresencePresentationOutlet],
-    host: { '[class.compact-clear]': 'compactClearLayout()' },
+    host: {
+        '[class.compact-clear]': 'compactClearLayout()',
+        '[class.compact-label]': 'context().compactLabel && presentation().surfaces.length === 1',
+    },
     template: `@if (!presenceOnly()) {
             <aur-editor-presentation-outlet [context]="presentation()" />
         }
@@ -84,6 +87,9 @@ import { selectedTime, timeInputBounds } from './native-time.js';
             :host(.compact-clear) > aur-presence-presentation-outlet {
                 font-size: var(--aur-label-size, inherit);
                 margin-block-start: calc(1lh + 0.55rem);
+            }
+            :host(.compact-clear.compact-label) > aur-presence-presentation-outlet {
+                margin-block-start: 0;
             }
         `,
         visualScopeStyles,

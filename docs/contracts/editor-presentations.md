@@ -262,3 +262,12 @@ metadata and the neutral editor displays `%` outside the editable text. `10`
 means 10 percent; there is no scaling or conversion. Decimal constraints remain
 consumer-owned. MONEY takes precedence when a monetary profile is present.
 Existing numeric contexts and legacy scalar renderers remain unchanged.
+
+## Compact cell labels
+
+`FieldRendererContext.compactLabel` is an optional presentation hint for contexts
+with an already visible heading, such as a table column. The editor access snapshot
+retains this hint. The neutral single-surface editor and Default enumeration renderer
+may visually conceal the associated label while preserving the accessible name.
+Multiple surfaces retain their labels. The hint never changes field identity, values
+or validation, and other presentations may ignore it.

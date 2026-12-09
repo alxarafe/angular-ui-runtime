@@ -19,6 +19,8 @@ export interface FieldRendererContext {
     readonly editingIdentity?: EditorBindingIdentity;
     readonly id: string;
     readonly label: string;
+    /** Presentation hint: a visible column header may replace the visible label, never its accessible name. */
+    readonly compactLabel?: boolean;
     readonly value: FieldValue;
     readonly disabled?: boolean;
     readonly readOnly?: boolean;

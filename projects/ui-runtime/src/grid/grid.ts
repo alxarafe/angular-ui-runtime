@@ -85,6 +85,13 @@ function displayValue(
         : String(value ?? '—');
 }
 
+function numericColumn(column: ListGridContext['columns'][number]): boolean {
+    return (
+        !!column.money ||
+        ['integer', 'decimal', 'currency', 'percent'].includes(column.valueFormat?.kind ?? '')
+    );
+}
+
 /** Ordinals describe presentation only; stable keys remain private event targets. */
 function rowLabels(rows: readonly GridRow[], i18n: AurI18n): Map<string, string> {
     const labels = rows.map((row) =>
@@ -320,7 +327,13 @@ export class ListGrid {
             id: grid.id,
             label: grid.label,
             columns: Object.freeze(
-                grid.columns.map(({ id, label }) => Object.freeze({ id, label })),
+                grid.columns.map((column) =>
+                    Object.freeze({
+                        id: column.id,
+                        label: column.label,
+                        ...(numericColumn(column) ? { numeric: true } : {}),
+                    }),
+                ),
             ),
             rows: Object.freeze(
                 grid.rows.map((row) =>
@@ -331,6 +344,7 @@ export class ListGrid {
                                 Object.freeze({
                                     id: column.id,
                                     text: this.displayCell(row, column),
+                                    ...(numericColumn(column) ? { numeric: true } : {}),
                                 }),
                             ),
                         ),
@@ -756,7 +770,15 @@ export class DetailGrid {
             describedBy: this.collectionMessage() ? grid.id + '-message' : undefined,
             emptyLabel: grid.emptyLabel ?? this.i18n.translate({ id: 'aur.grid.empty' }),
             actionsLabel: this.i18n.translate({ id: 'aur.grid.rowActions' }),
-            columns: grid.columns,
+            columns: grid.columns.map((column) => ({
+                id: column.id,
+                label: column.label,
+                ...(numericColumn(column) ||
+                column.artifact === 'field.INTEGER' ||
+                column.artifact === 'field.DECIMAL'
+                    ? { numeric: true }
+                    : {}),
+            })),
             rows: grid.rows.map((row) => ({
                 key: row.key,
                 label: this.rowLabel(row),

@@ -190,3 +190,12 @@ test('placement removal releases only its own target and duplicate identities ar
         /Duplicate detail grid placement identity/,
     );
 });
+
+test('numeric column metadata reaches the presentation without raw field definitions', () => {
+    const p = probe(),
+        state = model();
+    state.columns = [{ ...state.columns[0], numeric: true }];
+    const context = p.session.project(state, p.cell, p.row);
+    assert.deepEqual(context.columns, [{ id: 'amount', label: 'Amount', numeric: true }]);
+    assert(Object.isFrozen(context.columns[0]));
+});

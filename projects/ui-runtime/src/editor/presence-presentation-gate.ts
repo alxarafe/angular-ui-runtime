@@ -28,6 +28,7 @@ export function snapshotPresenceContext(
         !access ||
         typeof access.id !== 'string' ||
         typeof access.label !== 'string' ||
+        (access.compactLabel !== undefined && typeof access.compactLabel !== 'boolean') ||
         typeof access.invalid !== 'boolean' ||
         typeof access.disabled !== 'boolean' ||
         typeof access.readOnly !== 'boolean' ||
@@ -65,6 +66,7 @@ export function snapshotPresenceContext(
         access: Object.freeze({
             id: access.id,
             label: access.label,
+            ...(access.compactLabel !== undefined ? { compactLabel: access.compactLabel } : {}),
             describedBy: Object.freeze([...access.describedBy]),
             invalid: access.invalid,
             disabled: access.disabled,

@@ -50,3 +50,10 @@ Final evidence is governed by the [acceptance scope](../qa/grid-presentation-acc
 The optional [neutral grid layout tokens](design-tokens.md#neutral-grid-body-layout-aur-theme-grid-sizing-001)
 provide inherited sizing and cell wrapping for the built-in body. Independent
 body implementations remain free to choose their own representation.
+
+## Compact table presentation
+
+Optional `numeric` column metadata reflects numeric artifacts or explicit numeric
+formatting, without exposing field definitions or raw values. The neutral table
+aligns those headings at the inline end and uses the browser-native horizontal
+scrollbar. It retains its focusable region and all keyed placements.

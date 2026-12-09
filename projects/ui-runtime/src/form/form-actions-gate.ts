@@ -55,7 +55,12 @@ export class FormActionsGate {
                     action.id,
                     previous?.enabled === enabled ? previous : { enabled, token: token() },
                 );
-                return Object.freeze({ id: action.id, label: action.label, enabled });
+                return Object.freeze({
+                    id: action.id,
+                    label: action.label,
+                    enabled,
+                    ...(action.icon !== undefined ? { icon: action.icon } : {}),
+                });
             }),
         );
         this.entries = entries;

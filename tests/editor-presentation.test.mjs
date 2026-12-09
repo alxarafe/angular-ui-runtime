@@ -506,3 +506,14 @@ test('a channel transition renews the delegated resource epoch even with an unch
     current.destroy();
     gate.destroy();
 });
+
+test('compact label hint is retained without changing the accessible name or exact value', () => {
+    const source = structuredSource();
+    source.surfaces[0].access.compactLabel = true;
+    const snapshot = snapshotEditorContext(source);
+    assert.equal(snapshot.surfaces[0].access.compactLabel, true);
+    assert.equal(snapshot.surfaces[0].access.label, source.surfaces[0].access.label);
+    assert.equal(snapshot.surfaces[0].text, source.surfaces[0].text);
+    source.surfaces[0].access.compactLabel = 'yes';
+    assert.throws(() => snapshotEditorContext(source), /Invalid editor surface/);
+});

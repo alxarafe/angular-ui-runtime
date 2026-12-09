@@ -33,3 +33,10 @@ Installed APF browser acceptance (including structural replacement and retained
 focus) remains pending FORM-001F. This port is integrated only in forms; grid and
 menu actions remain under their existing contracts. No shared cross-host API is
 claimed.
+
+## MVP action icon hint
+
+`ContextAction.icon` optionally specifies an official semantic icon identity. The
+neutral presentation combines the artwork with the unchanged action label. The
+icon is display metadata only: it is not inferred from an action ID or caption
+and does not change action admission. Defaults without an icon catalog retain text.

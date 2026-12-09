@@ -149,14 +149,29 @@ aur-default-navigation span {
     font-weight: var(--aur-label-weight, 600);
     margin-bottom: 0.4rem;
 }
-/* Default's own enumeration renderer shares the neutral editor's label rhythm. */
+/* Default scalar query renderers share the neutral editor label rhythm. */
+aur-default-string.aur-default-field,
 aur-default-enum.aur-default-field {
-    margin-block: 0.35rem 0;
+    margin-block: var(--aur-field-gap, 0.35rem) 0;
 }
+aur-default-string.aur-default-field label,
 aur-default-enum.aur-default-field label {
     font-size: var(--aur-label-size, inherit);
     font-weight: var(--aur-label-weight, inherit);
     margin-bottom: 0.2rem;
+}
+aur-default-enum.aur-default-field:has(label.compact-label) {
+    margin-block: 0;
+}
+aur-default-enum.aur-default-field label.compact-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
 .aur-default-field input:not([type='checkbox']),
 .aur-default-field textarea,

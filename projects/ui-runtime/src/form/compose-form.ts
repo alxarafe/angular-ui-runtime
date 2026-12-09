@@ -1,4 +1,5 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import { OFFICIAL_ICON_NAMES } from '../theme/icons.js';
 import { validateFormFieldRenderer } from './form-field-renderer.js';
 import { snapshotGridPath, type FormCollection } from '../grid/grid-definition.js';
 import { formPathKey } from './value-path.js';
@@ -93,6 +94,8 @@ export function composeForm(
     const actions = new Map(
         (definition.actions ?? []).map((action) => {
             identity(action.label);
+            if (action.icon !== undefined && !OFFICIAL_ICON_NAMES.includes(action.icon))
+                throw new Error('Invalid form action icon');
             if (typeof action.enabled !== 'boolean') throw new Error('Invalid action state');
             return [action.id, Object.freeze({ ...action })] as const;
         }),

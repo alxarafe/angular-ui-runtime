@@ -21,7 +21,11 @@ export interface DetailGridBodyState {
     readonly describedBy?: string;
     readonly emptyLabel: string;
     readonly actionsLabel: string;
-    readonly columns: readonly { readonly id: string; readonly label: string }[];
+    readonly columns: readonly {
+        readonly id: string;
+        readonly label: string;
+        readonly numeric?: boolean;
+    }[];
     readonly rows: readonly {
         readonly key: string;
         readonly label: string;
@@ -67,7 +71,9 @@ export class DetailGridPlacementSession {
             emptyLabel: state.emptyLabel,
             actionsLabel: state.actionsLabel,
             columns: Object.freeze(
-                state.columns.map(({ id, label }) => Object.freeze({ id, label })),
+                state.columns.map(({ id, label, numeric }) =>
+                    Object.freeze({ id, label, ...(numeric !== undefined ? { numeric } : {}) }),
+                ),
             ),
             rows: Object.freeze(
                 state.rows.map((item) =>
