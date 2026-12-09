@@ -22,6 +22,7 @@ import { DocumentSession } from '../state/document-session.js';
 import { documentEditorIdentity } from './document-editor-lifetime.js';
 import {
     validateDocument,
+    resolveDocumentMoneyProfile,
     type ObjectValidationPlan,
     type ValidationPlanNode,
     type DocumentValidationResult,
@@ -180,6 +181,16 @@ export function bindDocumentEditor(
                       : undefined;
         const definition = plan?.kind === 'field' ? plan.definition : undefined;
         const dateConstraints = definition?.type === 'DATE' ? definition.constraints : undefined;
+        const monetary = plan?.kind === 'field' && Object.hasOwn(plan, 'money');
+        let moneyProfile: FieldRendererContext['moneyProfile'];
+        if (monetary && plan?.kind === 'field') {
+            try {
+                const resolution = resolveDocumentMoneyProfile(plan, root);
+                if (resolution.kind === 'resolved') moneyProfile = resolution.profile;
+            } catch {
+                // The shared validation has already reported the invalid declaration.
+            }
+        }
         const input = result.node.input;
         const messages = feedback.filter((item) => same(item.path, path));
         return Object.freeze({
@@ -190,7 +201,10 @@ export function bindDocumentEditor(
             dateConstraints,
             timeDefinition: definition?.type === 'TIME' ? definition : undefined,
             readOnly: !!base.readOnly || result.readOnly,
-            disabled: session.locked || !!base.disabled || result.disabled,
+            // Do not guess a currency or expose a stale caller-provided profile.
+            ...(monetary ? { moneyProfile } : {}),
+            disabled:
+                session.locked || !!base.disabled || result.disabled || (monetary && !moneyProfile),
             invalid: messages.some((item) => item.source !== 'deferred'),
             feedbackMessages: Object.freeze(messages),
             feedback: Object.freeze(messages.map((item) => `${item.source}: ${item.message}`)),

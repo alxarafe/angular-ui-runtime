@@ -2,6 +2,9 @@ import type { AurMessageDescriptor } from '../i18n/contracts.js';
 import { validationMessage, validationMessageText } from './messages.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { PathSegment, ValuePath } from '../form/form-definition.js';
+import { formPathKey } from '../form/value-path.js';
+import { resolveAurMoneyProfile, type AurMoneySourceOptions } from '../i18n/money-source.js';
+import { createAurMoneyProfile } from '../i18n/money-profile.js';
 import { documentNodeProblem } from '../state/document-state.js';
 import type {
     DocumentCollection,
@@ -26,6 +29,8 @@ export type ValidationFieldDefinition = FieldValidationRequest['definition'];
 export interface FieldValidationPlan {
     readonly kind: 'field';
     readonly definition: ValidationFieldDefinition;
+    /** Optional monetary policy for DECIMAL. Scale is derived from the currency. */
+    readonly money?: AurMoneySourceOptions;
 }
 
 /** Object node of a declarative document validation plan. */
@@ -90,6 +95,7 @@ export interface DocumentValidationResult {
 }
 
 interface Context {
+    document?: DocumentObject;
     readonly fields: DocumentFieldValidation[];
     readonly issues: ValidationIssue[];
     readonly diagnostics: DocumentDiagnostic[];
@@ -192,6 +198,43 @@ function documentProblemMessage(
             return validationMessage('structure.document.row');
     }
 }
+/** Validate money metadata independently of row existence or currency availability. */
+function moneyPlanOptions(plan: FieldValidationPlan) {
+    if (plan.definition?.type !== 'DECIMAL' || !isPlainRecord(plan.money))
+        throw new Error('Money requires a DECIMAL plan and options');
+    const { type: _type, ...policy } = plan.definition;
+    const { currency, ...format } = plan.money;
+    if (typeof currency !== 'string') {
+        if (!isPlainRecord(currency) || !exactKeys(currency, ['path']))
+            throw new Error('Invalid currency reference');
+        formPathKey(currency.path as ValuePath);
+    }
+    // JPY has no base fraction digits. This checks reference metadata without
+    // inventing a currency for the actual document or restricting its scale.
+    const probe = createAurMoneyProfile(
+        { ...format, currency: typeof currency === 'string' ? currency : 'JPY' },
+        policy,
+    );
+    return { options: plan.money, policy, probe };
+}
+
+/** Internal common resolver used by document validation and presentation binding. */
+export function resolveDocumentMoneyProfile(plan: FieldValidationPlan, document: DocumentObject) {
+    const { options, policy } = moneyPlanOptions(plan);
+    return resolveAurMoneyProfile(options, policy, document);
+}
+
+function moneyDefinitionDiagnostic(path: ValuePath): DefinitionDiagnostic {
+    const messageDescriptor = validationMessage('definition.money.profile');
+    return Object.freeze({
+        source: 'definition',
+        code: 'definition',
+        path,
+        message: validationMessageText(messageDescriptor),
+        messageDescriptor,
+    });
+}
+
 function inspectPlanNode(
     value: unknown,
     path: ValuePath,
@@ -210,14 +253,25 @@ function inspectPlanNode(
     }
     const kind = value['kind'];
     if (kind === 'field') {
-        if (!exactKeys(value, ['kind', 'definition'])) {
+        const hasMoney = Object.hasOwn(value, 'money');
+        if (
+            !exactKeys(value, hasMoney ? ['kind', 'definition', 'money'] : ['kind', 'definition'])
+        ) {
             structure(context, 'malformed-plan', path, validationMessage('structure.plan.field'));
             return;
         }
-        const diagnostics = validateFieldDefinition(
-            (value as unknown as FieldValidationPlan).definition,
-            path,
-        );
+        const fieldPlan = value as unknown as FieldValidationPlan;
+        let definition = fieldPlan.definition;
+        if (hasMoney) {
+            try {
+                const { options, probe } = moneyPlanOptions(fieldPlan);
+                if (typeof options.currency === 'string') definition = probe.definition;
+            } catch {
+                diagnostic(context, moneyDefinitionDiagnostic(path));
+                return;
+            }
+        }
+        const diagnostics = validateFieldDefinition(definition, path);
         if (diagnostics) {
             for (const item of diagnostics) diagnostic(context, item);
             if (schema) return;
@@ -301,11 +355,39 @@ function walkField(
     path: ValuePath,
     context: Context,
 ): void {
-    const result = validateField({
-        definition: plan.definition,
-        input: document.input,
-        path,
-    });
+    let result: FieldValidationResult;
+    if (Object.hasOwn(plan, 'money')) {
+        try {
+            const resolution = resolveDocumentMoneyProfile(plan, context.document!);
+            if (resolution.kind === 'resolved') {
+                result = validateField({
+                    definition: resolution.profile.definition,
+                    input: document.input,
+                    path,
+                });
+            } else {
+                const messageDescriptor = validationMessage('validation.money.currency');
+                const issue: ValidationIssue = Object.freeze({
+                    source: 'local',
+                    code: 'currency',
+                    path,
+                    message: validationMessageText(messageDescriptor),
+                    messageDescriptor,
+                });
+                result = Object.freeze({
+                    state: 'invalid',
+                    issues: Object.freeze([issue] as const),
+                });
+            }
+        } catch {
+            result = Object.freeze({
+                state: 'definition-error',
+                diagnostics: Object.freeze([moneyDefinitionDiagnostic(path)] as const),
+            });
+        }
+    } else {
+        result = validateField({ definition: plan.definition, input: document.input, path });
+    }
     context.fields.push(Object.freeze({ path, result }));
     if (result.state === 'invalid') {
         for (const issue of result.issues) context.issues.push(issue);
@@ -449,6 +531,7 @@ export function validateDocument(request: DocumentValidationRequest): DocumentVa
                 validationMessage('structure.document.root'),
             );
         } else {
+            context.document = document as unknown as DocumentObject;
             walkNode(document, plan, ROOT_PATH, new Set(), context);
         }
     }
