@@ -35,7 +35,13 @@ export interface ListQueryPresentation {
     imports: [forwardRef(() => AurIcon)],
     template: `<div class="query" role="group" [attr.aria-label]="context().label">
         <ng-content />
-        <button #apply type="button" [disabled]="!context().enabled" (click)="context().request()">
+        <button
+            #apply
+            type="button"
+            [disabled]="!context().enabled"
+            [attr.title]="context().applyLabel"
+            (click)="context().request()"
+        >
             @if (hasIcons) {
                 <aur-icon name="apply-query" />
             }

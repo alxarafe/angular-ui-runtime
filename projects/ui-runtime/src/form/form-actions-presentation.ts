@@ -28,6 +28,7 @@ export interface FormActionsPresentation {
             <button
                 type="button"
                 [attr.data-aur-form-action]="action.id"
+                [attr.title]="action.label"
                 [disabled]="!action.enabled"
                 (click)="context().request(action.id)"
             >

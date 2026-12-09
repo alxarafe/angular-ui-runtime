@@ -281,6 +281,56 @@ test('optional-control composes exact positional selection and independent draft
     }
 });
 
+test('compact optional controls omit redundant drafts but retain lossless recovery', () => {
+    const domain = { semantic: 'host-exact', values: [true, false] };
+    const control = { id: 'optional', domain };
+    const theme = { ...DEFAULT_THEME, controls: { optional: { component: FieldProbe, domain } } };
+    const h = host(
+        DocumentControl,
+        { ...context({ kind: 'value', value: true }), control: { domain }, clearAction: 'none' },
+        { field: { id: 'f', path: [], kind: 'control', controlId: 'optional' } },
+        [theme],
+        [control],
+    );
+    try {
+        const initial = h.update().context;
+        assert.deepEqual(
+            initial.surfaces.map((surface) => surface.kind),
+            ['renderer'],
+        );
+        h.state.set({ ...h.state(), documentInput: { kind: 'raw', text: 'not-a-boolean' } });
+        const recovery = h.update().context;
+        assert.deepEqual(
+            recovery.surfaces.map((surface) => surface.kind),
+            ['selection', 'text'],
+        );
+        assert.equal(recovery.surfaces[1].text, 'not-a-boolean');
+        h.state.set({ ...h.state(), documentInput: { kind: 'value', value: false } });
+        assert.deepEqual(
+            h.update().context.surfaces.map((surface) => surface.kind),
+            ['renderer'],
+        );
+        assert.equal(
+            recovery.observe({
+                kind: 'text',
+                surface: recovery.surfaces[1].identity,
+                text: 'stale',
+            }).admitted,
+            false,
+        );
+        assert.deepEqual(h.edits, []);
+        h.state.set({ ...h.state(), clearAction: undefined });
+        const technical = h.update().context;
+        assert.deepEqual(
+            technical.surfaces.map((surface) => surface.kind),
+            ['renderer', 'text'],
+        );
+        assert.equal(technical.surfaces[1].text, 'false');
+    } finally {
+        h.close();
+    }
+});
+
 test('document lifetime retirement revokes delegated attachment factories before host refresh', () => {
     const owner = {};
     const editingIdentity = documentEditorIdentity(owner, [{ kind: 'property', name: 'exact' }]);

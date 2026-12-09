@@ -117,6 +117,7 @@ export interface ListGridBodyPresentation {
                                     (click)="selectClick(row.key, $event)"
                                     [disabled]="context().blocked"
                                     [attr.aria-label]="row.selectLabel"
+                                    [attr.title]="row.selectLabel"
                                 >
                                     @if (hasIcons) {
                                         <aur-icon name="select" />
