@@ -4,7 +4,7 @@
 
 Tokens are optional CSS custom properties with the public `--aur-` prefix. There
 is no TypeScript token catalog, provider, warning or mandatory declaration. All
-54 implemented tokens have effective consumers. The seven APF packages, versions,
+55 implemented tokens have effective consumers. The seven APF packages, versions,
 dependencies, CSS exports and explicit CSS loading contract are unchanged.
 
 Install/register using the usual `provideAur()` or advanced `provideThemeRuntime`
@@ -114,15 +114,16 @@ set each property alone, assert its real computed effect, and restore its fallba
 | `--aur-cell-padding` | Grid cell padding | `.5rem` | `one to four lengths/percentages` | ListGrid/DetailGrid cells and captions | — | `--aur-cell-padding: 11px;` |
 | `--aur-action-gap` | Tab action separation | `.5rem` | `<length>` | FormComposition tablist | — | `--aur-action-gap: 11px;` |
 
-### Geometry (6)
+### Geometry (7)
 
 | Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
 | --- | --- | --- | --- | --- | --- | --- |
 | `--aur-control-min-height` | Minimum control height | `2.25rem / 2.6rem / 2.6em / auto` | `length` | Text/select fields, native lossless controls, form/grid/menu/feedback/selector/overflow buttons and Default navigation | — | `--aur-control-min-height: 49px;` |
-| `--aur-field-max-width` | Maximum renderer width | `42rem` | `length, percentage or none` | Default/Alternative renderer hosts | — | `--aur-field-max-width: 335px;` |
+| `--aur-field-max-width` | Maximum renderer width | `42rem` | `length, percentage or none` | Default/Alternative renderer hosts and neutral lossless text/select width | — | `--aur-field-max-width: 335px;` |
 | `--aur-radius` | Control/surface corners | `.3rem / .35rem / .25rem / UA` | `border-radius lengths/percentages` | Default/Alternative controls, Default navigation, runtime controls and form surfaces | — | `--aur-radius: 7px;` |
 | `--aur-border-width` | Ordinary border thickness | `1px / 2px / 3px / UA` | `length or thin/medium/thick` | Shell separators, fields, form/grid/feedback borders and optional panel edges | — | `--aur-border-width: 3px;` |
 | `--aur-surface-shadow` | Panel/form elevation | `none` | `box-shadow list or none` | Default/Cyberpunk/High Contrast panels and DefaultFormPresentation | — | `--aur-surface-shadow: rgb(31, 63, 95) 0px 2px 4px 0px;` |
+| `--aur-form-field-basis` | Preferred width of ordinary fields in flowing form groups | `18rem` | `length or percentage` | Direct fields in FormComposition groups | — | `--aur-form-field-basis: 270px;` |
 | `--aur-grid-min-width` | Minimum native grid table width | `auto` | `length, percentage or auto` | ListGrid/DetailGrid neutral body tables | — | `--aur-grid-min-width: 1600px;` |
 
 ### State (9)

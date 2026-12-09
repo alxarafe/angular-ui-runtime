@@ -7,7 +7,7 @@ claim of complete WCAG conformance or a redesign approval.
 | Acceptance | Evidence |
 | --- | --- |
 | A Default without configuration | Original default/optional-theme browser suites, no public token defaults or required provider changes |
-| B Default CSS customization | Each of 54 tokens independently changes a computed property without theme registration |
+| B Default CSS customization | Each of 55 tokens independently changes a computed property without theme registration |
 | C CSS-only independent theme | Minimal token-css definition, shared Default renderers and consumer-owned scope CSS |
 | D Partial configuration | Individual-token set/remove cycles restore contextual computed fallbacks; unspecified categories retain their values |
 | E Inherited components | Five official themes, Default field and nested form under the active theme's scope |
@@ -19,7 +19,7 @@ claim of complete WCAG conformance or a redesign approval.
 | K Dynamic changes | CSS changes, theme, language and locale retain session/state/save identity, exact drafts, validation counters, focus/caret and functional intent counters |
 
 `tests/browser/tokens.json` is QA data, not a runtime catalog consumers must load.
-Its 54 rows identify real consumer selectors/properties and independent override
+Its 55 rows identify real consumer selectors/properties and independent override
 values. Browser checks read getComputedStyle, including focus, pressed/hovered,
 selected, readonly, disabled and placeholder states, rather than only searching
 CSS source. Static catalog checks supplement those real-browser checks.

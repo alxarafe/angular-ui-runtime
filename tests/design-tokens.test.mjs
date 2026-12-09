@@ -3,8 +3,8 @@ import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 const catalog = JSON.parse(readFileSync('tests/browser/tokens.json'));
 test('public token catalog is closed, documented and backed by independent computed-style probes', () => {
-    assert.equal(catalog.length, 54);
-    assert.equal(new Set(catalog.map((token) => token.name)).size, 54);
+    assert.equal(catalog.length, 55);
+    assert.equal(new Set(catalog.map((token) => token.name)).size, 55);
     const files = ['projects/ui-runtime/src', 'packages/themes'].flatMap((root) =>
         readdirSync(root, { recursive: true })
             .filter((path) => /\.(css|ts)$/.test(path))

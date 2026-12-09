@@ -10,7 +10,7 @@ const rendered = (page) =>
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     );
 
-test('all 54 public tokens change real installed APF component styles independently and restore their fallbacks', async ({
+test('all 55 public tokens change real installed APF component styles independently and restore their fallbacks', async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1280, height: 800 });

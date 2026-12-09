@@ -29,9 +29,10 @@ export interface FormSectionPresentation {
 @Component({
     selector: 'aur-form-group-presentation',
     standalone: true,
-    template: '<fieldset><legend>{{ context().label }}</legend><ng-content /></fieldset>',
+    template:
+        '<fieldset><legend>{{ context().label }}</legend><div class="fields"><ng-content /></div></fieldset>',
     styles: [
-        ':host{display:block;min-width:0}fieldset{min-width:0;margin:var(--aur-group-gap,var(--aur-space-3,.75rem)) 0;padding:.75rem;border:var(--aur-border-width,1px) solid var(--aur-border,var(--theme-border,currentColor));border-radius:var(--aur-radius,.35rem)}legend{overflow-wrap:anywhere;padding-inline:.35rem}',
+        ':host{display:block;min-width:0}fieldset{min-width:0;margin:var(--aur-group-gap,var(--aur-space-3,.75rem)) 0;padding:.75rem;border:var(--aur-border-width,1px) solid var(--aur-border,var(--theme-border,currentColor));border-radius:var(--aur-radius,.35rem)}legend{overflow-wrap:anywhere;padding-inline:.35rem}.fields{display:flex;flex-flow:row wrap;align-items:flex-start;column-gap:var(--aur-field-gap,var(--aur-space-3,.75rem));min-width:0}',
         visualScopeStyles,
         visualControlStyles,
     ],
