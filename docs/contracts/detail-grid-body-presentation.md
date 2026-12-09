@@ -46,3 +46,7 @@ focused control into view even if it already had focus. No body-specific DOM
 selectors or theme-provided cell focus callbacks are required. GRID-001H covers
 combined external presentation in the [installed-APF scenario](../qa/grid-integration.md).
 Final evidence is governed by the [acceptance scope](../qa/grid-presentation-acceptance.md).
+
+The optional [neutral grid layout tokens](design-tokens.md#neutral-grid-body-layout-aur-theme-grid-sizing-001)
+provide inherited sizing and cell wrapping for the built-in body. Independent
+body implementations remain free to choose their own representation.

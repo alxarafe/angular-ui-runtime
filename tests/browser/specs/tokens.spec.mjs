@@ -10,7 +10,7 @@ const rendered = (page) =>
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     );
 
-test('all 48 public tokens change real installed APF component styles independently and restore their fallbacks', async ({
+test('all 52 public tokens change real installed APF component styles independently and restore their fallbacks', async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -73,6 +73,82 @@ test('all 48 public tokens change real installed APF component styles independen
     expect(errors).toEqual([]);
     mkdirSync('/artifacts/tokens', { recursive: true });
     writeFileSync('/artifacts/tokens/computed-catalog.json', JSON.stringify(evidence, null, 2));
+});
+
+test('grid sizing tokens retain local scroll regions and isolated overrides across official themes', async ({
+    page,
+}) => {
+    await page.goto(route);
+    await expect(page.locator('#token-scope')).toBeVisible();
+    const scope = page.locator('#token-scope');
+    const list = page.locator('#probe-list');
+    const detail = page.locator('#probe-detail');
+    const listTable = list.locator('table');
+    const detailTable = detail.locator('table');
+    const listRegion = list.getByRole('region', { name: 'Token list', exact: true });
+    const detailRegion = detail.getByRole('region', { name: 'Token list', exact: true });
+    const initialWidths = await Promise.all(
+        [listTable, detailTable].map((table) =>
+            table.evaluate((el) => getComputedStyle(el).minWidth),
+        ),
+    );
+    const policy = {
+        '--aur-grid-min-width': '1600px',
+        '--aur-grid-white-space': 'nowrap',
+        '--aur-grid-overflow-wrap': 'normal',
+        '--aur-grid-word-break': 'normal',
+    };
+    await scope.evaluate((node, policy) => {
+        for (const [name, value] of Object.entries(policy)) node.style.setProperty(name, value);
+    }, policy);
+    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+        await page
+            .locator('qa-i18n-controls')
+            .evaluate((el, id) => el.runtimeOwner.theme.activate(id), id);
+        await rendered(page);
+        for (const [owner, table, region] of [
+            [list, listTable, listRegion],
+            [detail, detailTable, detailRegion],
+        ]) {
+            await expect(table).toHaveCSS('min-width', '1600px');
+            await expect(table.locator('th').first()).toHaveCSS('white-space', 'nowrap');
+            await expect(table.locator('td').first()).toHaveCSS('overflow-wrap', 'normal');
+            await expect(table.locator('td').first()).toHaveCSS('word-break', 'normal');
+            await expect(region).toHaveCSS('overflow-x', 'auto');
+            const overflow = await region.evaluate((el) => el.scrollWidth - el.clientWidth);
+            expect(overflow).toBeGreaterThan(0);
+            const right = await owner.evaluate((el) => el.getBoundingClientRect().right);
+            const regionRight = await region.evaluate((el) => el.getBoundingClientRect().right);
+            expect(regionRight).toBeLessThanOrEqual(right + 1);
+            await region.focus();
+            await expect(region).toBeFocused();
+            await region.evaluate((el) => (el.scrollLeft = 0));
+            await page.keyboard.press('ArrowRight');
+            await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+        }
+        await list.evaluate((node) => {
+            node.style.setProperty('--aur-grid-min-width', '1200px');
+            node.style.setProperty('--aur-grid-white-space', 'normal');
+        });
+        await expect(listTable).toHaveCSS('min-width', '1200px');
+        await expect(listTable.locator('th').first()).toHaveCSS('white-space', 'normal');
+        await expect(detailTable).toHaveCSS('min-width', '1600px');
+        await expect(detailTable.locator('th').first()).toHaveCSS('white-space', 'nowrap');
+        await list.evaluate((node) => {
+            node.style.removeProperty('--aur-grid-min-width');
+            node.style.removeProperty('--aur-grid-white-space');
+        });
+        await expect(listTable).toHaveCSS('min-width', '1600px');
+    }
+    await scope.evaluate((node, names) => {
+        for (const name of names) node.style.removeProperty(name);
+    }, Object.keys(policy));
+    await page
+        .locator('qa-i18n-controls')
+        .evaluate((el) => el.runtimeOwner.theme.activate('default'));
+    await rendered(page);
+    await expect(listTable).toHaveCSS('min-width', initialWidths[0]);
+    await expect(detailTable).toHaveCSS('min-width', initialWidths[1]);
 });
 
 test('CSS-only, external shell, isolated components, local scopes and legacy precedence use inherited values at consumption', async ({

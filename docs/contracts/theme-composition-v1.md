@@ -416,4 +416,4 @@ Optional `--aur-*` properties customize existing presentation without additional
 TypeScript configuration. Missing properties keep contextual fallbacks; legacy
 `--theme-*` inputs remain supported. New properties win at consumption, with no
 shell-specific DOM dependency. See the [design-token contract](design-tokens.md)
-for the 48 implemented tokens, scope/precedence, partial density and local examples.
+for the 52 implemented tokens, scope/precedence, partial density and local examples.

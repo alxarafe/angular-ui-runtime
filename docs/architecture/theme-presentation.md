@@ -118,8 +118,8 @@ See [distribution](../contracts/aur-distribution.md),
 
 ### CSS tokens, compatibility and scopes
 
-The implemented public catalog has **48 optional `--aur-*` properties**:
-8 color, 8 typography, 11 spacing, 5 geometry, 9 state, 2 feedback and 5 control
+The implemented public catalog has **52 optional `--aur-*` properties**:
+8 color, 11 typography, 11 spacing, 6 geometry, 9 state, 2 feedback and 5 control
 tokens. The [design-token contract](../contracts/design-tokens.md) owns the full
 catalog, accepted values, contextual fallbacks and examples. Do not copy that
 catalog into a second maintained source.

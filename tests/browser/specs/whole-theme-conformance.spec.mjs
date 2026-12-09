@@ -184,8 +184,8 @@ for (const provider of ['advanced', 'facade']) {
         await catalog(page);
         const scope = page.getByTestId('whole-theme-scope');
         const names = tokens.map((token) => token.name);
-        expect(names).toHaveLength(48);
-        expect(new Set(names).size).toBe(48);
+        expect(names).toHaveLength(52);
+        expect(new Set(names).size).toBe(52);
         const css = (locator) =>
             locator.evaluate((node, names) => {
                 const style = getComputedStyle(node);

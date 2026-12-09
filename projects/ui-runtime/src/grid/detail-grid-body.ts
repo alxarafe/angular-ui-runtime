@@ -77,7 +77,7 @@ export interface DetailGridBodyPresentation {
         </table>
     </div>`,
     styles: [
-        ':host{display:block;min-width:0;max-width:100%}.scroll{overflow-x:auto;max-width:100%;padding:var(--aur-space-1,.25rem)}table{border-collapse:collapse;width:100%}th,td{padding:var(--aur-cell-padding,.5rem);border:var(--aur-border-width,1px) solid var(--aur-border,currentColor);text-align:start}caption{text-align:start;font-weight:bold;padding:var(--aur-cell-padding,.5rem)}',
+        ':host{display:block;min-width:0;max-width:100%}.scroll{overflow-x:auto;max-width:100%;padding:var(--aur-space-1,.25rem)}table{border-collapse:collapse;width:100%;min-width:var(--aur-grid-min-width,auto)}th,td{padding:var(--aur-cell-padding,.5rem);border:var(--aur-border-width,1px) solid var(--aur-border,currentColor);text-align:start;white-space:var(--aur-grid-white-space,inherit);overflow-wrap:var(--aur-grid-overflow-wrap,inherit);word-break:var(--aur-grid-word-break,inherit)}caption{text-align:start;font-weight:bold;padding:var(--aur-cell-padding,.5rem)}',
         visualScopeStyles,
         visualControlStyles,
     ],
