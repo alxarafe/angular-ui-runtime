@@ -1,6 +1,6 @@
 # Theme accessibility — baseline audit (2026-12-09)
 
-**AUR-THEME-ACCESSIBILITY-001A: audit complete; corrections pending.** This is a scoped review of the official theme accessibility limitations carried forward from [theme conformance](theme-conformance-acceptance.md) and [grid sizing](grid-sizing-acceptance.md), not a WCAG certification.
+**Historical baseline and candidate audit.** The corrective unit has since passed its scoped acceptance; see [final accessibility acceptance](theme-accessibility-acceptance.md). This is a scoped review of the official theme accessibility limitations carried forward from [theme conformance](theme-conformance-acceptance.md) and [grid sizing](grid-sizing-acceptance.md), not a WCAG certification.
 
 ## Evidence and scope
 
@@ -91,3 +91,7 @@ local overrides, current/action/disabled semantics, keyboard activation, scope
 isolation and restoration after a theme switch. This is not a full WCAG audit.
 Review the B palette changes and C navigation appearance before any reference
 update. Package versions and dependency inputs stay fixed.
+
+## Final disposition
+
+A11Y-01 and A11Y-02 are closed within the exercised scope. Sections above retain the original audit and candidate decisions. See [final accessibility acceptance](theme-accessibility-acceptance.md) for measured contrast, visual evidence, exact package provenance and remaining limits.

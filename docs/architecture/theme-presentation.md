@@ -441,7 +441,9 @@ keyboard/focus behavior, text/control contrast, 320 CSS pixel reflow, enlarged r
 text, independently controlled minimum heights and forced-colors adjustment.
 The token [contract](../contracts/design-tokens.md) and
 [QA procedure](../qa/design-tokens.md) record the scope and historical border/target
-limitations. Enlarged text/reflow samples are not exhaustive browser zoom testing.
+limitations. [Accessibility acceptance](../qa/theme-accessibility-acceptance.md)
+records the corrected sampled control boundaries and independent navigation styling.
+Enlarged text/reflow samples are not exhaustive browser zoom testing.
 
 **No certification claim:** passing current automated checks or naming a theme
 High Contrast does not establish full WCAG conformity. Consumer palettes, external

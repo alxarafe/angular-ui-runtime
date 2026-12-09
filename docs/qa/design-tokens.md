@@ -68,3 +68,12 @@ AUR-THEME-GRID-SIZING-001 extends the catalog with four optional neutral grid
 body tokens. The dedicated browser probe checks both body types across the five
 official themes, local overrides, bounded horizontal overflow and keyboard
 scrolling. Consumer migration and visual acceptance remain separate checks.
+
+## Accessibility correction
+
+AUR-THEME-ACCESSIBILITY-001 retains the control-border contract and corrects the
+sampled official palette defaults. The installed-APF browser probe now asserts
+control and adjacent-surface boundary contrast, with additional readonly and
+Alternative select coverage. Two optional navigation-link tokens remove High
+Contrast’s dependency on Default navigation markup. See [accessibility acceptance](theme-accessibility-acceptance.md)
+for measured results, reference provenance and limitations.
