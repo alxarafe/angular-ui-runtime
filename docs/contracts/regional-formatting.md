@@ -256,3 +256,30 @@ Presence, nullability, bounds and exponent policy remain DECIMAL responsibilitie
 The profile accepts Intl currency codes, which do not by themselves prove that a
 currency is currently in circulation. The caller owns currency eligibility and
 re-resolution when a document's currency changes; no amount conversion occurs.
+
+## Document currency source (AUR-MONEY-001C)
+
+`resolveAurMoneyProfile(options, policy, document)` accepts either a fixed currency
+code or a typed absolute `ValuePath` pointing to an existing currency field.
+Pass the current editing snapshot (for example `session.state.current`):
+
+```ts
+const resolution = resolveAurMoneyProfile(
+    { currency: { path: [{ kind: 'property', name: 'currency' }] }, precision: 2 },
+    { required: true, nullable: false, allowExponent: false },
+    session.state.current,
+);
+if (resolution.kind === 'resolved') {
+    // Use resolution.profile.definition and resolution.profile.format together.
+}
+```
+
+A row reference uses its stable key rather than a positional index. A missing
+path, non-field target, absent value, raw edit, null or malformed code yields an
+explicit unresolved result. No fallback currency is applied. A raw currency
+edit must be resolved by the application before a profile can be derived.
+Re-resolve after changes to the current document; this function is a pure
+snapshot projection, not a subscription. Existing amounts remain untouched and
+must be revalidated against the resolved profile. Currency eligibility, option
+loading and transport remain consumer-owned. This step does not yet bind a
+MONEY editor or dynamically update an existing document validation plan.

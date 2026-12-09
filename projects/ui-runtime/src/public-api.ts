@@ -351,3 +351,10 @@ export type {
     AurMessageParameters,
     AurPluralCategory,
 } from './i18n/contracts.js';
+
+export { resolveAurMoneyProfile } from './i18n/money-source.js';
+export type {
+    AurMoneyCurrencyReference,
+    AurMoneySourceOptions,
+    AurMoneyResolution,
+} from './i18n/money-source.js';
