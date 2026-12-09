@@ -242,3 +242,14 @@ a typed point is not interpreted as a decimal or silently removed as grouping.
 Theme presentations may opt into the same reversible separator convention.
 A separator change invalidates prior surface observations without changing the
 binding or amount; reconciliation uses the current localized text.
+
+### Exact numeric editing (AUR-NUMERIC-001A)
+
+Lossless INTEGER and DECIMAL text surfaces can expose optional `numeric` metadata
+with `kind` and `decimalSeparator`. DECIMAL uses the regional separator and INTEGER
+keeps the canonical point convention (invalid drafts are not silently repaired).
+The neutral presentation aligns numbers to the right, selects the corresponding
+mobile keyboard hint and shares MONEY's reversible editing conversion. The
+canonical strings, validation, grouping-free editing and identity remain unchanged.
+Monetary metadata and plain numeric metadata are mutually exclusive. Legacy scalar
+renderers are unchanged. Locale changes retire observations from the old separator.

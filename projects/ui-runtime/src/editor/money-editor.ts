@@ -36,17 +36,7 @@ export function moneyEditorAdornment(
     };
 }
 
-/** Localized editing deliberately has no grouping and retains ASCII digits.
- * Exchange both separators, not just one: invalid drafts remain reversible and
- * a grouping point in a comma locale can never silently become a decimal point.
- * The same operation encodes and decodes; no floating-point conversion occurs.
- */
-export function moneyEditingText(text: string, separator = '.'): string {
-    if (separator === '.') return text;
-    return Array.from(text, (character) =>
-        character === '.' ? separator : character === separator ? '.' : character,
-    ).join('');
-}
+export { numericEditingText as moneyEditingText } from './numeric-entry.js';
 
 export function moneyDecimalSeparator(currency: string, locale: string): string {
     return (

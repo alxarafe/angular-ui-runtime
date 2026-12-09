@@ -2,6 +2,7 @@
 import { Component, ElementRef, inject, input, viewChildren } from '@angular/core';
 import { AurI18n } from '../i18n/i18n.js';
 import { moneyEditingText } from './money-editor.js';
+import { numericEditingText } from './numeric-entry.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurEditorRendererOutlet } from './editor-renderer-outlet.js';
 import type {
@@ -80,7 +81,17 @@ import type {
                                 #text
                                 type="text"
                                 [id]="surface.access.id"
-                                [value]="surface.text"
+                                [value]="
+                                    numericText(surface.text, surface.numeric?.decimalSeparator)
+                                "
+                                [attr.inputmode]="
+                                    surface.numeric
+                                        ? surface.numeric.kind === 'integer'
+                                            ? 'numeric'
+                                            : 'decimal'
+                                        : null
+                                "
+                                [class.numeric-editor]="!!surface.numeric"
                                 [disabled]="surface.access.disabled"
                                 [readOnly]="surface.access.readOnly"
                                 [attr.data-aur-editor-role]="surface.role"
@@ -92,7 +103,10 @@ import type {
                                     context().observe({
                                         kind: 'text',
                                         surface: surface.identity,
-                                        text: text.value,
+                                        text: numericText(
+                                            text.value,
+                                            surface.numeric?.decimalSeparator
+                                        ),
                                     })
                                 "
                             />
@@ -221,6 +235,7 @@ import type {
         ':host{display:contents}label{display:block;margin-block:.35rem .2rem}input,textarea,select,button{font:inherit;max-width:100%;box-sizing:border-box}input[type=text],textarea,select{width:var(--_aur-form-editor-width,min(100%,22rem));max-width:var(--aur-field-max-width,100%)}textarea{min-height:3rem;resize:vertical}button{min-height:var(--aur-control-min-height,auto);margin:.2rem;padding:var(--aur-control-padding,.35rem)}span{margin:.3rem}input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
         visualScopeStyles,
         visualControlStyles,
+        'input.numeric-editor{text-align:right;font-variant-numeric:tabular-nums}',
         '.money-editor{display:flex;align-items:center;gap:.35rem;width:var(--_aur-form-editor-width,min(100%,22rem));max-width:var(--aur-field-max-width,100%);min-width:0}.money-editor input[type=text]{flex:1;min-width:0;width:0;text-align:right;font-variant-numeric:tabular-nums}.money-editor span{flex:none;margin:0;color:var(--aur-text,currentColor)}',
     ],
 })
@@ -230,6 +245,7 @@ export class AurEditorValuePresentation implements EditorPresentation {
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly renderers = viewChildren(AurEditorRendererOutlet);
     protected readonly moneyText = moneyEditingText;
+    protected readonly numericText = numericEditingText;
     protected blocked(): boolean {
         return this.context().surfaces.some((s) => s.access.disabled || s.access.readOnly);
     }
@@ -284,7 +300,9 @@ export class AurEditorValuePresentation implements EditorPresentation {
                     ? surface.selected
                     : surface.kind === 'text' && surface.money
                       ? moneyEditingText(surface.text, surface.money.decimalSeparator)
-                      : surface.text;
+                      : surface.kind === 'text'
+                        ? numericEditingText(surface.text, surface.numeric?.decimalSeparator)
+                        : surface.text;
             if (node.value !== value) node.value = value;
         }
     }

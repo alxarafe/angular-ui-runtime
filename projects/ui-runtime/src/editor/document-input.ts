@@ -22,6 +22,7 @@ import type {
     EditorPresentationContext,
 } from './editor-presentation.js';
 import { moneyDecimalSeparator, moneyEditorAdornment } from './money-editor.js';
+import { numericDecimalSeparator } from './numeric-entry.js';
 import { visualScopeStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
@@ -182,7 +183,23 @@ export class DocumentInput {
                                         ),
                                     },
                                 }
-                              : {}),
+                              : !this.legacy() &&
+                                  !this.multiline() &&
+                                  (this.editorKey() === 'field.INTEGER' ||
+                                      this.editorKey() === 'field.DECIMAL')
+                                ? {
+                                      numeric: {
+                                          kind:
+                                              this.editorKey() === 'field.INTEGER'
+                                                  ? 'integer'
+                                                  : 'decimal',
+                                          decimalSeparator:
+                                              this.editorKey() === 'field.INTEGER'
+                                                  ? '.'
+                                                  : numericDecimalSeparator(this.i18n.locale()),
+                                      },
+                                  }
+                                : {}),
                       },
             );
         }

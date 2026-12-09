@@ -58,6 +58,8 @@ const protocol = (surface: EditorSurface) =>
                   surface.money?.currency,
                   surface.money?.scale,
                   surface.money?.decimalSeparator ?? '.',
+                  surface.numeric?.kind,
+                  surface.numeric?.decimalSeparator,
               ]
             : undefined,
         surface.kind === 'selection'

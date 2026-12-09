@@ -63,6 +63,11 @@ export type EditorSurface =
           readonly multiline: boolean;
           /** Optional monetary unit, outside the canonical editing text. */
           readonly money?: EditorMoneyAdornment;
+          /** Optional exact numeric editing metadata; text and observations remain canonical. */
+          readonly numeric?: {
+              readonly kind: 'integer' | 'decimal';
+              readonly decimalSeparator: string;
+          };
       })
     | (SurfaceBase & {
           readonly kind: 'boolean';
@@ -250,6 +255,15 @@ export function snapshotEditorContext(
                     !['value', 'draft'].includes(surface.role) ||
                     typeof surface.text !== 'string' ||
                     !bool(surface.multiline) ||
+                    (surface.numeric !== undefined &&
+                        (surface.multiline ||
+                            surface.money !== undefined ||
+                            !object(surface.numeric) ||
+                            !['integer', 'decimal'].includes(surface.numeric.kind) ||
+                            typeof surface.numeric.decimalSeparator !== 'string' ||
+                            !/^[^\p{L}\p{N}\s+\-]$/u.test(surface.numeric.decimalSeparator) ||
+                            (surface.numeric.kind === 'integer' &&
+                                surface.numeric.decimalSeparator !== '.'))) ||
                     (surface.money !== undefined &&
                         (surface.multiline ||
                             !object(surface.money) ||
@@ -274,6 +288,14 @@ export function snapshotEditorContext(
                     role: surface.role,
                     text: surface.text,
                     multiline: surface.multiline,
+                    ...(surface.numeric === undefined
+                        ? {}
+                        : {
+                              numeric: Object.freeze({
+                                  kind: surface.numeric.kind,
+                                  decimalSeparator: surface.numeric.decimalSeparator,
+                              }),
+                          }),
                     ...(surface.money === undefined
                         ? {}
                         : {
