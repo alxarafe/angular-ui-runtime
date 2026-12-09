@@ -53,7 +53,12 @@ const protocol = (surface: EditorSurface) =>
         surface.kind,
         surface.role,
         surface.kind === 'text'
-            ? [surface.multiline, surface.money?.currency, surface.money?.scale]
+            ? [
+                  surface.multiline,
+                  surface.money?.currency,
+                  surface.money?.scale,
+                  surface.money?.decimalSeparator ?? '.',
+              ]
             : undefined,
         surface.kind === 'selection'
             ? surface.options.map((option) => [option.token, option.disabled])

@@ -228,3 +228,17 @@ changes retire stale surface observations without changing the field identity.
 The consumer still owns profile resolution and validation-plan updates. Unresolved
 currencies, legacy scalar renderers, localized numeric entry, a distinct MONEY
 artifact and automatic document integration are not implemented by this step.
+
+### Localized monetary editing (AUR-MONEY-001D2)
+
+The monetary adornment may include `decimalSeparator`; if absent, the editor
+uses the canonical point. The neutral presentation exchanges the canonical
+point and the regional separator in both directions. The controlled surface
+and observations remain canonical, including incomplete and invalid drafts.
+No grouping, floating-point parsing, scale rounding, or conversion is performed
+while editing. ASCII digits and signs remain the editing alphabet; localized
+digit entry and grouped-value paste are outside this step. In a comma locale,
+a typed point is not interpreted as a decimal or silently removed as grouping.
+Theme presentations may opt into the same reversible separator convention.
+A separator change invalidates prior surface observations without changing the
+binding or amount; reconciliation uses the current localized text.

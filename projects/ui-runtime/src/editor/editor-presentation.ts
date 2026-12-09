@@ -260,7 +260,12 @@ export function snapshotEditorContext(
                             !['before', 'after'].includes(surface.money.position) ||
                             !Number.isInteger(surface.money.scale) ||
                             surface.money.scale < 0 ||
-                            surface.money.scale > 100))
+                            surface.money.scale > 100 ||
+                            (surface.money.decimalSeparator !== undefined &&
+                                (typeof surface.money.decimalSeparator !== 'string' ||
+                                    !/^[^\p{L}\p{N}\s+\-]$/u.test(
+                                        surface.money.decimalSeparator,
+                                    )))))
                 )
                     break;
                 return Object.freeze({
@@ -277,6 +282,9 @@ export function snapshotEditorContext(
                                   label: surface.money.label,
                                   position: surface.money.position,
                                   scale: surface.money.scale,
+                                  ...(surface.money.decimalSeparator === undefined
+                                      ? {}
+                                      : { decimalSeparator: surface.money.decimalSeparator }),
                               }),
                           }),
                 });

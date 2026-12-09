@@ -1,6 +1,7 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, ElementRef, inject, input, viewChildren } from '@angular/core';
 import { AurI18n } from '../i18n/i18n.js';
+import { moneyEditingText } from './money-editor.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurEditorRendererOutlet } from './editor-renderer-outlet.js';
 import type {
@@ -49,8 +50,9 @@ import type {
                                 <input
                                     #text
                                     type="text"
+                                    inputmode="decimal"
                                     [id]="surface.access.id"
-                                    [value]="surface.text"
+                                    [value]="moneyText(surface.text, money.decimalSeparator)"
                                     [disabled]="surface.access.disabled"
                                     [readOnly]="surface.access.readOnly"
                                     [attr.aria-label]="
@@ -65,7 +67,7 @@ import type {
                                         context().observe({
                                             kind: 'text',
                                             surface: surface.identity,
-                                            text: text.value,
+                                            text: moneyText(text.value, money.decimalSeparator),
                                         })
                                     "
                                 />
@@ -227,6 +229,7 @@ export class AurEditorValuePresentation implements EditorPresentation {
     protected readonly i18n = inject(AurI18n);
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly renderers = viewChildren(AurEditorRendererOutlet);
+    protected readonly moneyText = moneyEditingText;
     protected blocked(): boolean {
         return this.context().surfaces.some((s) => s.access.disabled || s.access.readOnly);
     }
@@ -276,7 +279,12 @@ export class AurEditorValuePresentation implements EditorPresentation {
         if (!node) return;
         if (surface.kind === 'boolean') (node as HTMLInputElement).checked = surface.checked;
         else {
-            const value = surface.kind === 'selection' ? surface.selected : surface.text;
+            const value =
+                surface.kind === 'selection'
+                    ? surface.selected
+                    : surface.kind === 'text' && surface.money
+                      ? moneyEditingText(surface.text, surface.money.decimalSeparator)
+                      : surface.text;
             if (node.value !== value) node.value = value;
         }
     }
