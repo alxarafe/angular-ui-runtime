@@ -21,6 +21,7 @@
 - [Verification policy](qa/verification-policy.md) and [execution evidence](qa/verification-runs.md)
 - [Theme conformance](qa/theme-conformance-acceptance.md)
 - [Grid sizing acceptance](qa/grid-sizing-acceptance.md)
+- [Theme accessibility acceptance](qa/theme-accessibility-acceptance.md) · [Baseline audit](qa/theme-accessibility-audit.md)
 - [Binary reproducibility](qa/package-reproducibility.md)
 - [QA reports](qa/) · [Proposals](proposals/) · [History](history/)
 

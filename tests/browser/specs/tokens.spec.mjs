@@ -10,7 +10,7 @@ const rendered = (page) =>
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     );
 
-test('all 52 public tokens change real installed APF component styles independently and restore their fallbacks', async ({
+test('all 54 public tokens change real installed APF component styles independently and restore their fallbacks', async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -438,7 +438,7 @@ test('nested same-theme hosts preserve intermediate legacy and ordinary CSS over
     }
 });
 
-test('five palettes retain text/focus contrast and reflow with enlarged text; historical control-border limits are recorded', async ({
+test('five palettes retain text, focus and control-boundary contrast with enlarged text and reflow', async ({
     page,
 }, info) => {
     const luminance = (color) =>
@@ -474,16 +474,56 @@ test('five palettes retain text/focus contrast and reflow with enlarged text; hi
             foreground: getComputedStyle(el).color,
             background: getComputedStyle(el).backgroundColor,
         }));
-        const control = await field.evaluate((el) => {
-            const s = getComputedStyle(el);
-            return {
-                foreground: s.color,
-                background: s.backgroundColor,
-                focus: s.outlineColor,
-                border: s.borderTopColor,
-                height: el.getBoundingClientRect().height,
-            };
-        });
+        const readBoundary = (target) =>
+            target.evaluate((el) => {
+                const style = getComputedStyle(el);
+                const opaqueBackground = (start) => {
+                    for (let node = start; node; node = node.parentElement) {
+                        const color = getComputedStyle(node).backgroundColor;
+                        if (color.startsWith('rgb(')) return color;
+                        if (color !== 'rgba(0, 0, 0, 0)') {
+                            throw new Error('Unsupported translucent background: ' + color);
+                        }
+                    }
+                    throw new Error('Expected an opaque ancestor in the official shell');
+                };
+                return {
+                    foreground: style.color,
+                    background: opaqueBackground(el),
+                    adjacent: opaqueBackground(el.parentElement),
+                    focus: style.outlineColor,
+                    border: style.borderTopColor,
+                    borderStyle: style.borderTopStyle,
+                    borderWidth: parseFloat(style.borderTopWidth),
+                    height: el.getBoundingClientRect().height,
+                };
+            });
+        const control = await readBoundary(field);
+        const assertBoundary = (sample, name) => {
+            expect(sample.borderStyle, name + ' visible border').not.toBe('none');
+            expect(sample.borderWidth, name + ' border width').toBeGreaterThan(0);
+            expect(
+                contrast(sample.border, sample.background),
+                name + ' control fill',
+            ).toBeGreaterThanOrEqual(3);
+            expect(
+                contrast(sample.border, sample.adjacent),
+                name + ' adjacent surface',
+            ).toBeGreaterThanOrEqual(3);
+        };
+        assertBoundary(control, id + ' field');
+        await field.evaluate((el) => (el.readOnly = true));
+        const readOnly = await readBoundary(field);
+        assertBoundary(readOnly, id + ' readonly');
+        await field.evaluate((el) => (el.readOnly = false));
+        let alternativeSelect;
+        if (id === 'alternative') {
+            const select = page.locator('#inside-form .aur-alternative-boolean select');
+            await expect(select).toBeEnabled();
+            await select.focus();
+            alternativeSelect = await readBoundary(select);
+            assertBoundary(alternativeSelect, id + ' select');
+        }
         const textRatio = contrast(colors.foreground, colors.background),
             controlRatio = contrast(control.foreground, control.background),
             focusRatio = contrast(control.focus, control.background),
@@ -491,6 +531,10 @@ test('five palettes retain text/focus contrast and reflow with enlarged text; hi
         expect(textRatio, id + ' text').toBeGreaterThanOrEqual(4.5);
         expect(controlRatio, id + ' control text').toBeGreaterThanOrEqual(4.5);
         expect(focusRatio, id + ' focus').toBeGreaterThanOrEqual(3);
+        expect(
+            contrast(control.focus, control.adjacent),
+            id + ' adjacent focus',
+        ).toBeGreaterThanOrEqual(3);
         expect(control.height, id + ' control target').toBeGreaterThanOrEqual(24);
         await page.setViewportSize({ width: 320, height: 800 });
         await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
@@ -506,6 +550,10 @@ test('five palettes retain text/focus contrast and reflow with enlarged text; hi
             borderRatio,
             height: control.height,
             borderAA: borderRatio >= 3,
+            adjacentBorderRatio: contrast(control.border, control.adjacent),
+            adjacentFocusRatio: contrast(control.focus, control.adjacent),
+            readOnly,
+            ...(alternativeSelect ? { alternativeSelect } : {}),
         });
         await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
     }

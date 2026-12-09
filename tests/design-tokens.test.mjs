@@ -3,8 +3,8 @@ import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
 const catalog = JSON.parse(readFileSync('tests/browser/tokens.json'));
 test('public token catalog is closed, documented and backed by independent computed-style probes', () => {
-    assert.equal(catalog.length, 52);
-    assert.equal(new Set(catalog.map((token) => token.name)).size, 52);
+    assert.equal(catalog.length, 54);
+    assert.equal(new Set(catalog.map((token) => token.name)).size, 54);
     const files = ['projects/ui-runtime/src', 'packages/themes'].flatMap((root) =>
         readdirSync(root, { recursive: true })
             .filter((path) => /\.(css|ts)$/.test(path))
@@ -36,6 +36,11 @@ test('public token catalog is closed, documented and backed by independent compu
         ),
         false,
         'Default CSS must not know optional renderer classes',
+    );
+    assert.equal(
+        /aur-default-/.test(readFileSync('packages/themes/high-contrast/theme.css', 'utf8')),
+        false,
+        'High Contrast CSS must not know Default renderer selectors',
     );
     // Theme defaults must never mask inherited public overrides.
     assert.equal(/--aur-[a-z0-9-]+\s*:/.test(source), false);

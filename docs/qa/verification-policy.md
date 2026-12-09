@@ -41,11 +41,11 @@ their old `test/check/pack` sequences do not override this current policy.
 
 ## Historical visual bundle
 
-The repository versions `tests/visual-references/official-themes/`, including
+The original historical bundle (preserved in Git history) versioned `tests/visual-references/official-themes/`, including
 `manifest.json`, all 28 retained PNGs and the ten original evidence JSON files.
 Twenty PNGs are the existing numerical comparison inputs: five themes, two
 viewports, viewport/full-page. The additional native-control captures and original
-metadata are retained for provenance. No pixels or original metadata were edited.
+metadata are retained for provenance. No pixels or original metadata were edited in that initial bundle.
 The local `.gitattributes` disables line-ending conversion for the entire bundle,
 including its original JSON metadata.
 
@@ -60,10 +60,36 @@ Capture provenance in the original evidence is:
 - Retained input bytes cross-checked against the external input hashes of accepted
   QA-001A run `20261204T173912Z-check-utFCaj` before copying into version control.
 
-These are historical regression samples, **not approved production theme visuals**.
+These were historical regression samples, **not approved production theme visuals**.
 Original metadata continues to say `pending human review`. Adding an inventory
 does not manufacture historical evidence, recapture screenshots or grant approval.
 The manifest records every retained file's size and SHA-256, source and environment.
+
+## Active visual bundle: ACCESSIBILITY-001D
+
+The active versioned bundle at the same path now uses the 28 actual captures
+and ten original evidence JSON files from the focused accessibility capture run
+(started 2026-12-09T08:54:20.132Z; ten passed, no skips, failures or flaky tests).
+The previous bundle remains recoverable from Git history, identified by its
+manifest SHA-256 `32e10ca30ebde72f9bc84f2e260ec48e10da9e57e98cd75b235d83b52b6394fd`.
+
+The source commit was `58d07084a8505d00aa2b8e3be62324c4200e0d16` with a modified worktree;
+the captured source tree SHA-256 was
+`c7ed86fdb8e0bda17df722d8188e49c9219d65f029d53adab60aa536f025dff7`. The receipt preserves the
+actual source status; it does not claim a clean source revision.
+
+All 28 image dimensions are unchanged. Thirteen captures are pixel-identical
+to the previous references; fifteen differ (eleven of the twenty primary
+comparison images and four native-control details). Differences correspond to
+reviewed control-border contrast adjustments in Default, Alternative and
+Cyberpunk, including shared separators. Vintage and High Contrast remain
+pixel-identical. The five theme archive hashes in each evidence JSON match the
+archives reviewed in ACCESSIBILITY-001C.
+
+This is a reviewed regression baseline update, not approval of the final visual
+design or a complete WCAG conformance claim. The original captured
+`pending human review` design-approval metadata is preserved. The comparison
+thresholds and required inputs remain unchanged.
 
 ## Preparation from a clean checkout
 

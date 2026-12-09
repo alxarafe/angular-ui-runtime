@@ -118,8 +118,8 @@ See [distribution](../contracts/aur-distribution.md),
 
 ### CSS tokens, compatibility and scopes
 
-The implemented public catalog has **52 optional `--aur-*` properties**:
-8 color, 11 typography, 11 spacing, 6 geometry, 9 state, 2 feedback and 5 control
+The implemented public catalog has **54 optional `--aur-*` properties**:
+8 color, 13 typography, 11 spacing, 6 geometry, 9 state, 2 feedback and 5 control
 tokens. The [design-token contract](../contracts/design-tokens.md) owns the full
 catalog, accepted values, contextual fallbacks and examples. Do not copy that
 catalog into a second maintained source.
@@ -441,7 +441,9 @@ keyboard/focus behavior, text/control contrast, 320 CSS pixel reflow, enlarged r
 text, independently controlled minimum heights and forced-colors adjustment.
 The token [contract](../contracts/design-tokens.md) and
 [QA procedure](../qa/design-tokens.md) record the scope and historical border/target
-limitations. Enlarged text/reflow samples are not exhaustive browser zoom testing.
+limitations. [Accessibility acceptance](../qa/theme-accessibility-acceptance.md)
+records the corrected sampled control boundaries and independent navigation styling.
+Enlarged text/reflow samples are not exhaustive browser zoom testing.
 
 **No certification claim:** passing current automated checks or naming a theme
 High Contrast does not establish full WCAG conformity. Consumer palettes, external

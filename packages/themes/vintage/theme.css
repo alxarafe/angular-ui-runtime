@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
 .theme-vintage:not(:where(.theme-vintage .theme-vintage)) {
+    --theme-navigation-link-decoration: initial;
+    --theme-navigation-link-weight: initial;
     color: var(--aur-text, var(--theme-text, #4e342e));
     --theme-background: #f4ecd8;
     --theme-surface: #fff9f0;

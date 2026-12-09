@@ -1,13 +1,17 @@
 {
   "schemaVersion": 1,
-  "id": "official-themes-pre-icons",
+  "id": "official-themes-accessibility-001d",
   "provenance": {
-    "captureSourceCommit": "4f34b20bc01db38a45f76ab9dccc6621de2e28eb",
-    "captureGitTree": "01aa69b75baa89e0b312ef8c6dfdedb1ff528c61",
-    "legacySourceTreeSha256": "cb1118634a49011774bc273ab1e98679081e47c75f7b427ecfb1290c0953ec44",
-    "preservedFrom": "QA-001A run 20261204T173912Z-check-utFCaj external/icons/before; byte hashes checked against its manifest",
-    "previousLocation": "artifacts/icons/before",
-    "note": "Historical regression samples preserved verbatim. Versioning does not regenerate references or approve theme visuals."
+    "captureSourceCommit": "58d07084a8505d00aa2b8e3be62324c4200e0d16",
+    "captureSourceStatus": " M apps/testbed/src/whole-theme-conformance.ts\n M docs/README.md\n M docs/architecture/theme-presentation.md\n M docs/contracts/aur-distribution.md\n M docs/contracts/design-tokens.md\n M docs/contracts/theme-composition-v1.md\n M docs/contracts/theme-package-v1.md\n M docs/qa/design-tokens.md\n M docs/qa/theme-conformance-whole.md\n M packages/themes/alternative/theme.css\n M packages/themes/cyberpunk/theme.css\n M packages/themes/default/theme.css\n M packages/themes/high-contrast/theme.css\n M packages/themes/vintage/theme.css\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/browser/specs/whole-theme-conformance.spec.mjs\n M tests/browser/tokens.json\n M tests/design-tokens.test.mjs\n?? docs/qa/theme-accessibility-audit.md\n",
+    "captureSourceTreeSha256": "c7ed86fdb8e0bda17df722d8188e49c9219d65f029d53adab60aa536f025dff7",
+    "preservedFrom": "ACCESSIBILITY-001D focused capture execution 2026-12-09T08:54:20.132Z; 10/10 passed; source was modified, not a clean commit",
+    "previousReference": {
+      "id": "official-themes-pre-icons",
+      "manifestSha256": "32e10ca30ebde72f9bc84f2e260ec48e10da9e57e98cd75b235d83b52b6394fd",
+      "captureSourceCommit": "4f34b20bc01db38a45f76ab9dccc6621de2e28eb"
+    },
+    "note": "Regression reference refresh for reviewed accessibility border changes; prior version retained in Git history. Not approval of final theme design."
   },
   "environment": {
     "image": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0",
@@ -19,58 +23,58 @@
   "files": [
     {
       "path": "desktop/alternative/evidence.json",
-      "bytes": 17886,
-      "sha256": "a60722c630f578d463cdf1f9c46facff72332750bec98bdfe1bb0bef1211f451"
+      "bytes": 21801,
+      "sha256": "654a914029ad3df46f731c10841acb27467df800f49b70810a91c53cd2f4fdfe"
     },
     {
       "path": "desktop/alternative/full-page.png",
-      "bytes": 313090,
-      "sha256": "4aef5771c3121c2d7125f29db5d2478c727e4ae3809038b027629d74f2a019f0"
+      "bytes": 313861,
+      "sha256": "a80e0a22c38245934d13f181448ca6ad38863e3ff021fafc10f88302f554c660"
     },
     {
       "path": "desktop/alternative/viewport.png",
-      "bytes": 65757,
-      "sha256": "2a64b0a7e82cc963340c446cd6d3529161e55cea566db37744a8bb819c0789ba"
+      "bytes": 66073,
+      "sha256": "f4460c2d6f3d071181fd3d984828b50dd4520202ae94a870242d388fb7cc3cac"
     },
     {
       "path": "desktop/cyberpunk/date-control.png",
-      "bytes": 7849,
-      "sha256": "d69030b3f23fc66cbe1bcb155c7c4ae8b17db1607ba57656265f050e95707161"
+      "bytes": 7866,
+      "sha256": "a2d1869ba2787a93f786dea51bb0af8f10470c6d0f7258dd39ac66f49c2a590f"
     },
     {
       "path": "desktop/cyberpunk/evidence.json",
-      "bytes": 18179,
-      "sha256": "3ee5b011e6ea021aa1aa6e3f25886ee5cf09bfbcd31d7267e6bc7434beb14908"
+      "bytes": 22094,
+      "sha256": "199556c0b9d8c13cec730da7f715268e2751c46d93e1d31f93588f39f38d17d5"
     },
     {
       "path": "desktop/cyberpunk/full-page.png",
-      "bytes": 324146,
-      "sha256": "92a6825e8a85cac165a527c03bf226d07f5d59f40d15c8a13a82d94028f058b2"
+      "bytes": 324231,
+      "sha256": "b6d6f214ebe61058a7ab2337e9b1d95a9ac54f41d7b1e5d79fe4d7f76147002a"
     },
     {
       "path": "desktop/cyberpunk/time-control.png",
-      "bytes": 7194,
-      "sha256": "f82db2ac93865b007e5d3d9835f3c00016381dd7dadcf9452a35c39be9409123"
+      "bytes": 7219,
+      "sha256": "09960b2fe3ce7634cf6b1ddd54940cca92bc94ae6efa588386578c5deb66680c"
     },
     {
       "path": "desktop/cyberpunk/viewport.png",
-      "bytes": 69671,
-      "sha256": "58b3db35d29d36a9a885d84d3897f609f16339c4a670e10194236024d3fdba2a"
+      "bytes": 69674,
+      "sha256": "26df945d613f13335de915d6715cc956ca3574166f96b9c66d54bdf395567e4b"
     },
     {
       "path": "desktop/default/evidence.json",
-      "bytes": 18134,
-      "sha256": "7eb97af21a1909660f3ba67434f689b0f8c8c604a327f68306762d3351ad3841"
+      "bytes": 22049,
+      "sha256": "573c32f3746be1015fdf26463655adaae780d03c2eb3393d51167a9b27005f31"
     },
     {
       "path": "desktop/default/full-page.png",
-      "bytes": 320589,
-      "sha256": "64b9697248df09862c3f572ebafe1be4f830c2b1f2d21496b7d1a274097b2603"
+      "bytes": 321325,
+      "sha256": "e36fa35c833ed425dd9fc6de866c5a2daf6d29cea414b49c67b9f1293db52697"
     },
     {
       "path": "desktop/default/viewport.png",
-      "bytes": 65014,
-      "sha256": "70bcdb7b9eaaccddb43035c9be8481e862c16d876b3a21701346990575071e11"
+      "bytes": 65272,
+      "sha256": "b57458893e417551b3595e939d3362c55311dcb7f0b21933d38fe2af50ddbfce"
     },
     {
       "path": "desktop/high-contrast/date-control.png",
@@ -79,8 +83,8 @@
     },
     {
       "path": "desktop/high-contrast/evidence.json",
-      "bytes": 18164,
-      "sha256": "538d2d78e60d5599b714091c1d7f28785f7ab252a28d2fa35e02412815890651"
+      "bytes": 22079,
+      "sha256": "ac71241d3e1f3442fa8f22b384e2b23803e300646d4adbd61e3e58bdb563fbf7"
     },
     {
       "path": "desktop/high-contrast/full-page.png",
@@ -99,8 +103,8 @@
     },
     {
       "path": "desktop/vintage/evidence.json",
-      "bytes": 17857,
-      "sha256": "39a8cfdc25586eb9a93976a1296af46ecc8b6e802a7518252c5632777bc8ced7"
+      "bytes": 21772,
+      "sha256": "5ada8f4ca769b13340d6de6ca22d131c5ffc0c7ea86bb4c31969e1fdb96b18f6"
     },
     {
       "path": "desktop/vintage/full-page.png",
@@ -114,38 +118,38 @@
     },
     {
       "path": "mobile/alternative/evidence.json",
-      "bytes": 17885,
-      "sha256": "118070007837c56fef8117d1a3bd830c43fc76e405fe635c57452f7067b765f5"
+      "bytes": 21800,
+      "sha256": "011a63cafc3e7bc110f79d0bbf4ac1ac2f1b142e878157c1c840ce190a80fb2f"
     },
     {
       "path": "mobile/alternative/full-page.png",
-      "bytes": 300043,
-      "sha256": "dbdf06dd1edec173a9f318b2f62f9ca9059a7e7eac060ececae2a7c7c93ed504"
+      "bytes": 300368,
+      "sha256": "79442608b23473d4e46512f5baaa441a628eca5f104a8254b44fd2a12c2ecc16"
     },
     {
       "path": "mobile/alternative/viewport.png",
-      "bytes": 40675,
-      "sha256": "50e7ef5f32168f2d2c8209c6df9f6a6ade5a9c0d1db7ff9a3f2d8030f5de33f9"
+      "bytes": 40695,
+      "sha256": "51a91d8b555d35042e3e89904f32593a94c8237473f850b65a5ebae3212dd889"
     },
     {
       "path": "mobile/cyberpunk/date-control.png",
-      "bytes": 7531,
-      "sha256": "389be734766495350a132f60d1fa9229e66fe556dc487e28f3665776384e04cb"
+      "bytes": 7544,
+      "sha256": "35fa385933b5481fdb9a555d5ffcb0bc722883c704de11c457cc9178dff19ce5"
     },
     {
       "path": "mobile/cyberpunk/evidence.json",
-      "bytes": 18178,
-      "sha256": "2cb1a2ac2aec8f279e03850c74ad0ff6db44b61730343c8212d32c28fdc240cf"
+      "bytes": 22093,
+      "sha256": "5c2459398e08bfab0bdd4a3a0aac55fa5eeeb18a39c79ca7e38b11e3288fde47"
     },
     {
       "path": "mobile/cyberpunk/full-page.png",
-      "bytes": 304188,
-      "sha256": "d4d7e11019675fd094a1b53a5e0ae4ce75b6035207a152c510b1027d1e00dcaa"
+      "bytes": 304305,
+      "sha256": "0ab92d3b24049c8b1f2a171f6431232a80e4735870c5f596acbdc9f7163304e8"
     },
     {
       "path": "mobile/cyberpunk/time-control.png",
-      "bytes": 6893,
-      "sha256": "94871af70561e636aeab0669ae02032a5a5339b3ea0e6fe7e7853f345df8fa1f"
+      "bytes": 6913,
+      "sha256": "b3ce1d59e5c8a7724dd5c095e7ca77be786767228822013b4dcba8a9dbab1bd4"
     },
     {
       "path": "mobile/cyberpunk/viewport.png",
@@ -154,18 +158,18 @@
     },
     {
       "path": "mobile/default/evidence.json",
-      "bytes": 18133,
-      "sha256": "53ae1cedd5bcc9aa6d0323d160ef50324c942587b507cb93ed2b96689e7c0f58"
+      "bytes": 22048,
+      "sha256": "8ebcbeedefce9b5fc8485f25b7ff45e1449336083ba9f489ad98babd8dbe991b"
     },
     {
       "path": "mobile/default/full-page.png",
-      "bytes": 305874,
-      "sha256": "33e79011d1a86e8c1eb2706d1c10f806c3281fd1f801954b39008379635ecc14"
+      "bytes": 306302,
+      "sha256": "0e384c012f7a7f56708fb75f233b6286d4fde3802acd91cc9cdbe8afae596efe"
     },
     {
       "path": "mobile/default/viewport.png",
       "bytes": 42175,
-      "sha256": "91002340008e7d93477864ae6611406f4a4356acd8c11e6ac1ee82f59bee2364"
+      "sha256": "2067a93ac914c311f8e1dc30436f314ada9fc974ad708b2711b460b3e9a825fc"
     },
     {
       "path": "mobile/high-contrast/date-control.png",
@@ -174,8 +178,8 @@
     },
     {
       "path": "mobile/high-contrast/evidence.json",
-      "bytes": 18163,
-      "sha256": "12dd68e0116e26d196badf0fbad24a31e3348e825e0e501afec0abbe290c4d7a"
+      "bytes": 22078,
+      "sha256": "fd684bc625f9a9d581477dbeddada0ee861dfbe2cc6b3739712a15ed9f8b4e1e"
     },
     {
       "path": "mobile/high-contrast/full-page.png",
@@ -194,8 +198,8 @@
     },
     {
       "path": "mobile/vintage/evidence.json",
-      "bytes": 17856,
-      "sha256": "1c70c19448e24f4aeea150a68e4e0d28ae18895b76290fb8dd1928b8a41045a8"
+      "bytes": 21771,
+      "sha256": "93144554d75071ba1a5ede8f5b5e94cda0871b6deb51f94fb235ad9e4550c784"
     },
     {
       "path": "mobile/vintage/full-page.png",

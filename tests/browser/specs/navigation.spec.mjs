@@ -184,6 +184,85 @@ test('ordered hierarchy, current/disabled entries, actions and keyboard semantic
     await count(page, 0);
 });
 
+test('High Contrast navigation uses scoped tokens without changing link or action semantics', async ({
+    page,
+}) => {
+    await start(page, 'spa');
+    const owner = page.locator('qa-testbed');
+    const shell = page.locator('aur-theme-shell');
+    const nav = page.getByRole('navigation');
+    const ordinary = nav.getByRole('link', { name: 'Fragment link', exact: true });
+    const current = nav.getByRole('link', { name: 'Current page', exact: true });
+    const action = nav.getByRole('button', { name: 'Consumer action' });
+    const disabled = nav.getByText('Disabled link', { exact: true });
+    await shell.locator('#native-fragment').evaluate((heading) => {
+        const link = document.createElement('a');
+        link.id = 'consumer-link';
+        link.href = '#native-fragment';
+        link.textContent = 'Consumer link';
+        heading.after(link);
+    });
+    const consumer = shell.locator('#consumer-link');
+    const read = (locator) =>
+        locator.evaluate((node) => {
+            const css = getComputedStyle(node);
+            return [css.textDecorationLine, css.fontWeight];
+        });
+    const consumerBefore = await read(consumer);
+    const actionBefore = await read(action);
+    const ordinaryBefore = await read(ordinary);
+    const currentBefore = await read(current);
+    const activate = async (id) => {
+        await page.locator(`[data-navigation-theme="${id}"]`).evaluate((button) => button.click());
+        await expect(page.getByTestId('navigation-theme')).toHaveText(id);
+    };
+    await expect(ordinary).toHaveCSS('text-decoration-line', 'none');
+    await activate('high-contrast');
+    await expect(ordinary).toHaveCSS('text-decoration-line', 'underline');
+    await expect(ordinary).toHaveCSS('font-weight', '700');
+    await expect(current).toHaveCSS('text-decoration-line', 'underline');
+    await expect(current).toHaveCSS('font-weight', '700');
+    await expect(current).toHaveAttribute('aria-current', 'page');
+    await expect(disabled).toHaveAttribute('aria-disabled', 'true');
+    await expect(disabled).not.toHaveAttribute('href');
+    expect(await read(action)).toEqual(actionBefore);
+    expect(await read(consumer)).toEqual(consumerBefore);
+    await owner.evaluate((node) => {
+        node.style.setProperty('--aur-navigation-link-decoration', 'overline');
+        node.style.setProperty('--aur-navigation-link-weight', '500');
+    });
+    await expect(ordinary).toHaveCSS('text-decoration-line', 'overline');
+    await expect(ordinary).toHaveCSS('font-weight', '500');
+    await expect(current).toHaveCSS('text-decoration-line', 'overline');
+    await expect(current).toHaveCSS('font-weight', '700');
+    await ordinary.evaluate((node) => {
+        node.style.setProperty('--aur-navigation-link-weight', '600');
+    });
+    await expect(ordinary).toHaveCSS('font-weight', '600');
+    await expect(nav.getByRole('link', { name: 'External link' })).toHaveCSS('font-weight', '500');
+    expect(await read(action)).toEqual(actionBefore);
+    expect(await read(consumer)).toEqual(consumerBefore);
+    await ordinary.evaluate((node) => node.style.removeProperty('--aur-navigation-link-weight'));
+    await owner.evaluate((node) => {
+        node.style.removeProperty('--aur-navigation-link-decoration');
+        node.style.removeProperty('--aur-navigation-link-weight');
+    });
+    await expect(ordinary).toHaveCSS('font-weight', '700');
+    await ordinary.focus();
+    await page.keyboard.press('Enter');
+    await count(page, 1);
+    await expect(page.getByTestId('action-count')).toHaveText('0');
+    await action.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('action-count')).toHaveText('1');
+    await count(page, 1);
+    await activate('default');
+    await expect.poll(() => read(ordinary)).toEqual(ordinaryBefore);
+    await expect.poll(() => read(current)).toEqual(currentBefore);
+    expect(await read(action)).toEqual(actionBefore);
+    expect(await read(consumer)).toEqual(consumerBefore);
+});
+
 test('all five packaged themes forward one link request without losing owned state or focus', async ({
     page,
 }, info) => {

@@ -4,7 +4,7 @@
 
 Tokens are optional CSS custom properties with the public `--aur-` prefix. There
 is no TypeScript token catalog, provider, warning or mandatory declaration. All
-52 implemented tokens have effective consumers. The seven APF packages, versions,
+54 implemented tokens have effective consumers. The seven APF packages, versions,
 dependencies, CSS exports and explicit CSS loading contract are unchanged.
 
 Install/register using the usual `provideAur()` or advanced `provideThemeRuntime`
@@ -70,9 +70,9 @@ set each property alone, assert its real computed effect, and restore its fallba
 | `--aur-background` | Shell background | `#f3f6fa` | `<color>` | Default/Cyberpunk shells and navigation hover fallback | `--theme-background` | `--aur-background: rgb(31, 63, 95);` |
 | `--aur-surface` | Panel/control surface | `#fff / transparent` | `<color>` | Shell heading/navigation/tools, panels, form frames and native controls | `--theme-surface` | `--aur-surface: rgb(31, 63, 95);` |
 | `--aur-surface-secondary` | Secondary selected surface | `#edf2f8` | `<color>` | DefaultNavigation selected link | `--theme-code` | `--aur-surface-secondary: rgb(31, 63, 95);` |
-| `--aur-border` | Control/form/grid borders | `#dce3ed / currentColor` | `<color>` | Default shell separators, fields, runtime frames/grids/feedback and High Contrast panel | `--theme-border` | `--aur-border: rgb(31, 63, 95);` |
+| `--aur-border` | Control/form/grid borders | `#76859a / currentColor` | `<color>` | Default shell separators, fields, runtime frames/grids/feedback and High Contrast panel | `--theme-border` | `--aur-border: rgb(31, 63, 95);` |
 
-### Typography (11)
+### Typography (13)
 
 | Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -83,6 +83,8 @@ set each property alone, assert its real computed effect, and restore its fallba
 | `--aur-secondary-size` | Status text size | `inherit` | `length, percentage or font-size keyword` | Runtime status and small text, including DocumentControl fallback | — | `--aur-secondary-size: 17px;` |
 | `--aur-label-weight` | Label emphasis | `600 / inherit` | `font-weight number or keyword` | Default/Alternative field labels and runtime native-control labels | — | `--aur-label-weight: 500;` |
 | `--aur-strong-weight` | Selected and heading emphasis | `700 / 650 / UA` | `font-weight number or keyword` | Default/High Contrast navigation and runtime h2/h3/legend text | — | `--aur-strong-weight: 800;` |
+| `--aur-navigation-link-decoration` | Navigation link decoration | `none / underline` | `text-decoration-line keywords` | DefaultNavigation ordinary and current links | — | `--aur-navigation-link-decoration: underline;` |
+| `--aur-navigation-link-weight` | Ordinary navigation link weight | `inherit / bold` | `font-weight number or keyword` | DefaultNavigation ordinary links | — | `--aur-navigation-link-weight: 600;` |
 | `--aur-line-height` | Text line height | `1.5 / inherit` | `number, length, percentage or normal` | Shells, fields and runtime text (native select remains platform-controlled) | — | `--aur-line-height: 31px;` |
 | `--aur-grid-white-space` | Grid cell white-space policy | `inherit` | `white-space keyword` | ListGrid/DetailGrid neutral body header and data cells | — | `--aur-grid-white-space: nowrap;` |
 | `--aur-grid-overflow-wrap` | Grid cell overflow wrapping | `inherit` | `normal, break-word or anywhere` | ListGrid/DetailGrid neutral body header and data cells | — | `--aur-grid-overflow-wrap: anywhere;` |
@@ -148,8 +150,10 @@ set each property alone, assert its real computed effect, and restore its fallba
 
 ## Existing palette and literal inventory
 
-The original effective shell palettes are retained as contextual compatibility
-fallbacks (Alternative inherits the unspecified Default channels):
+The effective shell palettes are contextual compatibility fallbacks (Alternative
+inherits the unspecified Default channels). ACCESSIBILITY-001B adjusts the Default
+and Cyberpunk shared border defaults; explicit legacy and public overrides retain
+their precedence:
 
 | Legacy input | Default | Alternative | Cyberpunk | Vintage | High Contrast |
 | --- | --- | --- | --- | --- | --- |
@@ -157,7 +161,7 @@ fallbacks (Alternative inherits the unspecified Default channels):
 | `--theme-surface` | #fff | #fffff6 | #242139 | #fff9f0 | #000 |
 | `--theme-text` | #172c46 | #172c46 | #f0edf8 | #4e342e | #ffff00 |
 | `--theme-muted` | #52647b | #52647b | #bdb5d3 | #5d4037 | #ffff00 |
-| `--theme-border` | #dce3ed | #dce3ed | #645b7b | #8d6e63 | #fff |
+| `--theme-border` | #76859a | #76859a | #897e9d | #8d6e63 | #fff |
 | `--theme-accent` | #173e70 | #245b36 | #dbdb61 | #5d4037 | #ffff00 |
 | `--theme-on-accent` | #fff | #fff | #15142b | #fff | #000 |
 | `--theme-link` | #164e9a | #245b36 | #b9e9ef | #5d4037 | #40e0d0 |
@@ -282,9 +286,12 @@ this task does not remove native appearance to force an incompatible property.
 No new animation is
 introduced; existing reduced-motion browser runs are retained.
 
-The existing light Default decorative borders are not all 3:1 control boundaries;
-this migration does not claim to resolve every historical contrast/target-size
-limitation or redesign the themes. Consumer CSS may introduce insufficient contrast,
+ACCESSIBILITY-001B strengthens the shared Default/Alternative and Cyberpunk
+border defaults. Some decorative separators using that same palette value also
+change intentionally; no new token defaults or changes to override precedence
+are introduced. The focused browser probes check the necessary control boundary
+against both the control fill and the adjacent surface. This does not claim to
+resolve every contrast/target-size limitation. Consumer CSS may introduce insufficient contrast,
 small targets, clipping or invalid values. Consumers remain responsible for their
 chosen palette, dimensions and accessibility checks. Density does not automatically
 scale targets; set a suitable minimum height independently.
@@ -345,3 +352,29 @@ widths and wrapping policies for their content and accessibility needs.
 Existing consumers that size private fallback table/cell markup should migrate
 those rules when adopting the new packages, rather than relying on selector
 specificity against the neutral body implementation.
+
+## Navigation link affordances (AUR-THEME-ACCESSIBILITY-001C)
+
+The legacy DefaultNavigation renderer reads two optional public tokens at its
+links. `--aur-navigation-link-decoration` controls ordinary and current links;
+`--aur-navigation-link-weight` controls ordinary links only. The current link
+retains `--aur-strong-weight` (700 if unset), its selected surface, color and
+indicator. Action buttons, disabled entries and consumer-owned links outside
+that renderer are unaffected. Link activation and navigation state are unchanged.
+
+Official theme scopes supply secondary defaults through
+`--theme-navigation-link-decoration` and `--theme-navigation-link-weight`.
+These are new shared theme-default inputs, not historical palette aliases or
+shell outputs. High Contrast supplies `underline` and `var(--aur-strong-weight, bold)`;
+the other official scopes clear these inputs, retaining `none` and inherited weight.
+Public tokens take precedence even when supplied above the theme scope. Repeated
+same-theme scopes follow the existing palette scope convention. The High Contrast
+weight fallback resolves `--aur-strong-weight` at the theme scope; to customize
+an ordinary link or a descendant navigation instance use the new navigation
+weight token directly. Current-link and heading emphasis remain independently
+controlled by `--aur-strong-weight`.
+
+Independent navigation presentations may consume these optional tokens and
+secondary defaults or implement equivalent non-color affordances themselves.
+The contract neither requires Default markup nor guarantees accessibility of
+arbitrary consumer styles. No new TypeScript port is introduced.

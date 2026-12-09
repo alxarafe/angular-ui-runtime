@@ -214,6 +214,8 @@ const rating = ratingRequest({ minimum: '0', maximum: '5', step: '1', stars: 5, 
                 --aur-secondary-size: 14px;
                 --aur-label-weight: 600;
                 --aur-strong-weight: 700;
+                --aur-navigation-link-decoration: underline;
+                --aur-navigation-link-weight: 600;
                 --aur-line-height: 1.5;
                 --aur-space-1: 4px;
                 --aur-space-2: 8px;

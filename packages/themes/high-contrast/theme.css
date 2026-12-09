@@ -11,11 +11,9 @@
     --theme-link: #40e0d0;
     --theme-code: #000;
     --theme-focus: #ff00ff;
+    --theme-navigation-link-decoration: underline;
+    --theme-navigation-link-weight: var(--aur-strong-weight, bold);
     color-scheme: dark;
-}
-.theme-high-contrast aur-default-navigation a {
-    text-decoration: underline;
-    font-weight: var(--aur-strong-weight, bold);
 }
 .aur-high-contrast-panel {
     border: var(--aur-border-width, 3px) solid var(--aur-border, var(--theme-border, #fff));

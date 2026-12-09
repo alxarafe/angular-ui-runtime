@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
 .theme-alternative:not(:where(.theme-alternative .theme-alternative)) {
+    --theme-navigation-link-decoration: initial;
+    --theme-navigation-link-weight: initial;
     color: var(--aur-text, var(--theme-text, #172c46));
     --theme-background: #f2f7f2;
     --theme-surface: #fffff6;
@@ -30,7 +32,7 @@
     font: inherit;
     padding: var(--aur-control-padding, 8px);
     border: var(--aur-border-width, 1px) solid
-        var(--aur-control-border, var(--aur-border, var(--theme-border, #dce3ed)));
+        var(--aur-control-border, var(--aur-border, var(--theme-border, #76859a)));
     border-radius: var(--aur-radius, 0.3rem);
     color: var(--aur-control-text, var(--aur-text, var(--theme-text, #172c46)));
     background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, #fffff6)));
