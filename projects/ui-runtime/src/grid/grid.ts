@@ -34,6 +34,7 @@ import {
 } from '@angular/core';
 import { ThemeService } from '../theme/theme-runtime.js';
 import { FormFrame, FormFieldOutlet } from '../form/form-outlets.js';
+import { FormTextOutlet } from '../form/form-text-outlet.js';
 import { ListQueryOutlet } from './list-query-outlet.js';
 import type { ListQueryState } from './list-query-gate.js';
 import { ListPaginationOutlet } from './list-pagination-outlet.js';
@@ -507,9 +508,15 @@ export class ListGrid {
         DetailGridBodyOutlet,
         DetailGridCellFocus,
         FeedbackMessagesOutlet,
+        FormTextOutlet,
     ],
     providers: [DetailGridFragments],
-    styles: [styles, visualScopeStyles, visualControlStyles],
+    styles: [
+        styles,
+        '.derived-cell{display:block;min-width:0}.derived-cell__value{display:block}.derived-cell__value.numeric{text-align:end;font-variant-numeric:tabular-nums}',
+        visualScopeStyles,
+        visualControlStyles,
+    ],
     host: { '[class]': 'theme.current().cssClass' },
     template: `<aur-form-frame
         presentation="detailGrid"
@@ -521,19 +528,55 @@ export class ListGrid {
             </div>
         }
         <ng-template #cellFragment let-row let-column="column">
-            <aur-form-field
-                [attr.data-aur-cell]="cell(row, column).id"
-                [aurDetailCellFocus]="fragmentKey(row, column)"
-                [focusRegistry]="cellFocus"
-                [field]="field(row, column)"
-                [context]="cell(row, column)"
-                (fieldChange)="edit(row.key, column.field, $event.value)"
-                (fieldEdit)="editInput(row.key, column.field, $event.input)"
-                (fieldPage)="page(row.key, column.field, $event.direction)"
-                (fieldTouched)="touch(row.key, column.field)"
-            />
-            @if (regionalCell(row, column)) {
-                <span data-aur-regional>{{ displayCell(row, column) }}</span>
+            @if (column.displayOnly) {
+                @let ctx = cell(row, column);
+                @let text = derivedCellText(row, column);
+                @let feedback = derivedCellFeedback(ctx);
+                <div
+                    class="derived-cell"
+                    role="group"
+                    [attr.id]="ctx.id"
+                    [attr.data-aur-cell]="ctx.id"
+                    [attr.aria-label]="ctx.label + ': ' + text"
+                    [attr.aria-describedby]="derivedCellDescription(ctx, feedback)"
+                    [attr.aria-disabled]="ctx.disabled ? 'true' : null"
+                    [attr.tabindex]="ctx.disabled ? null : -1"
+                    [aurDetailCellFocus]="fragmentKey(row, column)"
+                    [focusRegistry]="cellFocus"
+                >
+                    <span
+                        class="derived-cell__value"
+                        [class.numeric]="derivedCellNumeric(row, column)"
+                        data-aur-derived
+                        >{{ text }}</span
+                    >
+                    @if (ctx.help) {
+                        <aur-form-text-outlet
+                            [attr.id]="ctx.id + '-help'"
+                            [context]="{ scope: 'field-help', text: ctx.help! }"
+                        />
+                    }
+                    @if (feedback.messages.length) {
+                        <div [id]="ctx.id + '-feedback'" aria-live="polite">
+                            <aur-feedback-messages-outlet [context]="feedback" />
+                        </div>
+                    }
+                </div>
+            } @else {
+                <aur-form-field
+                    [attr.data-aur-cell]="cell(row, column).id"
+                    [aurDetailCellFocus]="fragmentKey(row, column)"
+                    [focusRegistry]="cellFocus"
+                    [field]="field(row, column)"
+                    [context]="cell(row, column)"
+                    (fieldChange)="edit(row.key, column.field, $event.value)"
+                    (fieldEdit)="editInput(row.key, column.field, $event.input)"
+                    (fieldPage)="page(row.key, column.field, $event.direction)"
+                    (fieldTouched)="touch(row.key, column.field)"
+                />
+                @if (regionalCell(row, column)) {
+                    <span data-aur-regional>{{ displayCell(row, column) }}</span>
+                }
             }
         </ng-template>
         <ng-template #rowFragment let-row>
@@ -566,7 +609,60 @@ export class DetailGrid {
     displayCell(row: GridRow, column: DetailGridColumn): string {
         return displayValue(row, column, this.formatter);
     }
+    /** Derived values have a single read-only surface, independent of the editor lifecycle. */
+    derivedCellText(row: DetailGridRow, column: DetailGridColumn): string {
+        if (row.displayValues && Object.hasOwn(row.displayValues, column.field))
+            return row.displayValues[column.field]!;
+        const context = row.contexts?.[column.field];
+        const slot = context?.documentInput;
+        if (slot?.kind === 'raw') return slot.text;
+        if (slot?.kind === 'absent') return '—';
+        const value = slot?.kind === 'value' ? slot.value : row.values[column.field];
+        const format =
+            context && Object.hasOwn(context, 'moneyProfile')
+                ? context.moneyProfile?.format
+                : resolveGridValueFormat(row, column);
+        return typeof value === 'string' && format
+            ? this.formatter.format(value, format)
+            : String(value ?? '—');
+    }
+    protected derivedCellNumeric(row: DetailGridRow, column: DetailGridColumn): boolean {
+        const format = resolveGridValueFormat(row, column);
+        return (
+            column.artifact === 'field.INTEGER' ||
+            column.artifact === 'field.DECIMAL' ||
+            format?.kind === 'integer' ||
+            format?.kind === 'decimal' ||
+            format?.kind === 'currency' ||
+            format?.kind === 'percent'
+        );
+    }
+    protected derivedCellFeedback(
+        context: FieldRendererContext,
+    ): FeedbackMessagesPresentationContext {
+        return projectFeedbackMessages(
+            'field',
+            context.feedbackMessages,
+            context.feedback,
+            (item) => this.i18n.feedback(item),
+        );
+    }
+    protected derivedCellDescription(
+        context: FieldRendererContext,
+        feedback: FeedbackMessagesPresentationContext,
+    ): string | null {
+        return (
+            [
+                ...new Set([
+                    ...(context.describedBy ?? []),
+                    ...(context.help ? [context.id + '-help'] : []),
+                    ...(feedback.messages.length ? [context.id + '-feedback'] : []),
+                ]),
+            ].join(' ') || null
+        );
+    }
     regionalCell(row: DetailGridRow, column: DetailGridColumn): boolean {
+        if (column.displayOnly) return false;
         const context = row.contexts?.[column.field];
         if (!(this.blocked() || context?.readOnly)) return false;
         if (row.displayValues && Object.hasOwn(row.displayValues, column.field)) return true;
@@ -846,7 +942,7 @@ export class DetailGrid {
                 parameters: { column: column.label, row: this.rowLabel(row) },
             }),
             value: row.values[column.field]!,
-            readOnly: this.blocked() || options?.readOnly,
+            readOnly: column.displayOnly === true || this.blocked() || options?.readOnly,
             disabled: this.grid().disabled || options?.disabled,
             describedBy: [
                 ...(options?.describedBy ?? []),

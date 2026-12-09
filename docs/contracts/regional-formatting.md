@@ -193,6 +193,16 @@ metadata. An explicit consumer `displayValues` override retains priority.
 Editable cells stay canonical. Neither regional nor custom display text feeds back
 into field intents, values, comparison, sorting, paging or filtering.
 
+A detail column may explicitly declare `displayOnly: true` for a calculated or
+projected value. The runtime renders one formatted text surface instead of an
+editor, including the accessible cell name and existing help/feedback. This
+option is independent of temporary document locks and makes the column read-only
+for all cell edit, touch and paging intents. The value retains the same stable
+cell reveal target, without an additional sequential tab stop. Unresolved
+monetary bindings and raw/absent slots never gain a guessed currency; an explicit
+`displayValues` entry still takes precedence. The default editor path remains
+unchanged when the option is omitted. Calculations remain consumer-owned.
+
 `ListGrid.regionalCounts` defaults to false. When enabled it formats selection and
 paging integers with the shared locale; plural selection still uses the original
 numeric count. Other existing message parameters and feedback count captions retain

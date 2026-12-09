@@ -41,8 +41,10 @@ export interface ListGridContext {
     readonly selectable?: boolean;
     readonly emptyLabel?: string;
 }
-export type DetailGridColumn = GridColumn &
-    (
+export type DetailGridColumn = GridColumn & {
+    /** Render a derived value without an editor; this column never emits cell edits. */
+    readonly displayOnly?: boolean;
+} & (
         | {
               readonly kind?: 'artifact';
               readonly artifact: import('../theme/theme-definition.js').FieldArtifact;
@@ -155,6 +157,9 @@ export function validateGrid(context: ListGridContext, detail = false): void {
             throw new Error('Duplicate grid column');
         ids.add(column.id);
         properties.add(column.field);
+        const displayOnly = (column as DetailGridColumn).displayOnly;
+        if (detail && displayOnly !== undefined && typeof displayOnly !== 'boolean')
+            throw new Error('Invalid detail column display capability');
         if (detail)
             validateFormFieldRenderer({
                 ...column,
