@@ -162,6 +162,19 @@ ListGrid formats display text only. Optional `GridRow.displayValues` provides
 consumer text per immediate field, with priority even for empty strings. No names,
 labels or values are inspected to infer semantic types.
 
+`GridColumn.money` is an alternative to `valueFormat` for monetary display. It
+accepts the shared money options with a fixed currency code or `currency: { field:
+'currency' }`, referring to an immediate own property of each row's `values` (the
+currency property need not be a visible column). The normal currency minor units,
+additional `precision`, `currencyPosition` and `currencyDisplay` use the shared
+monetary profile. Do not combine `money` and `valueFormat` on one column.
+An absent, null, malformed or unrepresentable referenced currency leaves the
+canonical text unformatted; the list never guesses a currency, validates an amount,
+converts it or changes row identity. `displayValues` remains the explicit override.
+
+For calculated or standalone values, pass a resolved monetary profile's `format`
+to `AurFormattedValue` or `AurFormatter`; calculations remain consumer-owned.
+
 DetailGrid preserves its canonical editor. For explicitly formatted read-only
 cells it adds a separate regional text surface. Without a consumer override,
 absent/null/raw document slots do not gain a formatted value. An own `displayValues`
@@ -169,6 +182,10 @@ entry explicitly supplies a literal read-only presentation independently of
 `valueFormat` and the underlying slot type, including boolean, null, absent, raw and
 empty values. It is not parsed or formatted, and an empty string remains empty.
 Admission checks all own string-keyed entries, including non-enumerable entries.
+For a lossless DECIMAL editor with a document monetary binding, no additional
+regional text is appended: the editor already owns the monetary presentation.
+This also prevents unresolved document currencies from displaying stale column
+metadata. An explicit consumer `displayValues` override retains priority.
 Editable cells stay canonical. Neither regional nor custom display text feeds back
 into field intents, values, comparison, sorting, paging or filtering.
 

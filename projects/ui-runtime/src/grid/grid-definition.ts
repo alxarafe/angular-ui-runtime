@@ -1,6 +1,8 @@
 import type { EditingInput } from '../state/document-state.js';
 import type { AurFeedbackMessage, AurMessageDescriptor } from '../i18n/contracts.js';
 import type { AurValueFormat } from '../i18n/value-format.js';
+import type { AurMoneyOptions } from '../i18n/money-profile.js';
+import { validateGridMoney } from './grid-money.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormFieldDefinition, ValuePath } from '../form/form-definition.js';
@@ -14,6 +16,10 @@ export interface GridColumn {
     readonly field: string;
     /** Explicit presentation only; never inferred from field names or values. */
     readonly valueFormat?: AurValueFormat;
+    /** Monetary display only; mutually exclusive with valueFormat. A reference is an own row property. */
+    readonly money?: Omit<AurMoneyOptions, 'currency'> & {
+        readonly currency: string | { readonly field: string };
+    };
 }
 export interface GridRow {
     readonly key: string;
@@ -144,6 +150,7 @@ export function validateGrid(context: ListGridContext, detail = false): void {
         gridIdentity(column.id);
         gridIdentity(column.label);
         gridIdentity(column.field);
+        validateGridMoney(column);
         if (ids.has(column.id) || properties.has(column.field))
             throw new Error('Duplicate grid column');
         ids.add(column.id);

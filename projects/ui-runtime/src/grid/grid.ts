@@ -19,6 +19,7 @@ import {
     type ListQueryChange,
 } from './list-ports.js';
 import { formPathKey } from '../form/value-path.js';
+import { resolveGridValueFormat } from './grid-money.js';
 import { beginFocusNavigation } from '../structure/user-interaction.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import {
@@ -77,8 +78,9 @@ function displayValue(
     if (row.displayValues && Object.hasOwn(row.displayValues, column.field))
         return row.displayValues[column.field]!;
     const value = row.values[column.field];
-    return typeof value === 'string' && column.valueFormat
-        ? formatter.format(value, column.valueFormat)
+    const format = resolveGridValueFormat(row, column);
+    return typeof value === 'string' && format
+        ? formatter.format(value, format)
         : String(value ?? '—');
 }
 
@@ -568,8 +570,16 @@ export class DetailGrid {
         const context = row.contexts?.[column.field];
         if (!(this.blocked() || context?.readOnly)) return false;
         if (row.displayValues && Object.hasOwn(row.displayValues, column.field)) return true;
+        // A lossless monetary editor already presents its currency, even when locked.
+        // An unresolved monetary binding must not fall back to stale column metadata.
+        if (
+            column.artifact === 'field.DECIMAL' &&
+            context?.documentInput !== undefined &&
+            Object.hasOwn(context, 'moneyProfile')
+        )
+            return false;
         return (
-            !!column.valueFormat &&
+            !!resolveGridValueFormat(row, column) &&
             typeof row.values[column.field] === 'string' &&
             (context?.documentInput === undefined || context.documentInput.kind === 'value')
         );
