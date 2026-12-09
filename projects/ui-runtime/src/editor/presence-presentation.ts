@@ -1,6 +1,7 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, ElementRef, forwardRef, inject, input, type InputSignal } from '@angular/core';
 import { AurIcon } from '../theme/aur-icon.js';
+import { AurActionHint } from '../theme/action-hint.js';
 import { ThemeRegistry } from '../theme/theme-runtime.js';
 import type { EditorBindingIdentity } from './editor-identity.js';
 import type { EditorAccess } from './editor-presentation.js';
@@ -37,7 +38,7 @@ export interface PresencePresentation {
 @Component({
     selector: 'aur-presence-presentation',
     standalone: true,
-    imports: [forwardRef(() => AurIcon)],
+    imports: [forwardRef(() => AurIcon), AurActionHint],
     template: `@if (context().compact) {
             @for (action of context().actions; track action.id) {
                 <button
@@ -49,7 +50,7 @@ export interface PresencePresentation {
                     "
                     [attr.aria-label]="action.accessibleLabel"
                     [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
-                    [attr.title]="action.label"
+                    [aurActionHint]="action.label"
                     (click)="context().request(action.id)"
                 >
                     @if (hasIcons) {

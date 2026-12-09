@@ -15,6 +15,7 @@ export * from './theme/theme-definition.js';
 export * from './theme/theme-runtime.js';
 export * from './theme/icons.js';
 export { AurIcon } from './theme/aur-icon.js';
+export { AurActionHint } from './theme/action-hint.js';
 export * from './field-types/renderer-context.js';
 export { EDITOR_KEYS, createEditorSurfaceIdentity } from './editor/editor-presentation.js';
 export type {

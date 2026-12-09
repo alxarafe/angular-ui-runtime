@@ -2,6 +2,7 @@
 import { forwardRef, Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
 import type { ContextAction } from './form-definition.js';
 import { AurIcon } from '../theme/aur-icon.js';
+import { AurActionHint } from '../theme/action-hint.js';
 import { ThemeRegistry } from '../theme/theme-runtime.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 
@@ -22,13 +23,13 @@ export interface FormActionsPresentation {
 @Component({
     selector: 'aur-form-actions-presentation',
     standalone: true,
-    imports: [forwardRef(() => AurIcon)],
+    imports: [forwardRef(() => AurIcon), AurActionHint],
     template: `<div role="group" [attr.aria-label]="context().label">
         @for (action of context().actions; track action.id) {
             <button
                 type="button"
                 [attr.data-aur-form-action]="action.id"
-                [attr.title]="action.label"
+                [aurActionHint]="action.label"
                 [disabled]="!action.enabled"
                 (click)="context().request(action.id)"
             >

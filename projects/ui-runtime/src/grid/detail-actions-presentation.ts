@@ -1,6 +1,7 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { forwardRef, Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
 import { AurIcon } from '../theme/aur-icon.js';
+import { AurActionHint } from '../theme/action-hint.js';
 import { ThemeRegistry } from '../theme/theme-runtime.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 
@@ -30,7 +31,7 @@ export interface DetailActionsPresentation {
 @Component({
     selector: 'aur-detail-actions-presentation',
     standalone: true,
-    imports: [forwardRef(() => AurIcon)],
+    imports: [forwardRef(() => AurIcon), AurActionHint],
     template: `<div role="group" [attr.aria-label]="context().label">
         @for (action of context().actions; track action.id) {
             <button
@@ -38,7 +39,7 @@ export interface DetailActionsPresentation {
                 [attr.data-aur-detail-action]="action.id"
                 [attr.aria-label]="action.label"
                 [disabled]="!action.enabled"
-                [attr.title]="action.label"
+                [aurActionHint]="action.caption"
                 (click)="context().request(action.id)"
             >
                 @if (hasIcons) {

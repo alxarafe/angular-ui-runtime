@@ -1,6 +1,7 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { forwardRef, Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
 import { AurIcon } from '../theme/aur-icon.js';
+import { AurActionHint } from '../theme/action-hint.js';
 import { ThemeRegistry } from '../theme/theme-runtime.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import type { ListSelectionChange } from './list-ports.js';
@@ -65,7 +66,7 @@ export interface ListGridBodyPresentation {
 @Component({
     selector: 'aur-list-grid-body',
     standalone: true,
-    imports: [forwardRef(() => AurIcon)],
+    imports: [forwardRef(() => AurIcon), AurActionHint],
     template: `<div class="scroll" role="region" [attr.aria-label]="context().label" tabindex="0">
         <table>
             <caption>
@@ -117,7 +118,7 @@ export interface ListGridBodyPresentation {
                                     (click)="selectClick(row.key, $event)"
                                     [disabled]="context().blocked"
                                     [attr.aria-label]="row.selectLabel"
-                                    [attr.title]="row.selectLabel"
+                                    [aurActionHint]="context().selectCaption"
                                 >
                                     @if (hasIcons) {
                                         <aur-icon name="select" />

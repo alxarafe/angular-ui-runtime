@@ -43,3 +43,14 @@ retains cell and row-action views independently of these action ports. See the
 [combined integration scenario](../qa/grid-integration.md) and
 [acceptance scope](../qa/grid-presentation-acceptance.md) for combined coverage and
 final evidence requirements.
+
+The neutral buttons use `AurActionHint` with the localized short caption;
+row-specific accessible names remain unchanged. Other action presentations and
+consumers can import the standalone directive from the public APF entry and bind
+`[aurActionHint]` to their localized label. The directive is a visual supplement,
+not a replacement for accessible button text or `aria-label`. It uses inherited
+visual tokens and the browser's manual popover top layer to escape grid clipping,
+with native `title` as a fallback in browsers without Popover support. Hover and
+keyboard focus open the hint after a short delay; Escape, activation, leaving the
+trigger/hint, scrolling, resizing and destruction dismiss it. Touch hover is not
+emulated. No action is executed by the hint.

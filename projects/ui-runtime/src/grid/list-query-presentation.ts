@@ -9,6 +9,7 @@ import {
     type InputSignal,
 } from '@angular/core';
 import { AurIcon } from '../theme/aur-icon.js';
+import { AurActionHint } from '../theme/action-hint.js';
 import { ThemeRegistry } from '../theme/theme-runtime.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 
@@ -32,14 +33,14 @@ export interface ListQueryPresentation {
 @Component({
     selector: 'aur-list-query-presentation',
     standalone: true,
-    imports: [forwardRef(() => AurIcon)],
+    imports: [forwardRef(() => AurIcon), AurActionHint],
     template: `<div class="query" role="group" [attr.aria-label]="context().label">
         <ng-content />
         <button
             #apply
             type="button"
             [disabled]="!context().enabled"
-            [attr.title]="context().applyLabel"
+            [aurActionHint]="context().applyLabel"
             (click)="context().request()"
         >
             @if (hasIcons) {

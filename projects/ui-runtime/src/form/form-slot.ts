@@ -58,7 +58,7 @@ export class FormSlotOutlet {
             const view = this.view();
             const readOnly = this.readOnly();
             if (!view || view.destroyed) return;
-            view.context = { readOnly };
+            Object.assign(view.context, { readOnly });
             view.markForCheck();
         });
     }
