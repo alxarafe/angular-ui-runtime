@@ -51,7 +51,7 @@ inject(AurI18n).setLocale('es-ES'); // amount() updates; setLanguage is independ
 | --- | --- | --- |
 | `integer` | Canonical INTEGER text | `useGrouping`, `numberingSystem`, `minimumFractionDigits` |
 | `decimal` | Canonical DECIMAL text | Numeric options plus `allowExponent` |
-| `currency` | Explicit three-letter Intl currency code | Decimal options plus `currencyDisplay`: `symbol`, `narrowSymbol`, `code`, `name` |
+| `currency` | Explicit three-letter Intl currency code | Decimal options plus `currencyDisplay`: `symbol`, `narrowSymbol`, `code`, `name`; `precision`, `currencyPosition` |
 | `percent` | `input: 'ratio'` or `'percentage'` | Decimal options |
 | `date` | Gregorian DATE profile | `numberingSystem`, `month`: `2-digit`, `short`, `long` |
 | `time` | Local TIME profile | `numberingSystem`, `hourCycle`: `h11`, `h12`, `h23`, `h24` |
@@ -83,6 +83,20 @@ Currency does not perform exchange or choose a currency from locale/language.
 Its usual minor units may add padding, but cannot remove source precision:
 JPY `1.1234` retains four fractional digits; EUR `1` may display `1.00`; KWD `1.2`
 may display `1.200`. Currency codes accepted by Intl need not be current currencies.
+
+Currency `precision` is an additional non-negative integer (default zero) on top of
+Intl's currency minor units. For EUR, `precision: 2` pads to at least four decimals;
+for JPY it pads to at least two. The effective displayed scale is the maximum of
+source scale, `minimumFractionDigits` and minor units plus `precision`. A requested
+currency scale over 100 is a configuration error. No source digits are discarded.
+
+`currencyPosition` defaults to `auto` (the locale's complete Intl pattern).
+`before` and `after` place the currency label logically before or after the numeric
+magnitude, retaining the sign, localized digits and separators. Existing matching
+Intl placement is preserved; a relocated label uses nonbreaking spacing. Logical
+order is distinct from physical placement in bidirectional text. Theme editors can
+choose physical control placement independently. These options format values only;
+editor validation and persistence are unchanged.
 
 Percent `ratio` applies the exact decimal shift of two places (0.1250 → 12.50 %).
 `percentage` already expresses a percentage (12.50 → 12.50 %); its Intl operand

@@ -102,6 +102,65 @@ test('currencies pad but do not round to minor units; percentage semantics are e
     }
     assert.match(format('1', 'en-GB', { kind: 'currency', currency: 'EUR' }), /1\.00/);
 });
+test('currency precision adds padding to minor units and explicit placement retains exact digits', () => {
+    for (const [currency, scale] of [
+        ['JPY', 0],
+        ['EUR', 2],
+        ['KWD', 3],
+    ]) {
+        for (const locale of locales) {
+            for (const precision of [0, 2]) {
+                const spec = { kind: 'currency', currency, currencyDisplay: 'code', precision };
+                const expected = new Intl.NumberFormat(locale, {
+                    style: 'currency',
+                    currency,
+                    currencyDisplay: 'code',
+                    minimumFractionDigits: scale + precision,
+                    maximumFractionDigits: scale + precision,
+                }).format(12);
+                assert.equal(format('12', locale, spec), expected);
+            }
+        }
+    }
+    const eur = { kind: 'currency', currency: 'EUR', currencyDisplay: 'code' };
+    assert.equal(format('12.34', 'es-ES', { ...eur, precision: 2 }), '12,3400\u00a0EUR');
+    assert.equal(format('12.3456', 'es-ES', { ...eur, precision: 0 }), '12,3456\u00a0EUR');
+    assert.equal(
+        format('-12.34', 'es-ES', { ...eur, currencyPosition: 'before' }),
+        '-EUR\u00a012,34',
+    );
+    assert.equal(
+        format('-12.34', 'en-GB', { ...eur, currencyPosition: 'after' }),
+        '-12.34\u00a0EUR',
+    );
+    assert.equal(
+        format('18446744073709551615.1234567890', 'en-GB', {
+            ...eur,
+            currencyPosition: 'after',
+            useGrouping: false,
+        }),
+        '18446744073709551615.1234567890\u00a0EUR',
+    );
+    assert.equal(
+        format('12', 'en-GB', { ...eur, precision: 1, minimumFractionDigits: 5 }),
+        'EUR\u00a012.00000',
+    );
+    for (const locale of ['ar-EG', 'hi-IN']) {
+        for (const position of ['before', 'after']) {
+            const output = numericParts(
+                locale,
+                format('-12.3400', locale, { ...eur, currencyPosition: position }),
+            );
+            const start = output.indexOf('12');
+            assert(start >= 0 && output.includes('3400') && output.includes('-'));
+            assert(
+                position === 'before'
+                    ? output.indexOf('EUR') < start
+                    : output.indexOf('EUR') > start,
+            );
+        }
+    }
+});
 test('civil dates, all supported years and timezone-free clocks preserve exact fractional digits', () => {
     for (const locale of locales) {
         for (const value of ['0001-01-01', '0099-12-31', '2000-02-29', '9999-12-31']) {
@@ -189,6 +248,11 @@ test('bounded fallback is canonical and options reject ambiguity instead of enab
     for (const spec of [
         { kind: 'currency' },
         { kind: 'currency', currency: 'EU' },
+        { kind: 'currency', currency: 'EUR', precision: -1 },
+        { kind: 'currency', currency: 'EUR', precision: 1.5 },
+        { kind: 'currency', currency: 'EUR', precision: 99 },
+        { kind: 'currency', currency: 'EUR', currencyPosition: 'left' },
+        { kind: 'decimal', precision: 2 },
         { kind: 'percent' },
         { kind: 'datetime' },
         { kind: 'datetime', zone: 'convert', timeZone: 'invalid zone' },
