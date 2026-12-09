@@ -1,3 +1,4 @@
+import { presenceAction } from '../presence-helpers.mjs';
 import { test, expect } from '@playwright/test';
 const runtimeErrors = new WeakMap();
 test.beforeEach(async ({ page }) => {
@@ -139,7 +140,7 @@ test('lossless optional controls preserve exact primitives and raw/unknown/absen
         ['Set null Optional value', { kind: 'value', value: null }],
         ['Set empty text Optional value', { kind: 'value', value: '' }],
     ]) {
-        await scope.getByRole('button', { name: button, exact: true }).click();
+        await (await presenceAction(scope, button)).click();
         await expect.poll(() => mainInput(page)).toEqual(input);
         if (input.kind === 'absent') {
             await expect(fallback).toHaveValue('');

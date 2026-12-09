@@ -1,3 +1,4 @@
+import { presenceAction } from '../presence-helpers.mjs';
 import { test, expect } from '@playwright/test';
 const p = (name) => ({ kind: 'property', name });
 const r = (key) => ({ kind: 'row', key });
@@ -112,7 +113,7 @@ test('explicit nested leaves and collections preserve inputs, feedback navigatio
         ['Set empty text', { kind: 'value', value: '' }],
     ]) {
         const before = (await read(page, 'events')).fields;
-        await button(page, `${action} Root nested note`).click();
+        await (await presenceAction(page, `${action} Root nested note`)).click();
         await expect.poll(async () => (await read(page, 'events')).fields).toBe(before + 1);
         expect(at(await read(page, 'state'), note).input).toEqual(input);
     }

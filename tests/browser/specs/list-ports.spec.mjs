@@ -119,7 +119,10 @@ test('query presentation preserves exact strings and opaque options; apply is ex
         sort = host(page).getByRole('combobox', { name: 'Primary sort', exact: true });
     await expect(sort.locator('option:checked')).toHaveText('Default order');
     await expect(
-        host(page).getByRole('button', { name: /Set null|Unset|Previous choices|Next choices/ }),
+        host(page).getByRole('button', {
+            name: /Set null|Unset|Previous choices|Next choices/,
+            includeHidden: true,
+        }),
     ).toHaveCount(0);
     const exact = '  null false 9007199254740993 1e- e\u0301 /?#  ';
     await filter(page).fill(exact);

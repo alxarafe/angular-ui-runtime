@@ -66,7 +66,7 @@ test('extraction: ListGrid query contexts retain scalar artifacts without presen
     await expect(
         fields.locator('aur-document-input,aur-document-control,aur-choice-selector'),
     ).toHaveCount(0);
-    await expect(fields.getByRole('button')).toHaveCount(0);
+    await expect(fields.getByRole('button', { includeHidden: true })).toHaveCount(0);
     const filter = list.getByRole('textbox', { name: /^Filter text/ });
     await filter.fill(' 18446744073709551615.000e- ');
     await expect(filter).toHaveValue(' 18446744073709551615.000e- ');

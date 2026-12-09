@@ -1,3 +1,4 @@
+import { presenceAction } from '../presence-helpers.mjs';
 import { test, expect } from '@playwright/test';
 
 test('document host uses the installed editor catalog, preserves caret/focus and rejects retired or blocked drafts', async ({
@@ -40,7 +41,7 @@ test('document host uses the installed editor catalog, preserves caret/focus and
     });
     await expect(field).toHaveValue('18446744073709551615e-1');
     await expect(page.getByTestId('host-events')).toHaveText(count);
-    await expect(page.getByRole('button', { name: 'Unset Host exact', exact: true })).toBeVisible();
+    await expect(await presenceAction(page, 'Unset Host exact')).toBeDisabled();
     expect(errors).toEqual([]);
 });
 
@@ -215,6 +216,7 @@ for (const [mode, scalar, external] of [
             await page.getByRole('button', { name: 'Replace host presence', exact: true }).click();
             await expect(page.getByTestId('host-presence')).toBeVisible();
         }
+        await presenceAction(page, 'Set null Host exact');
         const unset = page.getByRole('button', { name: 'Unset Host exact', exact: true });
         const setNull = page.getByRole('button', { name: 'Set null Host exact', exact: true });
         const empty = page.getByRole('button', { name: 'Set empty text Host exact', exact: true });
@@ -243,7 +245,7 @@ test('presence-only replacement retains the exact value editor and restores acti
 }) => {
     await page.goto('/default-theme/?scenario=editor-hosts');
     const value = page.getByRole('textbox', { name: 'Host exact', exact: true });
-    const action = page.getByRole('button', { name: 'Set null Host exact', exact: true });
+    const action = await presenceAction(page, 'Set null Host exact');
     await expect(value).toHaveValue(' +001.230000000000000000e- ');
     const originalValue = await value.elementHandle();
     const originalAction = await action.elementHandle();
@@ -271,7 +273,7 @@ test('value-only replacement preserves the Default presence fallback and its foc
     page,
 }) => {
     await page.goto('/default-theme/?scenario=editor-hosts');
-    const action = page.getByRole('button', { name: 'Set null Host exact', exact: true });
+    const action = await presenceAction(page, 'Set null Host exact');
     await action.focus();
     const original = await action.elementHandle();
     await page

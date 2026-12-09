@@ -1,3 +1,4 @@
+import { presenceAction } from '../presence-helpers.mjs';
 import { test, expect } from '@playwright/test';
 const snapshot = async (page) =>
     JSON.parse(await page.getByTestId('editor-snapshot').textContent());
@@ -26,7 +27,7 @@ test('lossless DATE keeps raw drafts beside native selection, with one channel a
         ['Set empty text Document date', { kind: 'value', value: '' }],
     ]) {
         const before = await events(page);
-        await page.getByRole('button', { name: button, exact: true }).click();
+        await (await presenceAction(page, button)).click();
         await expect.poll(() => input(page)).toEqual(slot);
         expect((await events(page)).fields).toBe(before.fields + 1);
         await expect(text).toHaveValue('');

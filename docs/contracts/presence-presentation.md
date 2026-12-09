@@ -150,3 +150,15 @@ No runtime version, package manifest, dependency or reference image changes are
 part of Units A–D. Complete acceptance requires a successful repository
 verification run (`./bin/check`) and review of its generated manifest and browser
 reports. The candidate must not be reported as accepted on static review alone.
+
+## Compact neutral disclosure (DEFAULT-001D1A)
+
+The neutral representation groups its existing actions in a native disclosure,
+closed initially. The current localized state remains visible; the summary's
+accessible name includes the field label and state. Opening and closing are
+local presentation operations and do not request an edit. Action labels,
+order, access checks and the guarded intent channel remain unchanged.
+`focus(action)` opens the disclosure before attempting to focus an enabled
+action; replacement can therefore restore action focus even when the new
+presentation starts collapsed. Disclosure expansion itself is not a public
+logical focus role. Custom presence implementations remain independent.

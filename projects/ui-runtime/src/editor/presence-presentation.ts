@@ -33,23 +33,64 @@ export interface PresencePresentation {
 @Component({
     selector: 'aur-presence-presentation',
     standalone: true,
-    template: `<span>{{ context().stateLabel }}</span>
-        @for (action of context().actions; track action.id) {
-            <button
-                type="button"
-                [attr.data-aur-presence-action]="action.id"
-                [disabled]="
-                    action.disabled || context().access.disabled || context().access.readOnly
-                "
-                [attr.aria-label]="action.accessibleLabel"
-                [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
-                (click)="context().request(action.id)"
-            >
-                {{ action.label }}
-            </button>
-        }`,
+    template: `<details data-aur-presence-options>
+        <summary
+            [attr.aria-label]="context().access.label + ': ' + context().stateLabel"
+            [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
+        >
+            {{ context().stateLabel }}
+        </summary>
+        <div class="actions">
+            @for (action of context().actions; track action.id) {
+                <button
+                    type="button"
+                    [attr.data-aur-presence-action]="action.id"
+                    [disabled]="
+                        action.disabled || context().access.disabled || context().access.readOnly
+                    "
+                    [attr.aria-label]="action.accessibleLabel"
+                    [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
+                    (click)="context().request(action.id)"
+                >
+                    {{ action.label }}
+                </button>
+            }
+        </div>
+    </details>`,
     styles: [
-        ':host{display:contents}button[data-aur-presence-action]{font:inherit;font-size:var(--aur-secondary-size,.8em);max-width:100%;box-sizing:border-box;min-height:var(--aur-control-min-height,1.75rem);margin:.15rem;padding:var(--aur-control-padding,.25rem .4rem)}span{margin:.3rem;font-size:var(--aur-secondary-size,.8em)}button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
+        `
+            :host {
+                display: contents;
+            }
+            details {
+                display: inline-block;
+                vertical-align: middle;
+                max-width: 100%;
+                font-size: var(--aur-secondary-size, 0.8em);
+            }
+            details[open] {
+                display: block;
+            }
+            summary {
+                cursor: pointer;
+                width: fit-content;
+                max-width: 100%;
+                padding: 0.2rem 0.35rem;
+            }
+            .actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.25rem;
+                padding: 0.25rem 0;
+            }
+            button[data-aur-presence-action] {
+                font: inherit;
+                max-width: 100%;
+                box-sizing: border-box;
+                min-height: var(--aur-control-min-height, 1.75rem);
+                padding: var(--aur-control-padding, 0.25rem 0.4rem);
+            }
+        `,
         visualScopeStyles,
         visualControlStyles,
     ],
@@ -64,6 +105,9 @@ export class AurPresencePresentation implements PresencePresentation {
             ),
         ].find((button) => button.dataset['aurPresenceAction'] === action && !button.disabled);
         if (!node) return false;
+        // Reopening the disclosure is a presentation operation, never an edit.
+        const disclosure = node.closest('details');
+        if (disclosure) disclosure.open = true;
         node.focus({ preventScroll: true });
         return node.ownerDocument.activeElement === node;
     }

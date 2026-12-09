@@ -1,3 +1,4 @@
+import { presenceAction } from '../presence-helpers.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
 const opaque = 'opaque /?#" e\u0301';
@@ -116,20 +117,24 @@ test('selector separates legacy and lossless states and forwards keyed grid page
     const ordinary = page.getByRole('combobox', { name: 'Ordinary choice', exact: true });
     await ordinary.selectOption({ value: '' });
     await ordinary.selectOption({ value: '9007199254740993' });
-    await page.getByRole('button', { name: 'Set null Ordinary choice', exact: true }).click();
+    await (await presenceAction(page, 'Set null Ordinary choice')).click();
     await expect
         .poll(async () => (await events(page)).legacy)
         .toEqual(['', '9007199254740993', null]);
     expect((await events(page)).edits).toBe(0);
     await expect(
-        page.getByRole('button', { name: 'Unset Ordinary choice', exact: true }),
+        page.getByRole('button', {
+            name: 'Unset Ordinary choice',
+            exact: true,
+            includeHidden: true,
+        }),
     ).toHaveCount(0);
     for (const [button, expected] of [
         ['Unset Header choice', { kind: 'absent' }],
         ['Set null Header choice', { kind: 'value', value: null }],
         ['Set empty text Header choice', { kind: 'value', value: '' }],
     ]) {
-        await page.getByRole('button', { name: button, exact: true }).click();
+        await (await presenceAction(page, button)).click();
         await expect.poll(() => input(page)).toEqual(expected);
     }
     await page.getByRole('button', { name: 'Unknown selection', exact: true }).click();

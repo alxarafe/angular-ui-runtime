@@ -1,3 +1,4 @@
+import { presenceAction } from '../presence-helpers.mjs';
 import { test, expect } from '@playwright/test';
 test.use({ hasTouch: true });
 const main = (page) => page.locator('aur-form-field[data-aur-field="main"]');
@@ -57,7 +58,7 @@ test('untouched local text is delayed, real pointer/Tab blur touches once, and c
         ['Set null Optional value', { kind: 'value', value: null }],
         ['Set empty text Optional value', { kind: 'value', value: '' }],
     ]) {
-        await main(page).getByRole('button', { name, exact: true }).click();
+        await (await presenceAction(main(page), name)).click();
         await expect
             .poll(async () => JSON.parse(await snapshot(page)).current.properties.main.input)
             .toEqual(input);
