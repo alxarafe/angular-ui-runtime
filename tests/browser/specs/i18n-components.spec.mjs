@@ -1,3 +1,4 @@
+import { openDefaultNavigation } from './default-navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
 const qa = (page, name) => page.getByRole('button', { name: 'QA ' + name, exact: true });
@@ -186,6 +187,7 @@ test('installed themes translate navigation, ENUM placeholders and BOOLEAN prese
     await page.goto('/default-theme/?i18n=1');
     for (const theme of themes) {
         await page.locator(`[data-package-theme="${theme}"]`).click();
+        await openDefaultNavigation(page);
         const draft = page.getByRole('textbox', { name: 'Application-owned draft', exact: true });
         await draft.fill('Consumer draft ñ李🙂');
         await caret(draft);

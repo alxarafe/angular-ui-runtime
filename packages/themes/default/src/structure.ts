@@ -1,8 +1,18 @@
 import { AurI18n } from '@alxarafe/ui-runtime';
 /** SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
-import { inject, Component, input, output } from '@angular/core';
+import {
+    inject,
+    Component,
+    input,
+    output,
+    signal,
+    computed,
+    ElementRef,
+    DestroyRef,
+} from '@angular/core';
 import {
     ThemeNavigationOutlet,
+    ThemeService,
     ThemePanelOutlet,
     activateThemeLink,
     type ThemeLinkActivationHandler,
@@ -84,6 +94,34 @@ export class DefaultPanel {}
     templateUrl: './shell.html',
 })
 export class DefaultShell implements ThemeShellComponent {
+    protected readonly i18n = inject(AurI18n);
+    protected readonly navigationOpen = signal(false);
+    private readonly viewport =
+        inject<ElementRef<HTMLElement>>(
+            ElementRef,
+        ).nativeElement.ownerDocument.defaultView?.matchMedia?.('(max-width: 680px)');
+    private readonly narrow = signal(this.viewport?.matches ?? false);
+    private readonly theme = inject(ThemeService);
+    protected readonly compact = computed(
+        () => this.narrow() && this.theme.current().id === 'default',
+    );
+    constructor() {
+        const owner = inject(DestroyRef);
+        const update = (event: MediaQueryListEvent) => this.narrow.set(event.matches);
+        this.viewport?.addEventListener('change', update);
+        owner.onDestroy(() => this.viewport?.removeEventListener('change', update));
+    }
+    protected syncNavigation(panel: HTMLDetailsElement): void {
+        if (this.compact()) this.navigationOpen.set(panel.open);
+    }
+    protected closeNavigation(event: Event, panel: HTMLDetailsElement, toggle: HTMLElement): void {
+        if (!this.compact() || !panel.open || event.defaultPrevented) return;
+        event.preventDefault();
+        event.stopPropagation();
+        this.navigationOpen.set(false);
+        panel.open = false;
+        toggle.focus();
+    }
     readonly navigation = input<readonly ThemeNavigationItem[]>([]);
     readonly linkActivation = input<ThemeLinkActivationHandler>();
     readonly navigationSelected = output<ThemeNavigationSelection>();

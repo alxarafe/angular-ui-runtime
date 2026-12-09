@@ -1,3 +1,4 @@
+import { openDefaultNavigation } from './default-navigation.mjs';
 import { test, expect } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -46,6 +47,7 @@ const result = (page, id) => page.locator(`[data-field="${id}"] [data-testid="fi
 async function activate(page, id) {
     await page.locator(`[data-package-theme="${id}"]`).click();
     await expect(page.getByTestId('package-status')).toHaveText(`${id} · 14 artifacts`);
+    await openDefaultNavigation(page);
 }
 async function verifyResolution(page, id) {
     const current = await state(page);

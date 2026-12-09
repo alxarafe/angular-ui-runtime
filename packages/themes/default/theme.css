@@ -265,10 +265,79 @@ aur-default-navigation,
 
 /* Selected Default owns its top bar; fallback shells retain their own palette. */
 aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-default-heading {
-    background: var(--aur-surface, var(--aur-accent, var(--theme-accent, #173e70)));
+    background: var(--aur-accent, var(--theme-accent, #173e70));
     color: var(--theme-on-accent, #fff);
 }
 .aur-default-tools:empty,
 .aur-default-unclaimed:empty {
     display: none;
+}
+
+/* Default-owned responsive shell. Projected views stay mounted when closed. */
+.aur-default-shell {
+    position: relative;
+}
+.aur-default-navigation-frame {
+    min-width: 0;
+    min-height: 0;
+    background: var(--aur-surface, var(--theme-surface, #fff));
+    border-inline-end: var(--aur-border-width, 1px) solid
+        var(--aur-border, var(--theme-border, #76859a));
+}
+.aur-default-navigation-frame > .aur-default-navigation {
+    border: 0;
+}
+.aur-default-navigation-toggle {
+    display: none;
+}
+aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-default-heading {
+    gap: 0.6rem;
+    padding: 0.5rem 1rem;
+}
+.aur-default-heading > [aur-shell-heading] {
+    flex: 1 1 12rem;
+    min-width: 0;
+}
+.aur-default-footer {
+    padding-block: 0.35rem;
+}
+@media (max-width: 680px) {
+    .aur-default-navigation-frame {
+        border: 0;
+    }
+    .aur-default-shell.is-compact > .aur-default-heading {
+        min-height: 3.75rem;
+        padding-inline-start: 4.25rem;
+    }
+    aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-default-heading {
+        padding: 0.5rem 0.75rem 0.5rem 4.25rem;
+    }
+    .aur-default-shell.is-compact .aur-default-navigation-toggle {
+        position: absolute;
+        inset-block-start: 0.5rem;
+        inset-inline-start: 0.75rem;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 1px solid currentColor;
+        border-radius: var(--aur-radius, 0.3rem);
+        color: var(--aur-text, var(--theme-text, #172c46));
+        background: var(--aur-surface, var(--theme-surface, white));
+        cursor: pointer;
+        list-style: none;
+    }
+    .aur-default-navigation-toggle::-webkit-details-marker {
+        display: none;
+    }
+    .aur-default-navigation-toggle span {
+        font-size: 1.25rem;
+        line-height: 1;
+    }
+    .aur-default-shell.is-compact .aur-default-navigation-frame[open] > .aur-default-navigation {
+        border-bottom: var(--aur-border-width, 1px) solid
+            var(--aur-border, var(--theme-border, #76859a));
+    }
 }
