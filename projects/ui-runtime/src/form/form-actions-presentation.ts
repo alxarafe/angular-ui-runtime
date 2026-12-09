@@ -33,7 +33,7 @@ export interface FormActionsPresentation {
         }
     </div>`,
     styles: [
-        ':host{display:block;min-width:0}button{min-height:var(--aur-control-min-height,auto);max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:var(--aur-control-padding,.5rem);margin:.25rem;font:inherit;cursor:pointer}',
+        ':host{display:block;min-width:0}[role=group]{display:flex;flex-wrap:wrap;gap:var(--aur-action-gap,.5rem);margin-block:.5rem}button{min-height:var(--aur-control-min-height,auto);max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:var(--aur-control-padding,.5rem);margin:0;font:inherit;cursor:pointer}',
         visualScopeStyles,
         visualControlStyles,
     ],

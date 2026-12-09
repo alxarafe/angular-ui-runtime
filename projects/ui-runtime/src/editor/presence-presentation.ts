@@ -49,7 +49,7 @@ export interface PresencePresentation {
             </button>
         }`,
     styles: [
-        ':host{display:contents}button{font:inherit;max-width:100%;box-sizing:border-box;min-height:var(--aur-control-min-height,auto);margin:.2rem;padding:var(--aur-control-padding,.35rem)}span{margin:.3rem}button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
+        ':host{display:contents}button[data-aur-presence-action]{font:inherit;font-size:var(--aur-secondary-size,.8em);max-width:100%;box-sizing:border-box;min-height:var(--aur-control-min-height,1.75rem);margin:.15rem;padding:var(--aur-control-padding,.25rem .4rem)}span{margin:.3rem;font-size:var(--aur-secondary-size,.8em)}button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
         visualScopeStyles,
         visualControlStyles,
     ],

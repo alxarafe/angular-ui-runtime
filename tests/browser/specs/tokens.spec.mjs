@@ -75,6 +75,33 @@ test('all 54 public tokens change real installed APF component styles independen
     writeFileSync('/artifacts/tokens/computed-catalog.json', JSON.stringify(evidence, null, 2));
 });
 
+test('Default review keeps the selected shell palette and neutral controls independently configurable', async ({
+    page,
+}) => {
+    await page.goto(route);
+    await expect(page.locator('#token-scope')).toBeVisible();
+    const heading = page.locator('.aur-default-heading');
+    const editor = page.locator('#probe-input input').first();
+    const tab = page.locator('#probe-form [role="tab"]').first();
+    const header = page.locator('#probe-list th').first();
+    await expect(heading).toHaveCSS('background-color', 'rgb(23, 62, 112)');
+    await expect(heading).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(editor).toHaveCSS('border-top-style', 'solid');
+    await expect(tab).toHaveCSS('border-bottom-style', 'solid');
+    await expect(header).toHaveCSS('border-bottom-style', 'solid');
+    const original = await heading.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await page
+        .locator('qa-i18n-controls')
+        .evaluate((el) => el.runtimeOwner.theme.activate('alternative'));
+    await rendered(page);
+    await expect(heading).not.toHaveCSS('background-color', original);
+    await page
+        .locator('qa-i18n-controls')
+        .evaluate((el) => el.runtimeOwner.theme.activate('default'));
+    await rendered(page);
+    await expect(heading).toHaveCSS('background-color', original);
+});
+
 test('grid sizing tokens retain local scroll regions and isolated overrides across official themes', async ({
     page,
 }) => {

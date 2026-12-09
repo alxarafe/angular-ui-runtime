@@ -77,17 +77,23 @@ export function nextFormTab(
                 display: flex;
                 flex-wrap: wrap;
                 gap: var(--aur-action-gap, var(--aur-space-2, 0.5rem));
-                margin: 1rem 0;
+                margin: 0.75rem 0;
+                border-bottom: var(--aur-border-width, 1px) solid
+                    var(--aur-border, var(--theme-border, currentColor));
             }
-            button {
+            button[role='tab'] {
                 min-height: var(--aur-control-min-height, auto);
                 max-width: 100%;
                 white-space: normal;
                 overflow-wrap: anywhere;
                 padding: var(--aur-control-padding, 0.5rem);
-                margin: 0.25rem;
+                margin: 0;
                 font: inherit;
                 cursor: pointer;
+                border: 0;
+                border-radius: var(--aur-radius, 0);
+                border-bottom: 0.25rem solid transparent;
+                background: transparent;
             }
             [role='tab'][aria-selected='true'] {
                 color: var(

@@ -6,7 +6,7 @@ import type { FormPresentation, FormPresentationContext } from './form-definitio
     selector: 'aur-default-form-presentation',
     template: '<div class="aur-form-surface"><ng-content /></div>',
     styles: [
-        ':host { display: block; min-width: 0; } .aur-form-surface { padding: var(--aur-space-4, 1rem); border: var(--aur-border-width,1px) solid var(--aur-border,currentColor); border-radius: var(--aur-radius,.25rem); box-shadow:var(--aur-surface-shadow,none); background:var(--aur-surface,transparent); }',
+        ':host { display: block; min-width: 0; } .aur-form-surface { padding: var(--aur-space-4, 1rem); border: var(--aur-border-width,1px) solid var(--aur-border,var(--theme-border,currentColor)); border-radius: var(--aur-radius,.5rem); box-shadow:var(--aur-surface-shadow,none); background:var(--aur-surface,var(--theme-surface,transparent)); }',
         visualScopeStyles,
         visualControlStyles,
     ],

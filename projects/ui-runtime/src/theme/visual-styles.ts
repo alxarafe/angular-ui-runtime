@@ -13,18 +13,26 @@ export const visualScopeStyles = `
 export const visualControlStyles = `
     input, textarea, select, button, summary {
         font: inherit;
-        border-radius: var(--aur-radius, revert);
+        border-radius: var(--aur-radius, 0.3rem);
     }
     :where(input:not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled), summary) {
-        color: var(--aur-control-text, var(--aur-text, revert));
+        color: var(--aur-control-text, var(--aur-text, var(--theme-text, revert)));
     }
     input:not([type='checkbox']), textarea, select {
-        min-height: var(--aur-control-min-height, auto);
-        padding: var(--aur-control-padding, revert);
-        background: var(--aur-control-surface, var(--aur-surface, Field));
-        border-color: var(--aur-control-border, var(--aur-border, revert));
-        border-width: var(--aur-border-width, revert);
+        min-height: var(--aur-control-min-height, 2.25rem);
+        padding: var(--aur-control-padding, 0.4rem 0.55rem);
+        background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, Field)));
+        border-style: solid;
+        border-color: var(--aur-control-border, var(--aur-border, var(--theme-border, ButtonBorder)));
+        border-width: var(--aur-border-width, 1px);
     }
+    :where(button) {
+        box-sizing: border-box;
+        border: var(--aur-border-width, 1px) solid var(--aur-control-border, var(--aur-border, var(--theme-border, ButtonBorder)));
+        background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, ButtonFace)));
+        cursor: pointer;
+    }
+    :where(button:disabled) { cursor: default; }
     :where(select:has(> option[value='']:disabled:checked)) {
         color: var(--aur-control-placeholder, var(--aur-control-text, var(--aur-text, revert)));
     }
@@ -32,16 +40,17 @@ export const visualControlStyles = `
         color: var(--aur-control-placeholder, var(--aur-text-secondary, GrayText));
     }
     input[type='checkbox'] { accent-color: var(--aur-control-accent, var(--aur-accent, auto)); }
-    :where(input[readonly], textarea[readonly]) { background: var(--aur-read-only-surface, var(--aur-control-surface, var(--aur-surface, Field))); }
-    :disabled, [aria-disabled='true'] { opacity: var(--aur-disabled-opacity, 1); }
-    button:hover, summary:hover { background: var(--aur-hover-surface, revert); }
-    button:active { background: var(--aur-active-surface, revert); }
+    :where(input[readonly], textarea[readonly]) { background: var(--aur-read-only-surface, var(--aur-control-surface, var(--aur-surface, var(--theme-surface, Field)))); }
+    :disabled, [aria-disabled='true'] { opacity: var(--aur-disabled-opacity, 0.65); }
+    button:enabled:hover, summary:hover { background: var(--aur-hover-surface, var(--theme-code, ButtonFace)); }
+    summary:hover { color: var(--aur-control-text, var(--aur-text, var(--theme-text, ButtonText))); }
+    button:enabled:active { background: var(--aur-active-surface, var(--theme-code, ButtonFace)); }
     [aria-current='page'], [aria-selected='true'] {
-        background: var(--aur-selected-surface, revert);
-        color: var(--aur-selected-text, var(--aur-control-text, inherit));
+        background: var(--aur-selected-surface, var(--theme-code, revert));
+        color: var(--aur-selected-text, var(--aur-control-text, var(--aur-text, var(--theme-text, inherit))));
     }
     :focus-visible {
-        outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, currentColor);
+        outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, var(--theme-focus, currentColor));
         outline-offset: var(--aur-focus-offset, 2px);
     }
     label { font-size: var(--aur-label-size, inherit); font-weight: var(--aur-label-weight, inherit); }
