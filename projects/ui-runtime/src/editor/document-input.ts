@@ -21,6 +21,7 @@ import type {
     EditorObservationResult,
     EditorPresentationContext,
 } from './editor-presentation.js';
+import { moneyEditorAdornment } from './money-editor.js';
 import { visualScopeStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
@@ -165,6 +166,17 @@ export class DocumentInput {
                           access: textAccess,
                           text: this.text(),
                           multiline: this.multiline(),
+                          ...(this.editorKey() === 'field.DECIMAL' &&
+                          !this.legacy() &&
+                          !this.multiline() &&
+                          context.moneyProfile
+                              ? {
+                                    money: moneyEditorAdornment(
+                                        context.moneyProfile,
+                                        this.i18n.locale(),
+                                    ),
+                                }
+                              : {}),
                       },
             );
         }

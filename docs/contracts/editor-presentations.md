@@ -209,3 +209,22 @@ No package/version/dependency/provider change or visual redesign is included.
 Existing reference images and tolerances must remain unchanged. After external
 review, final acceptance requires the separately authorized complete Docker
 `./bin/check`, which includes APF builds, isolated consumers and Chromium; no extra standalone test/pack is required.
+
+## Monetary DECIMAL editing (AUR-MONEY-001D1)
+
+A lossless `field.DECIMAL` context may supply an optional `moneyProfile`, created
+with `createAurMoneyProfile` or obtained from a resolved `resolveAurMoneyProfile`
+result. The existing document input projects a text surface with optional
+`money` metadata (currency code, localized label, position and effective scale).
+Themes may render that unit independently of the exact editing text. The neutral
+presentation places the unit before or after a right-aligned decimal input and
+includes the currency code in the accessible name. Currency names use their
+stable code while editing, not a pluralized name based on a sample amount.
+
+The input and its observation retain the existing DECIMAL raw-text protocol
+(including the canonical decimal point). Neither the projection nor a change of
+currency rewrites, rounds, pads or converts the stored amount. Currency and scale
+changes retire stale surface observations without changing the field identity.
+The consumer still owns profile resolution and validation-plan updates. Unresolved
+currencies, legacy scalar renderers, localized numeric entry, a distinct MONEY
+artifact and automatic document integration are not implemented by this step.

@@ -6,6 +6,7 @@ import {
     type ViewContainerRef,
 } from '@angular/core';
 import type { EditorBindingIdentity } from './editor-identity.js';
+import type { EditorMoneyAdornment } from './money-editor.js';
 import type { ChoicePageDirection } from '../selector/choice-options.js';
 
 export const EDITOR_KEYS = Object.freeze([
@@ -60,6 +61,8 @@ export type EditorSurface =
           readonly role: 'value' | 'draft';
           readonly text: string;
           readonly multiline: boolean;
+          /** Optional monetary unit, outside the canonical editing text. */
+          readonly money?: EditorMoneyAdornment;
       })
     | (SurfaceBase & {
           readonly kind: 'boolean';
@@ -246,7 +249,18 @@ export function snapshotEditorContext(
                 if (
                     !['value', 'draft'].includes(surface.role) ||
                     typeof surface.text !== 'string' ||
-                    !bool(surface.multiline)
+                    !bool(surface.multiline) ||
+                    (surface.money !== undefined &&
+                        (surface.multiline ||
+                            !object(surface.money) ||
+                            typeof surface.money.currency !== 'string' ||
+                            !/^[A-Z]{3}$/.test(surface.money.currency) ||
+                            typeof surface.money.label !== 'string' ||
+                            !surface.money.label.trim() ||
+                            !['before', 'after'].includes(surface.money.position) ||
+                            !Number.isInteger(surface.money.scale) ||
+                            surface.money.scale < 0 ||
+                            surface.money.scale > 100))
                 )
                     break;
                 return Object.freeze({
@@ -255,6 +269,16 @@ export function snapshotEditorContext(
                     role: surface.role,
                     text: surface.text,
                     multiline: surface.multiline,
+                    ...(surface.money === undefined
+                        ? {}
+                        : {
+                              money: Object.freeze({
+                                  currency: surface.money.currency,
+                                  label: surface.money.label,
+                                  position: surface.money.position,
+                                  scale: surface.money.scale,
+                              }),
+                          }),
                 });
             case 'boolean':
                 if (surface.role !== 'value' || !bool(surface.checked)) break;

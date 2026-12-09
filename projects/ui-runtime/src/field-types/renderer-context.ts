@@ -1,4 +1,5 @@
 import type { DateFieldDefinition, TimeFieldDefinition } from '../validation/validate-field.js';
+import type { AurMoneyProfile } from '../i18n/money-profile.js';
 import type { EditingInput } from '../state/document-state.js';
 import type { AurFeedbackMessage } from '../i18n/contracts.js';
 import type { ChoiceSelectorOptions } from '../selector/choice-options.js';
@@ -34,6 +35,8 @@ export interface FieldRendererContext {
     readonly interaction?: { readonly touched: boolean; readonly submitted: boolean };
     /** Opt-in lossless document editing; value is only a legacy display projection. */
     readonly documentInput?: EditingInput;
+    /** Resolved monetary policy for a lossless DECIMAL editor; never stored in the value. */
+    readonly moneyProfile?: AurMoneyProfile;
     /** Native DATE hints; validation remains authoritative. */
     readonly dateConstraints?: DateFieldDefinition['constraints'];
     /** Native TIME assistance uses the existing definition, never separate validation rules. */

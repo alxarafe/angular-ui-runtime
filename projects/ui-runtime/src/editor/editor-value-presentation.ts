@@ -41,6 +41,38 @@ import type {
                                     })
                                 "
                             ></textarea>
+                        } @else if (surface.money; as money) {
+                            <div class="money-editor" dir="ltr">
+                                @if (money.position === 'before') {
+                                    <span aria-hidden="true">{{ money.label }}</span>
+                                }
+                                <input
+                                    #text
+                                    type="text"
+                                    [id]="surface.access.id"
+                                    [value]="surface.text"
+                                    [disabled]="surface.access.disabled"
+                                    [readOnly]="surface.access.readOnly"
+                                    [attr.aria-label]="
+                                        surface.access.label + ' (' + money.currency + ')'
+                                    "
+                                    [attr.data-aur-editor-role]="surface.role"
+                                    [attr.aria-describedby]="
+                                        surface.access.describedBy.join(' ') || null
+                                    "
+                                    [attr.aria-invalid]="surface.access.invalid || null"
+                                    (input)="
+                                        context().observe({
+                                            kind: 'text',
+                                            surface: surface.identity,
+                                            text: text.value,
+                                        })
+                                    "
+                                />
+                                @if (money.position === 'after') {
+                                    <span aria-hidden="true">{{ money.label }}</span>
+                                }
+                            </div>
                         } @else {
                             <input
                                 #text
@@ -187,6 +219,7 @@ import type {
         ':host{display:contents}label{display:block;margin-block:.35rem .2rem}input,textarea,select,button{font:inherit;max-width:100%;box-sizing:border-box}input[type=text],textarea,select{width:var(--_aur-form-editor-width,min(100%,22rem));max-width:var(--aur-field-max-width,100%)}textarea{min-height:3rem;resize:vertical}button{min-height:var(--aur-control-min-height,auto);margin:.2rem;padding:var(--aur-control-padding,.35rem)}span{margin:.3rem}input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
         visualScopeStyles,
         visualControlStyles,
+        '.money-editor{display:flex;align-items:center;gap:.35rem;width:var(--_aur-form-editor-width,min(100%,22rem));max-width:var(--aur-field-max-width,100%);min-width:0}.money-editor input[type=text]{flex:1;min-width:0;width:0;text-align:right;font-variant-numeric:tabular-nums}.money-editor span{flex:none;margin:0;color:var(--aur-text,currentColor)}',
     ],
 })
 export class AurEditorValuePresentation implements EditorPresentation {
