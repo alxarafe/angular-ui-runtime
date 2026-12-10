@@ -8,6 +8,7 @@ const formats: readonly AurValueFormat[] = [
     { kind: 'integer' },
     { kind: 'decimal', allowExponent: true },
     { kind: 'currency', currency: 'EUR', currencyDisplay: 'code' },
+    { kind: 'currency', currency: 'EUR', precision: 2, currencyPosition: 'after' },
     { kind: 'percent', input: 'ratio' },
     { kind: 'percent', input: 'percentage' },
     { kind: 'date' },

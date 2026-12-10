@@ -1,11 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. -->
-<label [for]="context().id">{{ context().label }}</label>
+<label [for]="context().id" [class.compact-label]="context().compactLabel && !context().invalid"
+    >{{ context().label }}</label
+>
 <select
     #control
     [id]="context().id"
     [disabled]="context().disabled || context().readOnly"
     [attr.aria-describedby]="context().describedBy?.join(' ') || null"
     [attr.aria-invalid]="context().invalid || null"
+    [attr.data-aur-dirty]="context().dirty ? true : null"
     [attr.aria-busy]="context().selector?.busy || null"
     [attr.aria-disabled]="context().selector?.busy || null"
     (change)="context().selector ? selectChoice(control) : selectIndex(control.selectedIndex)"

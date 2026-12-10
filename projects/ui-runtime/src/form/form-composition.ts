@@ -192,6 +192,12 @@ import {
                                                                     ) {
                                                                         <aur-form-field
                                                                             data-aur-form-field
+                                                                            [attr.data-aur-form-wide]="
+                                                                                field.artifact ===
+                                                                                'field.TEXT'
+                                                                                    ? ''
+                                                                                    : null
+                                                                            "
                                                                             [field]="field"
                                                                             [context]="
                                                                                 boundContexts()[
@@ -309,10 +315,13 @@ import {
                                     }),
                                 }"
                             >
-                                <div style="display: contents">
+                                <div data-aur-form-group-content style="display: contents">
                                     @for (field of composition().unplaced; track field.id) {
                                         <aur-form-field
                                             data-aur-form-field
+                                            [attr.data-aur-form-wide]="
+                                                field.artifact === 'field.TEXT' ? '' : null
+                                            "
                                             [field]="field"
                                             [context]="boundContexts()[field.id]!"
                                             [readOnly]="readOnly()"
@@ -402,6 +411,19 @@ import {
                 display: block;
                 min-width: 0;
                 margin: var(--aur-field-gap, var(--aur-space-3, 0.75rem)) 0;
+            }
+            [data-aur-form-group-content] > aur-form-field {
+                flex: 1 1 var(--aur-form-field-basis, 18rem);
+                max-width: 100%;
+                --_aur-form-editor-width: 100%;
+            }
+            [data-aur-form-group-content] > aur-form-field[data-aur-form-wide],
+            [data-aur-form-group-content] > aur-detail-grid,
+            [data-aur-form-group-content] > aur-form-slot,
+            [data-aur-form-group-content] > aur-form-text-outlet {
+                flex: 1 1 100%;
+                min-width: 0;
+                max-width: 100%;
             }
             li,
             legend,

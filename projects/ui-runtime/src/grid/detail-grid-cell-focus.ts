@@ -32,7 +32,7 @@ export class DetailGridCellFocusRegistry {
 export class DetailGridCellFocus implements OnChanges, OnDestroy {
     readonly aurDetailCellFocus = input.required<string>();
     readonly focusRegistry = input.required<DetailGridCellFocusRegistry>();
-    private readonly field = inject(FormFieldOutlet, { self: true });
+    private readonly field = inject(FormFieldOutlet, { self: true, optional: true });
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private unregister?: () => void;
 
@@ -50,7 +50,15 @@ export class DetailGridCellFocus implements OnChanges, OnDestroy {
 
     private focus(): boolean {
         const root = this.root.nativeElement;
-        if (!root.isConnected || this.field.context().disabled || !this.field.focus()) return false;
+        if (!root.isConnected) return false;
+        if (this.field) {
+            if (this.field.context().disabled || !this.field.focus()) return false;
+        } else {
+            // Derived display cells are programmatically focusable, never additional tab stops.
+            if (!root.hasAttribute('tabindex') || root.getAttribute('aria-disabled') === 'true')
+                return false;
+            root.focus({ preventScroll: true });
+        }
         const active = root.ownerDocument.activeElement;
         if (!active || !root.contains(active)) return false;
         // Repeated reveal also exposes a focused editor that has been scrolled away.

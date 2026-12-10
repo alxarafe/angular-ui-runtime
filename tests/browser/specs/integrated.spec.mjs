@@ -1,3 +1,4 @@
+import { presenceAction } from '../presence-helpers.mjs';
 import { test, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
@@ -120,7 +121,7 @@ test('integrated editor: exact states, simultaneous feedback, keyboard reveal, m
         ['Unset Optional text', { kind: 'absent' }],
     ]) {
         const before = (await counts(page)).fields;
-        await button(editor(page), name).click();
+        await (await presenceAction(editor(page), name)).click();
         await expect
             .poll(async () => (await snapshot(page)).properties.optional.input)
             .toEqual(input);

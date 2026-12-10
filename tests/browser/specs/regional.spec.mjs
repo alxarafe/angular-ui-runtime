@@ -1,3 +1,4 @@
+import { localizedDecimal } from '../regional-editing-helpers.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
 const locales = ['en-GB', 'es-ES', 'hi-IN', 'ar-EG'];
@@ -25,6 +26,7 @@ async function remember(page) {
             active: document.activeElement,
             start: document.activeElement.selectionStart,
             end: document.activeElement.selectionEnd,
+            direction: document.activeElement.selectionDirection,
             list: JSON.stringify({ list: owner.list, paging: owner.paging }),
         };
     });
@@ -44,6 +46,7 @@ async function remember(page) {
                     document.activeElement === old.active &&
                     old.active.selectionStart === old.start &&
                     old.active.selectionEnd === old.end &&
+                    old.active.selectionDirection === old.direction &&
                     JSON.stringify({ list: owner.list, paging: owner.paging }) === old.list
                 );
             }),
@@ -69,7 +72,7 @@ test('APF exact regional presentation retains document, validation, DOM, focus, 
         const input = page.locator('aur-detail-grid input').first();
         await expect(input).toHaveValue('9007199254740993.1234567890123456789000');
         await input.focus();
-        await input.evaluate((el) => el.setSelectionRange(1, 7));
+        await input.evaluate((el) => el.setSelectionRange(14, 19, 'backward'));
         const retained = await remember(page);
         const baseline = requests;
         for (const tag of locales) {
@@ -100,7 +103,7 @@ test('APF exact regional presentation retains document, validation, DOM, focus, 
                 '',
             ]);
             await expect(page.locator('aur-list-grid')).toContainText('Consumer representation');
-            await expect(input).toHaveValue('9007199254740993.1234567890123456789000');
+            await expect(input).toHaveValue(await localizedDecimal(page));
             await expect(page.getByRole('textbox', { name: /Canonical draft/ })).toHaveValue(
                 'Canonical ñ李🙂 draft',
             );

@@ -119,7 +119,15 @@ test('long labels and enlarged high contrast controls remain reachable without h
     await page.getByRole('button', { name: 'high-contrast', exact: true }).click();
     await page.locator('aur-theme-shell').evaluate((el) => (el.style.fontSize = '24px'));
     await page.getByRole('button', { name: 'More menus', exact: true }).click();
-    for (const summary of await page.locator('summary').all()) await summary.click();
+    const summaries = page.locator('[data-aur-menu] summary');
+    await expect(summaries).toHaveCount(ids.length);
+    for (const summary of await summaries.all()) {
+        await expect(summary).toBeVisible();
+        await summary.click();
+    }
+    await expect(page.getByRole('button', { name: 'Repeated action', exact: true })).toHaveCount(
+        ids.length,
+    );
     for (const button of await page
         .getByRole('button', { name: 'Repeated action', exact: true })
         .all()) {

@@ -52,7 +52,17 @@ const protocol = (surface: EditorSurface) =>
     JSON.stringify([
         surface.kind,
         surface.role,
-        surface.kind === 'text' ? surface.multiline : undefined,
+        surface.kind === 'text'
+            ? [
+                  surface.multiline,
+                  surface.money?.currency,
+                  surface.money?.scale,
+                  surface.money?.decimalSeparator ?? '.',
+                  surface.numeric?.kind,
+                  surface.numeric?.decimalSeparator,
+                  surface.numeric?.unit,
+              ]
+            : undefined,
         surface.kind === 'selection'
             ? surface.options.map((option) => [option.token, option.disabled])
             : undefined,

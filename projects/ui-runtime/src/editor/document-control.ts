@@ -145,21 +145,25 @@ export class DocumentControl {
                       ],
                   },
         ];
-        surfaces.push({
-            kind: 'text',
-            role: 'draft',
-            identity: this.identities.surface('draft'),
-            access: {
-                ...access,
-                id: context.id + '-draft',
-                label: this.i18n.translate({
-                    id: 'aur.editor.draftLabel',
-                    parameters: { label: context.label },
-                }),
-            },
-            text: editingText(context.documentInput),
-            multiline: true,
-        });
+        // A faithfully represented value needs no second editor in compact mode.
+        // Keep the lossless recovery surface for absent, raw and unsupported values.
+        if (context.clearAction === undefined || !binding.component) {
+            surfaces.push({
+                kind: 'text',
+                role: 'draft',
+                identity: this.identities.surface('draft'),
+                access: {
+                    ...access,
+                    id: context.id + '-draft',
+                    label: this.i18n.translate({
+                        id: 'aur.editor.draftLabel',
+                        parameters: { label: context.label },
+                    }),
+                },
+                text: editingText(context.documentInput),
+                multiline: true,
+            });
+        }
         this.identities.retain(surfaces);
         return {
             key: 'optional-control',

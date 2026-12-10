@@ -1,6 +1,8 @@
 import type { EditingInput } from '../state/document-state.js';
 import type { AurFeedbackMessage, AurMessageDescriptor } from '../i18n/contracts.js';
 import type { AurValueFormat } from '../i18n/value-format.js';
+import type { AurMoneyOptions } from '../i18n/money-profile.js';
+import { validateGridMoney } from './grid-money.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormFieldDefinition, ValuePath } from '../form/form-definition.js';
@@ -14,6 +16,10 @@ export interface GridColumn {
     readonly field: string;
     /** Explicit presentation only; never inferred from field names or values. */
     readonly valueFormat?: AurValueFormat;
+    /** Monetary display only; mutually exclusive with valueFormat. A reference is an own row property. */
+    readonly money?: Omit<AurMoneyOptions, 'currency'> & {
+        readonly currency: string | { readonly field: string };
+    };
 }
 export interface GridRow {
     readonly key: string;
@@ -35,8 +41,10 @@ export interface ListGridContext {
     readonly selectable?: boolean;
     readonly emptyLabel?: string;
 }
-export type DetailGridColumn = GridColumn &
-    (
+export type DetailGridColumn = GridColumn & {
+    /** Render a derived value without an editor; this column never emits cell edits. */
+    readonly displayOnly?: boolean;
+} & (
         | {
               readonly kind?: 'artifact';
               readonly artifact: import('../theme/theme-definition.js').FieldArtifact;
@@ -144,10 +152,14 @@ export function validateGrid(context: ListGridContext, detail = false): void {
         gridIdentity(column.id);
         gridIdentity(column.label);
         gridIdentity(column.field);
+        validateGridMoney(column);
         if (ids.has(column.id) || properties.has(column.field))
             throw new Error('Duplicate grid column');
         ids.add(column.id);
         properties.add(column.field);
+        const displayOnly = (column as DetailGridColumn).displayOnly;
+        if (detail && displayOnly !== undefined && typeof displayOnly !== 'boolean')
+            throw new Error('Invalid detail column display capability');
         if (detail)
             validateFormFieldRenderer({
                 ...column,

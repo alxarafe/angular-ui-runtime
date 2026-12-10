@@ -100,7 +100,11 @@ export const VALIDATION_EN_MESSAGES = Object.freeze({
         'A document collection row requires a nonempty unique key and an object value.',
     'structure.plan.record': 'The validation plan node must be a plain object.',
     'structure.depth': 'The document or validation plan exceeds the supported structural depth.',
-    'structure.plan.field': 'A field validation plan requires only kind and definition.',
+    'structure.plan.field':
+        'A field validation plan requires kind and definition, with optional money options.',
+    'definition.money.profile':
+        'Money requires a DECIMAL definition and valid currency options without an explicit scale.',
+    'validation.money.currency': 'Select a valid currency for this amount.',
     'structure.plan.object': 'An object validation plan requires an unambiguous properties map.',
     'structure.plan.cycle': 'The validation plan contains a cycle.',
     'structure.plan.collection':
@@ -233,7 +237,11 @@ export const VALIDATION_ES_MESSAGES = Object.freeze({
     'structure.plan.record': 'Un nodo del plan de validación debe ser un objeto simple.',
     'structure.depth':
         'El documento o el plan de validación supera la profundidad estructural compatible.',
-    'structure.plan.field': 'Un plan de validación de campo requiere únicamente kind y definition.',
+    'structure.plan.field':
+        'Un plan de validación de campo requiere kind y definition, con opciones monetarias opcionales.',
+    'definition.money.profile':
+        'Un importe monetario requiere una definición DECIMAL y opciones de divisa válidas sin escala explícita.',
+    'validation.money.currency': 'Selecciona una divisa válida para este importe.',
     'structure.plan.object':
         'Un plan de validación de objeto requiere un mapa de propiedades inequívoco.',
     'structure.plan.cycle': 'El plan de validación contiene un ciclo.',

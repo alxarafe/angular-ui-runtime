@@ -50,6 +50,12 @@ Import only from `@alxarafe/ui-runtime`:
 | `ThemeNavigationOutlet` (`aur-theme-navigation`) | Resolves Navigation, binds `items`, forwards `selected`. No routing execution. |
 | `ThemePanelOutlet` (`aur-theme-panel`) | Resolves Panel and preserves the host-owned projected view. |
 
+A shell may wrap retained navigation content in a native `<details>` element with
+`data-aur-focus-reveal`. This optional presentation marker permits the runtime to
+open the disclosure before restoring a valid native or logical menu focus target.
+It does not change menu expansion state, placement, application authorization or
+selection. Themes not using this marker retain their current behavior.
+
 Panel's port is exactly one ordinary `<ng-content />`; no empty marker interface
 or panel context is necessary. Authors declare normal Angular inputs/outputs and
 may implement the interfaces; no inherited base class is required.
@@ -416,4 +422,4 @@ Optional `--aur-*` properties customize existing presentation without additional
 TypeScript configuration. Missing properties keep contextual fallbacks; legacy
 `--theme-*` inputs remain supported. New properties win at consumption, with no
 shell-specific DOM dependency. See the [design-token contract](design-tokens.md)
-for the 54 implemented tokens, scope/precedence, partial density and local examples.
+for the 55 implemented tokens, scope/precedence, partial density and local examples.

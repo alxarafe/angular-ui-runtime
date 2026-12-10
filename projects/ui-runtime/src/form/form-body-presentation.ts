@@ -16,7 +16,7 @@ export interface FormBodyPresentation {
     standalone: true,
     template: '<h2 [id]="context().headingId">{{ context().label }}</h2><ng-content />',
     styles: [
-        ':host{display:block;min-width:0}h2{overflow-wrap:anywhere}',
+        ':host{display:block;min-width:0}h2{overflow-wrap:anywhere;font-size:1.2em;margin:0 0 .75rem}',
         visualScopeStyles,
         visualControlStyles,
     ],

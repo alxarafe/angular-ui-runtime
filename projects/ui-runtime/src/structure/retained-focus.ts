@@ -14,6 +14,18 @@ export function retainedFocusWithin(root: HTMLElement): HTMLElement | undefined 
     return [root, ...root.querySelectorAll<HTMLElement>('*')].find((node) => pending.has(node));
 }
 
+/** Opt-in native presentation disclosure: reveal an ancestor before restoring focus. */
+export function revealFocusAncestors(node: HTMLElement): void {
+    let disclosure = node.closest<HTMLDetailsElement>('details[data-aur-focus-reveal]');
+    while (disclosure) {
+        disclosure.open = true;
+        disclosure =
+            disclosure.parentElement?.closest<HTMLDetailsElement>(
+                'details[data-aur-focus-reveal]',
+            ) ?? null;
+    }
+}
+
 /** Internal native-node policy; never maps focus to a replacement control. */
 export function captureRetainedFocus(
     target: ViewContainerRef,
@@ -33,8 +45,10 @@ export function captureRetainedFocus(
                     focused.isConnected &&
                     typeof focused.focus === 'function' &&
                     (!active || active === document?.body)
-                )
+                ) {
+                    revealFocusAncestors(focused);
                     focused.focus({ preventScroll: true });
+                }
             },
             { injector },
         );

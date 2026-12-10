@@ -4,7 +4,7 @@
 
 Tokens are optional CSS custom properties with the public `--aur-` prefix. There
 is no TypeScript token catalog, provider, warning or mandatory declaration. All
-54 implemented tokens have effective consumers. The seven APF packages, versions,
+55 implemented tokens have effective consumers. The seven APF packages, versions,
 dependencies, CSS exports and explicit CSS loading contract are unchanged.
 
 Install/register using the usual `provideAur()` or advanced `provideThemeRuntime`
@@ -38,6 +38,14 @@ even when that legacy input is declared lower in the tree. A more specific contr
 token takes precedence over a general new token. There are no aliases pointing
 from legacy properties to new properties, and no circular alias chains.
 
+The neutral presentations use the existing control, surface, border and state
+properties for native buttons and lossless text controls as well as native
+fields. This common presentation is not a dependency on another visual theme;
+registered independent presentations may replace it. Subsequent theme-specific
+reviews must not change Default through a sibling theme; any shared neutral
+change needs its own justification and Default regression review. The Default review keeps all presence actions and exact editor surfaces reachable. Action importance is
+not inferred from an action identifier or its order.
+
 Runtime CSS is Angular-encapsulated; theme styles target AUR classes/components.
 No body/html or unrelated input/button rules are introduced. Multiple visual
 scopes can coexist, independently of theme service selection. Use a wrapper for
@@ -68,8 +76,8 @@ set each property alone, assert its real computed effect, and restore its fallba
 | `--aur-link` | Navigation link | `#164e9a` | `<color>` | DefaultNavigation links and buttons | `--theme-link` | `--aur-link: rgb(31, 63, 95);` |
 | `--aur-accent` | Selected navigation emphasis | `#173e70` | `<color>` | DefaultNavigation selection, Cyberpunk panel edge, explicitly themed native checks | `--theme-accent` | `--aur-accent: rgb(31, 63, 95);` |
 | `--aur-background` | Shell background | `#f3f6fa` | `<color>` | Default/Cyberpunk shells and navigation hover fallback | `--theme-background` | `--aur-background: rgb(31, 63, 95);` |
-| `--aur-surface` | Panel/control surface | `#fff / transparent` | `<color>` | Shell heading/navigation/tools, panels, form frames and native controls | `--theme-surface` | `--aur-surface: rgb(31, 63, 95);` |
-| `--aur-surface-secondary` | Secondary selected surface | `#edf2f8` | `<color>` | DefaultNavigation selected link | `--theme-code` | `--aur-surface-secondary: rgb(31, 63, 95);` |
+| `--aur-surface` | Panel/control surface | `#fff / accent / transparent` | `<color>` | Shell heading/navigation/tools, panels, form frames and native controls | `--theme-surface` | `--aur-surface: rgb(31, 63, 95);` |
+| `--aur-surface-secondary` | Secondary selected surface | `#edf2f8 / transparent` | `<color>` | DefaultNavigation selected link and neutral grid headers | `--theme-code` | `--aur-surface-secondary: rgb(31, 63, 95);` |
 | `--aur-border` | Control/form/grid borders | `#76859a / currentColor` | `<color>` | Default shell separators, fields, runtime frames/grids/feedback and High Contrast panel | `--theme-border` | `--aur-border: rgb(31, 63, 95);` |
 
 ### Typography (13)
@@ -78,14 +86,14 @@ set each property alone, assert its real computed effect, and restore its fallba
 | --- | --- | --- | --- | --- | --- | --- |
 | `--aur-font-family` | Primary font | `system-ui, sans-serif / inherit` | `font-family list` | Shells, Default/Alternative fields and encapsulated runtime hosts | — | `--aur-font-family: monospace;` |
 | `--aur-font-mono` | Exact binary output font | `inherit` | `font-family list` | DefaultBinaryRenderer output | — | `--aur-font-mono: monospace;` |
-| `--aur-font-size` | Base text size | `inherit / native browser size` | `length, percentage or font-size keyword` | Shells, fields and encapsulated runtime hosts | — | `--aur-font-size: 19px;` |
+| `--aur-font-size` | Base text size | `.9375rem / inherit / native browser size` | `length, percentage or font-size keyword` | Shells, fields and encapsulated runtime hosts | — | `--aur-font-size: 19px;` |
 | `--aur-label-size` | Label size | `.875rem / inherit` | `length, percentage or font-size keyword` | Default/Alternative field labels and runtime native-control labels | — | `--aur-label-size: 18px;` |
-| `--aur-secondary-size` | Status text size | `inherit` | `length, percentage or font-size keyword` | Runtime status and small text, including DocumentControl fallback | — | `--aur-secondary-size: 17px;` |
+| `--aur-secondary-size` | Status text size | `inherit` | `length, percentage or font-size keyword` | Runtime status and small text, including DocumentControl fallback and presence controls | — | `--aur-secondary-size: 17px;` |
 | `--aur-label-weight` | Label emphasis | `600 / inherit` | `font-weight number or keyword` | Default/Alternative field labels and runtime native-control labels | — | `--aur-label-weight: 500;` |
 | `--aur-strong-weight` | Selected and heading emphasis | `700 / 650 / UA` | `font-weight number or keyword` | Default/High Contrast navigation and runtime h2/h3/legend text | — | `--aur-strong-weight: 800;` |
 | `--aur-navigation-link-decoration` | Navigation link decoration | `none / underline` | `text-decoration-line keywords` | DefaultNavigation ordinary and current links | — | `--aur-navigation-link-decoration: underline;` |
 | `--aur-navigation-link-weight` | Ordinary navigation link weight | `inherit / bold` | `font-weight number or keyword` | DefaultNavigation ordinary links | — | `--aur-navigation-link-weight: 600;` |
-| `--aur-line-height` | Text line height | `1.5 / inherit` | `number, length, percentage or normal` | Shells, fields and runtime text (native select remains platform-controlled) | — | `--aur-line-height: 31px;` |
+| `--aur-line-height` | Text line height | `1.45 / 1.5 / inherit` | `number, length, percentage or normal` | Shells, fields and runtime text (native select remains platform-controlled) | — | `--aur-line-height: 31px;` |
 | `--aur-grid-white-space` | Grid cell white-space policy | `inherit` | `white-space keyword` | ListGrid/DetailGrid neutral body header and data cells | — | `--aur-grid-white-space: nowrap;` |
 | `--aur-grid-overflow-wrap` | Grid cell overflow wrapping | `inherit` | `normal, break-word or anywhere` | ListGrid/DetailGrid neutral body header and data cells | — | `--aur-grid-overflow-wrap: anywhere;` |
 | `--aur-grid-word-break` | Grid cell word breaking | `inherit` | `normal, break-all or keep-all` | ListGrid/DetailGrid neutral body header and data cells | — | `--aur-grid-word-break: break-all;` |
@@ -102,19 +110,20 @@ set each property alone, assert its real computed effect, and restore its fallba
 | `--aur-space-6` | Spacing step 6 | `2rem` | `<length>` | Wide Default shell content inline padding | — | `--aur-space-6: 13px;` |
 | `--aur-field-gap` | Vertical field separation | `1.25rem / .75rem` | `<length>` | Default/Alternative renderer margins and FormComposition field separation | — | `--aur-field-gap: 11px;` |
 | `--aur-group-gap` | Group separation | `.75rem` | `<length>` | FormComposition fieldsets | — | `--aur-group-gap: 11px;` |
-| `--aur-control-padding` | Control internal padding | `8px / .5rem` | `one to four lengths/percentages` | Default/Alternative controls and runtime control/menu/action padding | — | `--aur-control-padding: 11px;` |
-| `--aur-cell-padding` | Grid cell padding | `.5rem` | `one to four lengths/percentages` | ListGrid/DetailGrid cells and captions | — | `--aur-cell-padding: 11px;` |
+| `--aur-control-padding` | Control internal padding | `8px / .5rem / .4rem .55rem` | `one to four lengths/percentages` | Default/Alternative controls and runtime control/menu/action padding | — | `--aur-control-padding: 11px;` |
+| `--aur-cell-padding` | Grid cell padding | `.25rem .5rem` (list), `.35rem .5rem` (detail), `.5rem` (caption) | `one to four lengths/percentages` | ListGrid/DetailGrid cells and captions | — | `--aur-cell-padding: 11px;` |
 | `--aur-action-gap` | Tab action separation | `.5rem` | `<length>` | FormComposition tablist | — | `--aur-action-gap: 11px;` |
 
-### Geometry (6)
+### Geometry (7)
 
 | Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
 | --- | --- | --- | --- | --- | --- | --- |
-| `--aur-control-min-height` | Minimum control height | `2.6rem / 2.6em / auto` | `length` | Text/select fields, native lossless controls, form/grid/menu/feedback/selector/overflow buttons and Default navigation | — | `--aur-control-min-height: 49px;` |
-| `--aur-field-max-width` | Maximum renderer width | `42rem` | `length, percentage or none` | Default/Alternative renderer hosts | — | `--aur-field-max-width: 335px;` |
+| `--aur-control-min-height` | Minimum control height | `2.25rem / 2.6rem / 2.6em / auto` | `length` | Text/select fields, native lossless controls, form/grid/menu/feedback/selector/overflow buttons and Default navigation | — | `--aur-control-min-height: 49px;` |
+| `--aur-field-max-width` | Maximum renderer width | `42rem` | `length, percentage or none` | Default/Alternative renderer hosts and neutral lossless text/select width | — | `--aur-field-max-width: 335px;` |
 | `--aur-radius` | Control/surface corners | `.3rem / .35rem / .25rem / UA` | `border-radius lengths/percentages` | Default/Alternative controls, Default navigation, runtime controls and form surfaces | — | `--aur-radius: 7px;` |
 | `--aur-border-width` | Ordinary border thickness | `1px / 2px / 3px / UA` | `length or thin/medium/thick` | Shell separators, fields, form/grid/feedback borders and optional panel edges | — | `--aur-border-width: 3px;` |
 | `--aur-surface-shadow` | Panel/form elevation | `none` | `box-shadow list or none` | Default/Cyberpunk/High Contrast panels and DefaultFormPresentation | — | `--aur-surface-shadow: rgb(31, 63, 95) 0px 2px 4px 0px;` |
+| `--aur-form-field-basis` | Preferred width of ordinary fields in flowing form groups | `18rem` | `length or percentage` | Direct fields in FormComposition groups | — | `--aur-form-field-basis: 270px;` |
 | `--aur-grid-min-width` | Minimum native grid table width | `auto` | `length, percentage or auto` | ListGrid/DetailGrid neutral body tables | — | `--aur-grid-min-width: 1600px;` |
 
 ### State (9)
@@ -125,7 +134,7 @@ set each property alone, assert its real computed effect, and restore its fallba
 | `--aur-selected-surface` | Selected navigation/tab | `secondary surface / UA` | `color` | Default navigation and runtime current/selected controls | — | `--aur-selected-surface: rgb(31, 63, 95);` |
 | `--aur-selected-text` | Selected navigation/tab text | `accent / inherit` | `color` | Default navigation and runtime current/selected controls | — | `--aur-selected-text: rgb(31, 63, 95);` |
 | `--aur-active-surface` | Pressed navigation/button | `UA / transparent` | `color` | Runtime native buttons (form, grid, menus, feedback and overflow) | — | `--aur-active-surface: rgb(31, 63, 95);` |
-| `--aur-disabled-opacity` | Disabled control opacity | `1` | `number from 0 to 1` | Default/Alternative disabled fields and runtime disabled/aria-disabled controls | — | `--aur-disabled-opacity: 0.65;` |
+| `--aur-disabled-opacity` | Disabled control opacity | `1 / .65` | `number from 0 to 1` | Default/Alternative disabled fields and runtime disabled/aria-disabled controls | — | `--aur-disabled-opacity: 0.65;` |
 | `--aur-read-only-surface` | Readonly input surface | `transparent / control surface / Field` | `color` | Default fields and native lossless inputs/textarea | — | `--aur-read-only-surface: rgb(31, 63, 95);` |
 | `--aur-focus-color` | Keyboard focus color | `#bb7b00 / currentColor` | `color` | Default/Alternative/Cyberpunk and runtime focus indicators | `--theme-focus` | `--aur-focus-color: rgb(31, 63, 95);` |
 | `--aur-focus-width` | Keyboard focus thickness | `3px` | `length` | Default/Alternative/Cyberpunk and runtime focus indicators | — | `--aur-focus-width: 5px;` |
@@ -142,9 +151,9 @@ set each property alone, assert its real computed effect, and restore its fallba
 
 | Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
 | --- | --- | --- | --- | --- | --- | --- |
-| `--aur-control-surface` | Control fill | `surface / Field` | `<color>` | Default/Alternative text/select controls and native lossless text/select controls | — | `--aur-control-surface: rgb(31, 63, 95);` |
+| `--aur-control-surface` | Control fill | `surface / Field` | `<color>` | Default/Alternative text/select controls and neutral buttons and lossless text/select controls | — | `--aur-control-surface: rgb(31, 63, 95);` |
 | `--aur-control-text` | Control text | `text / inherit` | `<color>` | Default/Alternative controls and runtime native controls/menu controls | — | `--aur-control-text: rgb(31, 63, 95);` |
-| `--aur-control-border` | Control outline | `border / UA` | `<color>` | Default/Alternative inputs/selects and native lossless inputs/selects | — | `--aur-control-border: rgb(31, 63, 95);` |
+| `--aur-control-border` | Control outline | `border / UA` | `<color>` | Default/Alternative inputs/selects and neutral buttons and lossless inputs/selects | — | `--aur-control-border: rgb(31, 63, 95);` |
 | `--aur-control-placeholder` | Placeholder text | `control text / UA` | `<color>` | DocumentControl and disabled-choice select placeholders; native placeholder pseudo-elements when present | — | `--aur-control-placeholder: rgb(31, 63, 95);` |
 | `--aur-control-accent` | Native checkbox accent | `accent / auto` | `<color>` | Default/native checkboxes | — | `--aur-control-accent: rgb(31, 63, 95);` |
 
@@ -304,10 +313,10 @@ Native checkbox accent remains browser-managed until `--aur-control-accent` or
 `--aur-accent` is supplied. Legacy `--theme-accent` continues to affect navigation
 and panels, without newly recoloring the checkbox.
 
-The existing `--theme-on-accent` remains an external-theme input: no current
-AUR filled-accent consumer read it before migration. Its future semantic
-counterpart `--aur-on-accent` is deliberately outside this implemented catalog, rather than
-inventing a new default pressed navigation appearance to consume it.
+The selected Default top bar now reads the existing `--theme-on-accent` legacy
+input for its foreground. When overriding the top bar surface/accent, provide a
+contrasting foreground through that legacy input. Its future semantic counterpart
+`--aur-on-accent` remains deliberately outside this implemented catalog.
 
 Warning/success feedback colors, icon size/color and elevated-surface subdivisions
 remain future proposals outside this implemented contract: there are no corresponding

@@ -91,7 +91,8 @@ test('currencies pad but do not round to minor units; percentage semantics are e
                 }),
             );
             assert(output.includes(currency));
-            assert(output.includes('1234567890'));
+            assert(output.includes('123456789'));
+            assert(!output.includes('1234567890'));
         }
     }
     for (const locale of locales) {
@@ -101,6 +102,70 @@ test('currencies pad but do not round to minor units; percentage semantics are e
         assert.match(numericParts(locale, a), /12[.,٫]50/);
     }
     assert.match(format('1', 'en-GB', { kind: 'currency', currency: 'EUR' }), /1\.00/);
+});
+test('currency precision adds padding to minor units and explicit placement retains exact digits', () => {
+    for (const [currency, scale] of [
+        ['JPY', 0],
+        ['EUR', 2],
+        ['KWD', 3],
+    ]) {
+        for (const locale of locales) {
+            for (const precision of [0, 2]) {
+                const spec = { kind: 'currency', currency, currencyDisplay: 'code', precision };
+                const expected = new Intl.NumberFormat(locale, {
+                    style: 'currency',
+                    currency,
+                    currencyDisplay: 'code',
+                    minimumFractionDigits: scale + precision,
+                    maximumFractionDigits: scale + precision,
+                }).format(12);
+                assert.equal(format('12', locale, spec), expected);
+            }
+        }
+    }
+    const eur = { kind: 'currency', currency: 'EUR', currencyDisplay: 'code' };
+    assert.equal(format('12.34', 'es-ES', { ...eur, precision: 2 }), '12,3400\u00a0EUR');
+    assert.equal(format('12.3456', 'es-ES', { ...eur, precision: 0 }), '12,3456\u00a0EUR');
+    assert.equal(
+        format('-12.34', 'es-ES', { ...eur, currencyPosition: 'before' }),
+        '-EUR\u00a012,34',
+    );
+    assert.equal(
+        format('-12.34', 'en-GB', { ...eur, currencyPosition: 'after' }),
+        '-12.34\u00a0EUR',
+    );
+    assert.equal(
+        format('18446744073709551615.1234567890', 'en-GB', {
+            ...eur,
+            currencyPosition: 'after',
+            useGrouping: false,
+        }),
+        '18446744073709551615.123456789\u00a0EUR',
+    );
+    assert.equal(
+        format('12', 'en-GB', { ...eur, precision: 1, minimumFractionDigits: 5 }),
+        'EUR\u00a012.00000',
+    );
+    for (const locale of ['ar-EG', 'hi-IN']) {
+        for (const position of ['before', 'after']) {
+            const output = numericParts(
+                locale,
+                format('-12.3400', locale, { ...eur, currencyPosition: position }),
+            );
+            const start = output.indexOf('12');
+            assert(
+                start >= 0 &&
+                    output.includes('34') &&
+                    !output.includes('3400') &&
+                    output.includes('-'),
+            );
+            assert(
+                position === 'before'
+                    ? output.indexOf('EUR') < start
+                    : output.indexOf('EUR') > start,
+            );
+        }
+    }
 });
 test('civil dates, all supported years and timezone-free clocks preserve exact fractional digits', () => {
     for (const locale of locales) {
@@ -189,6 +254,11 @@ test('bounded fallback is canonical and options reject ambiguity instead of enab
     for (const spec of [
         { kind: 'currency' },
         { kind: 'currency', currency: 'EU' },
+        { kind: 'currency', currency: 'EUR', precision: -1 },
+        { kind: 'currency', currency: 'EUR', precision: 1.5 },
+        { kind: 'currency', currency: 'EUR', precision: 99 },
+        { kind: 'currency', currency: 'EUR', currencyPosition: 'left' },
+        { kind: 'decimal', precision: 2 },
         { kind: 'percent' },
         { kind: 'datetime' },
         { kind: 'datetime', zone: 'convert', timeZone: 'invalid zone' },
@@ -495,7 +565,9 @@ test('precision review cross-checks signed decimals and percent meanings across 
                     assert(output.includes(currency));
                     assert.equal(
                         decode(output, locale, numberingSystem).replace(currency, ''),
-                        value,
+                        value === '-0.0000'
+                            ? { JPY: '-0', EUR: '-0.00', KWD: '-0.000' }[currency]
+                            : value.replace(/0+$/, ''),
                     );
                 }
         }

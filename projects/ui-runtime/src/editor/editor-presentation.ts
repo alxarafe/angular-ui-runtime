@@ -6,6 +6,7 @@ import {
     type ViewContainerRef,
 } from '@angular/core';
 import type { EditorBindingIdentity } from './editor-identity.js';
+import type { EditorMoneyAdornment } from './money-editor.js';
 import type { ChoicePageDirection } from '../selector/choice-options.js';
 
 export const EDITOR_KEYS = Object.freeze([
@@ -36,6 +37,8 @@ export function createEditorSurfaceIdentity(): EditorSurfaceIdentity {
 export interface EditorAccess {
     readonly id: string;
     readonly label: string;
+    readonly compactLabel?: boolean;
+    readonly dirty?: boolean;
     readonly describedBy: readonly string[];
     readonly invalid: boolean;
     readonly disabled: boolean;
@@ -60,6 +63,14 @@ export type EditorSurface =
           readonly role: 'value' | 'draft';
           readonly text: string;
           readonly multiline: boolean;
+          /** Optional monetary unit, outside the canonical editing text. */
+          readonly money?: EditorMoneyAdornment;
+          /** Optional exact numeric editing metadata; text and observations remain canonical. */
+          readonly numeric?: {
+              readonly kind: 'integer' | 'decimal';
+              readonly decimalSeparator: string;
+              readonly unit?: 'percent';
+          };
       })
     | (SurfaceBase & {
           readonly kind: 'boolean';
@@ -223,6 +234,8 @@ export function snapshotEditorContext(
             !access.id.trim() ||
             ids.has(access.id) ||
             typeof access.label !== 'string' ||
+            (access.compactLabel !== undefined && !bool(access.compactLabel)) ||
+            (access.dirty !== undefined && !bool(access.dirty)) ||
             !dense(access.describedBy) ||
             !access.describedBy.every((id) => typeof id === 'string' && !!id.trim()) ||
             ![access.invalid, access.disabled, access.readOnly].every(bool)
@@ -235,6 +248,8 @@ export function snapshotEditorContext(
             access: Object.freeze({
                 id: access.id,
                 label: access.label,
+                ...(access.compactLabel !== undefined ? { compactLabel: access.compactLabel } : {}),
+                ...(access.dirty !== undefined ? { dirty: access.dirty } : {}),
                 describedBy: Object.freeze([...access.describedBy]),
                 invalid: access.invalid,
                 disabled: access.disabled,
@@ -246,7 +261,34 @@ export function snapshotEditorContext(
                 if (
                     !['value', 'draft'].includes(surface.role) ||
                     typeof surface.text !== 'string' ||
-                    !bool(surface.multiline)
+                    !bool(surface.multiline) ||
+                    (surface.numeric !== undefined &&
+                        (surface.multiline ||
+                            surface.money !== undefined ||
+                            !object(surface.numeric) ||
+                            !['integer', 'decimal'].includes(surface.numeric.kind) ||
+                            (surface.numeric.unit !== undefined &&
+                                surface.numeric.unit !== 'percent') ||
+                            typeof surface.numeric.decimalSeparator !== 'string' ||
+                            !/^[^\p{L}\p{N}\s+\-]$/u.test(surface.numeric.decimalSeparator) ||
+                            (surface.numeric.kind === 'integer' &&
+                                surface.numeric.decimalSeparator !== '.'))) ||
+                    (surface.money !== undefined &&
+                        (surface.multiline ||
+                            !object(surface.money) ||
+                            typeof surface.money.currency !== 'string' ||
+                            !/^[A-Z]{3}$/.test(surface.money.currency) ||
+                            typeof surface.money.label !== 'string' ||
+                            !surface.money.label.trim() ||
+                            !['before', 'after'].includes(surface.money.position) ||
+                            !Number.isInteger(surface.money.scale) ||
+                            surface.money.scale < 0 ||
+                            surface.money.scale > 100 ||
+                            (surface.money.decimalSeparator !== undefined &&
+                                (typeof surface.money.decimalSeparator !== 'string' ||
+                                    !/^[^\p{L}\p{N}\s+\-]$/u.test(
+                                        surface.money.decimalSeparator,
+                                    )))))
                 )
                     break;
                 return Object.freeze({
@@ -255,6 +297,30 @@ export function snapshotEditorContext(
                     role: surface.role,
                     text: surface.text,
                     multiline: surface.multiline,
+                    ...(surface.numeric === undefined
+                        ? {}
+                        : {
+                              numeric: Object.freeze({
+                                  kind: surface.numeric.kind,
+                                  decimalSeparator: surface.numeric.decimalSeparator,
+                                  ...(surface.numeric.unit === undefined
+                                      ? {}
+                                      : { unit: surface.numeric.unit }),
+                              }),
+                          }),
+                    ...(surface.money === undefined
+                        ? {}
+                        : {
+                              money: Object.freeze({
+                                  currency: surface.money.currency,
+                                  label: surface.money.label,
+                                  position: surface.money.position,
+                                  scale: surface.money.scale,
+                                  ...(surface.money.decimalSeparator === undefined
+                                      ? {}
+                                      : { decimalSeparator: surface.money.decimalSeparator }),
+                              }),
+                          }),
                 });
             case 'boolean':
                 if (surface.role !== 'value' || !bool(surface.checked)) break;

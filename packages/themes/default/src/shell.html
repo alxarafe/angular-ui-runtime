@@ -1,19 +1,33 @@
 <!-- SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. -->
-<div class="aur-default-shell">
+<div class="aur-default-shell" [class.is-compact]="compact()">
     <header class="aur-default-heading">
         <ng-content select='[aur-theme-region="topbar-start"]' />
         <ng-content select="[aur-shell-heading]" />
         <ng-content select='[aur-theme-region="topbar-actions"]' />
     </header>
-    <aside class="aur-default-navigation">
-        <ng-content select='[aur-theme-region="navigation-before"]' />
-        <aur-theme-navigation
-            [items]="navigation()"
-            [linkActivation]="linkActivation()"
-            (selected)="navigationSelected.emit($event)"
-        />
-        <ng-content select='[aur-theme-region="navigation-after"]' />
-    </aside>
+    <details
+        class="aur-default-navigation-frame"
+        data-aur-focus-reveal
+        #navigationPanel
+        (keydown.escape)="closeNavigation($event, navigationPanel, navigationToggle)"
+    >
+        <summary
+            class="aur-default-navigation-toggle"
+            #navigationToggle
+            [attr.aria-label]="i18n.translate({ id: 'aur.theme.default.navigation' })"
+        >
+            <span aria-hidden="true">☰</span>
+        </summary>
+        <aside class="aur-default-navigation">
+            <ng-content select='[aur-theme-region="navigation-before"]' />
+            <aur-theme-navigation
+                [items]="navigation()"
+                [linkActivation]="linkActivation()"
+                (selected)="navigationSelected.emit($event)"
+            />
+            <ng-content select='[aur-theme-region="navigation-after"]' />
+        </aside>
+    </details>
     <main class="aur-default-content">
         <ng-content select='[aur-theme-region="content-before"]' />
         <ng-content select='[aur-theme-region="contextual-actions"]' />

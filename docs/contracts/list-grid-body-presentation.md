@@ -44,3 +44,10 @@ work. Automated tests are not a complete accessibility conformance audit.
 The optional [neutral grid layout tokens](design-tokens.md#neutral-grid-body-layout-aur-theme-grid-sizing-001)
 provide inherited sizing and cell wrapping for the built-in body. Independent
 body implementations remain free to choose their own representation.
+
+## Numeric presentation
+
+The optional `numeric` flag on projected column and cell metadata is derived from
+explicit numeric or monetary formatting, not from field names or values. The neutral
+body aligns these captions and values at the inline end. Other presentations may
+choose their own alignment. Selection and activation remain separate channels.

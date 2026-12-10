@@ -288,6 +288,13 @@ function equal(a: DocumentNode, b: DocumentNode): boolean {
         return true;
     });
 }
+/** Internal field projection: the same equality used for document dirty state. */
+export function isDocumentFieldDirty(
+    original: DocumentNode | undefined,
+    current: DocumentField,
+): boolean {
+    return original?.kind !== 'field' || !equal(original, current);
+}
 function revision(value: number): number {
     if (!Number.isSafeInteger(value) || value < 0) fail();
     return value;

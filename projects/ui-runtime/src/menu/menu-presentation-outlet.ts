@@ -17,7 +17,7 @@ import {
     viewChild,
     type ComponentRef,
 } from '@angular/core';
-import { retainedFocusWithin } from '../structure/retained-focus.js';
+import { retainedFocusWithin, revealFocusAncestors } from '../structure/retained-focus.js';
 import { ThemeResolver } from '../theme/theme-runtime.js';
 import type {
     MenuDefinition,
@@ -148,12 +148,15 @@ export class AurMenuPresentationOutlet {
     focus(target: MenuFocusTarget): boolean {
         if (this.owner.destroyed) return false;
         const projection = this.projection();
-        return (
-            !!projection &&
-            this.rendered?.mount === projection.mount &&
-            !!menuFocusEpoch(projection, target) &&
-            this.component?.instance.focus(target) === true
-        );
+        if (
+            !projection ||
+            this.rendered?.mount !== projection.mount ||
+            !menuFocusEpoch(projection, target) ||
+            !this.component
+        )
+            return false;
+        revealFocusAncestors(this.root.nativeElement);
+        return this.component.instance.focus(target);
     }
     private reconcile(): void {
         const mount = this.rendered?.mount;

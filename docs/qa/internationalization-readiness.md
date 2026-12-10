@@ -16,10 +16,11 @@ API, DocumentSession, validation semantics or official catalog changes.
 
 ## Consolidated capabilities and API
 
-English and Spanish have **185 matching keys each**, including runtime, five-theme,
+English and Spanish have **190 matching keys each**, including runtime, five-theme,
 validation, diagnostic and feedback messages. Earlier audits' 91/182 counts describe
 their historical phase, not current coverage. The regional selection message added
-by AUR-I18N-005 and the two AUR-I18N-UNPLACED-001 legends account for the current total. Parity tests compare keys, plural
+by AUR-I18N-005, the two AUR-I18N-UNPLACED-001 legends and the two monetary
+validation messages from AUR-MONEY-001E1 account for the current total. Parity tests compare keys, plural
 branches and placeholders and resolve all messages with Unicode parameters.
 Spanish uses complete messages, named parameters and cardinal plurals; the existing
 Spanish server-pending wording is retained. English pure/legacy messages remain
@@ -126,7 +127,7 @@ complete diff review passed. No publication is implied.
 Resolves the two FormComposition literals identified by AUR-THEME-DESIGN-002.
 `aur.form.fields` retains "Fields" in English and uses "Campos" in Spanish;
 `aur.form.additionalFields` retains "Additional fields" and uses "Campos adicionales".
-Both official catalogs now contain 185 keys. The existing fieldset and legend
+Both official catalogs contained 185 keys at this phase. The existing fieldset and legend
 resolve these messages through AurI18n without changing placement, exclusions,
 IDs, accessible references or DocumentSession.
 

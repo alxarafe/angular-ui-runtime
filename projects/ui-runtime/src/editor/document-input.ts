@@ -21,6 +21,8 @@ import type {
     EditorObservationResult,
     EditorPresentationContext,
 } from './editor-presentation.js';
+import { moneyDecimalSeparator, moneyEditorAdornment } from './money-editor.js';
+import { numericDecimalSeparator } from './numeric-entry.js';
 import { visualScopeStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
@@ -55,11 +57,43 @@ import { selectedTime, timeInputBounds } from './native-time.js';
 @Component({
     selector: 'aur-document-input',
     imports: [AurEditorPresentationOutlet, AurPresencePresentationOutlet],
+    host: {
+        '[class.compact-clear]': 'compactClearLayout()',
+        '[class.compact-label]': 'context().compactLabel && presentation().surfaces.length === 1',
+    },
     template: `@if (!presenceOnly()) {
             <aur-editor-presentation-outlet [context]="presentation()" />
         }
-        <aur-presence-presentation-outlet [context]="presence()" />`,
-    styles: [':host{display:block;min-width:0}', visualScopeStyles],
+        @if (presence().actions.length) {
+            <aur-presence-presentation-outlet [context]="presence()" />
+        }`,
+    styles: [
+        `
+            :host {
+                display: block;
+                min-width: 0;
+            }
+            :host(.compact-clear) {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                gap: 0.25rem;
+                align-items: start;
+            }
+            :host(.compact-clear) > aur-editor-presentation-outlet,
+            :host(.compact-clear) > aur-presence-presentation-outlet {
+                display: block;
+                min-width: 0;
+            }
+            :host(.compact-clear) > aur-presence-presentation-outlet {
+                font-size: var(--aur-label-size, inherit);
+                margin-block-start: calc(1lh + 0.55rem);
+            }
+            :host(.compact-clear.compact-label) > aur-presence-presentation-outlet {
+                margin-block-start: 0;
+            }
+        `,
+        visualScopeStyles,
+    ],
 })
 export class DocumentInput {
     protected readonly i18n = inject(AurI18n);
@@ -76,7 +110,12 @@ export class DocumentInput {
     readonly presenceOnly = input(false);
     private readonly outlet = viewChild(AurEditorPresentationOutlet);
     focus(): boolean {
-        return this.outlet()?.focus('value') || this.outlet()?.focus('draft') || false;
+        return (
+            this.outlet()?.focus('value') ||
+            this.outlet()?.focus('draft') ||
+            this.outlet()?.focus('assistant') ||
+            false
+        );
     }
     readonly editChange = output<EditingInput>();
     readonly pageChange = output<ChoicePageDirection>();
@@ -86,6 +125,12 @@ export class DocumentInput {
     private synchronousRenderer = false;
     private readonly identities = new DocumentPresentationIdentities();
     readonly editorKey = input<EditorKey>('field.STRING');
+    protected readonly compactClearLayout = computed(
+        () =>
+            !this.presenceOnly() &&
+            this.context().clearAction !== undefined &&
+            this.presence().actions.length > 0,
+    );
     protected readonly presence = computed(() => {
         const context = this.context();
         const state = this.presenceState();
@@ -103,16 +148,28 @@ export class DocumentInput {
             }),
             disabled,
         });
+        const clear = context.clearAction;
+        let entries: readonly PresenceActionPresentation[] = [];
+        if (clear === undefined) {
+            entries = [
+                ...(legacy ? [] : [action('unset', 'unset')]),
+                action('set-null', 'setNull'),
+                action('empty-text', 'emptyText'),
+            ];
+        } else if (clear !== 'none' && !(legacy && clear === 'unset')) {
+            const clearLabel = this.i18n.translate({
+                id: 'aur.editor.clearLabel',
+                parameters: { label: context.label },
+            });
+            entries = [{ id: clear, label: clearLabel, accessibleLabel: clearLabel, disabled }];
+        }
         const projection = {
             binding: this.identities.binding(context),
             access: editorAccess(context),
             state,
             stateLabel: this.i18n.translate({ id: `aur.value.${state}` }),
-            actions: [
-                ...(legacy ? [] : [action('unset', 'unset')]),
-                action('set-null', 'setNull'),
-                action('empty-text', 'emptyText'),
-            ],
+            actions: entries,
+            ...(clear !== undefined ? { compact: true } : {}),
             request: (id: PresenceAction) => this.requestPresence(id),
         } satisfies PresencePresentationContext;
         presenceHostChannels.set(projection, legacy ? 'scalar' : 'lossless');
@@ -137,7 +194,12 @@ export class DocumentInput {
                 access,
             });
         }
-        if (!this.enumeration() || this.draft()) {
+        const nativeDateOnly =
+            !this.legacy() &&
+            this.date() &&
+            context.clearAction !== undefined &&
+            this.dateText() === this.text();
+        if ((!this.enumeration() || this.draft()) && !nativeDateOnly) {
             const textAccess = {
                 ...access,
                 id: this.textId(),
@@ -165,6 +227,42 @@ export class DocumentInput {
                           access: textAccess,
                           text: this.text(),
                           multiline: this.multiline(),
+                          ...(this.editorKey() === 'field.DECIMAL' &&
+                          !this.legacy() &&
+                          !this.multiline() &&
+                          context.moneyProfile
+                              ? {
+                                    money: {
+                                        ...moneyEditorAdornment(
+                                            context.moneyProfile,
+                                            this.i18n.locale(),
+                                        ),
+                                        decimalSeparator: moneyDecimalSeparator(
+                                            context.moneyProfile.format.currency,
+                                            this.i18n.locale(),
+                                        ),
+                                    },
+                                }
+                              : !this.legacy() &&
+                                  !this.multiline() &&
+                                  (this.editorKey() === 'field.INTEGER' ||
+                                      this.editorKey() === 'field.DECIMAL')
+                                ? {
+                                      numeric: {
+                                          ...(context.numericUnit === 'percent'
+                                              ? { unit: 'percent' as const }
+                                              : {}),
+                                          kind:
+                                              this.editorKey() === 'field.INTEGER'
+                                                  ? 'integer'
+                                                  : 'decimal',
+                                          decimalSeparator:
+                                              this.editorKey() === 'field.INTEGER'
+                                                  ? '.'
+                                                  : numericDecimalSeparator(this.i18n.locale()),
+                                      },
+                                  }
+                                : {}),
                       },
             );
         }
@@ -177,10 +275,12 @@ export class DocumentInput {
                 access: {
                     ...access,
                     id: context.id + '-date',
-                    label: this.i18n.translate({
-                        id: 'aur.editor.dateSelection',
-                        parameters: { label: context.label },
-                    }),
+                    label: nativeDateOnly
+                        ? context.label
+                        : this.i18n.translate({
+                              id: 'aur.editor.dateSelection',
+                              parameters: { label: context.label },
+                          }),
                 },
                 text: this.dateText(),
                 ...this.dateBounds(),
@@ -304,6 +404,8 @@ export class DocumentInput {
     }
     private requestPresence(action: PresenceAction): boolean {
         if (this.blocked()) return false;
+        const clear = this.context().clearAction;
+        if (clear !== undefined && clear !== action) return false;
         switch (action) {
             case 'unset':
                 if (this.legacy()) return false;

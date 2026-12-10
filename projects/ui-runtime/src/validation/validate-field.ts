@@ -119,6 +119,7 @@ export type LocalValidationCode =
     | 'integer-syntax'
     | 'integer-range'
     | 'decimal-syntax'
+    | 'currency'
     | 'precision'
     | 'scale'
     | 'work-limit'

@@ -2,6 +2,12 @@
 export const UI_RUNTIME_VERSION = '0.3.0-alpha.3';
 export { formatAurValue } from './i18n/value-format.js';
 export type { AurValueFormat } from './i18n/value-format.js';
+export { createAurMoneyProfile } from './i18n/money-profile.js';
+export type {
+    AurMoneyOptions,
+    AurMoneyDecimalPolicy,
+    AurMoneyProfile,
+} from './i18n/money-profile.js';
 export { AurFormatter } from './i18n/i18n.js';
 export { AurFormattedValue } from './i18n/value-formatter.js';
 
@@ -9,6 +15,7 @@ export * from './theme/theme-definition.js';
 export * from './theme/theme-runtime.js';
 export * from './theme/icons.js';
 export { AurIcon } from './theme/aur-icon.js';
+export { AurActionHint } from './theme/action-hint.js';
 export * from './field-types/renderer-context.js';
 export { EDITOR_KEYS, createEditorSurfaceIdentity } from './editor/editor-presentation.js';
 export type {
@@ -345,3 +352,10 @@ export type {
     AurMessageParameters,
     AurPluralCategory,
 } from './i18n/contracts.js';
+
+export { resolveAurMoneyProfile } from './i18n/money-source.js';
+export type {
+    AurMoneyCurrencyReference,
+    AurMoneySourceOptions,
+    AurMoneyResolution,
+} from './i18n/money-source.js';

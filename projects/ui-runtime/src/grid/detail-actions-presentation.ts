@@ -1,5 +1,8 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
+import { forwardRef, Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
+import { AurIcon } from '../theme/aur-icon.js';
+import { AurActionHint } from '../theme/action-hint.js';
+import { ThemeRegistry } from '../theme/theme-runtime.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 
 export type DetailActionId = 'add' | 'remove' | 'move-up' | 'move-down';
@@ -28,6 +31,7 @@ export interface DetailActionsPresentation {
 @Component({
     selector: 'aur-detail-actions-presentation',
     standalone: true,
+    imports: [forwardRef(() => AurIcon), AurActionHint],
     template: `<div role="group" [attr.aria-label]="context().label">
         @for (action of context().actions; track action.id) {
             <button
@@ -35,19 +39,46 @@ export interface DetailActionsPresentation {
                 [attr.data-aur-detail-action]="action.id"
                 [attr.aria-label]="action.label"
                 [disabled]="!action.enabled"
+                [aurActionHint]="action.caption"
                 (click)="context().request(action.id)"
             >
-                {{ action.caption }}
+                @if (hasIcons) {
+                    <aur-icon #graphic [name]="action.id" />
+                    @if (action.id === 'add' || graphic.status() === 'unavailable') {
+                        {{ action.caption }}
+                    }
+                } @else {
+                    {{ action.caption }}
+                }
             </button>
         }
     </div>`,
     styles: [
-        ':host{display:block;min-width:0}button{min-height:var(--aur-control-min-height,auto);font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:anywhere}',
+        ':host{display:block;min-width:0}button{min-height:var(--aur-control-min-height,auto);font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:break-word}',
+        `
+            [role='group'] {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 0.25rem;
+            }
+            button {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.35rem;
+                min-height: var(--aur-control-min-height, 2.25rem);
+                min-width: 24px;
+                margin: 0;
+            }
+        `,
         visualScopeStyles,
         visualControlStyles,
     ],
 })
 export class AurDetailActionsPresentation implements DetailActionsPresentation {
+    protected readonly hasIcons =
+        inject(ThemeRegistry, { optional: true })?.hasDefaultIcons ?? false;
     readonly context = input.required<DetailActionsPresentationContext>();
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     focus(id: DetailActionId): boolean {

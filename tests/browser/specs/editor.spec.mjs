@@ -1,3 +1,4 @@
+import { presenceAction } from '../presence-helpers.mjs';
 import { test, expect } from '@playwright/test';
 const snapshot = async (page) =>
     JSON.parse(await page.getByTestId('editor-snapshot').textContent());
@@ -68,14 +69,14 @@ test('lossless input distinguishes missing, null, empty text, boolean and invali
         kind: 'value',
         value: null,
     });
-    await page.getByRole('button', { name: 'Set null Optional text', exact: true }).click();
+    await (await presenceAction(page, 'Set null Optional text')).click();
     await expect
         .poll(async () => (await snapshot(page)).properties.optional.input)
         .toEqual({
             kind: 'value',
             value: null,
         });
-    await page.getByRole('button', { name: 'Set empty text Optional text', exact: true }).click();
+    await (await presenceAction(page, 'Set empty text Optional text')).click();
     await expect
         .poll(async () => (await snapshot(page)).properties.optional.input)
         .toEqual({ kind: 'value', value: '' });
@@ -88,7 +89,7 @@ test('lossless input distinguishes missing, null, empty text, boolean and invali
     await expect
         .poll(async () => (await snapshot(page)).properties.optional.input)
         .toEqual({ kind: 'raw', text: '' });
-    await page.getByRole('button', { name: 'Unset Optional text', exact: true }).click();
+    await (await presenceAction(page, 'Unset Optional text')).click();
     await expect
         .poll(async () => (await snapshot(page)).properties.optional.input)
         .toEqual({ kind: 'absent' });
@@ -218,7 +219,7 @@ test('lossless themed ENUM keeps exact states, feedback and keyed intents throug
         ['Set null Status', { kind: 'value', value: null }, 'Null'],
         ['Set empty text Status', { kind: 'value', value: '' }, '(empty string)'],
     ]) {
-        await page.getByRole('button', { name: button, exact: true }).click();
+        await (await presenceAction(page, button)).click();
         await expect.poll(() => statusInput(page)).toEqual(input);
         await expect(select.locator('option:checked')).toContainText(placeholder);
     }
@@ -405,7 +406,7 @@ test('lossless TEXT textarea preserves multiline intents, states, permissions an
         ['Set null Notes', { kind: 'value', value: null }],
         ['Set empty text Notes', { kind: 'value', value: '' }],
     ]) {
-        await page.getByRole('button', { name: button, exact: true }).click();
+        await (await presenceAction(page, button)).click();
         await expect.poll(async () => (await snapshot(page)).properties.notes.input).toEqual(input);
         await expect(notes).toHaveValue('');
     }

@@ -68,6 +68,9 @@ const scalar = {
             @for (id of themes; track id) {
                 <button (click)="theme.activate(id)">{{ id }}</button>
             }
+            <button (click)="page.set({ options: pageA.options, previous: false, next: false })">
+                Apply single page
+            </button>
             <button (click)="page.set(pageA)">Apply page A</button
             ><button (click)="page.set(pageB)">Apply page B</button>
             <button (click)="busy()">Busy page</button><button (click)="fail()">Fail page</button>

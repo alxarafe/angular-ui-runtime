@@ -1,3 +1,4 @@
+import { openDefaultNavigation } from './default-navigation.mjs';
 import { test as base, expect } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const test = base.extend({
@@ -23,6 +24,7 @@ const test = base.extend({
 const start = async (page, mode) => {
     await page.goto(`/default-theme/?scenario=navigation&mode=${mode}`);
     await expect(page.getByRole('heading', { name: 'Neutral link activation QA' })).toBeVisible();
+    await openDefaultNavigation(page);
     await page.evaluate(() => {
         window.navigationDocument = document;
         window.navigationNode = document.getElementById('navigation-draft');
@@ -124,12 +126,14 @@ test('modified clicks, auxiliary/context gestures, target and download remain na
     expect(events.every((event) => !event.prevented)).toBe(true);
     for (const popup of context.pages().filter((candidate) => candidate !== page))
         await popup.close();
+    await openDefaultNavigation(page);
     const popupPromise = page.waitForEvent('popup');
     await page.getByRole('link', { name: 'New tab link' }).click();
     const popup = await popupPromise;
     await popup.waitForLoadState();
     expect(popup.url()).toContain('mode=native');
     await popup.close();
+    await openDefaultNavigation(page);
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('link', { name: 'Download file' }).click();
     expect((await downloadPromise).suggestedFilename()).toBe('navigation.txt');
@@ -215,6 +219,7 @@ test('High Contrast navigation uses scoped tokens without changing link or actio
     const activate = async (id) => {
         await page.locator(`[data-navigation-theme="${id}"]`).evaluate((button) => button.click());
         await expect(page.getByTestId('navigation-theme')).toHaveText(id);
+        await openDefaultNavigation(page);
     };
     await expect(ordinary).toHaveCSS('text-decoration-line', 'none');
     await activate('high-contrast');
@@ -291,6 +296,7 @@ test('all five packaged themes forward one link request without losing owned sta
         await expect(page.getByTestId('navigation-draft-state')).toHaveText(
             'Application-owned exact edit',
         );
+        await openDefaultNavigation(page);
         await expect(page.getByRole('navigation')).toHaveCount(1);
         await page.getByRole('link', { name: 'Internal query link' }).click();
         await count(page, ++expected);
@@ -328,4 +334,52 @@ test('external links are native unless explicitly cancelled by the consumer', as
     await page.getByRole('link', { name: 'External link' }).click();
     await expect(page).toHaveURL('https://external.example/landing?query=exact#end');
     await expect(page.getByRole('heading', { name: 'External destination' })).toBeVisible();
+});
+
+test('Default compact navigation is a native keyboard disclosure', async ({ page }, info) => {
+    await page.goto('/default-theme/?scenario=navigation&mode=spa');
+    await expect(page.getByRole('heading', { name: 'Neutral link activation QA' })).toBeVisible();
+    const toggle = page.locator('aur-default-shell .aur-default-navigation-toggle');
+    const nav = page.locator('aur-default-shell aur-default-navigation nav');
+    if (info.project.name === 'mobile') {
+        await expect(toggle).toBeVisible();
+        await expect(nav).toBeHidden();
+        await toggle.focus();
+        await toggle.press('Enter');
+        await expect(nav).toBeVisible();
+        const link = nav.getByRole('link', { name: 'Internal query link' });
+        await link.focus();
+        await link.press('Escape');
+        await expect(nav).toBeHidden();
+        await expect(toggle).toBeFocused();
+        await toggle.press('Space');
+        await expect(nav).toBeVisible();
+        await toggle.press('Space');
+        await expect(nav).toBeHidden();
+        await toggle.press('Enter');
+        await expect(nav).toBeVisible();
+
+        const compactViewport = page.viewportSize();
+        await page.setViewportSize({ width: 900, height: compactViewport.height });
+        await expect(toggle).toBeHidden();
+        await expect(nav).toBeVisible();
+        await page.setViewportSize(compactViewport);
+        await expect(toggle).toBeVisible();
+        await expect(nav).toBeVisible();
+
+        await toggle.press('Space');
+        await expect(nav).toBeHidden();
+        await page.setViewportSize({ width: 900, height: compactViewport.height });
+        await expect(toggle).toBeHidden();
+        await expect(nav).toBeVisible();
+        await page.setViewportSize(compactViewport);
+        await expect(toggle).toBeVisible();
+        await expect(nav).toBeHidden();
+    } else {
+        await expect(toggle).toBeHidden();
+        await expect(nav).toBeVisible();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+    );
 });

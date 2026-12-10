@@ -25,6 +25,7 @@ export type ValidationFieldDefinition = FieldValidationRequest['definition'];
 export interface FieldValidationPlan {
     readonly kind: 'field';
     readonly definition: ValidationFieldDefinition;
+    readonly money?: AurMoneySourceOptions;
 }
 export interface ObjectValidationPlan {
     readonly kind: 'object';
@@ -270,3 +271,27 @@ External strings remain literal unless their producer supplies a descriptor.
 See the [semantic message and compatibility contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004)
 for serialization/deep-equality consequences and the
 [coverage audit](../qa/internationalization-feedback.md) for verification.
+
+## Monetary DECIMAL fields (AUR-MONEY-001E1)
+
+A field plan may declare `money` alongside its existing DECIMAL definition.
+The definition retains presence, nullability, exponent and numeric constraints,
+but must not specify `constraints.scale`: the currency minor-unit scale plus
+additional precision defines it. For example:
+
+```ts
+const price = {
+    kind: 'field',
+    definition: { type: 'DECIMAL', required: true, nullable: false, allowExponent: false },
+    money: { currency: { path: [{ kind: 'property', name: 'currency' }] }, precision: 2 },
+} as const;
+```
+
+References are absolute typed paths into the current document. Document binding
+and submission validation resolve the same policy for each field or keyed cell.
+Use the existing `field.DECIMAL` artifact. An unresolved currency disables the
+affected editor and blocks submission (including optional monetary fields);
+no default currency is guessed. Invalid monetary declarations are definition
+errors, even in an empty collection. No amount is converted, rounded or rewritten
+when currency changes. A manually supplied renderer profile does not override
+a plan-declared monetary policy.

@@ -51,7 +51,7 @@ inject(AurI18n).setLocale('es-ES'); // amount() updates; setLanguage is independ
 | --- | --- | --- |
 | `integer` | Canonical INTEGER text | `useGrouping`, `numberingSystem`, `minimumFractionDigits` |
 | `decimal` | Canonical DECIMAL text | Numeric options plus `allowExponent` |
-| `currency` | Explicit three-letter Intl currency code | Decimal options plus `currencyDisplay`: `symbol`, `narrowSymbol`, `code`, `name` |
+| `currency` | Explicit three-letter Intl currency code | Decimal options plus `currencyDisplay`: `symbol`, `narrowSymbol`, `code`, `name`; `precision`, `currencyPosition` |
 | `percent` | `input: 'ratio'` or `'percentage'` | Decimal options |
 | `date` | Gregorian DATE profile | `numberingSystem`, `month`: `2-digit`, `short`, `long` |
 | `time` | Local TIME profile | `numberingSystem`, `hourCycle`: `h11`, `h12`, `h23`, `h24` |
@@ -83,6 +83,24 @@ Currency does not perform exchange or choose a currency from locale/language.
 Its usual minor units may add padding, but cannot remove source precision:
 JPY `1.1234` retains four fractional digits; EUR `1` may display `1.00`; KWD `1.2`
 may display `1.200`. Currency codes accepted by Intl need not be current currencies.
+
+Currency `precision` is an additional non-negative integer (default zero) on top of
+Intl's currency minor units. For EUR, `precision: 2` pads to at least four decimals;
+for JPY it pads to at least two. The effective displayed scale is the maximum of
+the significant fractional scale (excluding trailing zeros), `minimumFractionDigits`
+and minor units plus `precision`. Thus EUR `2000.0000` displays two decimal places
+by default, or four with `precision: 2`. Excess significant digits remain visible;
+no rounding or mutation of the stored string occurs. A requested currency scale
+over 100 is a configuration error. DECIMAL and percent formatting retain their
+existing represented-scale semantics.
+
+`currencyPosition` defaults to `auto` (the locale's complete Intl pattern).
+`before` and `after` place the currency label logically before or after the numeric
+magnitude, retaining the sign, localized digits and separators. Existing matching
+Intl placement is preserved; a relocated label uses nonbreaking spacing. Logical
+order is distinct from physical placement in bidirectional text. Theme editors can
+choose physical control placement independently. These options format values only;
+editor validation and persistence are unchanged.
 
 Percent `ratio` applies the exact decimal shift of two places (0.1250 → 12.50 %).
 `percentage` already expresses a percentage (12.50 → 12.50 %); its Intl operand
@@ -148,6 +166,19 @@ ListGrid formats display text only. Optional `GridRow.displayValues` provides
 consumer text per immediate field, with priority even for empty strings. No names,
 labels or values are inspected to infer semantic types.
 
+`GridColumn.money` is an alternative to `valueFormat` for monetary display. It
+accepts the shared money options with a fixed currency code or `currency: { field:
+'currency' }`, referring to an immediate own property of each row's `values` (the
+currency property need not be a visible column). The normal currency minor units,
+additional `precision`, `currencyPosition` and `currencyDisplay` use the shared
+monetary profile. Do not combine `money` and `valueFormat` on one column.
+An absent, null, malformed or unrepresentable referenced currency leaves the
+canonical text unformatted; the list never guesses a currency, validates an amount,
+converts it or changes row identity. `displayValues` remains the explicit override.
+
+For calculated or standalone values, pass a resolved monetary profile's `format`
+to `AurFormattedValue` or `AurFormatter`; calculations remain consumer-owned.
+
 DetailGrid preserves its canonical editor. For explicitly formatted read-only
 cells it adds a separate regional text surface. Without a consumer override,
 absent/null/raw document slots do not gain a formatted value. An own `displayValues`
@@ -155,8 +186,22 @@ entry explicitly supplies a literal read-only presentation independently of
 `valueFormat` and the underlying slot type, including boolean, null, absent, raw and
 empty values. It is not parsed or formatted, and an empty string remains empty.
 Admission checks all own string-keyed entries, including non-enumerable entries.
+For a lossless DECIMAL editor with a document monetary binding, no additional
+regional text is appended: the editor already owns the monetary presentation.
+This also prevents unresolved document currencies from displaying stale column
+metadata. An explicit consumer `displayValues` override retains priority.
 Editable cells stay canonical. Neither regional nor custom display text feeds back
 into field intents, values, comparison, sorting, paging or filtering.
+
+A detail column may explicitly declare `displayOnly: true` for a calculated or
+projected value. The runtime renders one formatted text surface instead of an
+editor, including the accessible cell name and existing help/feedback. This
+option is independent of temporary document locks and makes the column read-only
+for all cell edit, touch and paging intents. The value retains the same stable
+cell reveal target, without an additional sequential tab stop. Unresolved
+monetary bindings and raw/absent slots never gain a guessed currency; an explicit
+`displayValues` entry still takes precedence. The default editor path remains
+unchanged when the option is omitted. Calculations remain consumer-owned.
 
 `ListGrid.regionalCounts` defaults to false. When enabled it formats selection and
 paging integers with the shared locale; plural selection still uses the original
@@ -212,3 +257,60 @@ See the [consumer guide](../internationalization-guide.md) for executable public
 patterns and the [readiness audit](../qa/internationalization-readiness.md) for
 consolidated coverage and accepted limits. External adapters, French examples and
 asynchronous transport remain consumer-owned; this consolidation adds no API.
+
+## Monetary profile (AUR-MONEY-001B)
+
+`createAurMoneyProfile(options, policy)` resolves a known currency into a regional
+currency format and an existing `DecimalFieldDefinition`. Both use the same minor
+unit resolver. A fixed currency is supplied explicitly; an application may also
+resolve a currency from its document before calling this function. This does not
+introduce a MONEY artifact, editor, document value type or currency selector.
+
+```ts
+const price = createAurMoneyProfile(
+    { currency: 'EUR', precision: 2, currencyPosition: 'after' },
+    { required: true, nullable: false, allowExponent: false },
+);
+// price.scale === 4
+// price.definition is an ordinary DECIMAL definition with constraints.scale === 4.
+// price.format can be used in AurFormattedValue or a grid column.
+```
+
+The monetary `precision` is additional fractional places, not DECIMAL's total
+significant digit constraint. The latter remains available in `policy.constraints`.
+A separate scale constraint is rejected rather than silently overriding the
+currency-derived scale. DECIMAL validation uses normalized mathematical scale:
+trailing zeroes are accepted and the original exact string is retained. Nonzero
+fractional digits beyond the scale are invalid; there is no automatic rounding.
+Formatting remains lossless even for a value that does not pass validation.
+Presence, nullability, bounds and exponent policy remain DECIMAL responsibilities.
+The profile accepts Intl currency codes, which do not by themselves prove that a
+currency is currently in circulation. The caller owns currency eligibility and
+re-resolution when a document's currency changes; no amount conversion occurs.
+
+## Document currency source (AUR-MONEY-001C)
+
+`resolveAurMoneyProfile(options, policy, document)` accepts either a fixed currency
+code or a typed absolute `ValuePath` pointing to an existing currency field.
+Pass the current editing snapshot (for example `session.state.current`):
+
+```ts
+const resolution = resolveAurMoneyProfile(
+    { currency: { path: [{ kind: 'property', name: 'currency' }] }, precision: 2 },
+    { required: true, nullable: false, allowExponent: false },
+    session.state.current,
+);
+if (resolution.kind === 'resolved') {
+    // Use resolution.profile.definition and resolution.profile.format together.
+}
+```
+
+A row reference uses its stable key rather than a positional index. A missing
+path, non-field target, absent value, raw edit, null or malformed code yields an
+explicit unresolved result. No fallback currency is applied. A raw currency
+edit must be resolved by the application before a profile can be derived.
+Re-resolve after changes to the current document; this function is a pure
+snapshot projection, not a subscription. Existing amounts remain untouched and
+must be revalidated against the resolved profile. Currency eligibility, option
+loading and transport remain consumer-owned. This step does not yet bind a
+MONEY editor or dynamically update an existing document validation plan.

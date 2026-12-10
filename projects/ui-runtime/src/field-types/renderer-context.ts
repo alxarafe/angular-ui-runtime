@@ -1,4 +1,5 @@
 import type { DateFieldDefinition, TimeFieldDefinition } from '../validation/validate-field.js';
+import type { AurMoneyProfile } from '../i18n/money-profile.js';
 import type { EditingInput } from '../state/document-state.js';
 import type { AurFeedbackMessage } from '../i18n/contracts.js';
 import type { ChoiceSelectorOptions } from '../selector/choice-options.js';
@@ -18,6 +19,8 @@ export interface FieldRendererContext {
     readonly editingIdentity?: EditorBindingIdentity;
     readonly id: string;
     readonly label: string;
+    /** Presentation hint: a visible column header may replace the visible label, never its accessible name. */
+    readonly compactLabel?: boolean;
     readonly value: FieldValue;
     readonly disabled?: boolean;
     readonly readOnly?: boolean;
@@ -32,8 +35,16 @@ export interface FieldRendererContext {
     readonly help?: string;
     /** Derived presentation only; neither validity nor document data. Omit for legacy behavior. */
     readonly interaction?: { readonly touched: boolean; readonly submitted: boolean };
+    /** Optional semantic modification state; a presentation may ignore it. */
+    readonly dirty?: boolean;
     /** Opt-in lossless document editing; value is only a legacy display projection. */
     readonly documentInput?: EditingInput;
+    /** Optional user-facing clear policy. Omission retains the technical presence actions. */
+    readonly clearAction?: 'set-null' | 'empty-text' | 'unset' | 'none';
+    /** Resolved monetary policy for a lossless DECIMAL editor; never stored in the value. */
+    readonly moneyProfile?: AurMoneyProfile;
+    /** Optional percent adornment for exact numeric editing; 10 means 10%, not 0.1. */
+    readonly numericUnit?: 'percent';
     /** Native DATE hints; validation remains authoritative. */
     readonly dateConstraints?: DateFieldDefinition['constraints'];
     /** Native TIME assistance uses the existing definition, never separate validation rules. */

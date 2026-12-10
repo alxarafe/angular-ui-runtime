@@ -1,3 +1,4 @@
+import { presenceAction } from './presence-helpers.mjs';
 import { expect } from '@playwright/test';
 export const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
 export const snapshot = async (page) =>
@@ -48,7 +49,7 @@ export async function scalarContract(
         ['Set null Scalar value', { kind: 'value', value: null }],
         ['Set empty text Scalar value', { kind: 'value', value: '' }],
     ]) {
-        await page.getByRole('button', { name: button, exact: true }).click();
+        await (await presenceAction(page, button)).click();
         await expect.poll(() => mainInput(page)).toEqual(slot);
         await expect(text).toHaveValue('');
     }

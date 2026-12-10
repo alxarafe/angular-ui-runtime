@@ -1,5 +1,8 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
+import { Component, ElementRef, forwardRef, inject, input, type InputSignal } from '@angular/core';
+import { AurIcon } from '../theme/aur-icon.js';
+import { AurActionHint } from '../theme/action-hint.js';
+import { ThemeRegistry } from '../theme/theme-runtime.js';
 import type { EditorBindingIdentity } from './editor-identity.js';
 import type { EditorAccess } from './editor-presentation.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
@@ -18,6 +21,8 @@ export interface PresencePresentationContext {
     readonly access: EditorAccess;
     readonly state: PresenceState;
     readonly stateLabel: string;
+    /** Compact user-facing projection: at most one explicitly mapped clear action. */
+    readonly compact?: boolean;
     readonly actions: readonly PresenceActionPresentation[];
     /** Capture at the originating interaction. True means admitted, not valid or saved. */
     readonly request: (action: PresenceAction) => boolean;
@@ -33,29 +38,124 @@ export interface PresencePresentation {
 @Component({
     selector: 'aur-presence-presentation',
     standalone: true,
-    template: `<span>{{ context().stateLabel }}</span>
-        @for (action of context().actions; track action.id) {
-            <button
-                type="button"
-                [attr.data-aur-presence-action]="action.id"
-                [disabled]="
-                    action.disabled || context().access.disabled || context().access.readOnly
-                "
-                [attr.aria-label]="action.accessibleLabel"
-                [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
-                (click)="context().request(action.id)"
-            >
-                {{ action.label }}
-            </button>
+    imports: [forwardRef(() => AurIcon), AurActionHint],
+    template: `@if (context().compact) {
+            @for (action of context().actions; track action.id) {
+                <button
+                    class="clear-action"
+                    type="button"
+                    [attr.data-aur-presence-action]="action.id"
+                    [disabled]="
+                        action.disabled || context().access.disabled || context().access.readOnly
+                    "
+                    [attr.aria-label]="action.accessibleLabel"
+                    [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
+                    [aurActionHint]="action.label"
+                    (click)="context().request(action.id)"
+                >
+                    @if (hasIcons) {
+                        <aur-icon #graphic name="clear" />
+                        @if (graphic.status() === 'unavailable') {
+                            <span aria-hidden="true">×</span>
+                        }
+                    } @else {
+                        <span aria-hidden="true">×</span>
+                    }
+                </button>
+            }
+        } @else {
+            <details data-aur-presence-options>
+                <summary
+                    [attr.aria-label]="context().access.label + ': ' + context().stateLabel"
+                    [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
+                >
+                    {{ context().stateLabel }}
+                </summary>
+                <div class="actions">
+                    @for (action of context().actions; track action.id) {
+                        <button
+                            type="button"
+                            [attr.data-aur-presence-action]="action.id"
+                            [disabled]="
+                                action.disabled ||
+                                context().access.disabled ||
+                                context().access.readOnly
+                            "
+                            [attr.aria-label]="action.accessibleLabel"
+                            [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
+                            (click)="context().request(action.id)"
+                        >
+                            {{ action.label }}
+                        </button>
+                    }
+                </div>
+            </details>
         }`,
     styles: [
-        ':host{display:contents}button{font:inherit;max-width:100%;box-sizing:border-box;min-height:var(--aur-control-min-height,auto);margin:.2rem;padding:var(--aur-control-padding,.35rem)}span{margin:.3rem}button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
+        `
+            :host {
+                display: contents;
+            }
+            details {
+                display: inline-block;
+                vertical-align: middle;
+                max-width: 100%;
+                font-size: var(--aur-secondary-size, 0.8em);
+            }
+            details[open] {
+                display: block;
+            }
+            summary {
+                cursor: pointer;
+                width: fit-content;
+                max-width: 100%;
+                padding: 0.2rem 0.35rem;
+            }
+            .actions {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.25rem;
+                padding: 0.25rem 0;
+            }
+            button[data-aur-presence-action] {
+                font: inherit;
+                max-width: 100%;
+                box-sizing: border-box;
+                min-height: var(--aur-control-min-height, 1.75rem);
+                padding: var(--aur-control-padding, 0.25rem 0.4rem);
+            }
+            button.clear-action {
+                display: inline-grid;
+                place-items: center;
+                vertical-align: top;
+                inline-size: var(--aur-control-min-height, 2.25rem);
+                min-inline-size: 24px;
+                min-block-size: 24px;
+                block-size: var(--aur-control-min-height, 2.25rem);
+                margin: 0;
+                padding: 0.25rem;
+                font-size: 1.125rem;
+                line-height: 1;
+                border: var(--aur-border-width, 1px) solid
+                    var(--aur-control-border, var(--aur-border, currentColor));
+                background: var(--aur-control-surface, var(--aur-surface, ButtonFace));
+                cursor: pointer;
+            }
+            button.clear-action:enabled:hover {
+                background: var(--aur-hover-surface, ButtonFace);
+            }
+            button.clear-action:disabled {
+                cursor: default;
+            }
+        `,
         visualScopeStyles,
         visualControlStyles,
     ],
 })
 export class AurPresencePresentation implements PresencePresentation {
     readonly context = input.required<PresencePresentationContext>();
+    protected readonly hasIcons =
+        inject(ThemeRegistry, { optional: true })?.hasDefaultIcons ?? false;
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     focus(action: PresenceAction): boolean {
         const node = [
@@ -64,6 +164,9 @@ export class AurPresencePresentation implements PresencePresentation {
             ),
         ].find((button) => button.dataset['aurPresenceAction'] === action && !button.disabled);
         if (!node) return false;
+        // Reopening the disclosure is a presentation operation, never an edit.
+        const disclosure = node.closest('details');
+        if (disclosure) disclosure.open = true;
         node.focus({ preventScroll: true });
         return node.ownerDocument.activeElement === node;
     }

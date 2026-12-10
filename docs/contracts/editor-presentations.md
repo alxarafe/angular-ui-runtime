@@ -209,3 +209,68 @@ No package/version/dependency/provider change or visual redesign is included.
 Existing reference images and tolerances must remain unchanged. After external
 review, final acceptance requires the separately authorized complete Docker
 `./bin/check`, which includes APF builds, isolated consumers and Chromium; no extra standalone test/pack is required.
+
+## Monetary DECIMAL editing (AUR-MONEY-001D1)
+
+A lossless `field.DECIMAL` context may supply an optional `moneyProfile`, created
+with `createAurMoneyProfile` or obtained from a resolved `resolveAurMoneyProfile`
+result. The existing document input projects a text surface with optional
+`money` metadata (currency code, localized label, position and effective scale).
+Themes may render that unit independently of the exact editing text. The neutral
+presentation places the unit before or after a right-aligned decimal input and
+includes the currency code in the accessible name. Currency names use their
+stable code while editing, not a pluralized name based on a sample amount.
+
+The input and its observation retain the existing DECIMAL raw-text protocol
+(including the canonical decimal point). Neither the projection nor a change of
+currency rewrites, rounds, pads or converts the stored amount. Currency and scale
+changes retire stale surface observations without changing the field identity.
+The consumer still owns profile resolution and validation-plan updates. Unresolved
+currencies, legacy scalar renderers, localized numeric entry, a distinct MONEY
+artifact and automatic document integration are not implemented by this step.
+
+### Localized monetary editing (AUR-MONEY-001D2)
+
+The monetary adornment may include `decimalSeparator`; if absent, the editor
+uses the canonical point. The neutral presentation exchanges the canonical
+point and the regional separator in both directions. The controlled surface
+and observations remain canonical, including incomplete and invalid drafts.
+No grouping, floating-point parsing, scale rounding, or conversion is performed
+while editing. ASCII digits and signs remain the editing alphabet; localized
+digit entry and grouped-value paste are outside this step. In a comma locale,
+a typed point is not interpreted as a decimal or silently removed as grouping.
+Theme presentations may opt into the same reversible separator convention.
+A separator change invalidates prior surface observations without changing the
+binding or amount; reconciliation uses the current localized text.
+
+### Exact numeric editing (AUR-NUMERIC-001A)
+
+Lossless INTEGER and DECIMAL text surfaces can expose optional `numeric` metadata
+with `kind` and `decimalSeparator`. DECIMAL uses the regional separator and INTEGER
+keeps the canonical point convention (invalid drafts are not silently repaired).
+The neutral presentation aligns numbers to the right, selects the corresponding
+mobile keyboard hint and shares MONEY's reversible editing conversion. The
+canonical strings, validation, grouping-free editing and identity remain unchanged.
+Monetary metadata and plain numeric metadata are mutually exclusive. Legacy scalar
+renderers are unchanged. Locale changes retire observations from the old separator.
+The neutral single-line editor retains the focused native input and its selection
+(including direction) when only the separator changes, without emitting an edit.
+This also applies to MONEY and percentage adornments.
+
+### Percentage adornment (AUR-NUMERIC-001B)
+
+Consumers may set `FieldRendererContext.numericUnit` to `'percent'` on a
+lossless INTEGER or DECIMAL field. The surface exposes optional `numeric.unit`
+metadata and the neutral editor displays `%` outside the editable text. `10`
+means 10 percent; there is no scaling or conversion. Decimal constraints remain
+consumer-owned. MONEY takes precedence when a monetary profile is present.
+Existing numeric contexts and legacy scalar renderers remain unchanged.
+
+## Compact cell labels
+
+`FieldRendererContext.compactLabel` is an optional presentation hint for contexts
+with an already visible heading, such as a table column. The editor access snapshot
+retains this hint. The neutral single-surface editor and Default enumeration renderer
+may visually conceal the associated label while preserving the accessible name.
+Multiple surfaces retain their labels. The hint never changes field identity, values
+or validation, and other presentations may ignore it.

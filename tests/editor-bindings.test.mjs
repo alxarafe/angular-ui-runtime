@@ -550,3 +550,45 @@ test('DATE bounds follow header and keyed row plans on refresh without editing s
         assert.equal(session.state, before);
     }
 });
+
+test('document bindings project dirty by field path and stable row key, and clear after discard', async () => {
+    const { session, options } = fixture();
+    const bind = () => bindDocumentEditor(session, options);
+    const collectionPath = path('rows');
+    const cells = () =>
+        Object.fromEntries(
+            bind().collectionContexts.rows.rows.map((r) => [r.key, r.contexts.text.dirty]),
+        );
+    assert.equal(bind().contexts.empty.dirty, false);
+    assert.deepEqual(cells(), { a: false, b: false });
+    applyDocumentFieldIntent(session, { id: 'empty', path: path('empty'), value: 'new' });
+    assert.equal(bind().contexts.empty.dirty, true);
+    assert.equal(bind().contexts.flag.dirty, false);
+    applyDocumentFieldIntent(session, { id: 'empty', path: path('empty'), value: '' });
+    assert.equal(bind().contexts.empty.dirty, false);
+    applyDocumentCollectionIntent(session, {
+        collectionId: 'rows',
+        collectionPath,
+        key: 'b',
+        field: 'text',
+        path: [...collectionPath, rowKey('b'), prop('text')],
+        input: { kind: 'raw', text: 'changed' },
+    });
+    applyDocumentCollectionIntent(session, {
+        kind: 'move-row',
+        collectionId: 'rows',
+        collectionPath,
+        key: 'b',
+        before: 'a',
+    });
+    assert.deepEqual(cells(), { b: true, a: false });
+    applyDocumentCollectionIntent(
+        session,
+        { kind: 'add-row', collectionId: 'rows', collectionPath },
+        row('new'),
+    );
+    assert.deepEqual(cells(), { b: true, a: false, new: true });
+    assert.equal(await session.requestDiscard('test', async () => true), 'allowed');
+    assert.deepEqual(cells(), { a: false, b: false });
+    assert.equal(bind().contexts.empty.dirty, false);
+});

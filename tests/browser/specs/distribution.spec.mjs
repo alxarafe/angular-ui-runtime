@@ -1,3 +1,4 @@
+import { exactDecimal, localizedDecimal } from '../regional-editing-helpers.mjs';
 import { test, expect } from '@playwright/test';
 
 const nextRender = (page) =>
@@ -97,7 +98,7 @@ test('facade environment preserves authoritative document state, validation coun
     await input.evaluate((el) => el.setSelectionRange(1, 7));
     const state = await page.getByTestId('regional-state').textContent();
     const counters = await page.getByTestId('regional-counters').textContent();
-    const exact = await input.inputValue();
+    await expect(input).toHaveValue(exactDecimal);
     await page.evaluate(() => {
         const owner = document.querySelector('qa-i18n-controls').runtimeOwner;
         window.facadeRetained = {
@@ -116,7 +117,7 @@ test('facade environment preserves authoritative document state, validation coun
             else if (!owner.theme.activate(action)) throw new Error('Unknown test theme');
         }, action);
         await nextRender(page);
-        await expect(input).toHaveValue(exact);
+        await expect(input).toHaveValue(await localizedDecimal(page));
         await expect(input).toBeFocused();
         await expect(page.getByTestId('regional-state')).toHaveText(state);
         await expect(page.getByTestId('regional-counters')).toHaveText(counters);

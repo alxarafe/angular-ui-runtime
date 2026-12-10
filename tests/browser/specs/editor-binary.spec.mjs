@@ -1,3 +1,4 @@
+import { presenceAction } from '../presence-helpers.mjs';
 import { test, expect } from '@playwright/test';
 import {
     scalarContract,
@@ -54,7 +55,7 @@ test('BINARY presence metadata and CRLF rendering retain exact session slots wit
         ['Unset Scalar value', { kind: 'absent' }, 'Toggle BINARY required'],
         ['Set null Scalar value', { kind: 'value', value: null }, 'Toggle BINARY nullable'],
     ]) {
-        await page.getByRole('button', { name: button, exact: true }).click();
+        await (await presenceAction(page, button)).click();
         await expect.poll(() => mainInput(page)).toEqual(slot);
         await expect(text).not.toHaveAttribute('aria-invalid', 'true');
         const before = await snapshot(page),
@@ -68,7 +69,7 @@ test('BINARY presence metadata and CRLF rendering retain exact session slots wit
         expect(await snapshot(page)).toEqual(before);
         expect(await events(page)).toEqual(counts);
     }
-    await page.getByRole('button', { name: 'Set empty text Scalar value', exact: true }).click();
+    await (await presenceAction(page, 'Set empty text Scalar value')).click();
     await expect.poll(() => mainInput(page)).toEqual({ kind: 'value', value: '' });
     await text.dispatchEvent('input');
     await expect.poll(() => mainInput(page)).toEqual({ kind: 'raw', text: '' });

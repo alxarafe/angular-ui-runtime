@@ -28,6 +28,7 @@ export function snapshotPresenceContext(
         !access ||
         typeof access.id !== 'string' ||
         typeof access.label !== 'string' ||
+        (access.compactLabel !== undefined && typeof access.compactLabel !== 'boolean') ||
         typeof access.invalid !== 'boolean' ||
         typeof access.disabled !== 'boolean' ||
         typeof access.readOnly !== 'boolean' ||
@@ -35,7 +36,9 @@ export function snapshotPresenceContext(
         [...access.describedBy].some((id) => typeof id !== 'string') ||
         !states.includes(source.state) ||
         typeof source.stateLabel !== 'string' ||
+        (source.compact !== undefined && typeof source.compact !== 'boolean') ||
         !Array.isArray(source.actions) ||
+        (source.compact === true && source.actions.length > 1) ||
         typeof source.request !== 'function'
     )
         throw new Error('Invalid presence presentation context');
@@ -63,6 +66,7 @@ export function snapshotPresenceContext(
         access: Object.freeze({
             id: access.id,
             label: access.label,
+            ...(access.compactLabel !== undefined ? { compactLabel: access.compactLabel } : {}),
             describedBy: Object.freeze([...access.describedBy]),
             invalid: access.invalid,
             disabled: access.disabled,
@@ -70,6 +74,7 @@ export function snapshotPresenceContext(
         }),
         state: source.state,
         stateLabel: source.stateLabel,
+        ...(source.compact !== undefined ? { compact: source.compact } : {}),
         actions: Object.freeze(entries),
         request: source.request,
     });

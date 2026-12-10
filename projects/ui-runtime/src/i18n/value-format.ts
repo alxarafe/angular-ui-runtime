@@ -1,6 +1,7 @@
 /** SPDX-License-Identifier: Apache-2.0; exact, bounded presentation without Angular. */
 import { integerMatch, parseNumeric } from '../state/numeric-syntax.js';
 import { parseTemporal } from '../validation/temporal-values.js';
+import { currencyScale as resolveCurrencyScale } from './currency-scale.js';
 
 interface NumericOptions {
     readonly useGrouping?: boolean;
@@ -26,6 +27,10 @@ export type AurValueFormat =
           readonly kind: 'currency';
           readonly currency: string;
           readonly currencyDisplay?: 'symbol' | 'narrowSymbol' | 'code' | 'name';
+          /** Additional fractional places beyond currency minor units; retain excess significant digits. */
+          readonly precision?: number;
+          /** Logical position relative to the numeric magnitude; auto retains Intl placement. */
+          readonly currencyPosition?: 'auto' | 'before' | 'after';
       } & DecimalOptions)
     | ({ readonly kind: 'percent'; readonly input: 'ratio' | 'percentage' } & DecimalOptions)
     | ({ readonly kind: 'date' } & DateOptions)
@@ -46,7 +51,8 @@ function options(format: AurValueFormat): void {
         ...(numeric ? ['useGrouping', 'minimumFractionDigits'] : []),
     ];
     if (['decimal', 'currency', 'percent'].includes(format.kind)) allowed.push('allowExponent');
-    if (format.kind === 'currency') allowed.push('currency', 'currencyDisplay');
+    if (format.kind === 'currency')
+        allowed.push('currency', 'currencyDisplay', 'precision', 'currencyPosition');
     if (format.kind === 'percent') allowed.push('input');
     if (['date', 'datetime'].includes(format.kind)) allowed.push('month');
     if (['time', 'datetime'].includes(format.kind)) allowed.push('hourCycle');
@@ -76,6 +82,18 @@ function options(format: AurValueFormat): void {
         (typeof format.currency !== 'string' || !/^[A-Za-z]{3}$/.test(format.currency))
     )
         throw new RangeError('Explicit currency required');
+    if (format.kind === 'currency') {
+        if (
+            format.precision !== undefined &&
+            (!Number.isInteger(format.precision) || format.precision < 0 || format.precision > 100)
+        )
+            throw new RangeError('Invalid additional currency precision');
+        if (
+            format.currencyPosition !== undefined &&
+            !['auto', 'before', 'after'].includes(format.currencyPosition)
+        )
+            throw new RangeError('Invalid currency position');
+    }
     if (format.kind === 'percent' && !['ratio', 'percentage'].includes(format.input))
         throw new RangeError('Explicit percent semantics required');
     if (f['month'] !== undefined && !['2-digit', 'short', 'long'].includes(f['month'] as string))
@@ -112,6 +130,36 @@ function expand(whole: string, fraction: string, exponent: number): [string, str
           ? [coefficient + '0'.repeat(point - coefficient.length), '']
           : [coefficient.slice(0, point), coefficient.slice(point)];
 }
+/** Reposition the Intl currency part without rebuilding or converting the exact number. */
+function currencyText(
+    parts: Intl.NumberFormatPart[],
+    position: 'auto' | 'before' | 'after',
+): string {
+    const join = () => parts.map((part) => part.value).join('');
+    if (position === 'auto') return join();
+    const currency = parts.findIndex((part) => part.type === 'currency');
+    const first = parts.findIndex((part) => part.type === 'integer');
+    let last = first;
+    for (let i = first + 1; i < parts.length; i++)
+        if (['integer', 'group', 'decimal', 'fraction'].includes(parts[i]!.type)) last = i;
+    if (currency < 0 || first < 0) return join();
+    if (position === 'before' ? currency < first : currency > last) return join();
+    const label = parts[currency]!.value;
+    const result: string[] = [];
+    for (let i = 0; i < parts.length; i++) {
+        if (i === currency) continue;
+        const part = parts[i]!;
+        // Remove the old currency spacing but retain directional marks and signs.
+        const value =
+            part.type === 'literal' && Math.abs(i - currency) === 1
+                ? part.value.replace(/\s/gu, '')
+                : part.value;
+        if (position === 'before' && i === first) result.push(label, '\u00a0');
+        result.push(value);
+        if (position === 'after' && i === last) result.push('\u00a0', label);
+    }
+    return result.join('');
+}
 function numeric(
     text: string,
     locale: string,
@@ -132,6 +180,8 @@ function numeric(
         });
     if (format.kind === 'percent') base.style = 'percent';
     const initial = new Intl.NumberFormat(locale, base); // Options reject even for invalid values.
+    const currencyScale =
+        format.kind === 'currency' ? resolveCurrencyScale(format.currency, format.precision) : 0;
     if (
         format.numberingSystem !== undefined &&
         initial.resolvedOptions().numberingSystem !== format.numberingSystem
@@ -148,12 +198,10 @@ function numeric(
     const exponent = Number(match[4] ?? '0'); // Bounded exponent metadata, never the value.
     const shift = format.kind === 'percent' && format.input === 'ratio' ? 2 : 0;
     const expected = expand(match[2]!, match[3] ?? '', exponent + shift);
+    // Currency scale is a display floor; excess trailing zeros carry no monetary value.
+    if (format.kind === 'currency' && expected) expected[1] = expected[1].replace(/0+$/, '');
     if (!expected || expected[1].length > 100) return text;
-    const scale = Math.max(
-        expected[1].length,
-        format.minimumFractionDigits ?? 0,
-        format.kind === 'currency' ? (initial.resolvedOptions().minimumFractionDigits ?? 0) : 0,
-    );
+    const scale = Math.max(expected[1].length, format.minimumFractionDigits ?? 0, currencyScale);
     if (scale > 100) return text;
     let formatter: Intl.NumberFormat;
     try {
@@ -208,7 +256,9 @@ function numeric(
         (match[1] === '-' && !parts.some((p) => p.type === 'minusSign'))
     )
         return text;
-    return parts.map((part) => part.value).join('');
+    return format.kind === 'currency'
+        ? currencyText(parts, format.currencyPosition ?? 'auto')
+        : parts.map((part) => part.value).join('');
 }
 function temporal(
     text: string,

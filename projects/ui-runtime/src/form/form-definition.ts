@@ -1,6 +1,7 @@
 import type { EditingInput } from '../state/document-state.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { InputSignal, Type } from '@angular/core';
+import type { OfficialIconName } from '../theme/icons.js';
 import type { FieldArtifact } from '../theme/theme-definition.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormCollection } from '../grid/grid-definition.js';
@@ -29,6 +30,8 @@ export type PathSegment =
 export type ValuePath = readonly PathSegment[];
 export interface ContextAction {
     readonly id: string;
+    /** Optional semantic artwork; the label remains the accessible action name. */
+    readonly icon?: OfficialIconName;
     readonly label: string;
     readonly enabled: boolean;
 }

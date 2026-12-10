@@ -1,3 +1,5 @@
+import { presenceAction } from '../presence-helpers.mjs';
+import { openDefaultNavigation } from './default-navigation.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
 const qa = (page, name) => page.getByRole('button', { name: 'QA ' + name, exact: true });
@@ -186,6 +188,7 @@ test('installed themes translate navigation, ENUM placeholders and BOOLEAN prese
     await page.goto('/default-theme/?i18n=1');
     for (const theme of themes) {
         await page.locator(`[data-package-theme="${theme}"]`).click();
+        await openDefaultNavigation(page);
         const draft = page.getByRole('textbox', { name: 'Application-owned draft', exact: true });
         await draft.fill('Consumer draft ñ李🙂');
         await caret(draft);
@@ -247,14 +250,26 @@ test('document editing states and feedback translate without altering session sn
         page.getByRole('button', { name: 'Ir al primer error', exact: true }),
     ).toBeVisible();
     await expect(
-        page.getByRole('button', { name: 'Omitir Optional text', exact: true }),
-    ).toBeVisible();
+        page.getByRole('button', {
+            name: 'Omitir Optional text',
+            exact: true,
+            includeHidden: true,
+        }),
+    ).toBeAttached();
     await expect(
-        page.getByRole('button', { name: 'Establecer nulo en Optional text', exact: true }),
-    ).toBeVisible();
+        page.getByRole('button', {
+            name: 'Establecer nulo en Optional text',
+            exact: true,
+            includeHidden: true,
+        }),
+    ).toBeAttached();
     await expect(
-        page.getByRole('button', { name: 'Establecer texto vacío en Optional text', exact: true }),
-    ).toBeVisible();
+        page.getByRole('button', {
+            name: 'Establecer texto vacío en Optional text',
+            exact: true,
+            includeHidden: true,
+        }),
+    ).toBeAttached();
     await retained();
     await language(page, 'English', 'en');
     await retained();
@@ -353,13 +368,9 @@ test('absence, null, empty text, drafts and unknown ENUM retain exact values wit
         .locator('aur-document-input')
         .filter({ has: page.getByRole('textbox', { name: 'Optional text', exact: true }) });
     await expect(optional.getByText('Ausente', { exact: true })).toBeVisible();
-    await optional
-        .getByRole('button', { name: 'Establecer nulo en Optional text', exact: true })
-        .click();
+    await (await presenceAction(optional, 'Establecer nulo en Optional text')).click();
     await expect(optional.getByText('Nulo', { exact: true })).toBeVisible();
-    await optional
-        .getByRole('button', { name: 'Establecer texto vacío en Optional text', exact: true })
-        .click();
+    await (await presenceAction(optional, 'Establecer texto vacío en Optional text')).click();
     await expect
         .poll(
             async () =>

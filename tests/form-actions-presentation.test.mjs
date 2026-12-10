@@ -165,3 +165,15 @@ test('form action visibility, scope, theme and destruction retire captured activ
     assert.equal(h.update(), undefined);
     assert.deepEqual(h.emitted, []);
 });
+
+test('form action icon changes preserve action identity and accessible label', () => {
+    const h = probe();
+    h.set({ actions: [{ ...action('save', true, 'Save'), icon: 'save' }] });
+    const before = h.update();
+    assert.equal(before.context.actions[0].icon, 'save');
+    h.set({ actions: [{ ...action('save', true, 'Guardar'), icon: 'edit' }] });
+    assert.equal(before.context.request('save'), true);
+    assert.equal(h.update().context.actions[0].icon, 'edit');
+    assert.equal(h.update().context.actions[0].label, 'Guardar');
+    assert.deepEqual(h.emitted, ['save']);
+});

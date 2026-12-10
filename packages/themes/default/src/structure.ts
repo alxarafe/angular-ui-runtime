@@ -1,8 +1,20 @@
 import { AurI18n } from '@alxarafe/ui-runtime';
 /** SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
-import { inject, Component, input, output } from '@angular/core';
+import {
+    inject,
+    Component,
+    input,
+    output,
+    signal,
+    computed,
+    effect,
+    viewChild,
+    ElementRef,
+    DestroyRef,
+} from '@angular/core';
 import {
     ThemeNavigationOutlet,
+    ThemeService,
     ThemePanelOutlet,
     activateThemeLink,
     type ThemeLinkActivationHandler,
@@ -84,6 +96,44 @@ export class DefaultPanel {}
     templateUrl: './shell.html',
 })
 export class DefaultShell implements ThemeShellComponent {
+    protected readonly i18n = inject(AurI18n);
+    private readonly navigationPanel = viewChild<ElementRef<HTMLDetailsElement>>('navigationPanel');
+    private compactNavigationOpen = false;
+    private wasCompact = false;
+    private readonly viewport =
+        inject<ElementRef<HTMLElement>>(
+            ElementRef,
+        ).nativeElement.ownerDocument.defaultView?.matchMedia?.('(max-width: 680px)');
+    private readonly narrow = signal(this.viewport?.matches ?? false);
+    private readonly theme = inject(ThemeService);
+    protected readonly compact = computed(
+        () => this.narrow() && this.theme.current().id === 'default',
+    );
+    constructor() {
+        const owner = inject(DestroyRef);
+        const update = (event: MediaQueryListEvent) => this.narrow.set(event.matches);
+        this.viewport?.addEventListener('change', update);
+        owner.onDestroy(() => this.viewport?.removeEventListener('change', update));
+        // Native details owns its open state in compact mode. Only a change of
+        // presentation mode may restore it; no asynchronous toggle-to-binding loop.
+        effect(() => {
+            const panel = this.navigationPanel()?.nativeElement;
+            const compact = this.compact();
+            if (!panel) return;
+            if (this.wasCompact && !compact) this.compactNavigationOpen = panel.open;
+            if (compact !== this.wasCompact || !compact) {
+                panel.open = !compact || this.compactNavigationOpen;
+            }
+            this.wasCompact = compact;
+        });
+    }
+    protected closeNavigation(event: Event, panel: HTMLDetailsElement, toggle: HTMLElement): void {
+        if (!this.compact() || !panel.open || event.defaultPrevented) return;
+        event.preventDefault();
+        event.stopPropagation();
+        panel.open = false;
+        toggle.focus();
+    }
     readonly navigation = input<readonly ThemeNavigationItem[]>([]);
     readonly linkActivation = input<ThemeLinkActivationHandler>();
     readonly navigationSelected = output<ThemeNavigationSelection>();

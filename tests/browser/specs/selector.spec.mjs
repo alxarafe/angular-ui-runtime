@@ -1,3 +1,4 @@
+import { presenceAction } from '../presence-helpers.mjs';
 import { test, expect } from '@playwright/test';
 const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
 const opaque = 'opaque /?#" e\u0301';
@@ -116,20 +117,24 @@ test('selector separates legacy and lossless states and forwards keyed grid page
     const ordinary = page.getByRole('combobox', { name: 'Ordinary choice', exact: true });
     await ordinary.selectOption({ value: '' });
     await ordinary.selectOption({ value: '9007199254740993' });
-    await page.getByRole('button', { name: 'Set null Ordinary choice', exact: true }).click();
+    await (await presenceAction(page, 'Set null Ordinary choice')).click();
     await expect
         .poll(async () => (await events(page)).legacy)
         .toEqual(['', '9007199254740993', null]);
     expect((await events(page)).edits).toBe(0);
     await expect(
-        page.getByRole('button', { name: 'Unset Ordinary choice', exact: true }),
+        page.getByRole('button', {
+            name: 'Unset Ordinary choice',
+            exact: true,
+            includeHidden: true,
+        }),
     ).toHaveCount(0);
     for (const [button, expected] of [
         ['Unset Header choice', { kind: 'absent' }],
         ['Set null Header choice', { kind: 'value', value: null }],
         ['Set empty text Header choice', { kind: 'value', value: '' }],
     ]) {
-        await page.getByRole('button', { name: button, exact: true }).click();
+        await (await presenceAction(page, button)).click();
         await expect.poll(() => input(page)).toEqual(expected);
     }
     await page.getByRole('button', { name: 'Unknown selection', exact: true }).click();
@@ -204,4 +209,44 @@ test('selector separates legacy and lossless states and forwards keyed grid page
     }
     expect((await state(page)).properties.rows.rows.map((row) => row.key)).toEqual(['b', 'a /?#']);
     expect((await events(page)).unexpected).toBe(0);
+});
+
+test('single-page selectors omit redundant paging controls without discarding selection or status', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=selector');
+    const select = header(page);
+    await expect(select).toBeVisible();
+    const before = await state(page);
+    const node = await select.elementHandle();
+    await select.focus();
+    await page
+        .getByRole('button', { name: 'Apply single page', exact: true })
+        .evaluate((el) => el.click());
+    await expect(
+        field(page).getByRole('button', { name: 'Previous choices', exact: true }),
+    ).toHaveCount(0);
+    await expect(
+        field(page).getByRole('button', { name: 'Next choices', exact: true }),
+    ).toHaveCount(0);
+    await expect(select).toBeFocused();
+    expect(await select.evaluate((el, old) => el === old, node)).toBe(true);
+    expect(await state(page)).toEqual(before);
+    await page.getByRole('button', { name: 'Busy page', exact: true }).evaluate((el) => el.click());
+    await expect(select).toHaveAttribute('aria-busy', 'true');
+    await expect(
+        field(page)
+            .getByRole('status')
+            .filter({ hasText: /loading/i }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: 'Fail page', exact: true }).evaluate((el) => el.click());
+    await expect(field(page).getByRole('alert')).toHaveText('Choices unavailable');
+    await page
+        .getByRole('button', { name: 'Apply page A', exact: true })
+        .evaluate((el) => el.click());
+    await expect(
+        field(page).getByRole('button', { name: 'Next choices', exact: true }),
+    ).toBeEnabled();
+    await expect(select).toBeFocused();
+    expect(await state(page)).toEqual(before);
 });

@@ -1,3 +1,4 @@
+import { openDefaultNavigation } from './default-navigation.mjs';
 import { test, expect } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -90,6 +91,7 @@ test('installed default package covers every mapping, projection, state and acce
     await expect(page.getByTestId('package-status')).toHaveText('default · 14 artifacts');
     await expect(page.locator('[data-field]')).toHaveCount(11);
     await expect(page.locator('aur-default-shell')).toHaveCount(1);
+    await openDefaultNavigation(page);
     await expect(page.locator('aur-default-panel')).toHaveCount(1);
     await expect(page.getByRole('navigation', { name: 'Application sections' })).toHaveCount(1);
     await expect(page.locator('#BOOLEAN')).toHaveJSProperty('indeterminate', true);
@@ -208,6 +210,7 @@ test('installed default package covers every mapping, projection, state and acce
         await expect(page.locator('#package-tool')).toHaveValue('Unbound tool edit');
     }
     await expect(page.locator('aur-default-shell')).toHaveCount(1);
+    await openDefaultNavigation(page);
     await expect(page.locator('aur-default-panel')).toHaveCount(1);
     await expect(page.getByRole('navigation')).toHaveCount(1);
     for (const id of [

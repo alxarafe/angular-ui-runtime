@@ -17,15 +17,22 @@ import type {
     DetailGridColumn,
     FormCollectionContexts,
 } from '../grid/grid-definition.js';
-import type { DocumentNode, DocumentRow } from '../state/document-state.js';
+import {
+    isDocumentFieldDirty,
+    type DocumentNode,
+    type DocumentRow,
+} from '../state/document-state.js';
 import { DocumentSession } from '../state/document-session.js';
 import { documentEditorIdentity } from './document-editor-lifetime.js';
 import {
     validateDocument,
+    resolveDocumentMoneyProfile,
     type ObjectValidationPlan,
     type ValidationPlanNode,
     type DocumentValidationResult,
 } from '../validation/validate-document.js';
+
+import { resolveFieldClearAction } from './field-clear-policy.js';
 
 export interface EditorFeedback {
     readonly source: 'local' | 'deferred' | 'server' | 'definition';
@@ -35,6 +42,8 @@ export interface EditorFeedback {
     readonly messageDescriptor?: AurMessageDescriptor;
 }
 export interface DocumentBindingOptions {
+    /** Opt in to one clear action per field, instead of the technical presence menu. */
+    readonly compactPresence?: boolean;
     readonly definition: FormDefinition;
     readonly plan: ObjectValidationPlan;
     readonly fields: Readonly<
@@ -47,6 +56,7 @@ export interface DocumentBindingOptions {
                 | 'dateConstraints'
                 | 'timeDefinition'
                 | 'interaction'
+                | 'dirty'
                 | 'editingIdentity'
             >
         >
@@ -72,6 +82,7 @@ export interface DocumentBindingOptions {
                             | 'dateConstraints'
                             | 'timeDefinition'
                             | 'interaction'
+                            | 'dirty'
                             | 'editingIdentity'
                         >
                     >
@@ -165,6 +176,7 @@ export function bindDocumentEditor(
             | 'dateConstraints'
             | 'timeDefinition'
             | 'interaction'
+            | 'dirty'
             | 'editingIdentity'
         >,
     ): FieldRendererContext {
@@ -180,17 +192,43 @@ export function bindDocumentEditor(
                       : undefined;
         const definition = plan?.kind === 'field' ? plan.definition : undefined;
         const dateConstraints = definition?.type === 'DATE' ? definition.constraints : undefined;
+        const monetary = plan?.kind === 'field' && Object.hasOwn(plan, 'money');
+        let moneyProfile: FieldRendererContext['moneyProfile'];
+        if (monetary && plan?.kind === 'field') {
+            try {
+                const resolution = resolveDocumentMoneyProfile(plan, root);
+                if (resolution.kind === 'resolved') moneyProfile = resolution.profile;
+            } catch {
+                // The shared validation has already reported the invalid declaration.
+            }
+        }
+        const clearAction = resolveFieldClearAction(
+            definition,
+            base.clearAction,
+            options.compactPresence,
+        );
         const input = result.node.input;
+        let original: DocumentNode | undefined;
+        try {
+            original = at(session.state.original, path).node;
+        } catch {
+            // A newly added keyed row has no baseline field.
+        }
         const messages = feedback.filter((item) => same(item.path, path));
         return Object.freeze({
             ...base,
             value: input.kind === 'raw' ? input.text : input.kind === 'value' ? input.value : '',
             documentInput: input,
+            dirty: isDocumentFieldDirty(original, result.node),
+            ...(clearAction !== undefined ? { clearAction } : {}),
             editingIdentity: documentEditorIdentity(session, path),
             dateConstraints,
             timeDefinition: definition?.type === 'TIME' ? definition : undefined,
             readOnly: !!base.readOnly || result.readOnly,
-            disabled: session.locked || !!base.disabled || result.disabled,
+            // Do not guess a currency or expose a stale caller-provided profile.
+            ...(monetary ? { moneyProfile } : {}),
+            disabled:
+                session.locked || !!base.disabled || result.disabled || (monetary && !moneyProfile),
             invalid: messages.some((item) => item.source !== 'deferred'),
             feedbackMessages: Object.freeze(messages),
             feedback: Object.freeze(messages.map((item) => `${item.source}: ${item.message}`)),

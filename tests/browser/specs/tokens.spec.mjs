@@ -1,3 +1,4 @@
+import { exactDecimal, localizedDecimal } from '../regional-editing-helpers.mjs';
 import { test, expect } from '@playwright/test';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 test.beforeEach(({ page }) => {
@@ -10,7 +11,7 @@ const rendered = (page) =>
         () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     );
 
-test('all 54 public tokens change real installed APF component styles independently and restore their fallbacks', async ({
+test('all 55 public tokens change real installed APF component styles independently and restore their fallbacks', async ({
     page,
 }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -73,6 +74,33 @@ test('all 54 public tokens change real installed APF component styles independen
     expect(errors).toEqual([]);
     mkdirSync('/artifacts/tokens', { recursive: true });
     writeFileSync('/artifacts/tokens/computed-catalog.json', JSON.stringify(evidence, null, 2));
+});
+
+test('Default review keeps the selected shell palette and neutral controls independently configurable', async ({
+    page,
+}) => {
+    await page.goto(route);
+    await expect(page.locator('#token-scope')).toBeVisible();
+    const heading = page.locator('.aur-default-heading');
+    const editor = page.locator('#probe-input input').first();
+    const tab = page.locator('#probe-form [role="tab"]').first();
+    const header = page.locator('#probe-list th').first();
+    await expect(heading).toHaveCSS('background-color', 'rgb(23, 62, 112)');
+    await expect(heading).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(editor).toHaveCSS('border-top-style', 'solid');
+    await expect(tab).toHaveCSS('border-bottom-style', 'solid');
+    await expect(header).toHaveCSS('border-bottom-style', 'solid');
+    const original = await heading.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await page
+        .locator('qa-i18n-controls')
+        .evaluate((el) => el.runtimeOwner.theme.activate('alternative'));
+    await rendered(page);
+    await expect(heading).not.toHaveCSS('background-color', original);
+    await page
+        .locator('qa-i18n-controls')
+        .evaluate((el) => el.runtimeOwner.theme.activate('default'));
+    await rendered(page);
+    await expect(heading).toHaveCSS('background-color', original);
 });
 
 test('grid sizing tokens retain local scroll regions and isolated overrides across official themes', async ({
@@ -349,7 +377,7 @@ test('CSS customization and theme/language/locale changes preserve document, val
     const input = page.locator('aur-detail-grid input').first();
     await input.focus();
     await input.evaluate((el) => el.setSelectionRange(1, 7));
-    const value = await input.inputValue();
+    await expect(input).toHaveValue(exactDecimal);
     const state = await page.getByTestId('regional-state').textContent();
     const counters = await page.getByTestId('regional-counters').textContent();
     await page.evaluate(() => {
@@ -374,7 +402,7 @@ test('CSS customization and theme/language/locale changes preserve document, val
             else owner.theme.activate(action);
         }, action);
         await rendered(page);
-        await expect(input).toHaveValue(value);
+        await expect(input).toHaveValue(await localizedDecimal(page));
         await expect(input).toBeFocused();
         await expect(page.getByTestId('regional-state')).toHaveText(state);
         await expect(page.getByTestId('regional-counters')).toHaveText(counters);
