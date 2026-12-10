@@ -16,6 +16,12 @@ test('action hints are localized, escape table clipping and keep the accessible 
         await page.keyboard.press('Escape');
         await expect(hint).toHaveCount(0);
         await page.mouse.move(0, 0);
+        await expect(action).toHaveAttribute('title', 'Remove');
+        await action.dispatchEvent('mouseenter');
+        await expect(hint).toHaveText('Remove');
+        await expect(hint).toBeVisible();
+        await action.dispatchEvent('mouseleave');
+        await expect(hint).toHaveCount(0);
     }
     await page.keyboard.press('Tab');
     await action.focus();

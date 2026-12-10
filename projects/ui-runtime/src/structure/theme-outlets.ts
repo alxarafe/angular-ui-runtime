@@ -321,6 +321,11 @@ export class ThemeShellOutlet {
                 ref.setInput('menu', entry.menu);
                 ref.setInput('linkActivation', menuLink);
                 const node = ref.location.nativeElement;
+                if (entry.region === 'topbar-actions') {
+                    this.renderer.setAttribute(node, 'data-aur-menu-topbar', '');
+                } else {
+                    this.renderer.removeAttribute(node, 'data-aur-menu-topbar');
+                }
                 if (entry.region === null) {
                     this.renderer.appendChild(this.overflow()!.nativeElement, node);
                     fallbacks++;

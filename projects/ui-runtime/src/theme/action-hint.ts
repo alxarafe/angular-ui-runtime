@@ -1,5 +1,5 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Directive, DestroyRef, ElementRef, effect, inject, input } from '@angular/core';
+import { Directive, DestroyRef, ElementRef, effect, inject, input, signal } from '@angular/core';
 
 /** A short, already localized action label; the trigger retains its own accessible name. */
 @Directive({
@@ -9,6 +9,8 @@ import { Directive, DestroyRef, ElementRef, effect, inject, input } from '@angul
         '[attr.title]': 'nativeFallback()',
         '(pointerenter)': 'enter($event)',
         '(pointerleave)': 'leave()',
+        '(mouseenter)': 'enter()',
+        '(mouseleave)': 'leave()',
         '(pointerdown)': 'dismiss()',
         '(focusin)': 'focus()',
         '(focusout)': 'blur()',
@@ -20,6 +22,7 @@ export class AurActionHint {
     private readonly document = this.host.ownerDocument;
     private readonly window = this.document.defaultView;
     private panel?: HTMLElement;
+    private readonly opened = signal(false);
     private timer?: number;
     private hovered = false;
     private focused = false;
@@ -27,7 +30,19 @@ export class AurActionHint {
     private readonly onKey = (event: KeyboardEvent) => {
         if (event.key === 'Escape') this.dismiss();
     };
-    private readonly onViewportChange = () => this.dismiss();
+    private readonly onViewportChange = () => {
+        const rect = this.host.getBoundingClientRect();
+        if (!this.panel || !this.window) return;
+        if (
+            !this.host.isConnected ||
+            rect.bottom <= 0 ||
+            rect.top >= this.window.innerHeight ||
+            rect.right <= 0 ||
+            rect.left >= this.window.innerWidth
+        )
+            this.dismiss();
+        else this.position(this.panel);
+    };
 
     constructor() {
         effect(() => {
@@ -42,15 +57,14 @@ export class AurActionHint {
     }
 
     protected nativeFallback(): string | null {
-        return this.window && typeof this.host.showPopover !== 'function'
-            ? this.aurActionHint()
-            : null;
+        return this.opened() ? null : this.aurActionHint();
     }
 
-    protected enter(event: PointerEvent): void {
-        if (event.pointerType === 'touch') return;
+    protected enter(event?: PointerEvent): void {
+        if (event?.pointerType === 'touch') return;
         this.hovered = true;
-        this.schedule();
+        if (this.panel) this.cancelTimer();
+        else this.schedule();
     }
 
     protected leave(): void {
@@ -60,7 +74,10 @@ export class AurActionHint {
 
     protected focus(): void {
         this.focused = this.host.matches(':focus-visible');
-        if (this.focused) this.schedule();
+        if (this.focused) {
+            if (this.panel) this.cancelTimer();
+            else this.schedule();
+        }
     }
 
     protected blur(): void {
@@ -69,8 +86,13 @@ export class AurActionHint {
     }
 
     private schedule(): void {
-        this.cancelTimer();
-        if (!this.window || this.panel || typeof this.host.showPopover !== 'function') return;
+        if (
+            this.timer !== undefined ||
+            !this.window ||
+            this.panel ||
+            typeof this.host.showPopover !== 'function'
+        )
+            return;
         this.document.addEventListener('keydown', this.onKey);
         this.timer = this.window.setTimeout(() => {
             this.timer = undefined;
@@ -128,7 +150,14 @@ export class AurActionHint {
         // Keep the theme's inherited tokens, but escape scroll-container clipping via the top layer.
         parent.appendChild(panel);
         this.panel = panel;
-        panel.showPopover();
+        try {
+            panel.showPopover();
+            this.opened.set(true);
+        } catch {
+            // Leave the localized native title available if the top layer cannot open.
+            this.dismiss();
+            return;
+        }
         this.position(panel);
         this.window?.addEventListener('resize', this.onViewportChange);
         this.window?.addEventListener('scroll', this.onViewportChange, true);
@@ -159,6 +188,7 @@ export class AurActionHint {
         this.hovered = this.focused = this.panelHovered = false;
         this.panel?.remove();
         this.panel = undefined;
+        this.opened.set(false);
         this.document.removeEventListener('keydown', this.onKey);
         this.window?.removeEventListener('resize', this.onViewportChange);
         this.window?.removeEventListener('scroll', this.onViewportChange, true);

@@ -1,5 +1,5 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, type InputSignal } from '@angular/core';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import type { MenuKind } from './menu-definition.js';
 
@@ -47,6 +47,40 @@ export interface MenuPresentation {
 
 const styles = `:host{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere}ul{list-style:none;margin:0;padding:.25rem}li{min-width:0}ul ul{padding-inline-start:1rem}a,button,summary{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere;font:inherit;min-height:var(--aur-control-min-height,2.75rem);padding:var(--aur-control-padding,.5rem);color:var(--aur-control-text,inherit)}button{cursor:pointer}:host(:not([data-menu-kind=primary])) button{color:var(--aur-control-text,var(--aur-text,var(--theme-text,ButtonText)))}a{display:inline-block}a:focus-visible,button:focus-visible,summary:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}h2{font:inherit;font-size:var(--aur-secondary-size,.85em);font-weight:bold;overflow-wrap:anywhere;margin:.35rem 0}details{min-width:0}:host([data-menu-kind=primary]) button,:host([data-menu-kind=primary]) a{display:block;width:100%;text-align:start;border:0;background:transparent}:host([data-menu-kind=primary]) button[aria-current=page],:host([data-menu-kind=primary]) a[aria-current=page]{background:var(--aur-selected-surface,var(--theme-code,ButtonFace));color:var(--aur-selected-text,var(--aur-accent,var(--theme-accent,inherit)));box-shadow:inset 3px 0 currentColor;font-weight:var(--aur-strong-weight,700)}:host([data-menu-kind=primary]) button:enabled:hover,:host([data-menu-kind=primary]) a:hover{background:var(--aur-hover-surface,var(--theme-code,ButtonFace))}:host([data-menu-kind=secondary]) > ul{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem}`;
 
+// Only a single, non-activating account disclosure is compacted in the top bar.
+// This is neutral presentation behavior, not a theme or application selector.
+const compactAccountStyles = `
+    :host-context([data-aur-menu-topbar]) h2.compact-account-heading {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+    :host-context([data-aur-menu-topbar]) ul.compact-account-root { padding: 0; }
+    :host-context([data-aur-menu-topbar]) ul.compact-account-root > li > details {
+        position: relative;
+    }
+    :host-context([data-aur-menu-topbar]) ul.compact-account-root > li > details > summary {
+        box-sizing: border-box; display: list-item; cursor: pointer;
+        min-height: 2.75rem; white-space: nowrap;
+        padding: .55rem .65rem;
+        border: var(--aur-border-width, 1px) solid var(--aur-control-border, ButtonBorder);
+        border-radius: var(--aur-radius, .3rem);
+        background: var(--aur-control-surface, var(--aur-surface, ButtonFace));
+        color: var(--aur-control-text, var(--aur-text, ButtonText));
+    }
+    :host-context([data-aur-menu-topbar]) ul.compact-account-root > li > details > aur-menu-presentation-items {
+        position: absolute; z-index: 30; inset-inline-end: 0; inset-block-start: calc(100% + .25rem);
+        width: max-content; min-width: 100%; max-width: calc(100vw - 1.5rem);
+        padding: .3rem;
+        border: var(--aur-border-width, 1px) solid var(--aur-control-border, ButtonBorder);
+        border-radius: var(--aur-radius, .3rem);
+        background: var(--aur-surface, Canvas); color: var(--aur-text, CanvasText);
+        box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15);
+    }
+    :host-context([data-aur-menu-topbar]) ul.compact-account-root > li > details:not([open]) > aur-menu-presentation-items {
+        display: none;
+    }
+`;
+
 @Component({
     selector: 'aur-menu-presentation-activation',
     standalone: true,
@@ -92,7 +126,7 @@ class MenuPresentationActivationView {
     standalone: true,
     host: { '[attr.data-menu-kind]': 'context().kind' },
     imports: [MenuPresentationItemsView, MenuPresentationActivationView],
-    template: `<ul>
+    template: `<ul [class.compact-account-root]="compactAccount()">
         @for (item of items(); track item.id) {
             <li [attr.data-aur-menu-item]="item.id">
                 @if (item.children.length) {
@@ -100,6 +134,7 @@ class MenuPresentationActivationView {
                         [open]="item.expanded"
                         [attr.data-aur-menu-disclosure]="item.id"
                         (toggle)="syncOpen(item, $event)"
+                        (keydown.escape)="closeAccount(item, $event)"
                     >
                         <summary
                             [attr.aria-current]="item.current ? 'page' : null"
@@ -122,11 +157,27 @@ class MenuPresentationActivationView {
             </li>
         }
     </ul>`,
-    styles: [styles, visualScopeStyles, visualControlStyles],
+    styles: [styles, visualScopeStyles, visualControlStyles, compactAccountStyles],
 })
 class MenuPresentationItemsView {
     readonly context = input.required<MenuPresentationContext>();
     readonly items = input.required<readonly MenuPresentationItem[]>();
+    readonly compactAccount = input(false);
+    closeAccount(item: MenuPresentationItem, event: Event): void {
+        const details = event.currentTarget as HTMLDetailsElement;
+        if (
+            !this.compactAccount() ||
+            !item.expanded ||
+            event.defaultPrevented ||
+            !details.closest('[data-aur-menu-topbar]')
+        )
+            return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (this.context().request({ kind: 'expand', itemId: item.id, expanded: false })) {
+            details.querySelector('summary')?.focus();
+        }
+    }
     expand(item: MenuPresentationItem, event: MouseEvent): void {
         // Native summary keyboard activation also dispatches click. Disabled groups
         // remain inspectable; the runtime owns admission of their descendants.
@@ -145,13 +196,26 @@ class MenuPresentationItemsView {
     standalone: true,
     imports: [MenuPresentationItemsView],
     template: `<nav [attr.aria-label]="context().label" [attr.data-aur-menu]="context().id">
-        <h2>{{ context().label }}</h2>
-        <aur-menu-presentation-items [context]="context()" [items]="context().items" />
+        <h2 [class.compact-account-heading]="compactAccount()">{{ context().label }}</h2>
+        <aur-menu-presentation-items
+            [context]="context()"
+            [items]="context().items"
+            [compactAccount]="compactAccount()"
+        />
     </nav>`,
-    styles: [styles, visualScopeStyles, visualControlStyles],
+    styles: [styles, visualScopeStyles, visualControlStyles, compactAccountStyles],
 })
 export class AurMenuPresentation implements MenuPresentation {
     readonly context = input.required<MenuPresentationContext>();
+    protected readonly compactAccount = computed(() => {
+        const { kind, items } = this.context();
+        return (
+            kind === 'account' &&
+            items.length === 1 &&
+            items[0]!.children.length > 0 &&
+            !items[0]!.activation
+        );
+    });
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     focus(target: MenuFocusTarget): boolean {
         const node = [
