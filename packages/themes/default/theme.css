@@ -365,3 +365,15 @@ aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-de
             var(--aur-border, var(--theme-border, #76859a));
     }
 }
+
+/* Public editor state hook. Keep the indication subordinate to validation and focus. */
+.theme-default
+    :is(input, textarea, select)[data-aur-dirty='true']:not([type='checkbox']):not(
+        [aria-invalid='true']
+    ):not(:focus):not(:disabled):not([readonly]) {
+    border-color: color-mix(
+        in srgb,
+        var(--aur-accent, var(--theme-accent, #173e70)) 45%,
+        var(--aur-control-border, var(--theme-border, #76859a))
+    );
+}

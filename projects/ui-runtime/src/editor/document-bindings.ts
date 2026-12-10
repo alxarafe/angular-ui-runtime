@@ -17,7 +17,11 @@ import type {
     DetailGridColumn,
     FormCollectionContexts,
 } from '../grid/grid-definition.js';
-import type { DocumentNode, DocumentRow } from '../state/document-state.js';
+import {
+    isDocumentFieldDirty,
+    type DocumentNode,
+    type DocumentRow,
+} from '../state/document-state.js';
 import { DocumentSession } from '../state/document-session.js';
 import { documentEditorIdentity } from './document-editor-lifetime.js';
 import {
@@ -52,6 +56,7 @@ export interface DocumentBindingOptions {
                 | 'dateConstraints'
                 | 'timeDefinition'
                 | 'interaction'
+                | 'dirty'
                 | 'editingIdentity'
             >
         >
@@ -77,6 +82,7 @@ export interface DocumentBindingOptions {
                             | 'dateConstraints'
                             | 'timeDefinition'
                             | 'interaction'
+                            | 'dirty'
                             | 'editingIdentity'
                         >
                     >
@@ -170,6 +176,7 @@ export function bindDocumentEditor(
             | 'dateConstraints'
             | 'timeDefinition'
             | 'interaction'
+            | 'dirty'
             | 'editingIdentity'
         >,
     ): FieldRendererContext {
@@ -201,11 +208,18 @@ export function bindDocumentEditor(
             options.compactPresence,
         );
         const input = result.node.input;
+        let original: DocumentNode | undefined;
+        try {
+            original = at(session.state.original, path).node;
+        } catch {
+            // A newly added keyed row has no baseline field.
+        }
         const messages = feedback.filter((item) => same(item.path, path));
         return Object.freeze({
             ...base,
             value: input.kind === 'raw' ? input.text : input.kind === 'value' ? input.value : '',
             documentInput: input,
+            dirty: isDocumentFieldDirty(original, result.node),
             ...(clearAction !== undefined ? { clearAction } : {}),
             editingIdentity: documentEditorIdentity(session, path),
             dateConstraints,

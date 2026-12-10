@@ -788,3 +788,23 @@ External strings remain literal unless their producer supplies a descriptor.
 See the [semantic message and compatibility contract](internationalization.md#semantic-validation-and-feedback-aur-i18n-004)
 for serialization/deep-equality consequences and the
 [coverage audit](../qa/internationalization-feedback.md) for verification.
+
+
+### Optional field modification state
+
+Document bindings derive `FieldRendererContext.dirty` from the original and
+current STATE fields using the existing exact equality semantics, including
+absence, null, raw drafts and numeric equivalence. Collection cells are matched
+by typed row key, not position. A new row has no baseline, so its fields are
+modified; reorder alone does not mark its existing fields. Manual contexts can
+omit the member. Controlled presentations receive the same optional value in
+`EditorAccess.dirty`. It is independent of `interaction.touched` and of
+validation, and is not an edit capability or wire value. Save acceptance or
+discard uses the existing session baseline; no additional state is stored.
+
+The neutral native editor exposes `data-aur-dirty="true"` on modified controls.
+Default uses this public presentation hook only for editable, unfocused,
+non-checkbox controls without validation errors, changing only the border color.
+Other themes may ignore the hook or use a different indication. Custom renderers
+receive the semantic context and need not adopt any particular appearance.
+The existing document-level unsaved-change indicator remains available independently.

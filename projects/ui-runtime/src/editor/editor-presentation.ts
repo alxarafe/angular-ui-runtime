@@ -38,6 +38,7 @@ export interface EditorAccess {
     readonly id: string;
     readonly label: string;
     readonly compactLabel?: boolean;
+    readonly dirty?: boolean;
     readonly describedBy: readonly string[];
     readonly invalid: boolean;
     readonly disabled: boolean;
@@ -234,6 +235,7 @@ export function snapshotEditorContext(
             ids.has(access.id) ||
             typeof access.label !== 'string' ||
             (access.compactLabel !== undefined && !bool(access.compactLabel)) ||
+            (access.dirty !== undefined && !bool(access.dirty)) ||
             !dense(access.describedBy) ||
             !access.describedBy.every((id) => typeof id === 'string' && !!id.trim()) ||
             ![access.invalid, access.disabled, access.readOnly].every(bool)
@@ -247,6 +249,7 @@ export function snapshotEditorContext(
                 id: access.id,
                 label: access.label,
                 ...(access.compactLabel !== undefined ? { compactLabel: access.compactLabel } : {}),
+                ...(access.dirty !== undefined ? { dirty: access.dirty } : {}),
                 describedBy: Object.freeze([...access.describedBy]),
                 invalid: access.invalid,
                 disabled: access.disabled,

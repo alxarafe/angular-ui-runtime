@@ -35,6 +35,8 @@ export interface FieldRendererContext {
     readonly help?: string;
     /** Derived presentation only; neither validity nor document data. Omit for legacy behavior. */
     readonly interaction?: { readonly touched: boolean; readonly submitted: boolean };
+    /** Optional semantic modification state; a presentation may ignore it. */
+    readonly dirty?: boolean;
     /** Opt-in lossless document editing; value is only a legacy display projection. */
     readonly documentInput?: EditingInput;
     /** Optional user-facing clear policy. Omission retains the technical presence actions. */

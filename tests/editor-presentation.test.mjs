@@ -517,3 +517,17 @@ test('compact label hint is retained without changing the accessible name or exa
     source.surfaces[0].access.compactLabel = 'yes';
     assert.throws(() => snapshotEditorContext(source), /Invalid editor surface/);
 });
+
+test('optional dirty metadata is copied without changing surface identity or editing protocol', () => {
+    const source = structuredSource();
+    source.surfaces[0].access.dirty = true;
+    const snapshot = snapshotEditorContext(source);
+    assert.equal(snapshot.surfaces[0].access.dirty, true);
+    assert.equal(snapshot.surfaces[0].identity, source.surfaces[0].identity);
+    assert.equal(snapshot.surfaces[0].text, source.surfaces[0].text);
+    source.surfaces[0].access.dirty = false;
+    assert.equal(snapshot.surfaces[0].access.dirty, true);
+    assert.equal(snapshotEditorContext(source).surfaces[0].access.dirty, false);
+    source.surfaces[0].access.dirty = 'yes';
+    assert.throws(() => snapshotEditorContext(source), /Invalid editor surface/);
+});

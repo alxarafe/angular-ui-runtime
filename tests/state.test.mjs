@@ -5,6 +5,7 @@ import {
     createDocumentState,
     applyDocumentChange,
     resetDocumentState,
+    isDocumentFieldDirty,
 } from '../out-tsc/tests/projects/ui-runtime/src/state/document-state.js';
 import { exactNumericEqual } from '../out-tsc/tests/projects/ui-runtime/src/state/exact-numeric.js';
 const value = (value) => ({ kind: 'value', value });
@@ -380,4 +381,22 @@ test('explicit reset restores the full accepted tree, keys and inputs, retaining
     assert.equal(s.dirty, true);
     assert.equal(s.current.properties.first.rows.length, 1);
     assert.equal(scalar(s, 'title').text, '-');
+});
+
+test('field dirty projection follows exact STATE equality without mutating values', () => {
+    const decimal = { type: 'DECIMAL', allowExponent: true };
+    const original = field('9007199254740993.0000', decimal);
+    assert.equal(isDocumentFieldDirty(original, field('9007199254740993', decimal)), false);
+    assert.equal(isDocumentFieldDirty(original, field('9007199254740993.0001', decimal)), true);
+    assert.equal(isDocumentFieldDirty(undefined, original), true);
+    assert.equal(
+        isDocumentFieldDirty(field(''), { ...field(''), input: { kind: 'absent' } }),
+        true,
+    );
+    assert.equal(isDocumentFieldDirty(field(null), field('')), true);
+    assert.equal(
+        isDocumentFieldDirty(original, { ...original, input: { kind: 'raw', text: '1e-' } }),
+        true,
+    );
+    assert.equal(original.input.value, '9007199254740993.0000');
 });

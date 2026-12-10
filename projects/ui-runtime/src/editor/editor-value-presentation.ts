@@ -41,6 +41,7 @@ import type {
                                     surface.access.describedBy.join(' ') || null
                                 "
                                 [attr.aria-invalid]="surface.access.invalid || null"
+                                [attr.data-aur-dirty]="surface.access.dirty ? true : null"
                                 (input)="
                                     context().observe({
                                         kind: 'text',
@@ -70,6 +71,7 @@ import type {
                                         surface.access.describedBy.join(' ') || null
                                     "
                                     [attr.aria-invalid]="surface.access.invalid || null"
+                                    [attr.data-aur-dirty]="surface.access.dirty ? true : null"
                                     (input)="
                                         context().observe({
                                             kind: 'text',
@@ -103,6 +105,7 @@ import type {
                                         surface.access.describedBy.join(' ') || null
                                     "
                                     [attr.aria-invalid]="surface.access.invalid || null"
+                                    [attr.data-aur-dirty]="surface.access.dirty ? true : null"
                                     (input)="
                                         context().observe({
                                             kind: 'text',
@@ -139,6 +142,7 @@ import type {
                                     surface.access.describedBy.join(' ') || null
                                 "
                                 [attr.aria-invalid]="surface.access.invalid || null"
+                                [attr.data-aur-dirty]="surface.access.dirty ? true : null"
                                 (input)="
                                     context().observe({
                                         kind: 'text',
@@ -162,6 +166,7 @@ import type {
                             [attr.data-aur-editor-role]="surface.role"
                             [attr.aria-describedby]="surface.access.describedBy.join(' ') || null"
                             [attr.aria-invalid]="surface.access.invalid || null"
+                            [attr.data-aur-dirty]="surface.access.dirty ? true : null"
                             (change)="
                                 context().observe({
                                     kind: 'boolean',
@@ -180,6 +185,7 @@ import type {
                             [attr.data-aur-editor-role]="surface.role"
                             [attr.aria-describedby]="surface.access.describedBy.join(' ') || null"
                             [attr.aria-invalid]="surface.access.invalid || null"
+                            [attr.data-aur-dirty]="surface.access.dirty ? true : null"
                             (change)="
                                 context().observe({
                                     kind: 'selection',
@@ -213,6 +219,7 @@ import type {
                             [attr.data-aur-editor-role]="surface.role"
                             [attr.aria-describedby]="surface.access.describedBy.join(' ') || null"
                             [attr.aria-invalid]="surface.access.invalid || null"
+                            [attr.data-aur-dirty]="surface.access.dirty ? true : null"
                             (input)="
                                 context().observe({
                                     kind: 'native-input',

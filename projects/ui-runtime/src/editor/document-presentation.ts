@@ -72,6 +72,7 @@ export function editorAccess(context: FieldRendererContext): EditorAccess {
         id: context.id,
         label: context.label,
         ...(context.compactLabel !== undefined ? { compactLabel: context.compactLabel } : {}),
+        ...(context.dirty !== undefined ? { dirty: context.dirty } : {}),
         describedBy: context.describedBy ?? [],
         invalid: !!context.invalid,
         disabled: !!context.disabled,
