@@ -90,17 +90,34 @@ test('Default review keeps the selected shell palette and neutral controls indep
     await expect(editor).toHaveCSS('border-top-style', 'solid');
     await expect(tab).toHaveCSS('border-bottom-style', 'solid');
     await expect(header).toHaveCSS('border-bottom-style', 'solid');
-    const original = await heading.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const readHeading = () =>
+        heading.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return {
+                background: style.backgroundColor,
+                color: style.color,
+                gap: style.gap,
+                padding: style.padding,
+                scheme: style.colorScheme,
+            };
+        });
+    const original = await readHeading();
     await page
         .locator('qa-i18n-controls')
         .evaluate((el) => el.runtimeOwner.theme.activate('alternative'));
     await rendered(page);
-    await expect(heading).not.toHaveCSS('background-color', original);
+    const dark = await readHeading();
+    expect(dark).toEqual({
+        ...original,
+        background: 'rgb(31, 41, 55)',
+        color: 'rgb(243, 244, 246)',
+        scheme: 'dark',
+    });
     await page
         .locator('qa-i18n-controls')
         .evaluate((el) => el.runtimeOwner.theme.activate('default'));
     await rendered(page);
-    await expect(heading).toHaveCSS('background-color', original);
+    expect(await readHeading()).toEqual(original);
 });
 
 test('grid sizing tokens retain local scroll regions and isolated overrides across official themes', async ({
@@ -219,7 +236,7 @@ test('CSS-only, external shell, isolated components, local scopes and legacy pre
             id.startsWith('token-')
                 ? 'rgb(226, 239, 250)'
                 : {
-                      alternative: 'rgb(255, 255, 246)',
+                      alternative: 'rgb(31, 41, 55)',
                       cyberpunk: 'rgb(36, 33, 57)',
                       vintage: 'rgb(255, 249, 240)',
                       'high-contrast': 'rgb(0, 0, 0)',

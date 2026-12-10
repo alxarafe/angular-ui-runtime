@@ -336,50 +336,61 @@ test('external links are native unless explicitly cancelled by the consumer', as
     await expect(page.getByRole('heading', { name: 'External destination' })).toBeVisible();
 });
 
-test('Default compact navigation is a native keyboard disclosure', async ({ page }, info) => {
-    await page.goto('/default-theme/?scenario=navigation&mode=spa');
-    await expect(page.getByRole('heading', { name: 'Neutral link activation QA' })).toBeVisible();
-    const toggle = page.locator('aur-default-shell .aur-default-navigation-toggle');
-    const nav = page.locator('aur-default-shell aur-default-navigation nav');
-    if (info.project.name === 'mobile') {
-        await expect(toggle).toBeVisible();
-        await expect(nav).toBeHidden();
-        await toggle.focus();
-        await toggle.press('Enter');
-        await expect(nav).toBeVisible();
-        const link = nav.getByRole('link', { name: 'Internal query link' });
-        await link.focus();
-        await link.press('Escape');
-        await expect(nav).toBeHidden();
-        await expect(toggle).toBeFocused();
-        await toggle.press('Space');
-        await expect(nav).toBeVisible();
-        await toggle.press('Space');
-        await expect(nav).toBeHidden();
-        await toggle.press('Enter');
-        await expect(nav).toBeVisible();
+for (const [id, label] of [
+    ['default', 'Default'],
+    ['alternative', 'Alternative'],
+])
+    test(`${label} compact navigation is a native keyboard disclosure`, async ({ page }, info) => {
+        await page.goto('/default-theme/?scenario=navigation&mode=spa');
+        await expect(
+            page.getByRole('heading', { name: 'Neutral link activation QA' }),
+        ).toBeVisible();
+        if (id !== 'default') {
+            await page.locator(`[data-navigation-theme="${id}"]`).click();
+            await expect(page.getByTestId('navigation-theme')).toHaveText(id);
+        }
+        await expect(page.locator('aur-theme-shell')).toHaveClass(`theme-${id}`);
+        const toggle = page.locator('aur-default-shell .aur-default-navigation-toggle');
+        const nav = page.locator('aur-default-shell aur-default-navigation nav');
+        if (info.project.name === 'mobile') {
+            await expect(toggle).toBeVisible();
+            await expect(nav).toBeHidden();
+            await toggle.focus();
+            await toggle.press('Enter');
+            await expect(nav).toBeVisible();
+            const link = nav.getByRole('link', { name: 'Internal query link' });
+            await link.focus();
+            await link.press('Escape');
+            await expect(nav).toBeHidden();
+            await expect(toggle).toBeFocused();
+            await toggle.press('Space');
+            await expect(nav).toBeVisible();
+            await toggle.press('Space');
+            await expect(nav).toBeHidden();
+            await toggle.press('Enter');
+            await expect(nav).toBeVisible();
 
-        const compactViewport = page.viewportSize();
-        await page.setViewportSize({ width: 900, height: compactViewport.height });
-        await expect(toggle).toBeHidden();
-        await expect(nav).toBeVisible();
-        await page.setViewportSize(compactViewport);
-        await expect(toggle).toBeVisible();
-        await expect(nav).toBeVisible();
+            const compactViewport = page.viewportSize();
+            await page.setViewportSize({ width: 900, height: compactViewport.height });
+            await expect(toggle).toBeHidden();
+            await expect(nav).toBeVisible();
+            await page.setViewportSize(compactViewport);
+            await expect(toggle).toBeVisible();
+            await expect(nav).toBeVisible();
 
-        await toggle.press('Space');
-        await expect(nav).toBeHidden();
-        await page.setViewportSize({ width: 900, height: compactViewport.height });
-        await expect(toggle).toBeHidden();
-        await expect(nav).toBeVisible();
-        await page.setViewportSize(compactViewport);
-        await expect(toggle).toBeVisible();
-        await expect(nav).toBeHidden();
-    } else {
-        await expect(toggle).toBeHidden();
-        await expect(nav).toBeVisible();
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-        true,
-    );
-});
+            await toggle.press('Space');
+            await expect(nav).toBeHidden();
+            await page.setViewportSize({ width: 900, height: compactViewport.height });
+            await expect(toggle).toBeHidden();
+            await expect(nav).toBeVisible();
+            await page.setViewportSize(compactViewport);
+            await expect(toggle).toBeVisible();
+            await expect(nav).toBeHidden();
+        } else {
+            await expect(toggle).toBeHidden();
+            await expect(nav).toBeVisible();
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+            true,
+        );
+    });

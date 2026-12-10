@@ -2,11 +2,18 @@
 .theme-alternative:not(:where(.theme-alternative .theme-alternative)) {
     --theme-navigation-link-decoration: initial;
     --theme-navigation-link-weight: initial;
-    color: var(--aur-text, var(--theme-text, #172c46));
-    --theme-background: #f2f7f2;
-    --theme-surface: #fffff6;
-    --theme-accent: #245b36;
-    --theme-link: #245b36;
+    color: var(--aur-text, var(--theme-text, #f3f4f6));
+    --theme-background: #111827;
+    --theme-surface: #1f2937;
+    --theme-text: #f3f4f6;
+    --theme-muted: #b0bac8;
+    --theme-border: #78869a;
+    --theme-accent: #79b5ff;
+    --theme-on-accent: #111827;
+    --theme-link: #93c5fd;
+    --theme-code: #374151;
+    --theme-focus: #fbbf24;
+    color-scheme: dark;
 }
 .aur-alternative-boolean {
     color: var(--aur-text, inherit);
@@ -32,13 +39,13 @@
     font: inherit;
     padding: var(--aur-control-padding, 8px);
     border: var(--aur-border-width, 1px) solid
-        var(--aur-control-border, var(--aur-border, var(--theme-border, #76859a)));
+        var(--aur-control-border, var(--aur-border, var(--theme-border, #78869a)));
     border-radius: var(--aur-radius, 0.3rem);
-    color: var(--aur-control-text, var(--aur-text, var(--theme-text, #172c46)));
-    background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, #fffff6)));
+    color: var(--aur-control-text, var(--aur-text, var(--theme-text, #f3f4f6)));
+    background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, #1f2937)));
 }
 .aur-alternative-boolean :focus-visible {
-    outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, var(--theme-focus, #bb7b00));
+    outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, var(--theme-focus, #fbbf24));
     outline-offset: var(--aur-focus-offset, 3px);
 }
 

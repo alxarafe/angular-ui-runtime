@@ -107,7 +107,7 @@ export class DefaultShell implements ThemeShellComponent {
     private readonly narrow = signal(this.viewport?.matches ?? false);
     private readonly theme = inject(ThemeService);
     protected readonly compact = computed(
-        () => this.narrow() && this.theme.current().id === 'default',
+        () => this.narrow() && ['default', 'alternative'].includes(this.theme.current().id),
     );
     constructor() {
         const owner = inject(DestroyRef);

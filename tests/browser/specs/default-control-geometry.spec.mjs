@@ -46,3 +46,49 @@ test('Default single-line editors share height and show a distinct dirty border'
     await expect(date).not.toHaveAttribute('data-aur-dirty', 'true');
     expect(await geometry(date)).toEqual(before);
 });
+
+test('Alternative retains Default editor geometry and dirty indication in dark mode', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=editor');
+    const date = page.getByLabel('Document date date selection', { exact: true });
+    const text = page.getByLabel('Title', { exact: true });
+    const select = page.getByRole('combobox', { name: 'Status', exact: true });
+    const read = (control) =>
+        control.evaluate((element) => {
+            const style = getComputedStyle(element);
+            return {
+                height: element.getBoundingClientRect().height,
+                color: style.color,
+                background: style.backgroundColor,
+                border: style.borderTopColor,
+                shadow: style.boxShadow,
+                scheme: style.colorScheme,
+            };
+        });
+    await expect(date).toBeVisible();
+    const before = await Promise.all([date, text, select].map(read));
+    await page.getByRole('button', { name: 'alternative', exact: true }).click();
+    await expect(date).toHaveCSS('color-scheme', 'dark');
+    const dark = await Promise.all([date, text, select].map(read));
+    for (const [index, control] of dark.entries()) {
+        expect(Math.abs(control.height - before[index].height)).toBeLessThan(1);
+        expect(control.scheme).toBe('dark');
+        expect(control.color).not.toBe(before[index].color);
+        expect(control.background).not.toBe(before[index].background);
+    }
+    await date.fill('2024-03-01');
+    await expect(date).toHaveAttribute('data-aur-dirty', 'true');
+    await date.evaluate((element) => element.blur());
+    const modified = await read(date);
+    expect(modified.border).not.toBe(dark[0].border);
+    expect(modified.shadow).not.toBe(dark[0].shadow);
+    expect(modified.height).toBe(dark[0].height);
+    expect(modified.background).toBe(dark[0].background);
+    await date.focus();
+    expect((await read(date)).shadow).toBe(dark[0].shadow);
+    await page.getByRole('button', { name: 'default', exact: true }).click();
+    await expect(date).toHaveValue('2024-03-01');
+    await expect(date).not.toHaveCSS('color-scheme', 'dark');
+    await expect(date).toHaveAttribute('data-aur-dirty', 'true');
+});

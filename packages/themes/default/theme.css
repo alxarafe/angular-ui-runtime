@@ -301,7 +301,8 @@ aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-de
     display: none;
 }
 
-/* Default-owned responsive shell. Projected views stay mounted when closed. */
+/* Default-owned responsive shell. Default and its dark variant share compact
+   heading/editor geometry. Projected views stay mounted when closed. */
 .aur-default-shell {
     position: relative;
 }
@@ -318,7 +319,10 @@ aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-de
 .aur-default-navigation-toggle {
     display: none;
 }
-aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-default-heading {
+aur-theme-shell:is(.theme-default, .theme-alternative)
+    > aur-default-shell
+    > .aur-default-shell
+    > .aur-default-heading {
     gap: var(--aur-space-4, 0.6rem);
     padding: var(--aur-space-4, 0.5rem) var(--aur-space-5, 1rem);
 }
@@ -337,7 +341,10 @@ aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-de
         min-height: 3.75rem;
         padding-inline-start: 4.25rem;
     }
-    aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-default-heading {
+    aur-theme-shell:is(.theme-default, .theme-alternative)
+        > aur-default-shell
+        > .aur-default-shell
+        > .aur-default-heading {
         padding-block: var(--aur-space-4, 0.5rem);
         padding-inline: 4.25rem var(--aur-space-5, 0.75rem);
     }
@@ -372,7 +379,7 @@ aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-de
 }
 
 /* Public editor state hook. Keep the indication subordinate to validation and focus. */
-.theme-default
+:is(.theme-default, .theme-alternative)
     :is(input, textarea, select)[data-aur-dirty='true']:not([type='checkbox']):not(
         [aria-invalid='true']
     ):not(:focus):not(:disabled):not([readonly]) {
@@ -382,7 +389,7 @@ aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-de
 
 /* Single-line document editors share the same border-box height. Native
    temporal inputs retain their calendar/clock controls and intrinsic width. */
-.theme-default
+:is(.theme-default, .theme-alternative)
     :is(
         input[type='text'],
         input[type='date'],
