@@ -2,10 +2,10 @@
   "packages": [
     {
       "task": "AUR-THEME-EXTRACT-001",
-      "sourceCommit": "80b35c2b2de81694cbe0f3a8ff8d7987c76958ca",
-      "sourceStatus": " M apps/testbed/src/whole-theme-conformance.ts\n M docs/contracts/editor-presentations.md\n M docs/qa/verification-policy.md\n M packages/themes/default/src/enum.html\n M packages/themes/default/src/shell.html\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M projects/ui-runtime/src/editor/editor-value-presentation.ts\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/distribution.spec.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/regional.spec.mjs\n M tests/browser/specs/theme-base.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/browser/specs/whole-theme-conformance.spec.mjs\n M tests/visual-references.test.mjs\n M tests/visual-references/official-themes/desktop/alternative/evidence.json\n M tests/visual-references/official-themes/desktop/alternative/full-page.png\n M tests/visual-references/official-themes/desktop/alternative/viewport.png\n M tests/visual-references/official-themes/desktop/cyberpunk/date-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/evidence.json\n M tests/visual-references/official-themes/desktop/cyberpunk/full-page.png\n M tests/visual-references/official-themes/desktop/cyberpunk/time-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/viewport.png\n M tests/visual-references/official-themes/desktop/default/evidence.json\n M tests/visual-references/official-themes/desktop/default/full-page.png\n M tests/visual-references/official-themes/desktop/default/viewport.png\n M tests/visual-references/official-themes/desktop/high-contrast/date-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/evidence.json\n M tests/visual-references/official-themes/desktop/high-contrast/full-page.png\n M tests/visual-references/official-themes/desktop/high-contrast/time-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/viewport.png\n M tests/visual-references/official-themes/desktop/vintage/evidence.json\n M tests/visual-references/official-themes/desktop/vintage/full-page.png\n M tests/visual-references/official-themes/desktop/vintage/viewport.png\n M tests/visual-references/official-themes/manifest.json\n M tests/visual-references/official-themes/mobile/alternative/evidence.json\n M tests/visual-references/official-themes/mobile/alternative/full-page.png\n M tests/visual-references/official-themes/mobile/alternative/viewport.png\n M tests/visual-references/official-themes/mobile/cyberpunk/date-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/evidence.json\n M tests/visual-references/official-themes/mobile/cyberpunk/full-page.png\n M tests/visual-references/official-themes/mobile/cyberpunk/time-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/viewport.png\n M tests/visual-references/official-themes/mobile/default/evidence.json\n M tests/visual-references/official-themes/mobile/default/full-page.png\n M tests/visual-references/official-themes/mobile/default/viewport.png\n M tests/visual-references/official-themes/mobile/high-contrast/date-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/evidence.json\n M tests/visual-references/official-themes/mobile/high-contrast/full-page.png\n M tests/visual-references/official-themes/mobile/high-contrast/time-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/viewport.png\n M tests/visual-references/official-themes/mobile/vintage/evidence.json\n M tests/visual-references/official-themes/mobile/vintage/full-page.png\n M tests/visual-references/official-themes/mobile/vintage/viewport.png\n?? tests/browser/regional-editing-helpers.mjs\n",
-      "sourceTreeSha256": "b8a5b748cddefae90fafa51795e219536cac67a7c3dc4a5a89bd4cfe257e216f",
-      "themeSourceSha256": "bcdbe1f61b1b4dcbe2b95905f82ab5223131c79d5ab64381719abc12baee8f55",
+      "sourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
+      "sourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
+      "sourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
+      "themeSourceSha256": "171a6fafb7b15360ba6e743d10f3e4f8403cef2d4ade98adb7abe1613d22045b",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
         "revision": "8d1573c315e03a6edbc92bd7b3d41d851bd54ab9",
@@ -52,7 +52,7 @@
         "name": "@alxarafe/ui-theme-default",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-default-0.1.0-alpha.3.tgz",
-        "archiveSha256": "64dc2fdd9f1269f31cbe6045471762a3c0f756730d2be660130a652144fdd2c9",
+        "archiveSha256": "9f0e602d9fdf68911ee62fc1e3048591e33212c0490a9905d50e163dbfde9a54",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -70,10 +70,10 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "80b35c2b2de81694cbe0f3a8ff8d7987c76958ca",
-      "sourceStatus": " M apps/testbed/src/whole-theme-conformance.ts\n M docs/contracts/editor-presentations.md\n M docs/qa/verification-policy.md\n M packages/themes/default/src/enum.html\n M packages/themes/default/src/shell.html\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M projects/ui-runtime/src/editor/editor-value-presentation.ts\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/distribution.spec.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/regional.spec.mjs\n M tests/browser/specs/theme-base.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/browser/specs/whole-theme-conformance.spec.mjs\n M tests/visual-references.test.mjs\n M tests/visual-references/official-themes/desktop/alternative/evidence.json\n M tests/visual-references/official-themes/desktop/alternative/full-page.png\n M tests/visual-references/official-themes/desktop/alternative/viewport.png\n M tests/visual-references/official-themes/desktop/cyberpunk/date-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/evidence.json\n M tests/visual-references/official-themes/desktop/cyberpunk/full-page.png\n M tests/visual-references/official-themes/desktop/cyberpunk/time-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/viewport.png\n M tests/visual-references/official-themes/desktop/default/evidence.json\n M tests/visual-references/official-themes/desktop/default/full-page.png\n M tests/visual-references/official-themes/desktop/default/viewport.png\n M tests/visual-references/official-themes/desktop/high-contrast/date-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/evidence.json\n M tests/visual-references/official-themes/desktop/high-contrast/full-page.png\n M tests/visual-references/official-themes/desktop/high-contrast/time-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/viewport.png\n M tests/visual-references/official-themes/desktop/vintage/evidence.json\n M tests/visual-references/official-themes/desktop/vintage/full-page.png\n M tests/visual-references/official-themes/desktop/vintage/viewport.png\n M tests/visual-references/official-themes/manifest.json\n M tests/visual-references/official-themes/mobile/alternative/evidence.json\n M tests/visual-references/official-themes/mobile/alternative/full-page.png\n M tests/visual-references/official-themes/mobile/alternative/viewport.png\n M tests/visual-references/official-themes/mobile/cyberpunk/date-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/evidence.json\n M tests/visual-references/official-themes/mobile/cyberpunk/full-page.png\n M tests/visual-references/official-themes/mobile/cyberpunk/time-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/viewport.png\n M tests/visual-references/official-themes/mobile/default/evidence.json\n M tests/visual-references/official-themes/mobile/default/full-page.png\n M tests/visual-references/official-themes/mobile/default/viewport.png\n M tests/visual-references/official-themes/mobile/high-contrast/date-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/evidence.json\n M tests/visual-references/official-themes/mobile/high-contrast/full-page.png\n M tests/visual-references/official-themes/mobile/high-contrast/time-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/viewport.png\n M tests/visual-references/official-themes/mobile/vintage/evidence.json\n M tests/visual-references/official-themes/mobile/vintage/full-page.png\n M tests/visual-references/official-themes/mobile/vintage/viewport.png\n?? tests/browser/regional-editing-helpers.mjs\n",
-      "sourceTreeSha256": "b8a5b748cddefae90fafa51795e219536cac67a7c3dc4a5a89bd4cfe257e216f",
-      "themeSourceSha256": "be610df08d8d7d66c3a2c656d56a4724564fc60180d096a976a180f804fa528f",
+      "sourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
+      "sourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
+      "sourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
+      "themeSourceSha256": "54703441c36a1261069eec7e18bf3ca59ad09f68aab993886ef9898ff3d52b9a",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
         "revision": "8d1573c315e03a6edbc92bd7b3d41d851bd54ab9",
@@ -110,7 +110,7 @@
         "name": "@alxarafe/ui-theme-alternative",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-alternative-0.1.0-alpha.3.tgz",
-        "archiveSha256": "b14577dfdc16ba6f2fa120273c657290505e837346cc6a9b92c88487eb7693c6",
+        "archiveSha256": "e11d4ae5c297ef25867fed6412c5f44e8372e33af0fbe536c6e139e13648a569",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -128,9 +128,9 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "80b35c2b2de81694cbe0f3a8ff8d7987c76958ca",
-      "sourceStatus": " M apps/testbed/src/whole-theme-conformance.ts\n M docs/contracts/editor-presentations.md\n M docs/qa/verification-policy.md\n M packages/themes/default/src/enum.html\n M packages/themes/default/src/shell.html\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M projects/ui-runtime/src/editor/editor-value-presentation.ts\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/distribution.spec.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/regional.spec.mjs\n M tests/browser/specs/theme-base.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/browser/specs/whole-theme-conformance.spec.mjs\n M tests/visual-references.test.mjs\n M tests/visual-references/official-themes/desktop/alternative/evidence.json\n M tests/visual-references/official-themes/desktop/alternative/full-page.png\n M tests/visual-references/official-themes/desktop/alternative/viewport.png\n M tests/visual-references/official-themes/desktop/cyberpunk/date-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/evidence.json\n M tests/visual-references/official-themes/desktop/cyberpunk/full-page.png\n M tests/visual-references/official-themes/desktop/cyberpunk/time-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/viewport.png\n M tests/visual-references/official-themes/desktop/default/evidence.json\n M tests/visual-references/official-themes/desktop/default/full-page.png\n M tests/visual-references/official-themes/desktop/default/viewport.png\n M tests/visual-references/official-themes/desktop/high-contrast/date-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/evidence.json\n M tests/visual-references/official-themes/desktop/high-contrast/full-page.png\n M tests/visual-references/official-themes/desktop/high-contrast/time-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/viewport.png\n M tests/visual-references/official-themes/desktop/vintage/evidence.json\n M tests/visual-references/official-themes/desktop/vintage/full-page.png\n M tests/visual-references/official-themes/desktop/vintage/viewport.png\n M tests/visual-references/official-themes/manifest.json\n M tests/visual-references/official-themes/mobile/alternative/evidence.json\n M tests/visual-references/official-themes/mobile/alternative/full-page.png\n M tests/visual-references/official-themes/mobile/alternative/viewport.png\n M tests/visual-references/official-themes/mobile/cyberpunk/date-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/evidence.json\n M tests/visual-references/official-themes/mobile/cyberpunk/full-page.png\n M tests/visual-references/official-themes/mobile/cyberpunk/time-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/viewport.png\n M tests/visual-references/official-themes/mobile/default/evidence.json\n M tests/visual-references/official-themes/mobile/default/full-page.png\n M tests/visual-references/official-themes/mobile/default/viewport.png\n M tests/visual-references/official-themes/mobile/high-contrast/date-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/evidence.json\n M tests/visual-references/official-themes/mobile/high-contrast/full-page.png\n M tests/visual-references/official-themes/mobile/high-contrast/time-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/viewport.png\n M tests/visual-references/official-themes/mobile/vintage/evidence.json\n M tests/visual-references/official-themes/mobile/vintage/full-page.png\n M tests/visual-references/official-themes/mobile/vintage/viewport.png\n?? tests/browser/regional-editing-helpers.mjs\n",
-      "sourceTreeSha256": "b8a5b748cddefae90fafa51795e219536cac67a7c3dc4a5a89bd4cfe257e216f",
+      "sourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
+      "sourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
+      "sourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
       "themeSourceSha256": "5e759727f28772a620dfb2d98795de601fe86357f47940739a64dc6143a3b0fb",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
@@ -167,7 +167,7 @@
         "name": "@alxarafe/ui-theme-cyberpunk",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-cyberpunk-0.1.0-alpha.3.tgz",
-        "archiveSha256": "bea5fdda4aac5cfd2e0f623c2eb237305bb2a44326ef1cf99640f6bd92e25abd",
+        "archiveSha256": "3cf3a2039dcee2ef5c74e2c92ac845f2c2eae2c0a68fbf3f70839aa4ac90400c",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -185,9 +185,9 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "80b35c2b2de81694cbe0f3a8ff8d7987c76958ca",
-      "sourceStatus": " M apps/testbed/src/whole-theme-conformance.ts\n M docs/contracts/editor-presentations.md\n M docs/qa/verification-policy.md\n M packages/themes/default/src/enum.html\n M packages/themes/default/src/shell.html\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M projects/ui-runtime/src/editor/editor-value-presentation.ts\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/distribution.spec.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/regional.spec.mjs\n M tests/browser/specs/theme-base.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/browser/specs/whole-theme-conformance.spec.mjs\n M tests/visual-references.test.mjs\n M tests/visual-references/official-themes/desktop/alternative/evidence.json\n M tests/visual-references/official-themes/desktop/alternative/full-page.png\n M tests/visual-references/official-themes/desktop/alternative/viewport.png\n M tests/visual-references/official-themes/desktop/cyberpunk/date-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/evidence.json\n M tests/visual-references/official-themes/desktop/cyberpunk/full-page.png\n M tests/visual-references/official-themes/desktop/cyberpunk/time-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/viewport.png\n M tests/visual-references/official-themes/desktop/default/evidence.json\n M tests/visual-references/official-themes/desktop/default/full-page.png\n M tests/visual-references/official-themes/desktop/default/viewport.png\n M tests/visual-references/official-themes/desktop/high-contrast/date-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/evidence.json\n M tests/visual-references/official-themes/desktop/high-contrast/full-page.png\n M tests/visual-references/official-themes/desktop/high-contrast/time-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/viewport.png\n M tests/visual-references/official-themes/desktop/vintage/evidence.json\n M tests/visual-references/official-themes/desktop/vintage/full-page.png\n M tests/visual-references/official-themes/desktop/vintage/viewport.png\n M tests/visual-references/official-themes/manifest.json\n M tests/visual-references/official-themes/mobile/alternative/evidence.json\n M tests/visual-references/official-themes/mobile/alternative/full-page.png\n M tests/visual-references/official-themes/mobile/alternative/viewport.png\n M tests/visual-references/official-themes/mobile/cyberpunk/date-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/evidence.json\n M tests/visual-references/official-themes/mobile/cyberpunk/full-page.png\n M tests/visual-references/official-themes/mobile/cyberpunk/time-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/viewport.png\n M tests/visual-references/official-themes/mobile/default/evidence.json\n M tests/visual-references/official-themes/mobile/default/full-page.png\n M tests/visual-references/official-themes/mobile/default/viewport.png\n M tests/visual-references/official-themes/mobile/high-contrast/date-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/evidence.json\n M tests/visual-references/official-themes/mobile/high-contrast/full-page.png\n M tests/visual-references/official-themes/mobile/high-contrast/time-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/viewport.png\n M tests/visual-references/official-themes/mobile/vintage/evidence.json\n M tests/visual-references/official-themes/mobile/vintage/full-page.png\n M tests/visual-references/official-themes/mobile/vintage/viewport.png\n?? tests/browser/regional-editing-helpers.mjs\n",
-      "sourceTreeSha256": "b8a5b748cddefae90fafa51795e219536cac67a7c3dc4a5a89bd4cfe257e216f",
+      "sourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
+      "sourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
+      "sourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
       "themeSourceSha256": "4d86feb7a653e8255550ca59490cc20b7238b1e16d630a08ecfb18cac49cfc13",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
@@ -221,7 +221,7 @@
         "name": "@alxarafe/ui-theme-vintage",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-vintage-0.1.0-alpha.3.tgz",
-        "archiveSha256": "fa7c373ccc214c70cab947fef9611b971fe5b3c9477afdd2bb07469ca3125732",
+        "archiveSha256": "b52a0665bbe4290cdca20e56d71691396cc5ebad1ec5a9574090458f390aedcb",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -239,9 +239,9 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "80b35c2b2de81694cbe0f3a8ff8d7987c76958ca",
-      "sourceStatus": " M apps/testbed/src/whole-theme-conformance.ts\n M docs/contracts/editor-presentations.md\n M docs/qa/verification-policy.md\n M packages/themes/default/src/enum.html\n M packages/themes/default/src/shell.html\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M projects/ui-runtime/src/editor/editor-value-presentation.ts\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/distribution.spec.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/regional.spec.mjs\n M tests/browser/specs/theme-base.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/browser/specs/whole-theme-conformance.spec.mjs\n M tests/visual-references.test.mjs\n M tests/visual-references/official-themes/desktop/alternative/evidence.json\n M tests/visual-references/official-themes/desktop/alternative/full-page.png\n M tests/visual-references/official-themes/desktop/alternative/viewport.png\n M tests/visual-references/official-themes/desktop/cyberpunk/date-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/evidence.json\n M tests/visual-references/official-themes/desktop/cyberpunk/full-page.png\n M tests/visual-references/official-themes/desktop/cyberpunk/time-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/viewport.png\n M tests/visual-references/official-themes/desktop/default/evidence.json\n M tests/visual-references/official-themes/desktop/default/full-page.png\n M tests/visual-references/official-themes/desktop/default/viewport.png\n M tests/visual-references/official-themes/desktop/high-contrast/date-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/evidence.json\n M tests/visual-references/official-themes/desktop/high-contrast/full-page.png\n M tests/visual-references/official-themes/desktop/high-contrast/time-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/viewport.png\n M tests/visual-references/official-themes/desktop/vintage/evidence.json\n M tests/visual-references/official-themes/desktop/vintage/full-page.png\n M tests/visual-references/official-themes/desktop/vintage/viewport.png\n M tests/visual-references/official-themes/manifest.json\n M tests/visual-references/official-themes/mobile/alternative/evidence.json\n M tests/visual-references/official-themes/mobile/alternative/full-page.png\n M tests/visual-references/official-themes/mobile/alternative/viewport.png\n M tests/visual-references/official-themes/mobile/cyberpunk/date-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/evidence.json\n M tests/visual-references/official-themes/mobile/cyberpunk/full-page.png\n M tests/visual-references/official-themes/mobile/cyberpunk/time-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/viewport.png\n M tests/visual-references/official-themes/mobile/default/evidence.json\n M tests/visual-references/official-themes/mobile/default/full-page.png\n M tests/visual-references/official-themes/mobile/default/viewport.png\n M tests/visual-references/official-themes/mobile/high-contrast/date-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/evidence.json\n M tests/visual-references/official-themes/mobile/high-contrast/full-page.png\n M tests/visual-references/official-themes/mobile/high-contrast/time-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/viewport.png\n M tests/visual-references/official-themes/mobile/vintage/evidence.json\n M tests/visual-references/official-themes/mobile/vintage/full-page.png\n M tests/visual-references/official-themes/mobile/vintage/viewport.png\n?? tests/browser/regional-editing-helpers.mjs\n",
-      "sourceTreeSha256": "b8a5b748cddefae90fafa51795e219536cac67a7c3dc4a5a89bd4cfe257e216f",
+      "sourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
+      "sourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
+      "sourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
       "themeSourceSha256": "f278f09458437b4446259afd093c92ba848b0e0c686feef6fd5fc26395a853ed",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
@@ -277,7 +277,7 @@
         "name": "@alxarafe/ui-theme-high-contrast",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-high-contrast-0.1.0-alpha.3.tgz",
-        "archiveSha256": "080381612580762480893648cb2d6e2950777869791d45e31b4bf5e84a6d74c6",
+        "archiveSha256": "18215f97433958a77b4dc1bfd0c3aa37fc63aade0d26aeda0d3bfc68c5bc5140",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -391,12 +391,25 @@
     ]
   },
   "palette": {
-    "background": "rgb(242, 247, 242)",
-    "color": "rgb(23, 44, 70)",
+    "background": "rgb(17, 24, 39)",
+    "color": "rgb(243, 244, 246)",
     "font": "system-ui, sans-serif",
-    "scheme": "normal"
+    "scheme": "dark"
   },
-  "nativeControls": {},
+  "nativeControls": {
+    "DATE": {
+      "foreground": "rgb(243, 244, 246)",
+      "background": "rgb(31, 41, 55)",
+      "scheme": "dark",
+      "type": "date"
+    },
+    "TIME": {
+      "foreground": "rgb(243, 244, 246)",
+      "background": "rgb(31, 41, 55)",
+      "scheme": "dark",
+      "type": "time"
+    }
+  },
   "focus": {
     "visible": true,
     "outline": "solid",

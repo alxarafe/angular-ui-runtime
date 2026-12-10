@@ -137,7 +137,7 @@ Intentional adaptations from the historical implementation:
 
 | Theme | Retained / changed |
 | --- | --- |
-| Alternative | Original green palette and three BOOLEAN choices. Minimal public renderer replaces inheritance from the historical default base; no list badge or future grid implementation. |
+| Alternative | Dark variant of Default with shared geometry and three BOOLEAN choices. The historical green palette is superseded; native controls use the dark color scheme. |
 | Cyberpunk | Original dark palette, accent border/panel wrapper, different workspace/sidebar and right tool rail. Rail reserves 12rem grid space instead of fixed 96px overlay, fitting real controls; below 680px it moves into normal flow after content. Tools follow the workspace in DOM/tab order so mobile ordering is not merely visual. All regions and native links remain reachable. Dark color-scheme makes Chromium calendar/clock indicators light without inversion filters. |
 | Vintage | Original warm tokens and Georgia/Times typography; all 14 components are unchanged default resolutions. No placeholder artifacts. |
 | High Contrast | Original black/yellow/teal/white/magenta palette, stronger panel border/content and focus. Broad application section rules are omitted; emphasis is limited to owned panel and active navigation. Native controls use dark color-scheme. |
@@ -158,7 +158,7 @@ results above remain unchanged. Logical focus for intentionally replaced control
 still belongs to the application; the full 1.0 acceptance gate remains open.
 
 Human review remains pending for all viewport/full-page images and the desktop/
-mobile rail, High Contrast visual treatment, Vintage typography, green BOOLEAN and
+mobile rail, High Contrast visual treatment, Vintage typography, Alternative BOOLEAN and
 native dark indicators. Check long content and region placement, not only image
 equality or text contrast. Native indicators were inspected in Chromium but that
 does not certify every browser, accessibility tool or user style combination.

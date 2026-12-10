@@ -24,7 +24,7 @@ const THEMES = {
         ],
         background: 'rgb(243, 246, 250)',
     },
-    alternative: { keys: ['field.BOOLEAN'], background: 'rgb(242, 247, 242)' },
+    alternative: { keys: ['field.BOOLEAN'], background: 'rgb(17, 24, 39)' },
     cyberpunk: { keys: ['shell', 'panel'], background: 'rgb(21, 20, 43)' },
     vintage: { keys: [], background: 'rgb(244, 236, 216)' },
     'high-contrast': { keys: ['panel'], background: 'rgb(0, 0, 0)' },
@@ -135,6 +135,17 @@ for (const id of Object.keys(THEMES))
             };
         });
         expect(palette.background).toBe(THEMES[id].background);
+        if (id === 'alternative') {
+            expect(palette.color).toBe('rgb(243, 244, 246)');
+            expect(palette.scheme).toBe('dark');
+            const current = await page
+                .getByRole('link', { name: 'Editing fields' })
+                .evaluate((element) => {
+                    const style = getComputedStyle(element);
+                    return [style.color, style.backgroundColor];
+                });
+            expect(contrast(...current)).toBeGreaterThanOrEqual(4.5);
+        }
         if (id === 'vintage') expect(palette.font).toContain('Georgia');
         if (id === 'high-contrast') expect(palette.color).toBe('rgb(255, 255, 0)');
         if (id === 'cyberpunk') {
@@ -245,7 +256,7 @@ for (const id of Object.keys(THEMES))
         const directory = `/artifacts/testbed/optional-themes/${info.project.name}/${id}`;
         mkdirSync(directory, { recursive: true });
         const nativeControls = {};
-        if (id === 'cyberpunk' || id === 'high-contrast')
+        if (['alternative', 'cyberpunk', 'high-contrast'].includes(id))
             for (const field of ['DATE', 'TIME']) {
                 const control = page.locator(`#${field}`);
                 const style = await control.evaluate((element) => {
@@ -261,10 +272,12 @@ for (const id of Object.keys(THEMES))
                 expect(style.type).toBe(field.toLowerCase());
                 expect(contrast(style.foreground, style.background)).toBeGreaterThanOrEqual(4.5);
                 nativeControls[field] = style;
-                await page.locator(`[data-field="${field}"]`).screenshot({
-                    path: `${directory}/${field.toLowerCase()}-control.png`,
-                    animations: 'disabled',
-                });
+                // Keep the existing versioned capture inventory unchanged.
+                if (id !== 'alternative')
+                    await page.locator(`[data-field="${field}"]`).screenshot({
+                        path: `${directory}/${field.toLowerCase()}-control.png`,
+                        animations: 'disabled',
+                    });
             }
         await page.locator('#TEXT').focus();
         await shell.evaluate((element) => element.scrollIntoView({ block: 'start' }));

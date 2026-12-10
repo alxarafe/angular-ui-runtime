@@ -159,23 +159,22 @@ set each property alone, assert its real computed effect, and restore its fallba
 
 ## Existing palette and literal inventory
 
-The effective shell palettes are contextual compatibility fallbacks (Alternative
-inherits the unspecified Default channels). ACCESSIBILITY-001B adjusts the Default
-and Cyberpunk shared border defaults; explicit legacy and public overrides retain
-their precedence:
+The effective shell palettes are contextual compatibility fallbacks. Alternative
+is the dark variant of Default, with a complete palette and native dark color
+scheme. Explicit legacy and public overrides retain their precedence.
 
 | Legacy input | Default | Alternative | Cyberpunk | Vintage | High Contrast |
 | --- | --- | --- | --- | --- | --- |
-| `--theme-background` | #f3f6fa | #f2f7f2 | #15142b | #f4ecd8 | #000 |
-| `--theme-surface` | #fff | #fffff6 | #242139 | #fff9f0 | #000 |
-| `--theme-text` | #172c46 | #172c46 | #f0edf8 | #4e342e | #ffff00 |
-| `--theme-muted` | #52647b | #52647b | #bdb5d3 | #5d4037 | #ffff00 |
-| `--theme-border` | #76859a | #76859a | #897e9d | #8d6e63 | #fff |
-| `--theme-accent` | #173e70 | #245b36 | #dbdb61 | #5d4037 | #ffff00 |
-| `--theme-on-accent` | #fff | #fff | #15142b | #fff | #000 |
-| `--theme-link` | #164e9a | #245b36 | #b9e9ef | #5d4037 | #40e0d0 |
-| `--theme-code` | #edf2f8 | #edf2f8 | #39324c | #e8dfc4 | #000 |
-| `--theme-focus` | #bb7b00 | #bb7b00 | #f3ed6e | #5d4037 | #ff00ff |
+| `--theme-background` | #f3f6fa | #111827 | #15142b | #f4ecd8 | #000 |
+| `--theme-surface` | #fff | #1f2937 | #242139 | #fff9f0 | #000 |
+| `--theme-text` | #172c46 | #f3f4f6 | #f0edf8 | #4e342e | #ffff00 |
+| `--theme-muted` | #52647b | #b0bac8 | #bdb5d3 | #5d4037 | #ffff00 |
+| `--theme-border` | #76859a | #78869a | #897e9d | #8d6e63 | #fff |
+| `--theme-accent` | #173e70 | #79b5ff | #dbdb61 | #5d4037 | #ffff00 |
+| `--theme-on-accent` | #fff | #111827 | #15142b | #fff | #000 |
+| `--theme-link` | #164e9a | #93c5fd | #b9e9ef | #5d4037 | #40e0d0 |
+| `--theme-code` | #edf2f8 | #374151 | #39324c | #e8dfc4 | #000 |
+| `--theme-focus` | #bb7b00 | #fbbf24 | #f3ed6e | #5d4037 | #ff00ff |
 
 Common original literals: Default field margin 1.25rem, maximum width 42rem,
 label .875rem/600, control minimum 2.6rem (Enum 2.6em), padding 8px, border 1px,
@@ -258,10 +257,11 @@ recursive navigation and shell-owned wrappers. It now consumes semantic tokens
 with legacy/literal fallbacks. Its two responsive shell breakpoints remain 800px
 and 680px. The internal navigation flex layout remains a structural Default rule.
 
-Alternative replaces only Boolean. Its select and field spacing now consume the
-same optional tokens; the green palette moves from the deep shell selector to
-`.theme-alternative`. Vintage remains CSS-only, with its cream/brown palette and
-private serif fallback on `.theme-vintage`. High Contrast retains its distinct
+Alternative replaces only Boolean. It shares Default shell and editor geometry
+(including compact navigation, heading spacing and dirty-state styling) and supplies
+its dark palette and native color scheme through `.theme-alternative`. The Default-only
+accent heading remains unchanged. Vintage remains CSS-only, with its cream/brown
+palette and private serif fallback on `.theme-vintage`. High Contrast retains its distinct
 panel renderer, black/yellow palette, underlined links and dark color scheme.
 Cyberpunk retains its own shell/panel, rail, max width, structural 24/48px spaces,
 680px flow change and dark scheme. Theme-specific compositions and structural

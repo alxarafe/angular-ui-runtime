@@ -1,10 +1,12 @@
-# Independent alternative theme (experimental)
+# Alternative: dark variant of Default (experimental)
 
 `@alxarafe/ui-theme-alternative@0.1.0-alpha.3` is a private optional APF package.
 Import `ALTERNATIVE_THEME` from the public package and explicitly register it alongside
 a complete `DEFAULT_THEME` using `provideThemeRuntime`. Installation does not
 select it. Include the default CSS and this package's `theme.css` export once.
-The identity is `alternative`; overrides are field.BOOLEAN.
+The identity is `alternative`; overrides are field.BOOLEAN. Alternative shares
+Default layout and editor geometry, with a complete dark palette and native
+`color-scheme: dark`. The three-state Boolean selector remains independent.
 All missing artifacts resolve directly to default, never through another theme.
 The package has no ordinary dependency on another AUR package or any consumer code.
 Default `0.1.0-alpha.3` is a mandatory peer alongside runtime `0.3.0-alpha.3`.

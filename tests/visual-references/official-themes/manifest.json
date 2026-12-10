@@ -1,22 +1,25 @@
 {
   "schemaVersion": 1,
-  "id": "official-themes-default-review-001b",
+  "id": "official-themes-alternative-review-001",
   "provenance": {
-    "captureSourceCommit": "80b35c2b2de81694cbe0f3a8ff8d7987c76958ca",
-    "captureSourceStatus": " M apps/testbed/src/whole-theme-conformance.ts\n M docs/contracts/editor-presentations.md\n M docs/qa/verification-policy.md\n M packages/themes/default/src/enum.html\n M packages/themes/default/src/shell.html\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M projects/ui-runtime/src/editor/editor-value-presentation.ts\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/distribution.spec.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/regional.spec.mjs\n M tests/browser/specs/theme-base.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/browser/specs/whole-theme-conformance.spec.mjs\n M tests/visual-references.test.mjs\n M tests/visual-references/official-themes/desktop/alternative/evidence.json\n M tests/visual-references/official-themes/desktop/alternative/full-page.png\n M tests/visual-references/official-themes/desktop/alternative/viewport.png\n M tests/visual-references/official-themes/desktop/cyberpunk/date-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/evidence.json\n M tests/visual-references/official-themes/desktop/cyberpunk/full-page.png\n M tests/visual-references/official-themes/desktop/cyberpunk/time-control.png\n M tests/visual-references/official-themes/desktop/cyberpunk/viewport.png\n M tests/visual-references/official-themes/desktop/default/evidence.json\n M tests/visual-references/official-themes/desktop/default/full-page.png\n M tests/visual-references/official-themes/desktop/default/viewport.png\n M tests/visual-references/official-themes/desktop/high-contrast/date-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/evidence.json\n M tests/visual-references/official-themes/desktop/high-contrast/full-page.png\n M tests/visual-references/official-themes/desktop/high-contrast/time-control.png\n M tests/visual-references/official-themes/desktop/high-contrast/viewport.png\n M tests/visual-references/official-themes/desktop/vintage/evidence.json\n M tests/visual-references/official-themes/desktop/vintage/full-page.png\n M tests/visual-references/official-themes/desktop/vintage/viewport.png\n M tests/visual-references/official-themes/manifest.json\n M tests/visual-references/official-themes/mobile/alternative/evidence.json\n M tests/visual-references/official-themes/mobile/alternative/full-page.png\n M tests/visual-references/official-themes/mobile/alternative/viewport.png\n M tests/visual-references/official-themes/mobile/cyberpunk/date-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/evidence.json\n M tests/visual-references/official-themes/mobile/cyberpunk/full-page.png\n M tests/visual-references/official-themes/mobile/cyberpunk/time-control.png\n M tests/visual-references/official-themes/mobile/cyberpunk/viewport.png\n M tests/visual-references/official-themes/mobile/default/evidence.json\n M tests/visual-references/official-themes/mobile/default/full-page.png\n M tests/visual-references/official-themes/mobile/default/viewport.png\n M tests/visual-references/official-themes/mobile/high-contrast/date-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/evidence.json\n M tests/visual-references/official-themes/mobile/high-contrast/full-page.png\n M tests/visual-references/official-themes/mobile/high-contrast/time-control.png\n M tests/visual-references/official-themes/mobile/high-contrast/viewport.png\n M tests/visual-references/official-themes/mobile/vintage/evidence.json\n M tests/visual-references/official-themes/mobile/vintage/full-page.png\n M tests/visual-references/official-themes/mobile/vintage/viewport.png\n?? tests/browser/regional-editing-helpers.mjs\n",
-    "captureSourceTreeSha256": "b8a5b748cddefae90fafa51795e219536cac67a7c3dc4a5a89bd4cfe257e216f",
-    "preservedFrom": "20261210T113546Z-check-FBhdpz; browser-captures exit 0; overall check exit 1 at historical visual comparison; source was modified, not a clean commit",
+    "captureSourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
+    "captureSourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
+    "captureSourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
+    "preservedFrom": "20261210T130500Z-pack-fr2Viz; successful pack, focused APF testbed captures 10/10 and browser tests 38/38; diagnostic only, modified worktree; Alternative files only",
     "previousReference": {
-      "id": "official-themes-accessibility-001d",
-      "manifestSha256": "2f4a17a9c07b2bee77bb3cc932fa81cfdea12509176bc128297ef3929ae51957",
-      "captureSourceCommit": "58d07084a8505d00aa2b8e3be62324c4200e0d16"
+      "id": "official-themes-default-review-001b",
+      "manifestSha256": "9293f8804953fac6fed6b55fd93c539efb292cbfb5d84cc919d1a7e627e2c8b8",
+      "captureSourceCommit": "80b35c2b2de81694cbe0f3a8ff8d7987c76958ca"
     },
-    "note": "Regression reference refresh for Default review and inherited presentation changes. The two desktop viewport raster variants in this capture were reproduced in six focused runs (three original, three with --disable-gpu). No final theme design approval or claim of universal reproducibility.",
-    "supersededCandidate": {
-      "id": "official-themes-default-review-001",
-      "manifestSha256": "12a37416e8e290ee956f2d3f3f903b07a209b885d4df7340a2b360ab34dd4808",
-      "captureRun": "20261210T105423Z-check-1qWMpQ"
-    }
+    "updatedFiles": [
+      "desktop/alternative/evidence.json",
+      "desktop/alternative/full-page.png",
+      "desktop/alternative/viewport.png",
+      "mobile/alternative/evidence.json",
+      "mobile/alternative/full-page.png",
+      "mobile/alternative/viewport.png"
+    ],
+    "note": "Mixed-source bundle: six Alternative files from the focused capture run; all other 32 files retained byte-for-byte from previousReference. Alternative design accepted by reviewer; global design approval remains pending. Not an official check acceptance."
   },
   "environment": {
     "image": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0",
@@ -28,18 +31,18 @@
   "files": [
     {
       "path": "desktop/alternative/evidence.json",
-      "bytes": 37021,
-      "sha256": "21cd07f5b1b12fc8336a6026645bd0dd0e519f1f88130a368dce69d8a0657f34"
+      "bytes": 20355,
+      "sha256": "21df7e26d23181e224d4b0222ee8fd57d30cda11c982dd23611d764b23fcf18b"
     },
     {
       "path": "desktop/alternative/full-page.png",
-      "bytes": 310144,
-      "sha256": "bfceae527112efc781d4036b9f0b57b3bb4ceec46b93dfcb5f9e79783c906e90"
+      "bytes": 310969,
+      "sha256": "c672ba483b7573cea7d19be3e386a94f8b0882c0edb6be758490195675b77a07"
     },
     {
       "path": "desktop/alternative/viewport.png",
-      "bytes": 70956,
-      "sha256": "a0302cf2c014ebb3e2d563b6362bdbadbba8f54d260be716bbc0aab639513d76"
+      "bytes": 71600,
+      "sha256": "ea96200cf5ae8d5e77049ba68260e756fdb77390f758ce1ba900f47700261bf9"
     },
     {
       "path": "desktop/cyberpunk/date-control.png",
@@ -123,18 +126,18 @@
     },
     {
       "path": "mobile/alternative/evidence.json",
-      "bytes": 37020,
-      "sha256": "ee6889d9c923334fa28b227770c07307f5da06f687105a02747f01e2c27a1dcd"
+      "bytes": 20354,
+      "sha256": "5cfbcd6de6d656786ae5509da0b167dc2c7e36d2089c64f9390edbd868f7b4e7"
     },
     {
       "path": "mobile/alternative/full-page.png",
-      "bytes": 299694,
-      "sha256": "398ce296929bde4a0c8f74c7237c82e146b7ab151ecf1409c830b49d9c8b1dcb"
+      "bytes": 300460,
+      "sha256": "91e9a6912b0458252bd3051f4468f9020653fe2b4a552eac4ae8fcf96c506580"
     },
     {
       "path": "mobile/alternative/viewport.png",
-      "bytes": 44706,
-      "sha256": "0d2b136ab545617738532f1f4063d21844008fde9300c908bc8b4ecdcd890f76"
+      "bytes": 46426,
+      "sha256": "fb0a67af66b1223eb40c48da8d898373848220fd8476aeeaa0e259f95eb349cb"
     },
     {
       "path": "mobile/cyberpunk/date-control.png",

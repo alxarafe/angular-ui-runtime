@@ -116,9 +116,9 @@ and `pending human review` metadata are preserved. No comparison assertions,
 tolerances, reference admission rules or production code change in this refresh.
 A new complete check of the resulting source is still required.
 
-## Active visual bundle: DEFAULT-REVIEW-001B
+## Previous visual bundle: DEFAULT-REVIEW-001B
 
-The active reference `official-themes-default-review-001b` retains all 28 PNGs
+The previous reference `official-themes-default-review-001b` retained all 28 PNGs
 and ten original evidence JSON files from `20261210T113546Z-check-FBhdpz`.
 The capture phase passed; the check failed at the historical comparison.
 The source commit is `80b35c2b2de81694cbe0f3a8ff8d7987c76958ca` with a modified worktree;
@@ -140,6 +140,29 @@ The ten evidence files are taken unmodified from the same complete capture run.
 No production code, capture configuration, comparison thresholds or reference
 admission rules change. Design approval remains `pending human review`.
 A focused visual recheck followed by a complete check is required.
+
+## Active visual bundle: ALTERNATIVE-REVIEW-001
+
+The active reference `official-themes-alternative-review-001` replaces only four
+Alternative PNGs and two original evidence JSON files from the focused APF
+capture diagnostic based on `20261210T130500Z-pack-fr2Viz`. The pack succeeded,
+all ten capture tests and 38 focused browser tests passed. This diagnostic is
+not an accepted complete check. Its source commit is
+`00fd2283908228ac85dc94d639693946e03bedac` with a modified worktree; the source tree
+SHA-256 is `30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad`.
+
+The preceding bundle `official-themes-default-review-001b` has manifest SHA-256
+`9293f8804953fac6fed6b55fd93c539efb292cbfb5d84cc919d1a7e627e2c8b8`. All 24 PNGs of the other four
+themes are byte-identical to the preceding bundle in this diagnostic. Their
+32 reference files (24 PNGs and eight evidence JSON files) are retained without
+modification. The manifest identifies the six refreshed paths; the previous
+reference supplies provenance for every retained file.
+
+The reviewer accepted Alternative as the dark variant of Default. The original
+evidence metadata and overall `pending human review` design-approval status
+are retained; this is not final aesthetic approval of every official theme.
+No capture configuration, comparison thresholds or reference admission rules
+change. A focused visual recheck followed by a complete check is required.
 
 ## Preparation from a clean checkout
 

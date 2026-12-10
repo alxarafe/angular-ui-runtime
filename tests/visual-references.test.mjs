@@ -38,28 +38,34 @@ const metadata = {
 
 test('visual references: the reviewed bundle has real images, pinned provenance and unchanged design approval status', () => {
     const result = verifyVisualReferences(visualReferencePath, receipt.environment.image);
-    assert.equal(result.id, 'official-themes-default-review-001b');
-    assert.equal(result.provenance.captureSourceCommit, '80b35c2b2de81694cbe0f3a8ff8d7987c76958ca');
+    assert.equal(result.id, 'official-themes-alternative-review-001');
+    assert.equal(result.provenance.captureSourceCommit, '00fd2283908228ac85dc94d639693946e03bedac');
     assert.equal(
         result.provenance.captureSourceTreeSha256,
-        'b8a5b748cddefae90fafa51795e219536cac67a7c3dc4a5a89bd4cfe257e216f',
+        '30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad',
     );
-    assert.match(result.provenance.captureSourceStatus, / M packages\/themes\/default\/theme\.css/);
-    assert.equal(result.provenance.previousReference.id, 'official-themes-accessibility-001d');
+    assert.match(
+        result.provenance.captureSourceStatus,
+        / M packages\/themes\/alternative\/theme\.css/,
+    );
+    assert.equal(result.provenance.previousReference.id, 'official-themes-default-review-001b');
     assert.equal(
         result.provenance.previousReference.manifestSha256,
-        '2f4a17a9c07b2bee77bb3cc932fa81cfdea12509176bc128297ef3929ae51957',
+        '9293f8804953fac6fed6b55fd93c539efb292cbfb5d84cc919d1a7e627e2c8b8',
     );
     assert.equal(
         result.provenance.previousReference.captureSourceCommit,
-        '58d07084a8505d00aa2b8e3be62324c4200e0d16',
+        '80b35c2b2de81694cbe0f3a8ff8d7987c76958ca',
     );
-    assert.match(result.provenance.preservedFrom, /20261210T113546Z-check-FBhdpz/);
-    assert.equal(result.provenance.supersededCandidate.id, 'official-themes-default-review-001');
-    assert.equal(
-        result.provenance.supersededCandidate.manifestSha256,
-        '12a37416e8e290ee956f2d3f3f903b07a209b885d4df7340a2b360ab34dd4808',
-    );
+    assert.match(result.provenance.preservedFrom, /20261210T130500Z-pack-fr2Viz/);
+    assert.deepEqual(result.provenance.updatedFiles, [
+        'desktop/alternative/evidence.json',
+        'desktop/alternative/full-page.png',
+        'desktop/alternative/viewport.png',
+        'mobile/alternative/evidence.json',
+        'mobile/alternative/full-page.png',
+        'mobile/alternative/viewport.png',
+    ]);
     assert.equal(result.visualApproval, 'pending human review');
     assert.equal(receipt.files.length, 38);
     assert.equal(receipt.comparedImages, 20);
