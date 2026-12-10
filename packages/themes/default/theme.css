@@ -371,9 +371,23 @@ aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-de
     :is(input, textarea, select)[data-aur-dirty='true']:not([type='checkbox']):not(
         [aria-invalid='true']
     ):not(:focus):not(:disabled):not([readonly]) {
-    border-color: color-mix(
-        in srgb,
-        var(--aur-accent, var(--theme-accent, #173e70)) 45%,
-        var(--aur-control-border, var(--theme-border, #76859a))
+    border-color: var(--aur-link, var(--theme-link, #164e9a));
+    box-shadow: inset 0 0 0 1px var(--aur-link, var(--theme-link, #164e9a));
+}
+
+/* Single-line document editors share the same border-box height. Native
+   temporal inputs retain their calendar/clock controls and intrinsic width. */
+.theme-default
+    :is(
+        input[type='text'],
+        input[type='date'],
+        input[type='time'],
+        input[type='datetime-local'],
+        select
+    )[data-aur-editor-role] {
+    box-sizing: border-box;
+    block-size: max(
+        var(--aur-control-min-height, 2.25rem),
+        calc(1lh + 0.8rem + 2 * var(--aur-border-width, 1px))
     );
 }
