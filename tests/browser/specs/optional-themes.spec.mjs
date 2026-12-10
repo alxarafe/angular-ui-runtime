@@ -319,7 +319,6 @@ for (const id of Object.keys(THEMES))
                 .locator(`[data-package-theme="${next}"]`)
                 .evaluate((button) => button.click());
             await expect(page.getByTestId('package-status')).toHaveText(`${next} · 14 artifacts`);
-            await verifyResolution(page, next);
             await expect(page.getByTestId('package-values')).toHaveText(values);
             const following = await state(page);
             const selector = (snapshot, key) =>
@@ -330,6 +329,10 @@ for (const id of Object.keys(THEMES))
             const retained = await page
                 .locator('#STRING')
                 .evaluate((element) => document.activeElement === element);
+            // A shell replacement can collapse mobile navigation. Assert native
+            // focus retention before opening it, since the toggle itself takes focus.
+            await openDefaultNavigation(page);
+            await verifyResolution(page, next);
             focusTransitions.push({
                 from: previous.id,
                 to: next,
