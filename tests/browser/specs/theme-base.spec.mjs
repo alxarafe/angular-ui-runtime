@@ -1,3 +1,4 @@
+import { exactDecimal, localizedDecimal } from '../regional-editing-helpers.mjs';
 import { test, expect } from '@playwright/test';
 
 const owner = (page, action, arg) => page.locator('qa-i18n-controls').evaluate(action, arg);
@@ -218,6 +219,7 @@ test('minimal CSS theme retains session, feedback, validation, focus and exact d
     );
     await page.goto('/default-theme/?scenario=regional&i18n=1');
     const exact = page.locator('aur-detail-grid input').first();
+    await expect(exact).toHaveValue(exactDecimal);
     const retained = await retain(page, exact, ['regional-state', 'regional-counters']);
     await activate(page, 'corporate');
     await retained();
@@ -231,6 +233,7 @@ test('minimal CSS theme retains session, feedback, validation, focus and exact d
         el.runtimeOwner.formatter.format(el.runtimeOwner.exact, el.runtimeOwner.decimal),
     );
     await expect(page.getByTestId('decimal')).toHaveText(expected);
+    await expect(exact).toHaveValue(await localizedDecimal(page));
     await retained();
     await activate(page, 'default');
     await retained();

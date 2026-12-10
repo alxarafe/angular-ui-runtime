@@ -9,8 +9,6 @@
         class="aur-default-navigation-frame"
         data-aur-focus-reveal
         #navigationPanel
-        [open]="!compact() || navigationOpen()"
-        (toggle)="syncNavigation(navigationPanel)"
         (keydown.escape)="closeNavigation($event, navigationPanel, navigationToggle)"
     >
         <summary

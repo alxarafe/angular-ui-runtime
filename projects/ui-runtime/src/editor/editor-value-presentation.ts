@@ -1,5 +1,13 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, ElementRef, inject, input, viewChildren } from '@angular/core';
+import {
+    Component,
+    Directive,
+    ElementRef,
+    Input,
+    inject,
+    input,
+    viewChildren,
+} from '@angular/core';
 import { AurI18n } from '../i18n/i18n.js';
 import { moneyEditingText } from './money-editor.js';
 import { numericEditingText } from './numeric-entry.js';
@@ -10,12 +18,57 @@ import type {
     EditorPresentationContext,
     EditorRole,
     EditorSurfaceIdentity,
+    EditorSurface,
 } from './editor-presentation.js';
+
+/** Native value writes reset selection; a separator-only projection must not. */
+@Directive({ selector: 'input[aurExactEditingSurface]', standalone: true })
+class AurExactEditingSurface {
+    private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
+    private previous?: { text: string; separator: string; display: string };
+
+    @Input({ required: true })
+    set aurExactEditingSurface(surface: Extract<EditorSurface, { kind: 'text' }>) {
+        const node = this.element;
+        const separator =
+            surface.money?.decimalSeparator ?? surface.numeric?.decimalSeparator ?? '.';
+        const display = numericEditingText(surface.text, separator);
+        const previous = this.previous;
+        this.previous = { text: surface.text, separator, display };
+        // Match native property-binding behavior for unchanged projections and user input echoes.
+        if (previous?.display === display || node.value === display) return;
+        const retain =
+            previous !== undefined &&
+            previous.text === surface.text &&
+            previous.separator !== separator &&
+            previous.display === node.value &&
+            node.ownerDocument.activeElement === node;
+        const start = node.selectionStart;
+        const end = node.selectionEnd;
+        const direction = node.selectionDirection;
+        const offset = (index: number) =>
+            numericEditingText(
+                numericEditingText(node.value.slice(0, index), previous?.separator),
+                separator,
+            ).length;
+        const selection =
+            retain && start !== null && end !== null
+                ? { start: offset(start), end: offset(end), direction }
+                : undefined;
+        node.value = display;
+        if (selection)
+            node.setSelectionRange(
+                selection.start,
+                selection.end,
+                selection.direction ?? undefined,
+            );
+    }
+}
 
 /** Reusable display only: the functional host owns every projection and observation decision. */
 @Component({
     selector: 'aur-editor-value-presentation',
-    imports: [AurEditorRendererOutlet],
+    imports: [AurEditorRendererOutlet, AurExactEditingSurface],
     template: `@for (surface of context().surfaces; track surface.identity) {
             @if (surface.kind === 'renderer') {
                 <aur-editor-renderer-outlet [context]="context()" [surface]="surface" />
@@ -60,7 +113,7 @@ import type {
                                     type="text"
                                     inputmode="decimal"
                                     [id]="surface.access.id"
-                                    [value]="moneyText(surface.text, money.decimalSeparator)"
+                                    [aurExactEditingSurface]="surface"
                                     [disabled]="surface.access.disabled"
                                     [readOnly]="surface.access.readOnly"
                                     [attr.aria-label]="
@@ -90,9 +143,7 @@ import type {
                                     #text
                                     type="text"
                                     [id]="surface.access.id"
-                                    [value]="
-                                        numericText(surface.text, surface.numeric?.decimalSeparator)
-                                    "
+                                    [aurExactEditingSurface]="surface"
                                     [attr.inputmode]="
                                         surface.numeric?.kind === 'integer' ? 'numeric' : 'decimal'
                                     "
@@ -124,9 +175,7 @@ import type {
                                 #text
                                 type="text"
                                 [id]="surface.access.id"
-                                [value]="
-                                    numericText(surface.text, surface.numeric?.decimalSeparator)
-                                "
+                                [aurExactEditingSurface]="surface"
                                 [attr.inputmode]="
                                     surface.numeric
                                         ? surface.numeric.kind === 'integer'

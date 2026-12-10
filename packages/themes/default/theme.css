@@ -9,6 +9,7 @@
 aur-default-shell {
     --_aur-default-legacy-background: var(--theme-background, #f3f6fa);
     --_aur-default-legacy-surface: var(--theme-surface, #fff);
+    --_aur-default-legacy-heading-surface: var(--theme-surface);
     --_aur-default-legacy-text: var(--theme-text, #172c46);
     --_aur-default-legacy-muted: var(--theme-muted, #52647b);
     --_aur-default-legacy-border: var(--theme-border, #76859a);
@@ -37,7 +38,7 @@ aur-default-shell {
     background: var(--aur-background, var(--theme-background, #f3f6fa));
     color: var(--aur-text, var(--theme-text, #172c46));
     font-family: var(--aur-font-family, var(--_aur-theme-font, system-ui, sans-serif));
-    font-size: var(--aur-font-size, 0.9375rem);
+    font-size: var(--aur-font-size, inherit);
     line-height: var(--aur-line-height, 1.45);
     align-content: start;
 }
@@ -217,7 +218,7 @@ aur-default-navigation :focus-visible {
         border-right: 0;
         border-bottom: var(--aur-border-width, 1px) solid
             var(--aur-border, var(--theme-border, #76859a));
-        padding: 0.5rem 1rem;
+        padding: var(--aur-space-5, 0.5rem) var(--aur-space-4, 1rem);
     }
     .aur-default-navigation
         > aur-theme-navigation
@@ -289,7 +290,10 @@ aur-default-navigation,
 
 /* Selected Default owns its top bar; fallback shells retain their own palette. */
 aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-default-heading {
-    background: var(--aur-accent, var(--theme-accent, #173e70));
+    background: var(
+        --aur-surface,
+        var(--_aur-default-legacy-heading-surface, var(--aur-accent, var(--theme-accent, #173e70)))
+    );
     color: var(--theme-on-accent, #fff);
 }
 .aur-default-tools:empty,
@@ -315,15 +319,15 @@ aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-de
     display: none;
 }
 aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-default-heading {
-    gap: 0.6rem;
-    padding: 0.5rem 1rem;
+    gap: var(--aur-space-4, 0.6rem);
+    padding: var(--aur-space-4, 0.5rem) var(--aur-space-5, 1rem);
 }
 .aur-default-heading > [aur-shell-heading] {
     flex: 1 1 12rem;
     min-width: 0;
 }
 .aur-default-footer {
-    padding-block: 0.35rem;
+    padding-block: var(--aur-space-4, 0.35rem);
 }
 @media (max-width: 680px) {
     .aur-default-navigation-frame {
@@ -334,7 +338,8 @@ aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-de
         padding-inline-start: 4.25rem;
     }
     aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-default-heading {
-        padding: 0.5rem 0.75rem 0.5rem 4.25rem;
+        padding-block: var(--aur-space-4, 0.5rem);
+        padding-inline: 4.25rem var(--aur-space-5, 0.75rem);
     }
     .aur-default-shell.is-compact .aur-default-navigation-toggle {
         position: absolute;

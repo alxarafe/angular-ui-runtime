@@ -359,3 +359,49 @@ test('external presence updates language without remounting and retires requests
     await expect(page.getByTestId('host-events')).toHaveText('1');
     await expect(page.getByTestId('host-scalar')).toHaveText('0');
 });
+
+test('localized editable DECIMAL retains its exact draft, selection and single edit channel', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=editor-hosts&field=decimal&i18n=1');
+    const field = page.getByRole('textbox', { name: 'Host exact', exact: true });
+    const setLocale = (tag) =>
+        page
+            .locator('qa-i18n-controls')
+            .evaluate((el, tag) => el.runtimeOwner.i18n.setLocale(tag), tag);
+    await setLocale('en-GB');
+    const canonical = ' +001.230000000000000000e- ';
+    await expect(field).toHaveValue(canonical);
+    await field.focus();
+    await field.evaluate((el) => el.setSelectionRange(3, 10, 'backward'));
+    const original = await field.elementHandle();
+    const before = await page.getByTestId('host-input').textContent();
+    for (const [tag, value] of [
+        ['es-ES', ' +001,230000000000000000e- '],
+        ['en-GB', canonical],
+        ['es-ES', ' +001,230000000000000000e- '],
+    ]) {
+        await setLocale(tag);
+        await expect(field).toHaveValue(value);
+        await expect(field).toBeFocused();
+        expect(await field.evaluate((el, old) => el === old, original)).toBe(true);
+        expect(
+            await field.evaluate((el) => [
+                el.selectionStart,
+                el.selectionEnd,
+                el.selectionDirection,
+            ]),
+        ).toEqual([3, 10, 'backward']);
+        await expect(page.getByTestId('host-input')).toHaveText(before);
+        await expect(page.getByTestId('host-events')).toHaveText('0');
+    }
+    await field.fill('9007199254740993,0001');
+    await expect(page.getByTestId('host-input')).toHaveText(
+        '{"kind":"raw","text":"9007199254740993.0001"}',
+    );
+    await expect(page.getByTestId('host-events')).toHaveText('1');
+    await expect(page.getByTestId('host-scalar')).toHaveText('0');
+    await setLocale('en-GB');
+    await expect(field).toHaveValue('9007199254740993.0001');
+    await expect(page.getByTestId('host-events')).toHaveText('1');
+});

@@ -38,17 +38,27 @@ const metadata = {
 
 test('visual references: the reviewed bundle has real images, pinned provenance and unchanged design approval status', () => {
     const result = verifyVisualReferences(visualReferencePath, receipt.environment.image);
-    assert.equal(result.id, 'official-themes-accessibility-001d');
-    assert.equal(result.provenance.captureSourceCommit, '58d07084a8505d00aa2b8e3be62324c4200e0d16');
+    assert.equal(result.id, 'official-themes-default-review-001b');
+    assert.equal(result.provenance.captureSourceCommit, '80b35c2b2de81694cbe0f3a8ff8d7987c76958ca');
     assert.equal(
         result.provenance.captureSourceTreeSha256,
-        'c7ed86fdb8e0bda17df722d8188e49c9219d65f029d53adab60aa536f025dff7',
+        'b8a5b748cddefae90fafa51795e219536cac67a7c3dc4a5a89bd4cfe257e216f',
     );
     assert.match(result.provenance.captureSourceStatus, / M packages\/themes\/default\/theme\.css/);
-    assert.equal(result.provenance.previousReference.id, 'official-themes-pre-icons');
+    assert.equal(result.provenance.previousReference.id, 'official-themes-accessibility-001d');
     assert.equal(
         result.provenance.previousReference.manifestSha256,
-        '32e10ca30ebde72f9bc84f2e260ec48e10da9e57e98cd75b235d83b52b6394fd',
+        '2f4a17a9c07b2bee77bb3cc932fa81cfdea12509176bc128297ef3929ae51957',
+    );
+    assert.equal(
+        result.provenance.previousReference.captureSourceCommit,
+        '58d07084a8505d00aa2b8e3be62324c4200e0d16',
+    );
+    assert.match(result.provenance.preservedFrom, /20261210T113546Z-check-FBhdpz/);
+    assert.equal(result.provenance.supersededCandidate.id, 'official-themes-default-review-001');
+    assert.equal(
+        result.provenance.supersededCandidate.manifestSha256,
+        '12a37416e8e290ee956f2d3f3f903b07a209b885d4df7340a2b360ab34dd4808',
     );
     assert.equal(result.visualApproval, 'pending human review');
     assert.equal(receipt.files.length, 38);

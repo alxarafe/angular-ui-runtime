@@ -126,12 +126,14 @@ test('modified clicks, auxiliary/context gestures, target and download remain na
     expect(events.every((event) => !event.prevented)).toBe(true);
     for (const popup of context.pages().filter((candidate) => candidate !== page))
         await popup.close();
+    await openDefaultNavigation(page);
     const popupPromise = page.waitForEvent('popup');
     await page.getByRole('link', { name: 'New tab link' }).click();
     const popup = await popupPromise;
     await popup.waitForLoadState();
     expect(popup.url()).toContain('mode=native');
     await popup.close();
+    await openDefaultNavigation(page);
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('link', { name: 'Download file' }).click();
     expect((await downloadPromise).suggestedFilename()).toBe('navigation.txt');
@@ -352,6 +354,27 @@ test('Default compact navigation is a native keyboard disclosure', async ({ page
         await expect(toggle).toBeFocused();
         await toggle.press('Space');
         await expect(nav).toBeVisible();
+        await toggle.press('Space');
+        await expect(nav).toBeHidden();
+        await toggle.press('Enter');
+        await expect(nav).toBeVisible();
+
+        const compactViewport = page.viewportSize();
+        await page.setViewportSize({ width: 900, height: compactViewport.height });
+        await expect(toggle).toBeHidden();
+        await expect(nav).toBeVisible();
+        await page.setViewportSize(compactViewport);
+        await expect(toggle).toBeVisible();
+        await expect(nav).toBeVisible();
+
+        await toggle.press('Space');
+        await expect(nav).toBeHidden();
+        await page.setViewportSize({ width: 900, height: compactViewport.height });
+        await expect(toggle).toBeHidden();
+        await expect(nav).toBeVisible();
+        await page.setViewportSize(compactViewport);
+        await expect(toggle).toBeVisible();
+        await expect(nav).toBeHidden();
     } else {
         await expect(toggle).toBeHidden();
         await expect(nav).toBeVisible();

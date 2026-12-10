@@ -65,9 +65,9 @@ Original metadata continues to say `pending human review`. Adding an inventory
 does not manufacture historical evidence, recapture screenshots or grant approval.
 The manifest records every retained file's size and SHA-256, source and environment.
 
-## Active visual bundle: ACCESSIBILITY-001D
+## Previous visual bundle: ACCESSIBILITY-001D
 
-The active versioned bundle at the same path now uses the 28 actual captures
+The ACCESSIBILITY-001D versioned bundle at the same path used the 28 actual captures
 and ten original evidence JSON files from the focused accessibility capture run
 (started 2026-12-09T08:54:20.132Z; ten passed, no skips, failures or flaky tests).
 The previous bundle remains recoverable from Git history, identified by its
@@ -90,6 +90,56 @@ This is a reviewed regression baseline update, not approval of the final visual
 design or a complete WCAG conformance claim. The original captured
 `pending human review` design-approval metadata is preserved. The comparison
 thresholds and required inputs remain unchanged.
+
+## Initial candidate visual bundle: DEFAULT-REVIEW-001
+
+The initial candidate `official-themes-default-review-001` retained 28 original
+PNGs and ten original evidence JSON files from
+`20261210T105423Z-check-1qWMpQ`. Its `browser-captures` phase
+succeeded; the overall check failed (exit 1) at the historical comparison.
+The run is not an accepted check. The candidate files were checked against
+its artifact inventory before copying. The previous reference is
+`official-themes-accessibility-001d` with manifest SHA-256
+`2f4a17a9c07b2bee77bb3cc932fa81cfdea12509176bc128297ef3929ae51957`.
+
+The capture source commit was `80b35c2b2de81694cbe0f3a8ff8d7987c76958ca`
+with a modified worktree; the source tree SHA-256 was
+`f3e8b7ea5ad92d27bfdb3168cac8c509314dff54791256f5cefcae2fe8b6f1ec`.
+The new manifest retains the actual source status and pinned browser image.
+
+All 20 primary comparisons differ from the previous reference; all ten full-page
+captures change height, while the ten viewport dimensions remain unchanged.
+Across the 28 PNGs, 28 differ in pixels or dimensions and 18 change dimensions.
+The review concerns Default shell layout, inherited presentation and editor
+geometry, not final design approval of the other themes. The original evidence
+and `pending human review` metadata are preserved. No comparison assertions,
+tolerances, reference admission rules or production code change in this refresh.
+A new complete check of the resulting source is still required.
+
+## Active visual bundle: DEFAULT-REVIEW-001B
+
+The active reference `official-themes-default-review-001b` retains all 28 PNGs
+and ten original evidence JSON files from `20261210T113546Z-check-FBhdpz`.
+The capture phase passed; the check failed at the historical comparison.
+The source commit is `80b35c2b2de81694cbe0f3a8ff8d7987c76958ca` with a modified worktree;
+the source tree SHA-256 is
+`b8a5b748cddefae90fafa51795e219536cac67a7c3dc4a5a89bd4cfe257e216f`.
+The previous committed reference lineage is unchanged. The manifest also records
+initial candidate `official-themes-default-review-001`, SHA-256
+`12a37416e8e290ee956f2d3f3f903b07a209b885d4df7340a2b360ab34dd4808`,
+which was not committed separately.
+
+Of the 28 images, 26 are byte-identical to the initial candidate. The desktop
+Default viewport differs by 16 pixels (maximum channel delta 2); the desktop
+High Contrast viewport differs by eight pixels (maximum channel delta 1).
+All six subsequent focused runs produced the same six PNGs as this capture,
+three with the original Chromium settings and three with `--disable-gpu`.
+Disabling the GPU did not alter any pixels. The underlying cause of the earlier
+rasterization variant is not established; universal reproducibility is not claimed.
+The ten evidence files are taken unmodified from the same complete capture run.
+No production code, capture configuration, comparison thresholds or reference
+admission rules change. Design approval remains `pending human review`.
+A focused visual recheck followed by a complete check is required.
 
 ## Preparation from a clean checkout
 

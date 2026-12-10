@@ -253,6 +253,9 @@ mobile keyboard hint and shares MONEY's reversible editing conversion. The
 canonical strings, validation, grouping-free editing and identity remain unchanged.
 Monetary metadata and plain numeric metadata are mutually exclusive. Legacy scalar
 renderers are unchanged. Locale changes retire observations from the old separator.
+The neutral single-line editor retains the focused native input and its selection
+(including direction) when only the separator changes, without emitting an edit.
+This also applies to MONEY and percentage adornments.
 
 ### Percentage adornment (AUR-NUMERIC-001B)
 

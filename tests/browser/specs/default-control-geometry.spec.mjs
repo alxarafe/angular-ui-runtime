@@ -33,6 +33,16 @@ test('Default single-line editors share height and show a distinct dirty border'
     expect((await geometry(date)).shadow).toBe(before.shadow);
     await date.fill('2024-02-29');
     await date.evaluate((element) => element.blur());
+    // A native DATE edit is a raw draft, even if its text equals the original value.
+    const dateInput = async () =>
+        JSON.parse(await page.getByTestId('editor-snapshot').textContent()).properties.date.input;
+    await expect.poll(dateInput).toEqual({ kind: 'raw', text: '2024-02-29' });
+    await expect(date).toHaveAttribute('data-aur-dirty', 'true');
+    await expect(page.getByTestId('editor-dirty')).toHaveText('true');
+    await page.getByRole('button', { name: 'Discard', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirm discard', exact: true }).click();
+    await expect.poll(dateInput).toEqual({ kind: 'value', value: '2024-02-29' });
+    await expect(page.getByTestId('editor-dirty')).toHaveText('false');
     await expect(date).not.toHaveAttribute('data-aur-dirty', 'true');
     expect(await geometry(date)).toEqual(before);
 });

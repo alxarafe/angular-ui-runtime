@@ -1,3 +1,4 @@
+import { exactDecimal, localizedDecimal } from '../regional-editing-helpers.mjs';
 import { test, expect } from '@playwright/test';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 test.beforeEach(({ page }) => {
@@ -376,7 +377,7 @@ test('CSS customization and theme/language/locale changes preserve document, val
     const input = page.locator('aur-detail-grid input').first();
     await input.focus();
     await input.evaluate((el) => el.setSelectionRange(1, 7));
-    const value = await input.inputValue();
+    await expect(input).toHaveValue(exactDecimal);
     const state = await page.getByTestId('regional-state').textContent();
     const counters = await page.getByTestId('regional-counters').textContent();
     await page.evaluate(() => {
@@ -401,7 +402,7 @@ test('CSS customization and theme/language/locale changes preserve document, val
             else owner.theme.activate(action);
         }, action);
         await rendered(page);
-        await expect(input).toHaveValue(value);
+        await expect(input).toHaveValue(await localizedDecimal(page));
         await expect(input).toBeFocused();
         await expect(page.getByTestId('regional-state')).toHaveText(state);
         await expect(page.getByTestId('regional-counters')).toHaveText(counters);

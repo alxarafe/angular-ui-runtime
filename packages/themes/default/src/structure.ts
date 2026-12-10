@@ -7,6 +7,8 @@ import {
     output,
     signal,
     computed,
+    effect,
+    viewChild,
     ElementRef,
     DestroyRef,
 } from '@angular/core';
@@ -95,7 +97,9 @@ export class DefaultPanel {}
 })
 export class DefaultShell implements ThemeShellComponent {
     protected readonly i18n = inject(AurI18n);
-    protected readonly navigationOpen = signal(false);
+    private readonly navigationPanel = viewChild<ElementRef<HTMLDetailsElement>>('navigationPanel');
+    private compactNavigationOpen = false;
+    private wasCompact = false;
     private readonly viewport =
         inject<ElementRef<HTMLElement>>(
             ElementRef,
@@ -110,15 +114,23 @@ export class DefaultShell implements ThemeShellComponent {
         const update = (event: MediaQueryListEvent) => this.narrow.set(event.matches);
         this.viewport?.addEventListener('change', update);
         owner.onDestroy(() => this.viewport?.removeEventListener('change', update));
-    }
-    protected syncNavigation(panel: HTMLDetailsElement): void {
-        if (this.compact()) this.navigationOpen.set(panel.open);
+        // Native details owns its open state in compact mode. Only a change of
+        // presentation mode may restore it; no asynchronous toggle-to-binding loop.
+        effect(() => {
+            const panel = this.navigationPanel()?.nativeElement;
+            const compact = this.compact();
+            if (!panel) return;
+            if (this.wasCompact && !compact) this.compactNavigationOpen = panel.open;
+            if (compact !== this.wasCompact || !compact) {
+                panel.open = !compact || this.compactNavigationOpen;
+            }
+            this.wasCompact = compact;
+        });
     }
     protected closeNavigation(event: Event, panel: HTMLDetailsElement, toggle: HTMLElement): void {
         if (!this.compact() || !panel.open || event.defaultPrevented) return;
         event.preventDefault();
         event.stopPropagation();
-        this.navigationOpen.set(false);
         panel.open = false;
         toggle.focus();
     }
