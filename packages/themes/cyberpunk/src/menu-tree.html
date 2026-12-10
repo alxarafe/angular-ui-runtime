@@ -1,0 +1,58 @@
+<!-- SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. -->
+<ul [class.aur-cyberpunk-nav-rail]="top()" [class.aur-cyberpunk-nav-branch]="!top()">
+    @for (item of items(); track item.id) {
+    <li [attr.data-aur-menu-item]="item.id" [class.is-current]="containsCurrent(item)">
+        @if (item.children.length) {
+        <details
+            [open]="item.expanded"
+            [attr.data-aur-menu-disclosure]="item.id"
+            (toggle)="syncOpen(item, $event)"
+        >
+            <summary
+                [attr.aria-current]="item.current ? 'page' : null"
+                [attr.aria-disabled]="item.disabled ? 'true' : null"
+                [attr.data-aur-menu-focus]="item.id"
+                data-aur-menu-role="disclosure"
+                (click)="expand(item, $event)"
+            >
+                <span class="aur-cyberpunk-nav-face">
+                    @if (top()) {
+                    <svg
+                        class="aur-cyberpunk-tab-shape"
+                        viewBox="0 0 320 66"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                        focusable="false"
+                    >
+                        <path
+                            d="M38 5 Q42 3 49 3 H303 Q318 3 314 15 L285 56 Q280 63 270 63 H17 Q2 63 7 51 L34 10 Q35 7 38 5 Z"
+                        />
+                    </svg>
+                    } @if (top()) { <aur-icon class="aur-cyberpunk-rail-icon" name="folder" /> }
+                    <span class="aur-cyberpunk-rail-label">{{ item.label }}</span>
+                </span>
+            </summary>
+            <aur-cyberpunk-menu-activation [context]="context()" [item]="item" />
+            <aur-cyberpunk-menu-tree [context]="context()" [items]="item.children" />
+        </details>
+        } @else {
+        <div class="aur-cyberpunk-nav-face">
+            @if (top()) {
+            <svg
+                class="aur-cyberpunk-tab-shape"
+                viewBox="0 0 320 66"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <path
+                    d="M38 5 Q42 3 49 3 H303 Q318 3 314 15 L285 56 Q280 63 270 63 H17 Q2 63 7 51 L34 10 Q35 7 38 5 Z"
+                />
+            </svg>
+            }
+            <aur-cyberpunk-menu-activation [context]="context()" [item]="item" [top]="top()" />
+        </div>
+        }
+    </li>
+    }
+</ul>

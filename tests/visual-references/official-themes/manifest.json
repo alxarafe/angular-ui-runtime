@@ -1,25 +1,29 @@
 {
   "schemaVersion": 1,
-  "id": "official-themes-alternative-review-001",
+  "id": "official-themes-cyberpunk-review-001",
   "provenance": {
-    "captureSourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
-    "captureSourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
-    "captureSourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
-    "preservedFrom": "20261210T130500Z-pack-fr2Viz; successful pack, focused APF testbed captures 10/10 and browser tests 38/38; diagnostic only, modified worktree; Alternative files only",
+    "captureSourceCommit": "a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2",
+    "captureSourceStatus": " M apps/testbed/src/integrated.ts\n M apps/testbed/src/navigation.ts\n M docs/contracts/design-tokens.md\n M docs/contracts/menu-presentation.md\n M docs/contracts/menus.md\n M docs/contracts/package-versioning.md\n M docs/contracts/theme-composition-v1.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/src/public-api.ts\n M packages/themes/cyberpunk/src/shell.html\n M packages/themes/cyberpunk/theme-package.json\n M packages/themes/cyberpunk/theme.css\n M scripts/theme-package.mjs\n M tests/browser/specs/default-navigation.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/integrated.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n?? packages/themes/cyberpunk/src/menu-tree.html\n?? packages/themes/cyberpunk/src/menu.ts\n?? packages/themes/cyberpunk/src/navigation-tree.html\n?? packages/themes/cyberpunk/src/navigation.ts\n",
+    "captureSourceTreeSha256": "4b43c86a0199b7602cdf777e000f6273ed949c3f87c261405856d49568953463",
+    "preservedFrom": "20261210T174210Z-pack-LQ6GVT; successful pack, focused APF testbed captures 10/10 and browser tests 70/70; diagnostic only, modified worktree; Cyberpunk files only",
     "previousReference": {
-      "id": "official-themes-default-review-001b",
-      "manifestSha256": "9293f8804953fac6fed6b55fd93c539efb292cbfb5d84cc919d1a7e627e2c8b8",
-      "captureSourceCommit": "80b35c2b2de81694cbe0f3a8ff8d7987c76958ca"
+      "id": "official-themes-alternative-review-001",
+      "manifestSha256": "c6c011835d2c8dc2ffc7d2af625875f5faa280ac674450da03e6253d67839c75",
+      "captureSourceCommit": "00fd2283908228ac85dc94d639693946e03bedac"
     },
     "updatedFiles": [
-      "desktop/alternative/evidence.json",
-      "desktop/alternative/full-page.png",
-      "desktop/alternative/viewport.png",
-      "mobile/alternative/evidence.json",
-      "mobile/alternative/full-page.png",
-      "mobile/alternative/viewport.png"
+      "desktop/cyberpunk/date-control.png",
+      "desktop/cyberpunk/evidence.json",
+      "desktop/cyberpunk/full-page.png",
+      "desktop/cyberpunk/time-control.png",
+      "desktop/cyberpunk/viewport.png",
+      "mobile/cyberpunk/date-control.png",
+      "mobile/cyberpunk/evidence.json",
+      "mobile/cyberpunk/full-page.png",
+      "mobile/cyberpunk/time-control.png",
+      "mobile/cyberpunk/viewport.png"
     ],
-    "note": "Mixed-source bundle: six Alternative files from the focused capture run; all other 32 files retained byte-for-byte from previousReference. Alternative design accepted by reviewer; global design approval remains pending. Not an official check acceptance."
+    "note": "Mixed-source bundle: ten Cyberpunk files from the focused capture run; all other 28 files retained byte-for-byte from previousReference. Cyberpunk design accepted by reviewer; global design approval remains pending. Not an official check acceptance."
   },
   "environment": {
     "image": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0",
@@ -46,28 +50,28 @@
     },
     {
       "path": "desktop/cyberpunk/date-control.png",
-      "bytes": 8025,
-      "sha256": "9e9065448e0222e77d38c181fd2e55a89ac0635c125ab3eeec163c2c48517a4b"
+      "bytes": 9454,
+      "sha256": "bff406ded12ce870a3119d840d0f50ae6324d0e2a5f79c00a982c801fdd38bea"
     },
     {
       "path": "desktop/cyberpunk/evidence.json",
-      "bytes": 37314,
-      "sha256": "ed8bfbe279a5d1e8d83e0b2e8020740b950080d90b3c9c9356f2ff6f3a319206"
+      "bytes": 23702,
+      "sha256": "80eab5208661fd4753d18cf6cb8fec5b7b810143baf1c99f4d7def40d5aa8395"
     },
     {
       "path": "desktop/cyberpunk/full-page.png",
-      "bytes": 323311,
-      "sha256": "207d0de617060112967e85e535e2f761cb2e9584714510175544a14ee3db1605"
+      "bytes": 754566,
+      "sha256": "bddbc0b1a5decbff898b91383e75d875102b1f637eab78fe683974f11e3593b6"
     },
     {
       "path": "desktop/cyberpunk/time-control.png",
-      "bytes": 7193,
-      "sha256": "d6165d0c5343e473624744b97b47e464102b4723922ca375e841a20ab6fb1cf8"
+      "bytes": 8579,
+      "sha256": "bd9e830c18cef5da4558b52fba693896dcf30df446ffe9dd3644c7392b4753ef"
     },
     {
       "path": "desktop/cyberpunk/viewport.png",
-      "bytes": 73909,
-      "sha256": "edca1ee9dd0b7fe29e8bbdcd73699b2eaa5fc903e4571cfa91e24a558e978266"
+      "bytes": 447285,
+      "sha256": "0047c6c111e642a75c115372f436f5e15e27dbd2283c23a44b0c8044447a071a"
     },
     {
       "path": "desktop/default/evidence.json",
@@ -141,28 +145,28 @@
     },
     {
       "path": "mobile/cyberpunk/date-control.png",
-      "bytes": 7706,
-      "sha256": "1fb112480eda0e07e13139cfe268c4ddfbf08df78c3a753cb8619e9d4039c165"
+      "bytes": 8526,
+      "sha256": "06a5d6aced23a3f9a46abc38ca5e12b9736efa07a571438e9a630e62c3bdb75b"
     },
     {
       "path": "mobile/cyberpunk/evidence.json",
-      "bytes": 37313,
-      "sha256": "704031918cdbba68ab74c1c6a14480d8b2194744755dabf92bedb3230d8bc8ae"
+      "bytes": 23701,
+      "sha256": "068455f2258e8eeaade9ff74ee72fbc0ac4086433db885704351234bd954e921"
     },
     {
       "path": "mobile/cyberpunk/full-page.png",
-      "bytes": 304088,
-      "sha256": "58200138ae0b81226572f0fe9a29900c2503f86b3a5c35ef896283b8573cf3e4"
+      "bytes": 419861,
+      "sha256": "e146ba964a7c7f73f3b098d9b5dc00b496d1a1096b96d8ac7b3900225ead8788"
     },
     {
       "path": "mobile/cyberpunk/time-control.png",
-      "bytes": 6901,
-      "sha256": "4612dd655fdcf9ad83161a24caed85b961f394fab17dcc9483178806a4c2a540"
+      "bytes": 7685,
+      "sha256": "06a22963a0b65f7b67f7c346d27fb9d8ec408aeb16f401aeefe217bfcdc21ff4"
     },
     {
       "path": "mobile/cyberpunk/viewport.png",
-      "bytes": 42564,
-      "sha256": "224a19cec1f140d3daea1fc2485ea8065c804c15a92f7f8dc8b4e3913c804afe"
+      "bytes": 143561,
+      "sha256": "282ba3fcdafbc5aa458c15a119dc58cccad9dacaa6eab0b722e27fb80f961a26"
     },
     {
       "path": "mobile/default/evidence.json",

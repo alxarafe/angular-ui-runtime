@@ -133,3 +133,16 @@ Browser behavior and independent external presentation remain pending Unit E.
 ## Remaining units
 - E: installed APF consumer and complete browser acceptance, including existing
   regressions. Visual redesign and exhaustive external conformance remain separate.
+
+## Cyberpunk primary rail
+
+Cyberpunk registers an independent `components.menu` presentation. Only primary
+menus rotate their top-level displayed order around the first enabled current
+branch of the canonical input. Nested item order, menu placement, overflow,
+controlled expansion, and native action/link intent remain host-owned. Secondary
+and account menus delegate to the public neutral presentation. The keyed DOM is
+rotated, never duplicated; the current branch can change only through application
+input. Native keyboard focus is retained when possible, and reduced motion or
+forced colors disables rotation animation. A replacement of this presentation
+retains the shell-owned menu container and compatible logical focus, not the
+retired inner DOM.

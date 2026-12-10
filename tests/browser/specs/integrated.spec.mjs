@@ -513,3 +513,169 @@ for (const theme of themes)
             await capture(page, info, 'accepted-after-discard-' + theme);
         },
     );
+
+test('Cyberpunk reactive controls preserve stable editing and native disabled states', async ({
+    page,
+}, info) => {
+    await button(page, 'cyberpunk').click();
+    await expect(page.locator('aur-theme-shell')).toHaveClass('theme-cyberpunk');
+    await page.emulateMedia({ reducedMotion: 'no-preference', forcedColors: 'none' });
+    const field = title(page);
+    const tab = editor(page).getByRole('tab', { name: 'Detail information', exact: true });
+    const fixed = editor(page).getByRole('textbox', { name: 'Read only', exact: true });
+    const disabled = editor(page).getByRole('textbox', { name: 'Disabled', exact: true });
+    const scale = (control) =>
+        control.evaluate((el) => {
+            const value = getComputedStyle(el).scale;
+            return value === 'none' ? 1 : Number(value);
+        });
+    const dimensions = () => field.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+    const original = await dimensions();
+    if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+        await field.hover();
+        await expect.poll(() => scale(field)).toBeCloseTo(1.02, 2);
+        expect(await dimensions()).toEqual(original);
+        await expect(field).not.toHaveCSS('box-shadow', 'none');
+        await tab.hover();
+        await expect.poll(() => scale(tab)).toBeCloseTo(1.05, 2);
+        await fixed.hover();
+        await expect.poll(() => scale(fixed)).toBe(1);
+        await expect(fixed).toHaveCSS('box-shadow', 'none');
+        await disabled.hover();
+        await expect.poll(() => scale(disabled)).toBe(1);
+    }
+    await expect(disabled).toBeDisabled();
+    await field.focus();
+    await expect.poll(() => scale(field)).toBe(1);
+    await expect(field).toBeFocused();
+    await expect(field).not.toHaveCSS('box-shadow', 'none');
+    await fillField(page, field, 'Reactive exact draft');
+    expect(await dimensions()).toEqual(original);
+    await capture(page, info, 'cyberpunk-reactive-editor');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches))
+        await tab.hover();
+    await expect.poll(() => scale(tab)).toBe(1);
+    await page.emulateMedia({ forcedColors: 'active' });
+    await field.focus();
+    await expect(field).toHaveCSS('box-shadow', 'none');
+    await expect(field).toHaveCSS('outline-style', 'solid');
+});
+
+test('Cyberpunk typed primary rail rotates only the committed application selection', async ({
+    page,
+}, info) => {
+    await button(page, 'cyberpunk').click();
+    await expect(page.locator('aur-theme-shell')).toHaveClass('theme-cyberpunk');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const overflow = button(page, 'More menus');
+    if ((await overflow.getAttribute('aria-expanded')) !== 'true') await overflow.click();
+    const rail = page.locator(
+        'aur-cyberpunk-menu [data-aur-menu="workspace"] .aur-cyberpunk-nav-rail',
+    );
+    const order = () =>
+        rail
+            .locator(':scope > li')
+            .evaluateAll((nodes) => nodes.map((node) => node.dataset.aurMenuItem));
+    await expect.poll(order).toEqual(['editor', 'list', 'blocked']);
+    const openList = rail.getByRole('button', { name: 'Open list', exact: true });
+    await openList.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(order).toEqual(['list', 'blocked', 'editor']);
+    await expect(openList).toHaveAttribute('aria-current', 'page');
+    await expect(openList).toBeFocused();
+    await expect(list(page)).toBeVisible();
+    const blocked = rail.getByRole('button', { name: 'Unavailable view', exact: true });
+    await expect(blocked).toBeDisabled();
+    const eventCount = (await navigation(page)).events.length;
+    await blocked.dispatchEvent('click');
+    expect((await navigation(page)).events).toHaveLength(eventCount);
+    await expect.poll(order).toEqual(['list', 'blocked', 'editor']);
+    await capture(page, info, 'cyberpunk-reactive-list');
+    if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+        const last = rail.getByRole('button', { name: 'Open editor', exact: true });
+        await last.hover();
+        await expect(last.locator('../..').locator('svg.aur-cyberpunk-tab-shape')).toHaveCSS(
+            'scale',
+            '1.05',
+        );
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+            true,
+        );
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await rail.getByRole('button', { name: 'Open editor', exact: true }).click();
+    await expect.poll(order).toEqual(['editor', 'list', 'blocked']);
+    await expect(editor(page)).toBeVisible();
+});
+
+// The production shell must not hide a projected typed menu just because its
+// legacy navigation frame is empty. Exercise the official APF, not a local mock.
+test('Cyberpunk projected typed menus remain visible and compact access stays native', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=integrated&placedMenus=1');
+    await button(page, 'cyberpunk').click();
+    const shell = page.locator('aur-cyberpunk-shell');
+    await expect(shell).toBeVisible();
+    const primary = shell
+        .locator('.aur-cyberpunk-navigation')
+        .getByRole('navigation', { name: 'Workspace views', exact: true });
+    const tools = shell
+        .locator('.aur-cyberpunk-tools')
+        .getByRole('navigation', { name: 'Review tools', exact: true });
+    const panel = primary.locator('.aur-cyberpunk-primary-panel');
+    const toggle = panel.locator(':scope > summary');
+    const rail = primary.locator('.aur-cyberpunk-nav-rail');
+    await expect(primary).toBeVisible();
+    await expect(tools).toBeVisible();
+    await expect(tools.getByRole('button', { name: 'Review status', exact: true })).toBeVisible();
+    const compact = await page.evaluate(() => matchMedia('(max-width: 600px)').matches);
+    if (compact) {
+        await expect(toggle).toBeVisible();
+        await expect(rail).toBeHidden();
+        await toggle.focus();
+        await page.keyboard.press('Enter');
+    } else await expect(toggle).toBeHidden();
+    await expect(rail).toBeVisible();
+    const shapes = rail.locator(':scope > li .aur-cyberpunk-tab-shape');
+    await expect(shapes).toHaveCount(3);
+    const icons = rail.locator(':scope > li aur-icon.aur-cyberpunk-rail-icon');
+    await expect(icons).toHaveCount(3);
+    await expect(icons.first()).toHaveAttribute('aria-hidden', 'true');
+    await expect(icons.first()).toHaveAttribute('data-icon-status', /^(ready|fallback)$/);
+    const openList = rail.getByRole('button', { name: 'Open list', exact: true });
+    await expect(openList).toHaveCSS('text-transform', 'uppercase');
+    await openList.focus();
+    await page.keyboard.press('Enter');
+    await expect(rail.locator(':scope > li').first()).toHaveAttribute('data-aur-menu-item', 'list');
+    await expect(openList).toBeFocused();
+    await expect(openList).toHaveAttribute('aria-current', 'page');
+    await expect(list(page)).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+    );
+    if (compact) {
+        await page.keyboard.press('Escape');
+        await expect(rail).toBeHidden();
+        await expect(toggle).toBeFocused();
+        await page.keyboard.press('Space');
+        await expect(rail).toBeVisible();
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await expect(toggle).toBeHidden();
+        await expect(rail).toBeVisible();
+    }
+    await button(page, 'default').click();
+    await expect(page.locator('aur-cyberpunk-shell')).toHaveCount(0);
+    const defaultShell = page.locator('aur-default-shell');
+    await expect(defaultShell).toBeVisible();
+    const defaultToggle = defaultShell.locator('.aur-default-navigation-toggle');
+    if (
+        (await defaultToggle.isVisible()) &&
+        !(await defaultToggle.locator('..').evaluate((el) => el.open))
+    )
+        await defaultToggle.click();
+    await expect(
+        defaultShell.getByRole('navigation', { name: 'Workspace views', exact: true }),
+    ).toBeVisible();
+});

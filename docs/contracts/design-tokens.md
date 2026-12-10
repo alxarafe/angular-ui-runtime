@@ -165,16 +165,16 @@ scheme. Explicit legacy and public overrides retain their precedence.
 
 | Legacy input | Default | Alternative | Cyberpunk | Vintage | High Contrast |
 | --- | --- | --- | --- | --- | --- |
-| `--theme-background` | #f3f6fa | #111827 | #15142b | #f4ecd8 | #000 |
-| `--theme-surface` | #fff | #1f2937 | #242139 | #fff9f0 | #000 |
-| `--theme-text` | #172c46 | #f3f4f6 | #f0edf8 | #4e342e | #ffff00 |
-| `--theme-muted` | #52647b | #b0bac8 | #bdb5d3 | #5d4037 | #ffff00 |
-| `--theme-border` | #76859a | #78869a | #897e9d | #8d6e63 | #fff |
-| `--theme-accent` | #173e70 | #79b5ff | #dbdb61 | #5d4037 | #ffff00 |
-| `--theme-on-accent` | #fff | #111827 | #15142b | #fff | #000 |
-| `--theme-link` | #164e9a | #93c5fd | #b9e9ef | #5d4037 | #40e0d0 |
-| `--theme-code` | #edf2f8 | #374151 | #39324c | #e8dfc4 | #000 |
-| `--theme-focus` | #bb7b00 | #fbbf24 | #f3ed6e | #5d4037 | #ff00ff |
+| `--theme-background` | #f3f6fa | #111827 | #09051d | #f4ecd8 | #000 |
+| `--theme-surface` | #fff | #1f2937 | #071528 | #fff9f0 | #000 |
+| `--theme-text` | #172c46 | #f3f4f6 | #eef6ff | #4e342e | #ffff00 |
+| `--theme-muted` | #52647b | #b0bac8 | #b7c8df | #5d4037 | #ffff00 |
+| `--theme-border` | #76859a | #78869a | #5cc6de | #8d6e63 | #fff |
+| `--theme-accent` | #173e70 | #79b5ff | #52f7ff | #5d4037 | #ffff00 |
+| `--theme-on-accent` | #fff | #111827 | #09051d | #fff | #000 |
+| `--theme-link` | #164e9a | #93c5fd | #52f7ff | #5d4037 | #40e0d0 |
+| `--theme-code` | #edf2f8 | #374151 | #124860 | #e8dfc4 | #000 |
+| `--theme-focus` | #bb7b00 | #fbbf24 | #ff78e8 | #5d4037 | #ff00ff |
 
 Common original literals: Default field margin 1.25rem, maximum width 42rem,
 label .875rem/600, control minimum 2.6rem (Enum 2.6em), padding 8px, border 1px,
@@ -182,12 +182,12 @@ radius .3rem; navigation radius .35rem, selected weight 700, secondary weight 65
 Runtime form/group gaps .75rem, tab/action gap .5rem, cell padding .5rem, form
 surface padding 1rem and radius .25rem; menu targets 2.75rem. Original focus is
 3px with 3px offsets in theme CSS and 2px in encapsulated runtime CSS. Surface
-shadows default to none. Native browser geometry and system colors remain fallback
+shadows default to none except for the reviewed Cyberpunk neon chrome. Native browser geometry and system colors remain fallback
 inputs rather than fabricated fixed values.
 
-Structural literals retained: Default columns 15rem/12rem, heading/footer padding
-1rem 1.5rem, navigation 1.5rem 1rem, content 1.5rem 2rem; Cyberpunk 1000px max width,
-140px inner navigation, 12rem rail, 24px gaps and 48px/24px padding. High Contrast
+Structural literals: Default columns 15rem/12rem, heading/footer padding
+1rem 1.5rem, navigation 1.5rem 1rem, content 1.5rem 2rem; Cyberpunk 1440px max width,
+horizontal wrapping navigation, 12rem rail, 16px gaps and 16px/24px padding. High Contrast
 keeps its 3px panel frame and 1.1em emphasis; Cyberpunk keeps its 2px panel edge.
 The ordinary border-width token can override those contextual widths explicitly.
 There were no existing theme animations; no animation system is introduced.
@@ -263,9 +263,15 @@ its dark palette and native color scheme through `.theme-alternative`. The Defau
 accent heading remains unchanged. Vintage remains CSS-only, with its cream/brown
 palette and private serif fallback on `.theme-vintage`. High Contrast retains its distinct
 panel renderer, black/yellow palette, underlined links and dark color scheme.
-Cyberpunk retains its own shell/panel, rail, max width, structural 24/48px spaces,
-680px flow change and dark scheme. Theme-specific compositions and structural
-geometry are not forced onto a common layout. Theme globals remain scoped to AUR
+Cyberpunk owns its shell, navigation and panel. Its 1800px maximum width,
+full-shell vector skyline, curved navigation tubes and luminous rounded work
+surfaces follow the approved synthwave prototype. The tools follow the workspace
+in normal document flow. Top-level navigation rotates on application-owned
+current state; children preserve their order. A native disclosure is compact
+at 600px and the rotation respects reduced motion. The opaque data surfaces
+remain readable without glowing text. The vector scene has no external assets;
+forced colors suppress decorative gradients, SVG tubes and shadows.
+Theme-specific compositions and structural geometry are not forced onto a common layout. Theme globals remain scoped to AUR
 or the explicit visual theme class. No runtime branches on official theme IDs.
 
 Without new tokens, existing consumers retain their original contextual fallbacks,
@@ -387,3 +393,32 @@ Independent navigation presentations may consume these optional tokens and
 secondary defaults or implement equivalent non-color affordances themselves.
 The contract neither requires Default markup nor guarantees accessibility of
 arbitrary consumer styles. No new TypeScript port is introduced.
+
+
+## Cyberpunk circular navigation and synthwave shell
+
+Cyberpunk owns its navigation renderer. The curved SVG tab face consumes inherited
+control border, border width, link, control/surface and selected-surface/text
+properties through private fallback channels; its fixed vector curve is a
+presentation detail. The ordinary CSS focus target consumes the existing radius,
+minimum height, padding and focus tokens. The full-width shell uses a static
+vector landscape, opaque work surfaces and rounded neon frames; consumer
+`--aur-surface-shadow` suppresses frame glows. The existing public catalog remains
+closed. Forced colors remove decorative imagery and render native borders.
+Only application-provided `current` state rotates the top-level DOM order;
+children remain ordered and native link/intent semantics are unchanged. Rotation motion
+is limited to 280 ms and skipped under `prefers-reduced-motion`.
+
+### Cyberpunk reactive presentation (theme-local)
+
+The Cyberpunk review introduces no public tokens. Its native navigation keeps
+stable hit targets, contiguous rounded SVG faces and circular ordering driven
+only by application-owned `current` state. Consumer geometry and color tokens
+still take precedence at consumption. Fine-pointer hover uses visual transforms
+and illumination without changing layout; focused editors, disabled/read-only
+controls and grid rows do not scale. Reduced motion removes visual expansion
+and transitions, while forced colors preserves native focus and current-state
+indicators without decorative glows. Reactive styles are scoped to AUR-owned
+presentation hosts under `.theme-cyberpunk` and stop at nested shells of other
+themes or nested explicit official palettes. No runtime routing, validation or
+action semantics are inferred from labels, IDs or placement.

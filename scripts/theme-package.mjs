@@ -27,7 +27,7 @@ import {
 export { THEME_IDS } from './package-metadata.mjs';
 const OVERRIDES = {
     alternative: ['field.BOOLEAN'],
-    cyberpunk: ['shell', 'panel'],
+    cyberpunk: ['shell', 'navigation', 'panel'],
     vintage: [],
     'high-contrast': ['panel'],
 };
@@ -127,7 +127,7 @@ export async function buildTheme(id, archivePath) {
         if (id !== 'default')
             assert.throws(() => new runtime.ThemeRegistry([definition]), /every artifact/);
         if (id === 'default' || id === 'cyberpunk') {
-            for (const key of id === 'default' ? ['shell', 'navigation'] : ['shell'])
+            for (const key of ['shell', 'navigation'])
                 assert(
                     reflectComponentType(definition.overrides[key]).inputs.some(
                         (input) => input.templateName === 'linkActivation',
@@ -136,6 +136,12 @@ export async function buildTheme(id, archivePath) {
                 );
         }
         if (id === 'cyberpunk') {
+            const menu = reflectComponentType(definition.components?.menu);
+            assert(
+                menu?.isStandalone && menu.inputs.some((input) => input.templateName === 'context'),
+            );
+            for (const method of ['focus', 'activeTarget', 'reconcile'])
+                assert.equal(typeof definition.components.menu.prototype[method], 'function');
             const shell = reflectComponentType(definition.overrides.shell);
             assert(shell.inputs.some((input) => input.templateName === 'navigation'));
             assert(shell.outputs.some((output) => output.templateName === 'navigationSelected'));

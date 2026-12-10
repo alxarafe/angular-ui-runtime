@@ -10,7 +10,9 @@
     "requiredCapabilities": [
       "ThemeShellOutlet",
       "ThemeNavigationOutlet",
-      "ThemePanelOutlet"
+      "ThemePanelOutlet",
+      "AurMenuPresentationOutlet",
+      "AurIcon"
     ],
     "defaultTheme": "0.1.0-alpha.3"
   },
@@ -27,6 +29,7 @@
       ],
       "artifacts": [
         "shell",
+        "navigation",
         "panel"
       ],
       "requiredCapabilities": [

@@ -181,8 +181,10 @@ linkActivation())` exactly once on its real anchor's `(click)`. Recursive trees
 pass the callback unchanged. Shells forward their optional callback to
 `ThemeNavigationOutlet`; that outlet binds it to the resolved navigation component.
 There is no second `selected` emission for links, no event bus or router dependency.
-Default navigation and Default/Cyberpunk shells implement this forwarding; all
-five packaged themes share the same effective navigation via direct fallback.
+Default and Cyberpunk navigation and shells implement this forwarding. The other
+three packaged themes use Default navigation via direct fallback. Cyberpunk rotates
+its top-level presentation based on application-owned `current` state; it does not
+change routing, infer action selection or mutate the supplied tree.
 
 The helper dispatches only an enabled nonempty-href, cancelable, ordinary primary
 click without Ctrl/Meta/Shift/Alt (including browser-generated Enter clicks).

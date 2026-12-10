@@ -25,7 +25,7 @@ const THEMES = {
         background: 'rgb(243, 246, 250)',
     },
     alternative: { keys: ['field.BOOLEAN'], background: 'rgb(17, 24, 39)' },
-    cyberpunk: { keys: ['shell', 'panel'], background: 'rgb(21, 20, 43)' },
+    cyberpunk: { keys: ['shell', 'navigation', 'panel'], background: 'rgb(9, 5, 29)' },
     vintage: { keys: [], background: 'rgb(244, 236, 216)' },
     'high-contrast': { keys: ['panel'], background: 'rgb(0, 0, 0)' },
 };
@@ -67,6 +67,7 @@ async function verifyResolution(page, id) {
     }
     await expect(page.locator('aur-alternative-boolean')).toHaveCount(id === 'alternative' ? 1 : 0);
     await expect(page.locator('aur-cyberpunk-shell')).toHaveCount(id === 'cyberpunk' ? 1 : 0);
+    await expect(page.locator('aur-cyberpunk-navigation')).toHaveCount(id === 'cyberpunk' ? 1 : 0);
     await expect(page.locator('aur-cyberpunk-panel')).toHaveCount(id === 'cyberpunk' ? 1 : 0);
     await expect(page.locator('aur-high-contrast-panel')).toHaveCount(
         id === 'high-contrast' ? 1 : 0,
@@ -149,6 +150,18 @@ for (const id of Object.keys(THEMES))
         if (id === 'vintage') expect(palette.font).toContain('Georgia');
         if (id === 'high-contrast') expect(palette.color).toBe('rgb(255, 255, 0)');
         if (id === 'cyberpunk') {
+            expect(palette.color).toBe('rgb(238, 246, 255)');
+            expect(palette.scheme).toBe('dark');
+            const current = await page
+                .getByRole('link', { name: 'Editing fields' })
+                .evaluate((element) => {
+                    const style = getComputedStyle(element);
+                    return [
+                        style.color,
+                        getComputedStyle(element.parentElement.querySelector('svg path')).fill,
+                    ];
+                });
+            expect(contrast(...current)).toBeGreaterThanOrEqual(4.5);
             expect(
                 await page
                     .locator('.aur-cyberpunk-workspace')
@@ -280,6 +293,10 @@ for (const id of Object.keys(THEMES))
                     });
             }
         await page.locator('#TEXT').focus();
+        if (id === 'cyberpunk' && info.project.name === 'mobile')
+            await page
+                .locator('.aur-cyberpunk-navigation-frame')
+                .evaluate((panel) => (panel.open = false));
         await shell.evaluate((element) => element.scrollIntoView({ block: 'start' }));
         await page.screenshot({ path: `${directory}/viewport.png`, animations: 'disabled' });
         await page.screenshot({

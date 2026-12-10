@@ -394,3 +394,61 @@ for (const [id, label] of [
             true,
         );
     });
+
+test('Cyberpunk circular navigation follows committed current state, retains focus and native intents', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/default-theme/?scenario=navigation&mode=rotate');
+    await page.locator('[data-navigation-theme="cyberpunk"]').click();
+    await expect(page.getByTestId('navigation-theme')).toHaveText('cyberpunk');
+    await openDefaultNavigation(page);
+    const rail = page.locator('.aur-cyberpunk-nav-rail');
+    const order = () =>
+        rail.locator(':scope > li').evaluateAll((nodes) => nodes.map((node) => node.dataset.navId));
+    await expect.poll(order).toEqual(['one', 'two', 'three', 'four', 'action']);
+    const third = rail.getByRole('link', { name: 'Module three', exact: true });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await third.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(order).toEqual(['three', 'four', 'action', 'one', 'two']);
+    await expect(third).toBeFocused();
+    await expect(third).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('navigation-count')).toHaveText('1');
+    // Record a running Web Animation during the next committed rotation.
+    await rail.evaluate((el) => {
+        const original = Element.prototype.animate;
+        window.cyberpunkAnimations = 0;
+        Element.prototype.animate = function (...args) {
+            if (el.contains(this)) window.cyberpunkAnimations++;
+            return original.apply(this, args);
+        };
+    });
+    await rail.getByRole('link', { name: 'Module four', exact: true }).click();
+    await expect.poll(order).toEqual(['four', 'action', 'one', 'two', 'three']);
+    await expect.poll(() => page.evaluate(() => window.cyberpunkAnimations)).toBeGreaterThan(0);
+    await expect(page.getByTestId('navigation-count')).toHaveText('2');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const before = await page.evaluate(() => window.cyberpunkAnimations);
+    await rail.getByRole('link', { name: 'Module two', exact: true }).click();
+    await expect.poll(order).toEqual(['two', 'three', 'four', 'action', 'one']);
+    expect(await page.evaluate(() => window.cyberpunkAnimations)).toBe(before);
+    await rail.getByRole('button', { name: 'Consumer action', exact: true }).click();
+    await expect(page.getByTestId('action-count')).toHaveText('1');
+    await expect(page.getByTestId('navigation-count')).toHaveText('3');
+    await expect.poll(order).toEqual(['two', 'three', 'four', 'action', 'one']);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openDefaultNavigation(page);
+    await rail.getByRole('link', { name: 'Module two' }).focus();
+    await page.keyboard.press('Escape');
+    const toggle = page.locator('.aur-cyberpunk-navigation-toggle');
+    await expect(toggle).toBeFocused();
+    await expect(rail).not.toBeVisible();
+    await page.keyboard.press('Space');
+    await expect(rail).toBeVisible();
+    await rail.getByRole('link', { name: 'Module one', exact: true }).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(order).toEqual(['one', 'two', 'three', 'four', 'action']);
+    await expect(toggle).toBeFocused();
+    await expect(rail).not.toBeVisible();
+});

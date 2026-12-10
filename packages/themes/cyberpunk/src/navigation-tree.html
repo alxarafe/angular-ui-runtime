@@ -1,0 +1,74 @@
+<!-- SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. -->
+<ul [class.aur-cyberpunk-nav-rail]="top()" [class.aur-cyberpunk-nav-branch]="!top()">
+    @for (item of items(); track item.id) {
+    <li [attr.data-nav-id]="item.id" [class.is-current]="containsCurrent(item)">
+        <div class="aur-cyberpunk-nav-face">
+            @if (top()) {
+            <svg
+                class="aur-cyberpunk-tab-shape"
+                viewBox="0 0 320 66"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+            >
+                <path
+                    d="M38 5 Q42 3 49 3 H303 Q318 3 314 15 L285 56 Q280 63 270 63 H17 Q2 63 7 51 L34 10 Q35 7 38 5 Z"
+                />
+            </svg>
+            } @if (item.disabled) {
+            <span aria-disabled="true"
+                >@if (top()) {
+                <aur-icon
+                    class="aur-cyberpunk-rail-icon"
+                    [name]="item.download !== undefined ? 'download' : item.children?.length ? 'folder' : 'forward'"
+                />
+                } <span class="aur-cyberpunk-rail-label">{{ item.label }}</span></span
+            >
+            } @else if (item.href) {
+            <a
+                [href]="item.href"
+                [attr.target]="item.target ?? null"
+                [attr.download]="item.download ?? null"
+                (click)="activateLink(item, $event, linkActivation())"
+                [attr.aria-current]="item.current ? 'page' : null"
+                >@if (top()) {
+                <aur-icon
+                    class="aur-cyberpunk-rail-icon"
+                    [name]="item.download !== undefined ? 'download' : item.children?.length ? 'folder' : 'forward'"
+                />
+                } <span class="aur-cyberpunk-rail-label">{{ item.label }}</span></a
+            >
+            } @else if (item.children?.length) {
+            <span
+                >@if (top()) {
+                <aur-icon
+                    class="aur-cyberpunk-rail-icon"
+                    [name]="item.download !== undefined ? 'download' : item.children?.length ? 'folder' : 'forward'"
+                />
+                } <span class="aur-cyberpunk-rail-label">{{ item.label }}</span></span
+            >
+            } @else {
+            <button
+                type="button"
+                [attr.aria-current]="item.current ? 'page' : null"
+                (click)="selected.emit({ itemId: item.id })"
+            >
+                @if (top()) {
+                <aur-icon
+                    class="aur-cyberpunk-rail-icon"
+                    [name]="item.download !== undefined ? 'download' : item.children?.length ? 'folder' : 'forward'"
+                />
+                } <span class="aur-cyberpunk-rail-label">{{ item.label }}</span>
+            </button>
+            }
+        </div>
+        @if (!item.disabled && item.children?.length) {
+        <aur-cyberpunk-navigation-tree
+            [items]="item.children!"
+            [linkActivation]="linkActivation()"
+            (selected)="selected.emit($event)"
+        />
+        }
+    </li>
+    }
+</ul>

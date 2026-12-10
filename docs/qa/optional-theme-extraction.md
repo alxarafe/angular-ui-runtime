@@ -18,7 +18,7 @@ from each other and the core runtime:
 | --- | --- | --- |
 | default | `DEFAULT_THEME` | Complete protected 20-key fallback, unchanged implementation. |
 | alternative | `ALTERNATIVE_THEME` | `AlternativeBooleanRenderer`, `BOOLEAN_CHOICES`; only `field.BOOLEAN`. |
-| cyberpunk | `CYBERPUNK_THEME` | `CyberpunkShell`, `CyberpunkPanel`; only `shell`, `panel`. |
+| cyberpunk | `CYBERPUNK_THEME` | `CyberpunkShell`, `CyberpunkNavigation`, `CyberpunkPanel`; only `shell`, `navigation`, `panel`. |
 | vintage | `VINTAGE_THEME` | No components or overrides: genuine CSS-only APF entry. |
 | high-contrast | `HIGH_CONTRAST_THEME` | `HighContrastPanel`; only `panel`. |
 

@@ -13,7 +13,9 @@ connected to this subsystem by AUR-THEME-MENU-001C.
 `MenuDefinition` has readonly `id`, `kind`, `label`, `items`. `MenuKind` is exactly
 `primary | secondary | account`. Any number of menus can share a kind. Identity,
 semantic kind, display label and placement are independent. Input menu/sibling order
-is authoritative; labels are never keys. Item IDs must be unique within the entire
+is authoritative for the canonical tree; labels are never keys. A theme may
+render a primary menu as a cyclic rotation around the supplied current branch
+without mutating that tree. See the controlled presentation contract. Item IDs must be unique within the entire
 menu tree, but may repeat across separate menus.
 
 `MenuItem` has readonly `id`, `label`, optional `action`, `href`, `target`, `download`,
