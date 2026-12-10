@@ -188,6 +188,10 @@ test('installed themes translate navigation, ENUM placeholders and BOOLEAN prese
     await page.goto('/default-theme/?i18n=1');
     for (const theme of themes) {
         await page.locator(`[data-package-theme="${theme}"]`).click();
+        await expect(page.locator('aur-theme-shell')).toHaveClass('theme-' + theme);
+        await expect(
+            page.locator(theme === 'cyberpunk' ? 'aur-cyberpunk-shell' : 'aur-default-shell'),
+        ).toBeVisible();
         await openDefaultNavigation(page);
         const draft = page.getByRole('textbox', { name: 'Application-owned draft', exact: true });
         await draft.fill('Consumer draft ñ李🙂');

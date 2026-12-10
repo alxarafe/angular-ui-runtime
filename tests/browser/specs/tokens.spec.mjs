@@ -237,7 +237,7 @@ test('CSS-only, external shell, isolated components, local scopes and legacy pre
                 ? 'rgb(226, 239, 250)'
                 : {
                       alternative: 'rgb(31, 41, 55)',
-                      cyberpunk: 'rgb(36, 33, 57)',
+                      cyberpunk: 'rgb(7, 21, 40)',
                       vintage: 'rgb(255, 249, 240)',
                       'high-contrast': 'rgb(0, 0, 0)',
                       default: 'rgb(255, 255, 255)',
@@ -631,7 +631,7 @@ test('external legacy-only CSS still receives shell palette defaults and inherit
     await expect(page.locator('#token-scope')).toBeVisible();
     for (const [id, surface] of [
         ['default', 'rgb(255, 255, 255)'],
-        ['cyberpunk', 'rgb(36, 33, 57)'],
+        ['cyberpunk', 'rgb(7, 21, 40)'],
     ]) {
         await page
             .locator('qa-i18n-controls')
@@ -665,4 +665,131 @@ test('external legacy-only CSS still receives shell palette defaults and inherit
             el.style.removeProperty('--aur-surface');
         });
     }
+});
+
+test('Cyberpunk neon chrome preserves inherited overrides and forced-colors focus', async ({
+    page,
+}) => {
+    await page.goto(route);
+    const scope = page.locator('#token-scope');
+    await expect(scope).toBeVisible();
+    await page
+        .locator('qa-i18n-controls')
+        .evaluate((el) => el.runtimeOwner.theme.activate('cyberpunk'));
+    const heading = page.locator('.aur-cyberpunk-heading');
+    const field = page.locator('#inside-field input');
+    await expect(heading).toBeVisible();
+    await expect(heading).toHaveCSS('background-image', /linear-gradient/);
+    await expect(heading).not.toHaveCSS('box-shadow', 'none');
+    const navigation = page.locator('.aur-cyberpunk-navigation');
+    const tree = navigation.locator('.aur-cyberpunk-nav-rail');
+    const current = navigation.getByRole('link', { name: 'Selected link' });
+    const ordinary = navigation.getByRole('link', { name: 'Ordinary link' });
+    await expect(tree).toHaveCSS('display', 'flex');
+    await expect(tree).toHaveCSS('flex-wrap', 'wrap');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(current).toHaveAttribute('aria-current', 'page');
+    await expect(current).toHaveCSS('border-top-left-radius', '999px');
+    await expect(ordinary).toHaveCSS('border-top-left-radius', '999px');
+    await expect(current.locator('..').locator('svg.aur-cyberpunk-tab-shape path')).toHaveCSS(
+        'stroke',
+        'rgb(255, 120, 232)',
+    );
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const [activeBox, ordinaryBox] = await Promise.all([
+        current.boundingBox(),
+        ordinary.boundingBox(),
+    ]);
+    expect(activeBox.y).toBeCloseTo(ordinaryBox.y, 0);
+    expect(activeBox.x).toBeLessThan(ordinaryBox.x);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.locator('.aur-cyberpunk-navigation-toggle').click();
+    await expect(current).toBeVisible();
+    await expect(ordinary).toBeVisible();
+    await ordinary.focus();
+    await expect(ordinary).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+    );
+    await expect(field).toHaveCSS('text-shadow', 'none');
+    await expect(field).toHaveCSS('color-scheme', 'dark');
+    await scope.evaluate((el) => {
+        el.style.setProperty('--aur-surface', 'rgb(45, 50, 60)');
+        el.style.setProperty('--aur-surface-shadow', 'none');
+    });
+    await expect(heading).toHaveCSS('background-color', 'rgb(45, 50, 60)');
+    await expect(field).toHaveCSS('background-color', 'rgb(45, 50, 60)');
+    await expect(heading).toHaveCSS('box-shadow', 'none');
+    await scope.evaluate((el) => {
+        el.style.removeProperty('--aur-surface');
+        el.style.removeProperty('--aur-surface-shadow');
+    });
+    await expect(heading).not.toHaveCSS('box-shadow', 'none');
+    await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
+    await expect(heading).toHaveCSS('background-image', 'none');
+    await expect(heading).toHaveCSS('box-shadow', 'none');
+    await expect(current.locator('..').locator('svg.aur-cyberpunk-tab-shape')).toHaveCSS(
+        'display',
+        'none',
+    );
+    await page.keyboard.press('Tab');
+    await field.focus();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveCSS('outline-style', 'solid');
+    await expect(field).toHaveCSS('forced-color-adjust', 'auto');
+});
+
+test('Cyberpunk reactive rhomboids retain native hit targets and isolate other visual scopes', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(route);
+    await page
+        .locator('qa-i18n-controls')
+        .evaluate((el) => el.runtimeOwner.theme.activate('cyberpunk'));
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const rail = page.locator('aur-cyberpunk-shell .aur-cyberpunk-nav-rail');
+    const isolatedRail = page.locator('#isolated .aur-cyberpunk-nav-rail');
+    await expect(isolatedRail).toBeVisible();
+    const ordinary = rail.getByRole('link', { name: 'Ordinary link', exact: true });
+    const shape = ordinary.locator('..').locator('svg.aur-cyberpunk-tab-shape');
+    await expect(rail).toHaveCSS('column-gap', '0px');
+    await expect(shape.locator('path')).toHaveAttribute(
+        'd',
+        'M38 5 Q42 3 49 3 H303 Q318 3 314 15 L285 56 Q280 63 270 63 H17 Q2 63 7 51 L34 10 Q35 7 38 5 Z',
+    );
+    const size = () => ordinary.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+    const original = await size();
+    const fine = await page.evaluate(
+        () => matchMedia('(hover: hover) and (pointer: fine)').matches,
+    );
+    const field = page.locator('#inside-field input');
+    const check = page.locator('#inside-form input[type="checkbox"]');
+    const independent = page.locator('#other-scope input');
+    if (fine) {
+        await ordinary.hover();
+        await expect(shape).toHaveCSS('scale', '1.05');
+        expect(await size()).toEqual(original);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+            true,
+        );
+        await field.hover();
+        await expect(field).toHaveCSS('scale', '1.02');
+        await check.hover();
+        await expect(check).toHaveCSS('scale', '1.08');
+        await independent.hover();
+        await expect(independent).toHaveCSS('scale', 'none');
+    }
+    await ordinary.focus();
+    await expect(ordinary).toBeFocused();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    if (fine) await ordinary.hover();
+    await expect(shape).toHaveCSS('scale', '1');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(shape).toHaveCSS('display', 'none');
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(isolatedRail).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+    );
 });

@@ -1,65 +1,69 @@
-/* SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes.
-   Rail is reserved grid space, then normal flow on narrow screens, never fixed. */
+/* SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
 .theme-cyberpunk:not(:where(.theme-cyberpunk .theme-cyberpunk)) {
     --theme-navigation-link-decoration: initial;
     --theme-navigation-link-weight: initial;
-    color: var(--aur-text, var(--theme-text, #f0edf8));
-    --theme-background: #15142b;
-    --theme-surface: #242139;
-    --theme-text: #f0edf8;
-    --theme-muted: #bdb5d3;
-    --theme-border: #897e9d;
-    --theme-accent: #dbdb61;
-    --theme-on-accent: #15142b;
-    --theme-link: #b9e9ef;
-    --theme-code: #39324c;
-    --theme-focus: #f3ed6e;
+    color: var(--aur-text, var(--theme-text, #eef6ff));
+    --theme-background: #09051d;
+    --theme-surface: #071528;
+    --theme-text: #eef6ff;
+    --theme-muted: #b7c8df;
+    --theme-border: #5cc6de;
+    --theme-accent: #52f7ff;
+    --theme-on-accent: #09051d;
+    --theme-link: #52f7ff;
+    --theme-code: #124860;
+    --theme-focus: #ff78e8;
 }
 .theme-cyberpunk {
     color-scheme: dark;
     display: block;
-    background: var(--aur-background, var(--theme-background, #15142b));
+    background: var(--aur-background, var(--theme-background, #09051d));
 }
 /* Capture inherited legacy inputs on the host before exposing defaults on its
    owned root. Separate elements avoid cycles and preserve inherited overrides. */
 aur-cyberpunk-shell {
-    --_aur-cyberpunk-legacy-background: var(--theme-background, #15142b);
-    --_aur-cyberpunk-legacy-surface: var(--theme-surface, #242139);
-    --_aur-cyberpunk-legacy-text: var(--theme-text, #f0edf8);
-    --_aur-cyberpunk-legacy-muted: var(--theme-muted, #bdb5d3);
-    --_aur-cyberpunk-legacy-border: var(--theme-border, #897e9d);
-    --_aur-cyberpunk-legacy-accent: var(--theme-accent, #dbdb61);
-    --_aur-cyberpunk-legacy-on-accent: var(--theme-on-accent, #15142b);
-    --_aur-cyberpunk-legacy-link: var(--theme-link, #b9e9ef);
-    --_aur-cyberpunk-legacy-code: var(--theme-code, #39324c);
-    --_aur-cyberpunk-legacy-focus: var(--theme-focus, #f3ed6e);
+    --_aur-cyberpunk-legacy-background: var(--theme-background, #09051d);
+    --_aur-cyberpunk-legacy-surface: var(--theme-surface, #071528);
+    --_aur-cyberpunk-legacy-text: var(--theme-text, #eef6ff);
+    --_aur-cyberpunk-legacy-muted: var(--theme-muted, #b7c8df);
+    --_aur-cyberpunk-legacy-border: var(--theme-border, #5cc6de);
+    --_aur-cyberpunk-legacy-accent: var(--theme-accent, #52f7ff);
+    --_aur-cyberpunk-legacy-on-accent: var(--theme-on-accent, #09051d);
+    --_aur-cyberpunk-legacy-link: var(--theme-link, #52f7ff);
+    --_aur-cyberpunk-legacy-code: var(--theme-code, #124860);
+    --_aur-cyberpunk-legacy-focus: var(--theme-focus, #ff78e8);
 }
 .aur-cyberpunk-shell {
-    --theme-background: var(--_aur-cyberpunk-legacy-background, #15142b);
-    --theme-surface: var(--_aur-cyberpunk-legacy-surface, #242139);
-    --theme-text: var(--_aur-cyberpunk-legacy-text, #f0edf8);
-    --theme-muted: var(--_aur-cyberpunk-legacy-muted, #bdb5d3);
-    --theme-border: var(--_aur-cyberpunk-legacy-border, #897e9d);
-    --theme-accent: var(--_aur-cyberpunk-legacy-accent, #dbdb61);
-    --theme-on-accent: var(--_aur-cyberpunk-legacy-on-accent, #15142b);
-    --theme-link: var(--_aur-cyberpunk-legacy-link, #b9e9ef);
-    --theme-code: var(--_aur-cyberpunk-legacy-code, #39324c);
-    --theme-focus: var(--_aur-cyberpunk-legacy-focus, #f3ed6e);
+    --theme-background: var(--_aur-cyberpunk-legacy-background, #09051d);
+    --theme-surface: var(--_aur-cyberpunk-legacy-surface, #071528);
+    --theme-text: var(--_aur-cyberpunk-legacy-text, #eef6ff);
+    --theme-muted: var(--_aur-cyberpunk-legacy-muted, #b7c8df);
+    --theme-border: var(--_aur-cyberpunk-legacy-border, #5cc6de);
+    --theme-accent: var(--_aur-cyberpunk-legacy-accent, #52f7ff);
+    --theme-on-accent: var(--_aur-cyberpunk-legacy-on-accent, #09051d);
+    --theme-link: var(--_aur-cyberpunk-legacy-link, #52f7ff);
+    --theme-code: var(--_aur-cyberpunk-legacy-code, #124860);
+    --theme-focus: var(--_aur-cyberpunk-legacy-focus, #ff78e8);
 
     color-scheme: dark;
-    color: var(--aur-text, var(--theme-text, #f0edf8));
-    background: var(--aur-background, var(--theme-background, #15142b));
+    color: var(--aur-text, var(--theme-text, #eef6ff));
+    background-color: var(--aur-background, var(--theme-background, #09051d));
     font-family: var(--aur-font-family, system-ui, sans-serif);
     font-size: var(--aur-font-size, inherit);
     line-height: var(--aur-line-height, 1.5);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 12rem;
-    gap: 24px;
-    max-width: 1000px;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--aur-space-4, 1rem);
+    max-width: 1800px;
     min-height: 100vh;
-    padding: 48px 24px;
+    padding: var(--aur-space-4, 1rem) var(--aur-space-5, 1.5rem);
     margin: 0 auto;
-    align-items: start;
+    /* The approved prototype's vector scene, isolated as a static decorative image. */
+    background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201440%20810%22%20preserveAspectRatio%3D%22xMidYMin%20slice%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22sky%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%2308091e%22%2F%3E%3Cstop%20offset%3D%22.22%22%20stop-color%3D%22%23251046%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2309051d%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22sun%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff920%22%2F%3E%3Cstop%20offset%3D%22.27%22%20stop-color%3D%22%23ffb700%22%2F%3E%3Cstop%20offset%3D%22.65%22%20stop-color%3D%22%23ff00c8%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fc20ed%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22glow%22%20x%3D%22-50%25%22%20y%3D%22-50%25%22%20width%3D%22200%25%22%20height%3D%22200%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%223%22%20result%3D%22b%22%2F%3E%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22%2F%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3CclipPath%20id%3D%22sunclip%22%3E%3Ccircle%20cx%3D%22770%22%20cy%3D%22105%22%20r%3D%22111%22%2F%3E%3C%2FclipPath%3E%3ClinearGradient%20id%3D%22grid%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23be17ff%22%20stop-opacity%3D%22.7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff16ce%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%221440%22%20height%3D%22810%22%20fill%3D%22url%28%23sky%29%22%2F%3E%3Ccircle%20cx%3D%22408%22%20cy%3D%22157%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.31%22%2F%3E%3Ccircle%20cx%3D%22393%22%20cy%3D%2256%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.57%22%2F%3E%3Ccircle%20cx%3D%22708%22%20cy%3D%22149%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%221098%22%20cy%3D%22137%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.57%22%2F%3E%3Ccircle%20cx%3D%221200%22%20cy%3D%22153%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.48%22%2F%3E%3Ccircle%20cx%3D%22245%22%20cy%3D%221%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%221268%22%20cy%3D%22115%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%221323%22%20cy%3D%2256%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.37%22%2F%3E%3Ccircle%20cx%3D%22224%22%20cy%3D%2289%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.14%22%2F%3E%3Ccircle%20cx%3D%221158%22%20cy%3D%2236%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.15%22%2F%3E%3Ccircle%20cx%3D%22937%22%20cy%3D%2285%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%22212%22%20cy%3D%22106%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.62%22%2F%3E%3Ccircle%20cx%3D%22741%22%20cy%3D%22109%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22507%22%20cy%3D%2292%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.57%22%2F%3E%3Ccircle%20cx%3D%22300%22%20cy%3D%22121%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.19%22%2F%3E%3Ccircle%20cx%3D%22116%22%20cy%3D%2268%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.24%22%2F%3E%3Ccircle%20cx%3D%22368%22%20cy%3D%22166%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.33%22%2F%3E%3Ccircle%20cx%3D%221149%22%20cy%3D%22138%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.23%22%2F%3E%3Ccircle%20cx%3D%22260%22%20cy%3D%2232%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.34%22%2F%3E%3Ccircle%20cx%3D%22368%22%20cy%3D%22136%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.15%22%2F%3E%3Ccircle%20cx%3D%221348%22%20cy%3D%2218%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.42%22%2F%3E%3Ccircle%20cx%3D%221097%22%20cy%3D%22135%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.26%22%2F%3E%3Ccircle%20cx%3D%221394%22%20cy%3D%22110%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.66%22%2F%3E%3Ccircle%20cx%3D%221257%22%20cy%3D%22161%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.25%22%2F%3E%3Ccircle%20cx%3D%221430%22%20cy%3D%22107%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.30%22%2F%3E%3Ccircle%20cx%3D%22638%22%20cy%3D%22122%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%221018%22%20cy%3D%2236%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.51%22%2F%3E%3Ccircle%20cx%3D%22946%22%20cy%3D%2254%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.24%22%2F%3E%3Ccircle%20cx%3D%22671%22%20cy%3D%2250%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.17%22%2F%3E%3Ccircle%20cx%3D%22489%22%20cy%3D%22154%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%22255%22%20cy%3D%2210%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%221161%22%20cy%3D%22105%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.17%22%2F%3E%3Ccircle%20cx%3D%22382%22%20cy%3D%22100%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.66%22%2F%3E%3Ccircle%20cx%3D%221012%22%20cy%3D%2218%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.58%22%2F%3E%3Ccircle%20cx%3D%22328%22%20cy%3D%22146%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.63%22%2F%3E%3Ccircle%20cx%3D%22560%22%20cy%3D%2237%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.14%22%2F%3E%3Ccircle%20cx%3D%22433%22%20cy%3D%2297%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.21%22%2F%3E%3Ccircle%20cx%3D%22289%22%20cy%3D%2278%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.54%22%2F%3E%3Ccircle%20cx%3D%22618%22%20cy%3D%2220%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.57%22%2F%3E%3Ccircle%20cx%3D%22448%22%20cy%3D%2220%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.63%22%2F%3E%3Ccircle%20cx%3D%22701%22%20cy%3D%2243%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.43%22%2F%3E%3Ccircle%20cx%3D%2274%22%20cy%3D%2237%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.29%22%2F%3E%3Ccircle%20cx%3D%22465%22%20cy%3D%2228%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.57%22%2F%3E%3Ccircle%20cx%3D%221338%22%20cy%3D%22120%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.18%22%2F%3E%3Ccircle%20cx%3D%22798%22%20cy%3D%22119%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.25%22%2F%3E%3Ccircle%20cx%3D%2241%22%20cy%3D%22145%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.48%22%2F%3E%3Ccircle%20cx%3D%221252%22%20cy%3D%22124%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.34%22%2F%3E%3Ccircle%20cx%3D%221356%22%20cy%3D%22150%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%221042%22%20cy%3D%22141%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22859%22%20cy%3D%2299%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%22434%22%20cy%3D%2268%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.34%22%2F%3E%3Ccircle%20cx%3D%22736%22%20cy%3D%2297%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%221265%22%20cy%3D%22102%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.69%22%2F%3E%3Ccircle%20cx%3D%22311%22%20cy%3D%2269%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.25%22%2F%3E%3Ccircle%20cx%3D%221135%22%20cy%3D%2284%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%221221%22%20cy%3D%22127%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.41%22%2F%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%2219%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.62%22%2F%3E%3Ccircle%20cx%3D%221244%22%20cy%3D%2248%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.30%22%2F%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%2265%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.65%22%2F%3E%3Ccircle%20cx%3D%2288%22%20cy%3D%2267%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.61%22%2F%3E%3Ccircle%20cx%3D%22597%22%20cy%3D%22161%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.69%22%2F%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%22115%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.56%22%2F%3E%3Ccircle%20cx%3D%22223%22%20cy%3D%2291%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.26%22%2F%3E%3Ccircle%20cx%3D%221109%22%20cy%3D%22106%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%22625%22%20cy%3D%2298%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.54%22%2F%3E%3Ccircle%20cx%3D%22401%22%20cy%3D%22143%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.23%22%2F%3E%3Ccircle%20cx%3D%221207%22%20cy%3D%2287%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22465%22%20cy%3D%22142%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.23%22%2F%3E%3Ccircle%20cx%3D%22229%22%20cy%3D%2284%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.44%22%2F%3E%3Ccircle%20cx%3D%221031%22%20cy%3D%2298%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.36%22%2F%3E%3Ccircle%20cx%3D%22986%22%20cy%3D%2241%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.58%22%2F%3E%3Ccircle%20cx%3D%221103%22%20cy%3D%2247%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%22495%22%20cy%3D%22118%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.19%22%2F%3E%3Ccircle%20cx%3D%22293%22%20cy%3D%2260%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.29%22%2F%3E%3Ccircle%20cx%3D%221357%22%20cy%3D%22133%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%22435%22%20cy%3D%2260%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.65%22%2F%3E%3Ccircle%20cx%3D%22629%22%20cy%3D%2231%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.67%22%2F%3E%3Ccircle%20cx%3D%22958%22%20cy%3D%22108%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%22874%22%20cy%3D%223%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.31%22%2F%3E%3Ccircle%20cx%3D%22406%22%20cy%3D%2259%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22818%22%20cy%3D%2292%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%22440%22%20cy%3D%2264%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.19%22%2F%3E%3Ccircle%20cx%3D%22597%22%20cy%3D%2248%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.48%22%2F%3E%3Ccircle%20cx%3D%221189%22%20cy%3D%2299%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%221163%22%20cy%3D%2249%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.26%22%2F%3E%3Ccircle%20cx%3D%221067%22%20cy%3D%22107%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.37%22%2F%3E%3Ccircle%20cx%3D%221180%22%20cy%3D%22102%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.24%22%2F%3E%3Ccircle%20cx%3D%22629%22%20cy%3D%22136%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%221338%22%20cy%3D%22144%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.67%22%2F%3E%3Ccircle%20cx%3D%22555%22%20cy%3D%2237%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%221063%22%20cy%3D%226%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%221259%22%20cy%3D%22162%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22730%22%20cy%3D%22109%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.67%22%2F%3E%3Ccircle%20cx%3D%221051%22%20cy%3D%2299%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%221054%22%20cy%3D%2290%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%221204%22%20cy%3D%22118%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.51%22%2F%3E%3Ccircle%20cx%3D%22337%22%20cy%3D%22108%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%22932%22%20cy%3D%22127%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.22%22%2F%3E%3Ccircle%20cx%3D%22168%22%20cy%3D%22118%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%22821%22%20cy%3D%22121%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.21%22%2F%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2287%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.69%22%2F%3E%3Ccircle%20cx%3D%22832%22%20cy%3D%224%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%2282%22%20cy%3D%22151%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.40%22%2F%3E%3Ccircle%20cx%3D%22495%22%20cy%3D%2235%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.46%22%2F%3E%3Ccircle%20cx%3D%221086%22%20cy%3D%22104%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.22%22%2F%3E%3Ccircle%20cx%3D%22708%22%20cy%3D%2276%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%221087%22%20cy%3D%22144%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.56%22%2F%3E%3Ccircle%20cx%3D%22671%22%20cy%3D%2247%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.40%22%2F%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22131%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.54%22%2F%3E%3Ccircle%20cx%3D%22772%22%20cy%3D%2280%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.66%22%2F%3E%3Ccircle%20cx%3D%22484%22%20cy%3D%22166%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22443%22%20cy%3D%22111%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.40%22%2F%3E%3Ccircle%20cx%3D%22812%22%20cy%3D%2295%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.13%22%2F%3E%3Ccircle%20cx%3D%2263%22%20cy%3D%2253%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%22189%22%20cy%3D%22157%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.61%22%2F%3E%3Ccircle%20cx%3D%22188%22%20cy%3D%2283%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.19%22%2F%3E%3Ccircle%20cx%3D%22977%22%20cy%3D%22157%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%22250%22%20cy%3D%2276%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.46%22%2F%3E%3Ccircle%20cx%3D%22701%22%20cy%3D%2211%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%22372%22%20cy%3D%22139%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.24%22%2F%3E%3Ccircle%20cx%3D%22227%22%20cy%3D%2270%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.30%22%2F%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2279%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%22904%22%20cy%3D%22168%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.69%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2282%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.36%22%2F%3E%3Ccircle%20cx%3D%22892%22%20cy%3D%2217%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.66%22%2F%3E%3Ccircle%20cx%3D%221071%22%20cy%3D%2265%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.59%22%2F%3E%3Ccircle%20cx%3D%22730%22%20cy%3D%22137%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.31%22%2F%3E%3Ccircle%20cx%3D%2275%22%20cy%3D%2238%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%221178%22%20cy%3D%221%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22703%22%20cy%3D%2260%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.46%22%2F%3E%3Ccircle%20cx%3D%22601%22%20cy%3D%2245%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.23%22%2F%3E%3Ccircle%20cx%3D%221172%22%20cy%3D%2265%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.32%22%2F%3E%3Ccircle%20cx%3D%22889%22%20cy%3D%2287%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.34%22%2F%3E%3Ccircle%20cx%3D%22619%22%20cy%3D%22156%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22295%22%20cy%3D%22162%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.55%22%2F%3E%3Ccircle%20cx%3D%2261%22%20cy%3D%22144%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22761%22%20cy%3D%22114%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.67%22%2F%3E%3Ccircle%20cx%3D%22739%22%20cy%3D%2279%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.48%22%2F%3E%3Ccircle%20cx%3D%221293%22%20cy%3D%22136%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.37%22%2F%3E%3Ccircle%20cx%3D%221155%22%20cy%3D%22125%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.44%22%2F%3E%3Ccircle%20cx%3D%22488%22%20cy%3D%22169%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.43%22%2F%3E%3Ccircle%20cx%3D%221086%22%20cy%3D%22151%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.48%22%2F%3E%3Ccircle%20cx%3D%22638%22%20cy%3D%2240%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.33%22%2F%3E%3Ccircle%20cx%3D%221093%22%20cy%3D%22145%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.26%22%2F%3E%3Ccircle%20cx%3D%221228%22%20cy%3D%22131%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.34%22%2F%3E%3Ccircle%20cx%3D%22973%22%20cy%3D%22133%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%22923%22%20cy%3D%2296%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.41%22%2F%3E%3Ccircle%20cx%3D%22627%22%20cy%3D%2278%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%22723%22%20cy%3D%22159%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.22%22%2F%3E%3Ccircle%20cx%3D%22628%22%20cy%3D%22142%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.34%22%2F%3E%3Ccircle%20cx%3D%22535%22%20cy%3D%2263%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.32%22%2F%3E%3Ccircle%20cx%3D%221022%22%20cy%3D%22118%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.67%22%2F%3E%3Ccircle%20cx%3D%22847%22%20cy%3D%2272%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.13%22%2F%3E%3Ccircle%20cx%3D%221034%22%20cy%3D%2275%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.31%22%2F%3E%3Ccircle%20cx%3D%221140%22%20cy%3D%2248%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.44%22%2F%3E%3Ccircle%20cx%3D%22429%22%20cy%3D%22149%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.26%22%2F%3E%3Ccircle%20cx%3D%22334%22%20cy%3D%2246%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.39%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%22160%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.51%22%2F%3E%3Ccircle%20cx%3D%22942%22%20cy%3D%22111%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.67%22%2F%3E%3Ccircle%20cx%3D%22382%22%20cy%3D%2273%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22377%22%20cy%3D%229%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.41%22%2F%3E%3Ccircle%20cx%3D%221106%22%20cy%3D%22112%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.19%22%2F%3E%3Ccircle%20cx%3D%22576%22%20cy%3D%2267%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.51%22%2F%3E%3Ccircle%20cx%3D%221117%22%20cy%3D%228%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.43%22%2F%3E%3Ccircle%20cx%3D%22653%22%20cy%3D%2289%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.61%22%2F%3E%3Ccircle%20cx%3D%22318%22%20cy%3D%22121%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.56%22%2F%3E%3Ccircle%20cx%3D%22396%22%20cy%3D%22169%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.65%22%2F%3E%3Ccircle%20cx%3D%22273%22%20cy%3D%22137%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.37%22%2F%3E%3Ccircle%20cx%3D%22490%22%20cy%3D%2224%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22817%22%20cy%3D%22132%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.23%22%2F%3E%3Ccircle%20cx%3D%221051%22%20cy%3D%22122%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.42%22%2F%3E%3Ccircle%20cx%3D%22928%22%20cy%3D%2231%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.33%22%2F%3E%3Ccircle%20cx%3D%221195%22%20cy%3D%22156%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.65%22%2F%3E%3Ccircle%20cx%3D%221328%22%20cy%3D%2246%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.15%22%2F%3E%3Ccircle%20cx%3D%221405%22%20cy%3D%2265%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.21%22%2F%3E%3Ccircle%20cx%3D%22360%22%20cy%3D%22112%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.36%22%2F%3E%3Ccircle%20cx%3D%22840%22%20cy%3D%2261%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.24%22%2F%3E%3Ccircle%20cx%3D%221439%22%20cy%3D%2248%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%22891%22%20cy%3D%2241%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.31%22%2F%3E%3Ccircle%20cx%3D%22959%22%20cy%3D%2234%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.31%22%2F%3E%3Ccircle%20cx%3D%22541%22%20cy%3D%22122%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.20%22%2F%3E%3Ccircle%20cx%3D%22358%22%20cy%3D%22150%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.51%22%2F%3E%3Ccircle%20cx%3D%22763%22%20cy%3D%2220%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.39%22%2F%3E%3Ccircle%20cx%3D%22878%22%20cy%3D%2219%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.66%22%2F%3E%3Ccircle%20cx%3D%22597%22%20cy%3D%2290%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%22279%22%20cy%3D%222%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.18%22%2F%3E%3Ccircle%20cx%3D%22246%22%20cy%3D%2282%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%22434%22%20cy%3D%22107%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.42%22%2F%3E%3Ccircle%20cx%3D%22649%22%20cy%3D%22157%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.32%22%2F%3E%3Ccircle%20cx%3D%22661%22%20cy%3D%2254%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.31%22%2F%3E%3Ccircle%20cx%3D%22475%22%20cy%3D%22160%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%221127%22%20cy%3D%22102%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.30%22%2F%3E%3Ccircle%20cx%3D%22321%22%20cy%3D%2253%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.31%22%2F%3E%3Ccircle%20cx%3D%221387%22%20cy%3D%2225%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.18%22%2F%3E%3Ccircle%20cx%3D%221049%22%20cy%3D%22163%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%2265%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.64%22%2F%3E%3Ccircle%20cx%3D%221070%22%20cy%3D%2222%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.28%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2294%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.42%22%2F%3E%3Ccircle%20cx%3D%22511%22%20cy%3D%22146%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.44%22%2F%3E%3Ccircle%20cx%3D%221438%22%20cy%3D%22166%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.41%22%2F%3E%3Ccircle%20cx%3D%22490%22%20cy%3D%2246%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.14%22%2F%3E%3Ccircle%20cx%3D%22527%22%20cy%3D%221%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.48%22%2F%3E%3Ccircle%20cx%3D%22963%22%20cy%3D%22118%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%221090%22%20cy%3D%22124%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.59%22%2F%3E%3Ccircle%20cx%3D%221227%22%20cy%3D%22159%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.61%22%2F%3E%3Ccircle%20cx%3D%221432%22%20cy%3D%22156%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.34%22%2F%3E%3Ccircle%20cx%3D%221195%22%20cy%3D%22154%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.54%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%22163%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.52%22%2F%3E%3Ccircle%20cx%3D%22509%22%20cy%3D%2264%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.14%22%2F%3E%3Ccircle%20cx%3D%221206%22%20cy%3D%22150%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.42%22%2F%3E%3Ccircle%20cx%3D%22412%22%20cy%3D%22152%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.22%22%2F%3E%3Ccircle%20cx%3D%22502%22%20cy%3D%2284%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.41%22%2F%3E%3Ccircle%20cx%3D%221270%22%20cy%3D%2284%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.66%22%2F%3E%3Ccircle%20cx%3D%22524%22%20cy%3D%2282%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.20%22%2F%3E%3Ccircle%20cx%3D%22738%22%20cy%3D%2260%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.30%22%2F%3E%3Ccircle%20cx%3D%22159%22%20cy%3D%227%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.41%22%2F%3E%3Ccircle%20cx%3D%22426%22%20cy%3D%22136%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.22%22%2F%3E%3Ccircle%20cx%3D%221322%22%20cy%3D%22131%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.47%22%2F%3E%3Ccircle%20cx%3D%22915%22%20cy%3D%2299%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.60%22%2F%3E%3Ccircle%20cx%3D%22405%22%20cy%3D%22161%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.22%22%2F%3E%3Ccircle%20cx%3D%22219%22%20cy%3D%22155%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.41%22%2F%3E%3Ccircle%20cx%3D%2286%22%20cy%3D%2295%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.18%22%2F%3E%3Ccircle%20cx%3D%221347%22%20cy%3D%22134%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.35%22%2F%3E%3Ccircle%20cx%3D%22780%22%20cy%3D%22133%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.22%22%2F%3E%3Ccircle%20cx%3D%22112%22%20cy%3D%22143%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.21%22%2F%3E%3Ccircle%20cx%3D%221375%22%20cy%3D%2243%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.68%22%2F%3E%3Ccircle%20cx%3D%22787%22%20cy%3D%2282%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.60%22%2F%3E%3Ccircle%20cx%3D%22657%22%20cy%3D%22158%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.61%22%2F%3E%3Ccircle%20cx%3D%221422%22%20cy%3D%22160%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.21%22%2F%3E%3Ccircle%20cx%3D%22871%22%20cy%3D%22119%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.40%22%2F%3E%3Ccircle%20cx%3D%22472%22%20cy%3D%2299%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.22%22%2F%3E%3Ccircle%20cx%3D%22277%22%20cy%3D%22151%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.16%22%2F%3E%3Ccircle%20cx%3D%221249%22%20cy%3D%22128%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%22982%22%20cy%3D%22148%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.29%22%2F%3E%3Ccircle%20cx%3D%22140%22%20cy%3D%22140%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.69%22%2F%3E%3Ccircle%20cx%3D%22700%22%20cy%3D%2282%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.22%22%2F%3E%3Ccircle%20cx%3D%221119%22%20cy%3D%2283%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.15%22%2F%3E%3Ccircle%20cx%3D%22331%22%20cy%3D%22157%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.29%22%2F%3E%3Ccircle%20cx%3D%2254%22%20cy%3D%22143%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.62%22%2F%3E%3Ccircle%20cx%3D%22524%22%20cy%3D%22165%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.39%22%2F%3E%3Ccircle%20cx%3D%22877%22%20cy%3D%2270%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.27%22%2F%3E%3Ccircle%20cx%3D%22697%22%20cy%3D%22160%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.31%22%2F%3E%3Ccircle%20cx%3D%22408%22%20cy%3D%22116%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.59%22%2F%3E%3Ccircle%20cx%3D%221054%22%20cy%3D%22144%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.49%22%2F%3E%3Ccircle%20cx%3D%221096%22%20cy%3D%2284%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.34%22%2F%3E%3Ccircle%20cx%3D%22602%22%20cy%3D%22150%22%20r%3D%220.55%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.60%22%2F%3E%3Ccircle%20cx%3D%22385%22%20cy%3D%22106%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.45%22%2F%3E%3Ccircle%20cx%3D%22981%22%20cy%3D%2215%22%20r%3D%220.35%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.38%22%2F%3E%3Ccircle%20cx%3D%22714%22%20cy%3D%22157%22%20r%3D%220.8%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.61%22%2F%3E%3Ccircle%20cx%3D%221151%22%20cy%3D%22124%22%20r%3D%221%22%20fill%3D%22%23cfc6ff%22%20opacity%3D%220.43%22%2F%3E%3Cg%20filter%3D%22url%28%23glow%29%22%3E%3Ccircle%20cx%3D%22770%22%20cy%3D%22105%22%20r%3D%22111%22%20fill%3D%22url%28%23sun%29%22%2F%3E%3Cg%20clip-path%3D%22url%28%23sunclip%29%22%20fill%3D%22%23291040%22%3E%3Crect%20x%3D%22640%22%20y%3D%2259%22%20width%3D%22260%22%20height%3D%223%22%2F%3E%3Crect%20x%3D%22640%22%20y%3D%2272%22%20width%3D%22260%22%20height%3D%224%22%2F%3E%3Crect%20x%3D%22640%22%20y%3D%2286%22%20width%3D%22260%22%20height%3D%225%22%2F%3E%3Crect%20x%3D%22640%22%20y%3D%22100%22%20width%3D%22260%22%20height%3D%227%22%2F%3E%3Crect%20x%3D%22640%22%20y%3D%22116%22%20width%3D%22260%22%20height%3D%228%22%2F%3E%3Crect%20x%3D%22640%22%20y%3D%22134%22%20width%3D%22260%22%20height%3D%229%22%2F%3E%3Crect%20x%3D%22640%22%20y%3D%22153%22%20width%3D%22260%22%20height%3D%2210%22%2F%3E%3Crect%20x%3D%22640%22%20y%3D%22174%22%20width%3D%22260%22%20height%3D%2212%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Crect%20y%3D%22132%22%20width%3D%221440%22%20height%3D%22678%22%20fill%3D%22%2309091e%22%2F%3E%3Cpolygon%20points%3D%22270%2C132%20380%2C96%20520%2C37%20582%2C105%20610%2C65%20715%2C132%22%20fill%3D%22%23071b3a%22%20stroke%3D%22%2324d9ff%22%20stroke-width%3D%221.7%22%20filter%3D%22url%28%23glow%29%22%2F%3E%3Cpath%20d%3D%22M380%2096%20L308%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M380%2096%20L355%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M380%2096%20L410%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M380%2096%20L458%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M520%2037%20L448%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M520%2037%20L495%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M520%2037%20L550%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M520%2037%20L598%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M582%20105%20L510%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M582%20105%20L557%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M582%20105%20L612%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M582%20105%20L660%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M610%2065%20L538%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M610%2065%20L585%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M610%2065%20L640%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M610%2065%20L688%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M325.0%20114.0%20L295.0%20132%20M325.0%20114.0%20L361.0%20132%22%20stroke%3D%22%2318b6e0%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M450.0%2066.5%20L420.0%20132%20M450.0%2066.5%20L486.0%20132%22%20stroke%3D%22%2318b6e0%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M551.0%2071.0%20L521.0%20132%20M551.0%2071.0%20L587.0%20132%22%20stroke%3D%22%2318b6e0%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M596.0%2085.0%20L566.0%20132%20M596.0%2085.0%20L632.0%20132%22%20stroke%3D%22%2318b6e0%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M662.5%2098.5%20L632.5%20132%20M662.5%2098.5%20L698.5%20132%22%20stroke%3D%22%2318b6e0%22%20opacity%3D%22.55%22%2F%3E%3Cpolygon%20points%3D%22805%2C132%20925%2C95%20990%2C39%201050%2C91%201110%2C99%201190%2C132%22%20fill%3D%22%23071b3a%22%20stroke%3D%22%2324d9ff%22%20stroke-width%3D%221.7%22%20filter%3D%22url%28%23glow%29%22%2F%3E%3Cpath%20d%3D%22M925%2095%20L853%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M925%2095%20L900%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M925%2095%20L955%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M925%2095%20L1003%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M990%2039%20L918%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M990%2039%20L965%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M990%2039%20L1020%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M990%2039%20L1068%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M1050%2091%20L978%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M1050%2091%20L1025%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M1050%2091%20L1080%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M1050%2091%20L1128%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M1110%2099%20L1038%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M1110%2099%20L1085%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M1110%2099%20L1140%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M1110%2099%20L1188%20132%22%20stroke%3D%22%2310b8ee%22%20stroke-opacity%3D%22.6%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M865.0%20113.5%20L835.0%20132%20M865.0%20113.5%20L901.0%20132%22%20stroke%3D%22%2318b6e0%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M957.5%2067.0%20L927.5%20132%20M957.5%2067.0%20L993.5%20132%22%20stroke%3D%22%2318b6e0%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M1020.0%2065.0%20L990.0%20132%20M1020.0%2065.0%20L1056.0%20132%22%20stroke%3D%22%2318b6e0%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M1080.0%2095.0%20L1050.0%20132%20M1080.0%2095.0%20L1116.0%20132%22%20stroke%3D%22%2318b6e0%22%20opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M1150.0%20115.5%20L1120.0%20132%20M1150.0%20115.5%20L1186.0%20132%22%20stroke%3D%22%2318b6e0%22%20opacity%3D%22.55%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22url%28%23grid%29%22%20stroke-width%3D%221.35%22%20filter%3D%22url%28%23glow%29%22%3E%3Cpath%20d%3D%22M720%20132%20L-2700%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-2540%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-2380%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-2220%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-2060%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-1900%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-1740%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-1580%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-1420%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-1260%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-1100%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-940%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-780%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-620%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-460%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-300%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L-140%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L20%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L180%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L340%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L500%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L660%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L820%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L980%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L1140%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L1300%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L1460%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L1620%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L1780%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L1940%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L2100%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L2260%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L2420%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L2580%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L2740%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L2900%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L3060%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L3220%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L3380%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L3540%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L3700%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L3860%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L4020%20810%22%2F%3E%3Cpath%20d%3D%22M720%20132%20L4180%20810%22%2F%3E%3Cpath%20d%3D%22M0%20135%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20140%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20147%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20157%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20172%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20193%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20222%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20264%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20322%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20405%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20520%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20675%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20720%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20755%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20785%20H1440%22%2F%3E%3Cpath%20d%3D%22M0%20808%20H1440%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M0%20132%20H1440%22%20stroke%3D%22%23fb4eff%22%20stroke-width%3D%223%22%20filter%3D%22url%28%23glow%29%22%2F%3E%3C%2Fsvg%3E');
+    background-position: center top;
+    background-size: 100% auto;
+    background-repeat: no-repeat;
 }
 .aur-cyberpunk-shell,
 .aur-cyberpunk-shell * {
@@ -67,81 +71,1424 @@ aur-cyberpunk-shell {
 }
 .aur-cyberpunk-heading,
 .aur-cyberpunk-workspace,
+.aur-cyberpunk-workspace main,
+.aur-cyberpunk-navigation,
+.aur-cyberpunk-tools,
 .aur-cyberpunk-footer {
-    grid-column: 1;
     min-width: 0;
+    overflow-wrap: anywhere;
+}
+.aur-cyberpunk-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--aur-space-3, 0.75rem);
+    min-height: 8rem;
+    padding: var(--aur-space-4, 1rem);
+    background-color: var(--aur-surface, transparent);
+    background-image: linear-gradient(
+        90deg,
+        #09051d 0,
+        transparent 47%,
+        transparent 65%,
+        #09051d 100%
+    );
+    border-block-end: var(--aur-border-width, 2px) solid var(--aur-border, #ff78e8);
+    border-radius: var(--aur-radius, 0 0 2rem 2rem);
+    box-shadow: var(--aur-surface-shadow, 0 5px 16px -6px #ff43dc);
+}
+.aur-cyberpunk-heading > * {
+    min-width: 0;
+    max-width: 100%;
+    color: var(--aur-text, var(--theme-text, #eef6ff));
+    background: var(--aur-surface, var(--theme-surface, #071528));
+    border-radius: var(--aur-radius, 1rem);
+}
+.aur-cyberpunk-heading h1 {
+    display: inline-block;
+    margin: 0;
+    padding: 0.25em 0.45em;
+    font-size: clamp(1.45rem, 3vw, 2.8rem);
+    font-weight: var(--aur-strong-weight, 850);
+    font-style: italic;
+    letter-spacing: 0.035em;
+    color: var(--aur-text, var(--theme-text, #eef6ff));
+    background: var(--aur-surface, var(--theme-surface, #071528));
+    border-radius: var(--aur-radius, 0.6em 0.2em 0.6em 0.2em);
+    box-shadow: var(--aur-surface-shadow, 0 0 10px #ff43dc88);
 }
 .aur-cyberpunk-workspace {
     display: grid;
-    grid-template-columns: 140px minmax(0, 1fr);
-    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--aur-space-4, 1rem);
 }
-.aur-cyberpunk-workspace main,
 .aur-cyberpunk-navigation {
+    position: relative;
+    padding: var(--aur-space-3, 0.75rem);
+    background: var(--aur-surface, transparent);
+    border-radius: var(--aur-radius, 2rem);
+}
+.aur-cyberpunk-navigation-frame {
     min-width: 0;
+}
+.aur-cyberpunk-navigation-frame.is-empty,
+.aur-cyberpunk-navigation-toggle {
+    display: none;
+}
+.aur-cyberpunk-shell.is-compact .aur-cyberpunk-navigation-frame:not(.is-empty) > summary {
+    display: list-item;
+    cursor: pointer;
+    min-height: var(--aur-control-min-height, 2.75rem);
+    padding: var(--aur-control-padding, 0.6rem 1rem);
+    color: var(--aur-control-text, var(--aur-text, #eef6ff));
+    background: var(--aur-control-surface, var(--aur-surface, #3d104b));
+    border: var(--aur-border-width, 2px) solid var(--aur-control-border, var(--aur-border, #ff78e8));
+    border-radius: var(--aur-radius, 2rem);
+    box-shadow: var(--aur-surface-shadow, 0 0 10px #ff43dc);
+}
+aur-cyberpunk-navigation,
+aur-cyberpunk-navigation-tree {
+    display: block;
+    min-width: 0;
+}
+aur-cyberpunk-navigation ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+aur-cyberpunk-navigation .aur-cyberpunk-nav-rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--aur-action-gap, 0);
+    padding: var(--aur-space-2, 0.5rem) var(--aur-space-4, 1rem);
+}
+.aur-cyberpunk-nav-rail > li {
+    flex: 1 1 9rem;
+    min-width: 0;
+    max-width: 100%;
+    position: relative;
+    z-index: 0;
+}
+.aur-cyberpunk-nav-face {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+}
+.aur-cyberpunk-nav-rail > li > .aur-cyberpunk-nav-face {
+    --_aur-cyberpunk-tube: var(--aur-control-border, var(--aur-border, var(--aur-link, #52f7ff)));
+    --_aur-cyberpunk-tab-fill: var(
+        --aur-control-surface,
+        var(--aur-surface, var(--theme-surface, #071528))
+    );
+    color: var(--aur-link, var(--theme-link, #52f7ff));
+}
+.aur-cyberpunk-nav-rail > li.is-current > .aur-cyberpunk-nav-face {
+    --_aur-cyberpunk-tube: var(--aur-control-border, var(--aur-border, #ff78e8));
+    --_aur-cyberpunk-tab-fill: var(--aur-selected-surface, var(--aur-surface-secondary, #831069));
+    color: var(--aur-selected-text, var(--aur-text, #eef6ff));
+}
+.aur-cyberpunk-tab-shape {
+    position: absolute;
+    inset: 0 -6%;
+    width: 112%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+    overflow: visible;
+    filter: drop-shadow(0 0 3px var(--_aur-cyberpunk-tube))
+        drop-shadow(0 0 7px var(--_aur-cyberpunk-tube));
+}
+.aur-cyberpunk-tab-shape path {
+    fill: var(--_aur-cyberpunk-tab-fill);
+    stroke: var(--_aur-cyberpunk-tube);
+    stroke-width: var(--aur-border-width, 2.5px);
+    vector-effect: non-scaling-stroke;
+}
+aur-cyberpunk-navigation .aur-cyberpunk-nav-face > :is(a, button, span) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--aur-control-min-height, 3.75rem);
+    padding: var(--aur-control-padding, 0.65rem 1rem);
+    border: 0;
+    border-radius: var(--aur-radius, 999px);
+    font: inherit;
+    font-weight: var(--aur-navigation-link-weight, var(--aur-strong-weight, 750));
+    color: inherit;
+    text-align: center;
+    text-decoration: var(--aur-navigation-link-decoration, none);
+    background: transparent;
+    overflow-wrap: anywhere;
+}
+aur-cyberpunk-navigation .aur-cyberpunk-nav-face > :is(a, button) {
+    cursor: pointer;
+}
+aur-cyberpunk-navigation .aur-cyberpunk-nav-face > [aria-current='page'] {
+    font-weight: var(--aur-strong-weight, 850);
+}
+aur-cyberpunk-navigation [aria-disabled='true'] {
+    opacity: var(--aur-disabled-opacity, 0.65);
+}
+aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
+    padding: var(--aur-space-2, 0.5rem) var(--aur-space-3, 0.75rem);
+    border-inline-start: var(--aur-border-width, 1px) solid var(--aur-border, #52f7ff);
+    background: var(--aur-surface, var(--theme-surface, #071528));
+    border-radius: var(--aur-radius, 1rem);
+    color: var(--aur-link, var(--theme-link, #52f7ff));
+}
+.aur-cyberpunk-nav-branch .aur-cyberpunk-nav-face > :is(a, button, span) {
+    min-height: var(--aur-control-min-height, 2.75rem);
+    padding: var(--aur-control-padding, 0.5rem);
+    text-align: start;
+    justify-content: flex-start;
+}
+.aur-cyberpunk-nav-branch [aria-current='page'] {
+    background: var(--aur-selected-surface, var(--aur-surface-secondary, #831069));
+    color: var(--aur-selected-text, var(--aur-text, #eef6ff));
+}
+.aur-cyberpunk-tools,
+.aur-cyberpunk-panel,
+.aur-cyberpunk-workspace main {
+    padding: var(--aur-space-4, 1rem);
+    background-color: var(--aur-surface, var(--theme-surface, #071528));
+    border: var(--aur-border-width, 2px) solid var(--aur-border, #52f7ff);
+    border-radius: var(--aur-radius, 2rem);
+    box-shadow: var(
+        --aur-surface-shadow,
+        0 0 7px #52f7ff,
+        0 0 20px #00eaff66,
+        inset 0 0 18px #005d9e33
+    );
+}
+.aur-cyberpunk-workspace main {
+    border-radius: var(--aur-radius, 3rem);
+    box-shadow: var(--aur-surface-shadow, 0 0 5px #52f7ff, 0 0 18px #00eaff, 0 0 28px #ff43dc66);
+}
+.aur-cyberpunk-panel {
+    border-color: var(--aur-border, #ff78e8);
+    box-shadow: var(--aur-surface-shadow, 0 0 7px #ff43dc, 0 0 20px #ff43dc55);
 }
 .aur-cyberpunk-tools {
-    grid-column: 2;
-    grid-row: 1 / span 3;
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-width: 0;
-    padding: var(--aur-space-3, 12px);
-    background: var(--aur-surface, var(--theme-surface, #242139));
+    flex-wrap: wrap;
+    gap: var(--aur-space-3, 0.75rem);
 }
-.aur-cyberpunk-tools input:not([type='checkbox']),
-.aur-cyberpunk-tools textarea,
-.aur-cyberpunk-tools select {
+.aur-cyberpunk-tools > * {
+    min-width: 0;
+    max-width: 100%;
+}
+.aur-cyberpunk-tools :is(input:not([type='checkbox']), textarea, select) {
     max-width: 100%;
     min-width: 0;
 }
-.aur-cyberpunk-tools:not(:has([aur-theme-region])) {
+.aur-cyberpunk-tools:not(:has(> *)) {
     display: none;
 }
-.aur-cyberpunk-shell:not(:has(.aur-cyberpunk-tools [aur-theme-region])) {
-    grid-template-columns: minmax(0, 1fr);
-}
-.aur-cyberpunk-panel {
-    border-left: var(--aur-border-width, 2px) solid var(--aur-accent, var(--theme-accent, #dbdb61));
-    padding-left: var(--aur-space-3, 12px);
-}
 .aur-cyberpunk-shell :focus-visible {
-    outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, var(--theme-focus, #f3ed6e));
+    outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, var(--theme-focus, #ff78e8));
     outline-offset: var(--aur-focus-offset, 3px);
 }
 .aur-cyberpunk-footer {
-    color: var(--aur-text-secondary, var(--theme-muted, #bdb5d3));
+    color: var(--aur-text-secondary, var(--theme-muted, #b7c8df));
+    border-top: var(--aur-border-width, 1px) solid var(--aur-border, #52f7ff);
+    padding-block: var(--aur-space-3, 0.75rem);
 }
-@media (max-width: 680px) {
+@media (max-width: 600px) {
     .aur-cyberpunk-shell {
-        display: flex;
-        flex-direction: column;
-        padding: 24px 16px;
-    }
-    .aur-cyberpunk-workspace {
-        display: block;
-        width: 100%;
+        padding: var(--aur-space-3, 0.75rem);
+        gap: var(--aur-space-3, 0.75rem);
+        background-size: auto 320px;
     }
     .aur-cyberpunk-heading {
-        order: 0;
+        min-height: 5rem;
+        padding: var(--aur-space-3, 0.75rem);
     }
-    .aur-cyberpunk-workspace {
-        order: 1;
+    aur-cyberpunk-navigation .aur-cyberpunk-nav-rail {
+        flex-direction: column;
+        gap: var(--aur-action-gap, 0.2rem);
+        padding: var(--aur-space-2, 0.5rem);
     }
-    .aur-cyberpunk-tools {
-        order: 2;
+    .aur-cyberpunk-nav-rail > li {
+        flex: auto;
         width: 100%;
     }
-    .aur-cyberpunk-footer {
-        order: 3;
+    .aur-cyberpunk-navigation,
+    .aur-cyberpunk-workspace main,
+    .aur-cyberpunk-panel {
+        padding: var(--aur-space-2, 0.5rem);
+        border-radius: var(--aur-radius, 1.5rem);
     }
-    .aur-cyberpunk-navigation {
-        margin-bottom: 24px;
+}
+@media (forced-colors: active) {
+    .aur-cyberpunk-shell,
+    .aur-cyberpunk-heading {
+        background-image: none;
+    }
+    .aur-cyberpunk-heading,
+    .aur-cyberpunk-heading h1,
+    .aur-cyberpunk-tools,
+    .aur-cyberpunk-panel,
+    .aur-cyberpunk-workspace main,
+    .aur-cyberpunk-navigation-toggle {
+        box-shadow: none;
+    }
+    .aur-cyberpunk-tab-shape {
+        display: none;
+    }
+    aur-cyberpunk-navigation .aur-cyberpunk-nav-face > :is(a, button, span) {
+        border: 1px solid ButtonText;
+    }
+    aur-cyberpunk-navigation .aur-cyberpunk-nav-face > [aria-current='page'] {
+        border: 3px solid Highlight;
+    }
+    .aur-cyberpunk-shell :focus-visible {
+        outline-color: Highlight;
     }
 }
 
-.aur-cyberpunk-panel {
-    box-shadow: var(--aur-surface-shadow, none);
-    background: var(--aur-surface, transparent);
+/* Approved reactive neon: transforms affect presentation, never document layout.
+   The SVG is decorative; the native link/button retains its unscaled hit target. */
+.aur-cyberpunk-nav-rail > li.is-current {
+    z-index: 2;
+}
+.aur-cyberpunk-nav-rail > li:focus-within {
+    z-index: 5;
+}
+.aur-cyberpunk-tab-shape {
+    transition:
+        scale 170ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        translate 170ms ease-out,
+        filter 170ms ease-out;
+}
+.aur-cyberpunk-nav-rail > li.is-current .aur-cyberpunk-tab-shape {
+    filter: drop-shadow(0 0 3px #ff8be9) drop-shadow(0 0 11px var(--_aur-cyberpunk-tube));
+}
+.aur-cyberpunk-nav-face:has(> :is(a, button):focus-visible) .aur-cyberpunk-tab-shape {
+    filter: drop-shadow(0 0 4px var(--aur-focus-color, var(--theme-focus, #ff78e8)))
+        drop-shadow(0 0 9px var(--aur-focus-color, var(--theme-focus, #ff78e8)));
+}
+@media (hover: hover) and (pointer: fine) {
+    .aur-cyberpunk-nav-rail > li:has(> .aur-cyberpunk-nav-face > :is(a, button):hover) {
+        z-index: 4;
+    }
+    .aur-cyberpunk-nav-rail > li > .aur-cyberpunk-nav-face:has(> :is(a, button):hover) {
+        --_aur-cyberpunk-tab-fill: var(--aur-hover-surface, #164567);
+    }
+    .aur-cyberpunk-nav-rail > li.is-current > .aur-cyberpunk-nav-face:has(> :is(a, button):hover) {
+        --_aur-cyberpunk-tab-fill: var(--aur-hover-surface, #a71c83);
+    }
+    .aur-cyberpunk-nav-face:has(> :is(a, button):hover) .aur-cyberpunk-tab-shape {
+        scale: 1.05;
+        translate: 0 -1px;
+        filter: drop-shadow(0 0 3px #e9ffff) drop-shadow(0 0 9px var(--_aur-cyberpunk-tube))
+            drop-shadow(0 0 14px var(--_aur-cyberpunk-tube));
+    }
+}
+@media (max-width: 600px) {
+    .aur-cyberpunk-tab-shape {
+        inset: 0;
+        width: 100%;
+    }
+}
+/* Only AUR-owned neutral presentation surfaces participate. A nested shell of
+   another theme, or a nested explicit official palette, ends this visual scope. */
+@scope (.theme-cyberpunk) to (aur-theme-shell:not(.theme-cyberpunk), .theme-default, .theme-alternative, .theme-vintage, .theme-high-contrast) {
+    :scope
+        :is(
+            .aur-default-field,
+            aur-editor-value-presentation,
+            aur-document-input,
+            aur-document-control,
+            aur-form-actions-presentation,
+            aur-form-tabs-presentation,
+            aur-menu-presentation,
+            aur-menu-overflow-presentation,
+            aur-presence-presentation,
+            aur-choice-selector,
+            aur-list-query-presentation,
+            aur-list-pagination-presentation,
+            aur-list-grid-body,
+            aur-detail-grid-body-presentation,
+            aur-detail-actions-presentation,
+            aur-feedback-summary-presentation,
+            aur-feedback-messages-presentation
+        )
+        :is(input, textarea, select, button, summary, a[href]) {
+        --_aur-cyberpunk-react-hue: var(
+            --aur-control-border,
+            var(--aur-link, var(--theme-link, #52f7ff))
+        );
+        transition:
+            scale 170ms cubic-bezier(0.2, 0.8, 0.2, 1),
+            box-shadow 170ms ease-out,
+            background-color 170ms ease-out;
+        transform-origin: center;
+    }
+    :scope
+        :is(
+            .aur-default-field,
+            aur-editor-value-presentation,
+            aur-document-input,
+            aur-document-control,
+            aur-form-actions-presentation,
+            aur-form-tabs-presentation,
+            aur-menu-presentation,
+            aur-menu-overflow-presentation,
+            aur-presence-presentation,
+            aur-choice-selector,
+            aur-list-query-presentation,
+            aur-list-pagination-presentation,
+            aur-list-grid-body,
+            aur-detail-grid-body-presentation,
+            aur-detail-actions-presentation,
+            aur-feedback-summary-presentation,
+            aur-feedback-messages-presentation
+        )
+        :is(
+            input:not(
+                [type='checkbox'],
+                [type='radio'],
+                [type='button'],
+                [type='submit'],
+                [type='reset'],
+                [type='range'],
+                [type='color']
+            ),
+            textarea,
+            select
+        ) {
+        border-radius: var(--aur-radius, 0.65rem);
+        box-shadow: inset 0 0 6px
+            color-mix(in srgb, var(--_aur-cyberpunk-react-hue) 16%, transparent);
+    }
+    :scope
+        :is(
+            .aur-default-field,
+            aur-editor-value-presentation,
+            aur-document-input,
+            aur-document-control,
+            aur-form-actions-presentation,
+            aur-form-tabs-presentation,
+            aur-menu-presentation,
+            aur-menu-overflow-presentation,
+            aur-presence-presentation,
+            aur-choice-selector,
+            aur-list-query-presentation,
+            aur-list-pagination-presentation,
+            aur-list-grid-body,
+            aur-detail-grid-body-presentation,
+            aur-detail-actions-presentation,
+            aur-feedback-summary-presentation,
+            aur-feedback-messages-presentation
+        )
+        :is(
+            button,
+            summary,
+            a[href],
+            input[type='button'],
+            input[type='submit'],
+            input[type='reset']
+        ):not(
+            :disabled,
+            [disabled],
+            [readonly],
+            [aria-readonly='true'],
+            [aria-disabled='true'],
+            [aria-disabled='true'] *,
+            [aria-readonly='true'] *,
+            [inert],
+            [inert] *
+        ) {
+        border-radius: var(--aur-radius, 0.85rem);
+        box-shadow:
+            0 0 4px color-mix(in srgb, var(--_aur-cyberpunk-react-hue) 70%, transparent),
+            inset 0 0 7px color-mix(in srgb, var(--_aur-cyberpunk-react-hue) 14%, transparent);
+    }
+    :scope
+        :is(
+            .aur-default-field,
+            aur-editor-value-presentation,
+            aur-document-input,
+            aur-document-control,
+            aur-form-actions-presentation,
+            aur-form-tabs-presentation,
+            aur-menu-presentation,
+            aur-menu-overflow-presentation,
+            aur-presence-presentation,
+            aur-choice-selector,
+            aur-list-query-presentation,
+            aur-list-pagination-presentation,
+            aur-list-grid-body,
+            aur-detail-grid-body-presentation,
+            aur-detail-actions-presentation,
+            aur-feedback-summary-presentation,
+            aur-feedback-messages-presentation
+        )
+        :is(input, textarea, select, button, summary, a[href]):is(
+            [aria-selected='true'],
+            [aria-current='page']
+        ) {
+        --_aur-cyberpunk-react-hue: var(--aur-selected-text, var(--aur-focus-color, #ff78e8));
+        background: var(--aur-selected-surface, #57134e);
+        color: var(--aur-selected-text, var(--aur-control-text, var(--aur-text, #eef6ff)));
+    }
+    :scope
+        :is(
+            .aur-default-field,
+            aur-editor-value-presentation,
+            aur-document-input,
+            aur-document-control
+        )
+        label {
+        color: var(--aur-text, var(--aur-link, var(--theme-link, #52f7ff)));
+    }
+    :scope aur-default-form-presentation .aur-form-surface {
+        border-radius: var(--aur-radius, 1.5rem);
+        box-shadow: var(--aur-surface-shadow, 0 0 7px #ff43dc66, inset 0 0 12px #00eaff18);
+    }
+    :scope :is(aur-list-grid-body, aur-detail-grid-body-presentation) thead th {
+        color: var(--aur-text, var(--aur-link, #a7f9ff));
+        background: var(--aur-surface-secondary, var(--theme-code, #124860));
+    }
+    :scope aur-list-grid-body tbody tr[aria-selected='true'] {
+        background: var(--aur-selected-surface, #57134e);
+        color: var(--aur-selected-text, var(--aur-text, #eef6ff));
+    }
+    :scope
+        :is(
+            .aur-default-field,
+            aur-editor-value-presentation,
+            aur-document-input,
+            aur-document-control,
+            aur-form-actions-presentation,
+            aur-form-tabs-presentation,
+            aur-menu-presentation,
+            aur-menu-overflow-presentation,
+            aur-presence-presentation,
+            aur-choice-selector,
+            aur-list-query-presentation,
+            aur-list-pagination-presentation,
+            aur-list-grid-body,
+            aur-detail-grid-body-presentation,
+            aur-detail-actions-presentation,
+            aur-feedback-summary-presentation,
+            aur-feedback-messages-presentation
+        )
+        :is(input, textarea, select, button, summary, a[href]):is(
+            :disabled,
+            [disabled],
+            [readonly],
+            [aria-readonly='true'],
+            [aria-disabled='true'],
+            [aria-disabled='true'] *,
+            [aria-readonly='true'] *,
+            [inert],
+            [inert] *
+        ) {
+        scale: 1;
+        box-shadow: none;
+    }
+    @media (hover: hover) and (pointer: fine) {
+        :scope
+            :is(
+                .aur-default-field,
+                aur-editor-value-presentation,
+                aur-document-input,
+                aur-document-control,
+                aur-form-actions-presentation,
+                aur-form-tabs-presentation,
+                aur-menu-presentation,
+                aur-menu-overflow-presentation,
+                aur-presence-presentation,
+                aur-choice-selector,
+                aur-list-query-presentation,
+                aur-list-pagination-presentation,
+                aur-list-grid-body,
+                aur-detail-grid-body-presentation,
+                aur-detail-actions-presentation,
+                aur-feedback-summary-presentation,
+                aur-feedback-messages-presentation
+            )
+            :is(
+                button,
+                summary,
+                a[href],
+                input[type='button'],
+                input[type='submit'],
+                input[type='reset']
+            ):not(
+                :disabled,
+                [disabled],
+                [readonly],
+                [aria-readonly='true'],
+                [aria-disabled='true'],
+                [aria-disabled='true'] *,
+                [aria-readonly='true'] *,
+                [inert],
+                [inert] *
+            ):hover {
+            scale: 1.05;
+            box-shadow:
+                0 0 4px var(--_aur-cyberpunk-react-hue),
+                0 0 15px var(--_aur-cyberpunk-react-hue);
+        }
+        :scope
+            :is(
+                .aur-default-field,
+                aur-editor-value-presentation,
+                aur-document-input,
+                aur-document-control,
+                aur-form-actions-presentation,
+                aur-form-tabs-presentation,
+                aur-menu-presentation,
+                aur-menu-overflow-presentation,
+                aur-presence-presentation,
+                aur-choice-selector,
+                aur-list-query-presentation,
+                aur-list-pagination-presentation,
+                aur-list-grid-body,
+                aur-detail-grid-body-presentation,
+                aur-detail-actions-presentation,
+                aur-feedback-summary-presentation,
+                aur-feedback-messages-presentation
+            )
+            :is(
+                input:not(
+                    [type='checkbox'],
+                    [type='radio'],
+                    [type='button'],
+                    [type='submit'],
+                    [type='reset'],
+                    [type='range'],
+                    [type='color']
+                ),
+                textarea,
+                select
+            ):not(
+                :disabled,
+                [disabled],
+                [readonly],
+                [aria-readonly='true'],
+                [aria-disabled='true'],
+                [aria-disabled='true'] *,
+                [aria-readonly='true'] *,
+                [inert],
+                [inert] *
+            ):not(:focus):hover {
+            scale: 1.02;
+            box-shadow:
+                0 0 4px var(--_aur-cyberpunk-react-hue),
+                0 0 13px color-mix(in srgb, var(--_aur-cyberpunk-react-hue) 65%, transparent);
+        }
+        :scope
+            :is(
+                .aur-default-field,
+                aur-editor-value-presentation,
+                aur-document-input,
+                aur-document-control,
+                aur-form-actions-presentation,
+                aur-form-tabs-presentation,
+                aur-menu-presentation,
+                aur-menu-overflow-presentation,
+                aur-presence-presentation,
+                aur-choice-selector,
+                aur-list-query-presentation,
+                aur-list-pagination-presentation,
+                aur-list-grid-body,
+                aur-detail-grid-body-presentation,
+                aur-detail-actions-presentation,
+                aur-feedback-summary-presentation,
+                aur-feedback-messages-presentation
+            )
+            :is(
+                input[type='checkbox'],
+                input[type='radio'],
+                input[type='range'],
+                input[type='color']
+            ):not(
+                :disabled,
+                [disabled],
+                [readonly],
+                [aria-readonly='true'],
+                [aria-disabled='true'],
+                [aria-disabled='true'] *,
+                [aria-readonly='true'] *,
+                [inert],
+                [inert] *
+            ):hover {
+            scale: 1.08;
+            box-shadow: 0 0 8px var(--_aur-cyberpunk-react-hue);
+        }
+        :scope aur-list-grid-body tbody tr[tabindex='0']:hover td {
+            box-shadow:
+                inset 0 1px var(--aur-link, #52f7ff),
+                inset 0 -1px var(--aur-link, #52f7ff);
+        }
+    }
+    :scope
+        :is(
+            .aur-default-field,
+            aur-editor-value-presentation,
+            aur-document-input,
+            aur-document-control,
+            aur-form-actions-presentation,
+            aur-form-tabs-presentation,
+            aur-menu-presentation,
+            aur-menu-overflow-presentation,
+            aur-presence-presentation,
+            aur-choice-selector,
+            aur-list-query-presentation,
+            aur-list-pagination-presentation,
+            aur-list-grid-body,
+            aur-detail-grid-body-presentation,
+            aur-detail-actions-presentation,
+            aur-feedback-summary-presentation,
+            aur-feedback-messages-presentation
+        )
+        :is(
+            input:not(
+                [type='checkbox'],
+                [type='radio'],
+                [type='button'],
+                [type='submit'],
+                [type='reset'],
+                [type='range'],
+                [type='color']
+            ),
+            textarea,
+            select
+        ):not(
+            :disabled,
+            [disabled],
+            [readonly],
+            [aria-readonly='true'],
+            [aria-disabled='true'],
+            [aria-disabled='true'] *,
+            [aria-readonly='true'] *,
+            [inert],
+            [inert] *
+        ):focus {
+        scale: 1;
+        box-shadow:
+            0 0 5px var(--aur-focus-color, var(--theme-focus, #ff78e8)),
+            0 0 12px
+                color-mix(
+                    in srgb,
+                    var(--aur-focus-color, var(--theme-focus, #ff78e8)) 60%,
+                    transparent
+                );
+    }
+    :scope
+        :is(
+            .aur-default-field,
+            aur-editor-value-presentation,
+            aur-document-input,
+            aur-document-control,
+            aur-form-actions-presentation,
+            aur-form-tabs-presentation,
+            aur-menu-presentation,
+            aur-menu-overflow-presentation,
+            aur-presence-presentation,
+            aur-choice-selector,
+            aur-list-query-presentation,
+            aur-list-pagination-presentation,
+            aur-list-grid-body,
+            aur-detail-grid-body-presentation,
+            aur-detail-actions-presentation,
+            aur-feedback-summary-presentation,
+            aur-feedback-messages-presentation
+        )
+        :is(input, textarea, select, button, summary, a[href]):not(
+            :disabled,
+            [disabled],
+            [readonly],
+            [aria-readonly='true'],
+            [aria-disabled='true'],
+            [aria-disabled='true'] *,
+            [aria-readonly='true'] *,
+            [inert],
+            [inert] *
+        ):focus-visible {
+        outline: var(--aur-focus-width, 3px) solid
+            var(--aur-focus-color, var(--theme-focus, #ff78e8));
+        outline-offset: var(--aur-focus-offset, 3px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        :scope
+            :is(
+                .aur-default-field,
+                aur-editor-value-presentation,
+                aur-document-input,
+                aur-document-control,
+                aur-form-actions-presentation,
+                aur-form-tabs-presentation,
+                aur-menu-presentation,
+                aur-menu-overflow-presentation,
+                aur-presence-presentation,
+                aur-choice-selector,
+                aur-list-query-presentation,
+                aur-list-pagination-presentation,
+                aur-list-grid-body,
+                aur-detail-grid-body-presentation,
+                aur-detail-actions-presentation,
+                aur-feedback-summary-presentation,
+                aur-feedback-messages-presentation
+            )
+            :is(input, textarea, select, button, summary, a[href]) {
+            scale: 1 !important;
+            transition: none !important;
+        }
+    }
+    @media (forced-colors: active) {
+        :scope
+            :is(
+                .aur-default-field,
+                aur-editor-value-presentation,
+                aur-document-input,
+                aur-document-control,
+                aur-form-actions-presentation,
+                aur-form-tabs-presentation,
+                aur-menu-presentation,
+                aur-menu-overflow-presentation,
+                aur-presence-presentation,
+                aur-choice-selector,
+                aur-list-query-presentation,
+                aur-list-pagination-presentation,
+                aur-list-grid-body,
+                aur-detail-grid-body-presentation,
+                aur-detail-actions-presentation,
+                aur-feedback-summary-presentation,
+                aur-feedback-messages-presentation
+            )
+            :is(input, textarea, select, button, summary, a[href]),
+        :scope aur-default-form-presentation .aur-form-surface,
+        :scope aur-list-grid-body tbody tr td {
+            scale: 1 !important;
+            box-shadow: none !important;
+        }
+        :scope
+            :is(
+                .aur-default-field,
+                aur-editor-value-presentation,
+                aur-document-input,
+                aur-document-control,
+                aur-form-actions-presentation,
+                aur-form-tabs-presentation,
+                aur-menu-presentation,
+                aur-menu-overflow-presentation,
+                aur-presence-presentation,
+                aur-choice-selector,
+                aur-list-query-presentation,
+                aur-list-pagination-presentation,
+                aur-list-grid-body,
+                aur-detail-grid-body-presentation,
+                aur-detail-actions-presentation,
+                aur-feedback-summary-presentation,
+                aur-feedback-messages-presentation
+            )
+            :is(input, textarea, select, button, summary, a[href]):focus-visible {
+            outline-color: Highlight;
+        }
+    }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .aur-cyberpunk-tab-shape {
+        scale: 1 !important;
+        translate: none !important;
+        transition: none !important;
+    }
+}
+
+/* The curved outer rail and chrome title are decoration only. Do not assign
+   application-specific titles, action roles or status semantics here. */
+.aur-cyberpunk-heading h1 {
+    font-weight: var(--aur-strong-weight, 900);
+    font-size: clamp(1.45rem, 3.8vw, 3.4rem);
+    background-image: linear-gradient(
+        180deg,
+        var(--aur-text, #c8ffff) 8%,
+        var(--aur-text, #28c5ff) 34%,
+        var(--aur-text, #f6fcff) 43%,
+        var(--aur-text, #918aff) 52%,
+        var(--aur-text, #ff73e8) 92%
+    );
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 3px #00d9ff) drop-shadow(0 0 7px #ff43dc66);
+    box-shadow: none;
+}
+.aur-cyberpunk-navigation-frame {
+    position: relative;
+    isolation: isolate;
+}
+.aur-cyberpunk-navigation-frame:not(.is-empty)::before {
+    content: '';
+    position: absolute;
+    inset: 30% 0 -0.5rem;
+    border: var(--aur-border-width, 2px) solid var(--aur-border, #ff78e8);
+    border-bottom: 0;
+    border-radius: 50% 50% 0 0 / 2.4rem 2.4rem 0 0;
+    box-shadow: var(--aur-surface-shadow, 0 -3px 10px #ff43dc88);
+    z-index: -1;
+    pointer-events: none;
+}
+.aur-cyberpunk-navigation-toggle,
+.aur-cyberpunk-nav-branch .aur-cyberpunk-nav-face > :is(a, button) {
+    transition:
+        scale 170ms ease-out,
+        box-shadow 170ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+    .aur-cyberpunk-navigation-toggle:hover,
+    .aur-cyberpunk-nav-branch .aur-cyberpunk-nav-face > :is(a, button):hover {
+        scale: 1.03;
+        box-shadow: 0 0 8px var(--aur-control-border, var(--aur-link, #52f7ff));
+    }
+}
+@media (max-width: 600px) {
+    .aur-cyberpunk-navigation-frame::before {
+        display: none;
+    }
+    .aur-cyberpunk-heading h1 {
+        font-size: clamp(1.45rem, 6vw, 2rem);
+    }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .aur-cyberpunk-navigation-toggle,
+    .aur-cyberpunk-nav-branch .aur-cyberpunk-nav-face > :is(a, button) {
+        scale: 1 !important;
+        transition: none !important;
+    }
+}
+@media (forced-colors: active) {
+    .aur-cyberpunk-heading h1 {
+        background-image: none;
+        -webkit-text-fill-color: currentColor;
+        filter: none;
+    }
+    .aur-cyberpunk-navigation-frame::before {
+        display: none;
+    }
+    .aur-cyberpunk-navigation-toggle,
+    .aur-cyberpunk-nav-branch .aur-cyberpunk-nav-face > :is(a, button) {
+        box-shadow: none !important;
+    }
+}
+
+/* The independent typed-menu port uses the same SVG rail when the consumer
+   declares a primary menu. Placement/overflow stay under the shell contract. */
+aur-cyberpunk-menu,
+aur-cyberpunk-menu-tree,
+aur-cyberpunk-menu-activation {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+}
+aur-cyberpunk-menu > nav > h2 {
+    margin: 0 0 0.35rem;
+    font-size: var(--aur-secondary-size, 0.85em);
+    color: var(--aur-text, var(--aur-link, #52f7ff));
+}
+aur-cyberpunk-menu-tree ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--aur-action-gap, 0);
+    padding: var(--aur-space-2, 0.5rem) var(--aur-space-4, 1rem);
+}
+aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > :is(.aur-cyberpunk-nav-face, details) {
+    --_aur-cyberpunk-tube: var(--aur-control-border, var(--aur-border, var(--aur-link, #52f7ff)));
+    --_aur-cyberpunk-tab-fill: var(
+        --aur-control-surface,
+        var(--aur-surface, var(--theme-surface, #071528))
+    );
+    color: var(--aur-link, var(--theme-link, #52f7ff));
+}
+aur-cyberpunk-menu-tree
+    .aur-cyberpunk-nav-rail
+    > li.is-current
+    > :is(.aur-cyberpunk-nav-face, details) {
+    --_aur-cyberpunk-tube: var(--aur-control-border, var(--aur-border, #ff78e8));
+    --_aur-cyberpunk-tab-fill: var(--aur-selected-surface, var(--aur-surface-secondary, #831069));
+    color: var(--aur-selected-text, var(--aur-text, #eef6ff));
+}
+aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary {
+    display: block;
+    position: relative;
+    cursor: pointer;
+    color: inherit;
+}
+aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary::after {
+    content: '';
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    inset-block-start: 50%;
+    width: 0.45em;
+    height: 0.45em;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details[open] > summary::after {
+    transform: translateY(-30%) rotate(225deg);
+}
+aur-cyberpunk-menu-tree
+    .aur-cyberpunk-nav-rail
+    > li
+    > .aur-cyberpunk-nav-face
+    > aur-cyberpunk-menu-activation
+    > :is(a, button),
+aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary > .aur-cyberpunk-nav-face {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--aur-control-min-height, 3.75rem);
+    padding: var(--aur-control-padding, 0.65rem 1rem);
+    box-sizing: border-box;
+    border: 0;
+    border-radius: var(--aur-radius, 999px);
+    background: transparent;
+    font: inherit;
+    font-weight: var(--aur-navigation-link-weight, var(--aur-strong-weight, 750));
+    color: inherit;
+    text-decoration: var(--aur-navigation-link-decoration, none);
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+aur-cyberpunk-menu-tree :is(a, button, summary):focus-visible {
+    outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, var(--theme-focus, #ff78e8));
+    outline-offset: var(--aur-focus-offset, 3px);
+}
+aur-cyberpunk-menu-tree :is(a, button):not(:disabled) {
+    cursor: pointer;
+}
+aur-cyberpunk-menu-tree :is(:disabled, [aria-disabled='true']) {
+    opacity: var(--aur-disabled-opacity, 0.65);
+}
+aur-cyberpunk-menu-tree .aur-cyberpunk-nav-branch {
+    padding: var(--aur-space-2, 0.5rem) var(--aur-space-3, 0.75rem);
+    border-inline-start: var(--aur-border-width, 1px) solid var(--aur-border, #52f7ff);
+    background: var(--aur-surface, var(--theme-surface, #071528));
+    border-radius: var(--aur-radius, 1rem);
+}
+aur-cyberpunk-menu-tree .aur-cyberpunk-nav-branch :is(a, button, summary),
+aur-cyberpunk-menu-tree details > aur-cyberpunk-menu-activation > :is(a, button) {
+    display: block;
+    max-width: 100%;
+    min-height: var(--aur-control-min-height, 2.75rem);
+    padding: var(--aur-control-padding, 0.5rem);
+    font: inherit;
+    color: var(--aur-control-text, var(--aur-text, var(--theme-text, #eef6ff)));
+    background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, #071528)));
+    border: var(--aur-border-width, 1px) solid var(--aur-control-border, var(--aur-border, #52f7ff));
+    border-radius: var(--aur-radius, 0.85rem);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transition:
+        scale 170ms ease-out,
+        box-shadow 170ms ease-out;
+}
+aur-cyberpunk-menu-tree .aur-cyberpunk-nav-branch [aria-current='page'] {
+    background: var(--aur-selected-surface, #57134e);
+    color: var(--aur-selected-text, var(--aur-text, #eef6ff));
+}
+@media (hover: hover) and (pointer: fine) {
+    aur-cyberpunk-menu-tree
+        .aur-cyberpunk-nav-rail
+        > li:has(
+            > .aur-cyberpunk-nav-face
+                > aur-cyberpunk-menu-activation
+                > :is(a, button):not(:disabled):hover,
+            > details > summary:not([aria-disabled='true']):hover
+        ) {
+        z-index: 4;
+    }
+    aur-cyberpunk-menu-tree
+        .aur-cyberpunk-nav-rail
+        > li:has(
+            > .aur-cyberpunk-nav-face
+                > aur-cyberpunk-menu-activation
+                > :is(a, button):not(:disabled):hover,
+            > details > summary:not([aria-disabled='true']):hover
+        )
+        > :is(.aur-cyberpunk-nav-face, details) {
+        --_aur-cyberpunk-tab-fill: var(--aur-hover-surface, #164567);
+    }
+    aur-cyberpunk-menu-tree
+        .aur-cyberpunk-nav-rail
+        > li.is-current:has(
+            > .aur-cyberpunk-nav-face
+                > aur-cyberpunk-menu-activation
+                > :is(a, button):not(:disabled):hover,
+            > details > summary:not([aria-disabled='true']):hover
+        )
+        > :is(.aur-cyberpunk-nav-face, details) {
+        --_aur-cyberpunk-tab-fill: var(--aur-hover-surface, #a71c83);
+    }
+    aur-cyberpunk-menu-tree
+        .aur-cyberpunk-nav-rail
+        > li:has(
+            > .aur-cyberpunk-nav-face
+                > aur-cyberpunk-menu-activation
+                > :is(a, button):not(:disabled):hover,
+            > details > summary:not([aria-disabled='true']):hover
+        )
+        .aur-cyberpunk-tab-shape {
+        scale: 1.05;
+        translate: 0 -1px;
+        filter: drop-shadow(0 0 3px #e9ffff) drop-shadow(0 0 9px var(--_aur-cyberpunk-tube))
+            drop-shadow(0 0 14px var(--_aur-cyberpunk-tube));
+    }
+    aur-cyberpunk-menu-tree
+        .aur-cyberpunk-nav-branch
+        :is(a, button, summary):not(:disabled, [aria-disabled='true']):hover,
+    aur-cyberpunk-menu-tree
+        details
+        > aur-cyberpunk-menu-activation
+        > :is(a, button):not(:disabled):hover {
+        scale: 1.03;
+        box-shadow: 0 0 8px var(--aur-control-border, var(--aur-link, #52f7ff));
+    }
+}
+@media (max-width: 600px) {
+    aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail {
+        flex-direction: column;
+        gap: var(--aur-action-gap, 0.2rem);
+        padding: var(--aur-space-2, 0.5rem);
+    }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    aur-cyberpunk-menu-tree :is(a, button, summary) {
+        scale: 1 !important;
+        transition: none !important;
+    }
+}
+@media (forced-colors: active) {
+    aur-cyberpunk-menu-tree :is(a, button, summary) {
+        border: 1px solid ButtonText;
+        box-shadow: none !important;
+    }
+    aur-cyberpunk-menu-tree [aria-current='page'] {
+        border: 3px solid Highlight;
+    }
+    aur-cyberpunk-menu-tree :is(a, button, summary):focus-visible {
+        outline-color: Highlight;
+    }
+}
+
+/* Standalone navigation is not necessarily a descendant of the themed shell.
+   Reserve room for the overlapping decorative SVG and its hover scale without
+   clipping the glow, focus outline or native interactive surface. */
+aur-cyberpunk-navigation .aur-cyberpunk-nav-face > :is(a, button, span) {
+    box-sizing: border-box;
+}
+:is(aur-cyberpunk-navigation, aur-cyberpunk-menu-tree) .aur-cyberpunk-nav-rail {
+    padding-inline: max(var(--aur-space-4, 1rem), 9%);
+}
+@media (max-width: 600px) {
+    :is(aur-cyberpunk-navigation, aur-cyberpunk-menu-tree) .aur-cyberpunk-nav-rail {
+        padding-inline: max(var(--aur-space-2, 0.5rem), 3%);
+    }
+}
+
+/* CYBERPUNK-001D: visual hierarchy from the approved synthwave prototype.
+   No new public tokens, no changes to menu placement or interactive geometry. */
+@media (forced-colors: none) {
+    .aur-cyberpunk-heading {
+        align-items: flex-start;
+        padding: var(--aur-space-3, 0.75rem);
+        background-image: linear-gradient(
+            90deg,
+            #09051dcc,
+            transparent 46%,
+            transparent 76%,
+            #09051d55
+        );
+        border-radius: var(--aur-radius, 0 0 1.5rem 1.5rem);
+        box-shadow: var(--aur-surface-shadow, 0 5px 12px -6px #ff43dc);
+    }
+    .aur-cyberpunk-heading > [aur-shell-heading] {
+        background: var(
+            --aur-surface,
+            linear-gradient(
+                90deg,
+                color-mix(in srgb, var(--theme-surface, #071528) 88%, transparent),
+                color-mix(in srgb, var(--theme-surface, #071528) 24%, transparent)
+            )
+        );
+    }
+    .aur-cyberpunk-heading h1 {
+        padding: 0.1em 0.2em;
+        font-size: clamp(1.45rem, 2.8vw, 2.75rem);
+        line-height: var(--aur-line-height, 1.12);
+    }
+    @media (min-width: 1000px) {
+        .aur-cyberpunk-heading > [aur-shell-heading] {
+            max-inline-size: 54%;
+        }
+    }
+    @media (max-width: 600px) {
+        .aur-cyberpunk-heading h1 {
+            font-size: clamp(1.45rem, 6vw, 2rem);
+        }
+    }
+    .aur-cyberpunk-workspace {
+        gap: var(--aur-space-2, 0.5rem);
+    }
+    .aur-cyberpunk-navigation:has(> .aur-cyberpunk-navigation-frame.is-empty):not(
+            :has(> :not(.aur-cyberpunk-navigation-frame))
+        ) {
+        display: none;
+    }
+    .aur-cyberpunk-navigation {
+        padding-block: var(--aur-space-1, 0.25rem);
+    }
+    .aur-cyberpunk-workspace main {
+        padding: var(--aur-space-3, 0.75rem);
+        box-shadow: var(
+            --aur-surface-shadow,
+            0 0 5px #baffff,
+            0 0 14px #00eaff,
+            0 0 24px #ff43dc55,
+            inset 0 0 18px #ff43dc12
+        );
+    }
+    .aur-cyberpunk-panel {
+        padding: var(--aur-space-3, 0.75rem);
+        border-radius: var(--aur-radius, 1.5rem);
+        box-shadow: var(
+            --aur-surface-shadow,
+            0 0 4px #ffb9f4,
+            0 0 12px #ff43dc88,
+            inset 0 0 12px #ff43dc11
+        );
+    }
+    @media (max-width: 600px) {
+        .aur-cyberpunk-workspace main,
+        .aur-cyberpunk-panel {
+            padding: var(--aur-space-2, 0.5rem);
+        }
+    }
+    @scope (.theme-cyberpunk) to (aur-theme-shell:not(.theme-cyberpunk), .theme-default, .theme-alternative, .theme-vintage, .theme-high-contrast) {
+        :scope aur-form-body-presentation > h2 {
+            color: var(--aur-text, var(--theme-text, #eef6ff));
+            font-weight: var(--aur-strong-weight, 850);
+            font-style: italic;
+            padding: var(--aur-space-2, 0.5rem) var(--aur-space-3, 0.75rem);
+            border-block-end: var(--aur-border-width, 1px) solid var(--aur-border, #ff78e8);
+            border-end-end-radius: var(--aur-radius, 1.1rem);
+            box-shadow: var(--aur-surface-shadow, 0 4px 8px -6px #ff43dc);
+        }
+        :scope aur-form-body-presentation > h2::before {
+            content: '';
+            display: inline-block;
+            inline-size: 1.45em;
+            block-size: 0.7em;
+            margin-inline-end: var(--aur-space-2, 0.5rem);
+            vertical-align: baseline;
+            background: repeating-linear-gradient(
+                120deg,
+                transparent 0 12%,
+                var(--aur-focus-color, #ff78e8) 12% 30%,
+                transparent 30% 36%
+            );
+            filter: drop-shadow(0 0 3px var(--aur-focus-color, #ff43dc));
+            pointer-events: none;
+        }
+        :scope aur-form-section-presentation h3,
+        :scope aur-form-group-presentation legend {
+            color: var(--aur-text, var(--aur-link, #a7f9ff));
+            font-weight: var(--aur-strong-weight, 750);
+        }
+        :scope aur-form-group-presentation fieldset {
+            border-radius: var(--aur-radius, 0.85rem);
+        }
+        :scope :is(aur-list-grid-body, aur-detail-grid-body-presentation) caption {
+            color: var(--aur-text, var(--theme-text, #eef6ff));
+            font-weight: var(--aur-strong-weight, 750);
+            font-style: italic;
+        }
+        :scope :is(aur-list-grid-body, aur-detail-grid-body-presentation) thead th {
+            color: var(--aur-text, var(--aur-link, #a7f9ff));
+            background: var(
+                --aur-surface-secondary,
+                linear-gradient(180deg, #16465c, var(--theme-code, #124860))
+            );
+        }
+        :scope
+            :is(aur-list-grid-body, aur-detail-grid-body-presentation)
+            tbody
+            tr:nth-child(even):not([aria-selected='true']) {
+            background-color: var(
+                --aur-surface,
+                color-mix(in srgb, var(--theme-surface, #071528) 87%, var(--theme-code, #124860))
+            );
+        }
+    }
+}
+
+/* CYBERPUNK-001E: approved rail typography, public decorative icons and
+   compact disclosure for a primary menu projected into the official shell. */
+:is(aur-cyberpunk-navigation, aur-cyberpunk-menu-tree)
+    .aur-cyberpunk-nav-rail
+    > li
+    > .aur-cyberpunk-nav-face
+    > :is(a, button, span),
+aur-cyberpunk-menu-tree
+    .aur-cyberpunk-nav-rail
+    > li
+    > .aur-cyberpunk-nav-face
+    > aur-cyberpunk-menu-activation
+    > :is(a, button),
+aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary > .aur-cyberpunk-nav-face {
+    gap: var(--aur-space-2, 0.5rem);
+    font-size: var(--aur-font-size, clamp(1rem, 1.35vw, 1.25rem));
+    font-weight: var(--aur-navigation-link-weight, var(--aur-strong-weight, 800));
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+    line-height: var(--aur-line-height, 1.2);
+}
+aur-cyberpunk-navigation
+    .aur-cyberpunk-nav-rail
+    > li.is-current
+    > .aur-cyberpunk-nav-face
+    > :is(a, button, span),
+aur-cyberpunk-menu-tree
+    .aur-cyberpunk-nav-rail
+    > li.is-current
+    > .aur-cyberpunk-nav-face
+    > aur-cyberpunk-menu-activation
+    > :is(a, button),
+aur-cyberpunk-menu-tree
+    .aur-cyberpunk-nav-rail
+    > li.is-current
+    > details
+    > summary
+    > .aur-cyberpunk-nav-face {
+    font-weight: var(--aur-strong-weight, 850);
+}
+.aur-cyberpunk-nav-rail .aur-cyberpunk-rail-icon,
+.aur-cyberpunk-primary-toggle > aur-icon {
+    flex: none;
+    font-size: 1.25em;
+    pointer-events: none;
+}
+.aur-cyberpunk-nav-rail .aur-cyberpunk-rail-label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary .aur-cyberpunk-rail-label {
+    padding-inline-end: 0.65em;
+}
+@media (min-width: 601px) {
+    :is(aur-cyberpunk-navigation, aur-cyberpunk-menu-tree) .aur-cyberpunk-nav-rail {
+        justify-content: center;
+    }
+    :is(aur-cyberpunk-navigation, aur-cyberpunk-menu-tree) .aur-cyberpunk-nav-rail > li {
+        max-inline-size: min(100%, 19rem);
+    }
+    aur-cyberpunk-navigation
+        .aur-cyberpunk-nav-rail
+        > li
+        > .aur-cyberpunk-nav-face
+        > :is(a, button, span),
+    aur-cyberpunk-menu-tree
+        .aur-cyberpunk-nav-rail
+        > li
+        > .aur-cyberpunk-nav-face
+        > aur-cyberpunk-menu-activation
+        > :is(a, button),
+    aur-cyberpunk-menu-tree
+        .aur-cyberpunk-nav-rail
+        > li
+        > details
+        > summary
+        > .aur-cyberpunk-nav-face {
+        min-height: var(--aur-control-min-height, 4.5rem);
+    }
+}
+.aur-cyberpunk-primary-panel {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+.aur-cyberpunk-primary-panel > h2 {
+    margin: 0 0 0.35rem;
+    font-size: var(--aur-secondary-size, 0.85em);
+    color: var(--aur-text, var(--aur-link, #52f7ff));
+}
+.aur-cyberpunk-primary-panel:not(.is-compact) > .aur-cyberpunk-primary-toggle,
+.aur-cyberpunk-primary-panel.is-compact > h2 {
+    display: none;
+}
+.aur-cyberpunk-primary-toggle {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--aur-space-2, 0.5rem);
+    width: 100%;
+    min-height: var(--aur-control-min-height, 3rem);
+    padding: var(--aur-control-padding, 0.65rem 1rem);
+    font: inherit;
+    font-weight: var(--aur-strong-weight, 800);
+    color: var(--aur-selected-text, var(--aur-text, #eef6ff));
+    background: var(--aur-selected-surface, #40113b);
+    border: var(--aur-border-width, 2px) solid var(--aur-control-border, var(--aur-border, #ff78e8));
+    border-radius: var(--aur-radius, 1.5rem);
+    box-shadow: var(--aur-surface-shadow, 0 0 5px #ff78e8, 0 0 12px #ff43dc66);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.aur-cyberpunk-primary-toggle > span {
+    flex: 1;
+    min-inline-size: 0;
+}
+.aur-cyberpunk-primary-toggle::marker {
+    content: '';
+}
+.aur-cyberpunk-primary-toggle::-webkit-details-marker {
+    display: none;
+}
+.aur-cyberpunk-primary-toggle::after {
+    content: '';
+    width: 0.5em;
+    height: 0.5em;
+    flex: none;
+    border-inline-end: 2px solid currentColor;
+    border-block-end: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+.aur-cyberpunk-primary-panel[open] > .aur-cyberpunk-primary-toggle::after {
+    transform: rotate(225deg);
+}
+.aur-cyberpunk-primary-toggle:focus-visible {
+    outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, var(--theme-focus, #ff78e8));
+    outline-offset: var(--aur-focus-offset, 3px);
+}
+@media (max-width: 600px) {
+    .aur-cyberpunk-primary-panel.is-compact[open] > aur-cyberpunk-menu-tree {
+        margin-block-start: var(--aur-space-2, 0.5rem);
+    }
+}
+@media (forced-colors: active) {
+    .aur-cyberpunk-primary-toggle {
+        color: ButtonText;
+        background: ButtonFace;
+        border-color: ButtonText;
+        box-shadow: none;
+    }
+    .aur-cyberpunk-primary-toggle:focus-visible {
+        outline-color: Highlight;
+    }
 }

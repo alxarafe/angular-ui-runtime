@@ -141,9 +141,9 @@ No production code, capture configuration, comparison thresholds or reference
 admission rules change. Design approval remains `pending human review`.
 A focused visual recheck followed by a complete check is required.
 
-## Active visual bundle: ALTERNATIVE-REVIEW-001
+## Previous visual bundle: ALTERNATIVE-REVIEW-001
 
-The active reference `official-themes-alternative-review-001` replaces only four
+The reference `official-themes-alternative-review-001` replaces only four
 Alternative PNGs and two original evidence JSON files from the focused APF
 capture diagnostic based on `20261210T130500Z-pack-fr2Viz`. The pack succeeded,
 all ten capture tests and 38 focused browser tests passed. This diagnostic is
@@ -163,6 +163,29 @@ evidence metadata and overall `pending human review` design-approval status
 are retained; this is not final aesthetic approval of every official theme.
 No capture configuration, comparison thresholds or reference admission rules
 change. A focused visual recheck followed by a complete check is required.
+
+## Active visual bundle: CYBERPUNK-REVIEW-001
+
+The active reference `official-themes-cyberpunk-review-001` replaces only eight
+Cyberpunk PNGs and two original evidence JSON files from the focused APF
+testbed diagnostic based on `20261210T174210Z-pack-LQ6GVT`. The pack succeeded,
+all ten capture tests and 70 focused browser tests passed. This diagnostic is
+not an accepted complete check. Its source commit is
+`a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2` with a modified worktree; the source tree
+SHA-256 is `4b43c86a0199b7602cdf777e000f6273ed949c3f87c261405856d49568953463`.
+
+The preceding bundle `official-themes-alternative-review-001` has manifest SHA-256
+`c6c011835d2c8dc2ffc7d2af625875f5faa280ac674450da03e6253d67839c75`. All 20 PNGs of the other four
+themes are byte-identical to the preceding bundle in this diagnostic. Their
+28 reference files (20 PNGs and eight evidence JSON files) are retained without
+modification. The manifest identifies the ten refreshed paths; the previous
+reference supplies provenance for every retained file.
+
+Cyberpunk design was accepted by the reviewer after the independent business
+Showcase review. The references come from the APF testbed, not the Showcase.
+The original evidence metadata and overall `pending human review` design-approval
+status are retained. No capture configuration, comparison thresholds or reference
+admission rules change. A complete check is still required.
 
 ## Preparation from a clean checkout
 

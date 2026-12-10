@@ -5,7 +5,7 @@ import test from 'node:test';
 
 const expected = {
     alternative: ['field.BOOLEAN'],
-    cyberpunk: ['shell', 'panel'],
+    cyberpunk: ['shell', 'navigation', 'panel'],
     vintage: [],
     'high-contrast': ['panel'],
 };

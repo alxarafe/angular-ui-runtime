@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. -->
-<div class="aur-cyberpunk-shell">
+<div class="aur-cyberpunk-shell" [class.is-compact]="compact()">
     <header class="aur-cyberpunk-heading">
         <ng-content select='[aur-theme-region="topbar-start"]' />
         <ng-content select="[aur-shell-heading]" />
@@ -7,11 +7,27 @@
     <div class="aur-cyberpunk-workspace">
         <aside class="aur-cyberpunk-navigation">
             <ng-content select='[aur-theme-region="navigation-before"]' />
-            <aur-theme-navigation
-                [items]="navigation()"
-                [linkActivation]="linkActivation()"
-                (selected)="navigationSelected.emit($event)"
-            />
+            <details
+                class="aur-cyberpunk-navigation-frame"
+                [class.is-empty]="!navigation().length"
+                data-aur-focus-reveal
+                #navigationPanel
+                (keydown.escape)="closeNavigation($event, navigationPanel, navigationToggle)"
+            >
+                <summary
+                    class="aur-cyberpunk-navigation-toggle"
+                    #navigationToggle
+                    [attr.aria-label]="i18n.translate({ id: 'aur.theme.default.navigation' })"
+                >
+                    <span aria-hidden="true">☰</span> {{ i18n.translate({ id:
+                    'aur.theme.default.navigation' }) }}
+                </summary>
+                <aur-theme-navigation
+                    [items]="navigation()"
+                    [linkActivation]="linkActivation()"
+                    (selected)="navigationSelected.emit($event)"
+                />
+            </details>
             <ng-content select='[aur-theme-region="navigation-after"]' />
         </aside>
         <main>

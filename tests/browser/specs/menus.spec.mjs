@@ -13,11 +13,18 @@ test('six independent menus use exactly one ordered placement across all themes 
     await expect(page.getByTestId('menu-diagnostics')).toContainText('conflicting-placement');
     await page.getByLabel('Owned draft').fill('Retained draft');
     await page.locator('[data-aur-menu]').evaluateAll((nodes) => {
-        for (const node of nodes) node.qaIdentity = node.getAttribute('data-aur-menu');
+        for (const node of nodes) {
+            node.qaIdentity = node.getAttribute('data-aur-menu');
+            node.closest('aur-menu-view').qaIdentity = node.qaIdentity;
+        }
     });
-    await page.locator('[data-aur-menu="primary0"] summary').focus();
+    const firstGroup = page.locator(
+        '[data-aur-menu="primary0"] details[data-aur-menu-disclosure="group"]',
+    );
+    await firstGroup.locator(':scope > summary').focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('[data-aur-menu="primary0"] details')).toHaveAttribute('open', '');
+    await expect(firstGroup).toHaveAttribute('open', '');
+    let previousPresentation = 'neutral';
     for (const theme of [
         'menu-regions',
         'default',
@@ -43,8 +50,18 @@ test('six independent menus use exactly one ordered placement across all themes 
                         menus: read('[data-aur-menu]'),
                         tools: read('[aria-label="Special menu region"] [data-aur-menu]'),
                         overflow: read('section[aria-label="More menus"] [data-aur-menu]'),
-                        identities: menus.map((node) => node.qaIdentity),
-                        expanded: menus.map((node) => node.querySelector('details').open),
+                        identities: menus.map((node) => node.closest('aur-menu-view').qaIdentity),
+                        navIdentities: menus.map((node) => node.qaIdentity ?? null),
+                        // The shell-level compact disclosure is presentation state, not a menu item.
+                        expanded: menus.map((node) => {
+                            const groups = node.querySelectorAll(
+                                'details[data-aur-menu-disclosure]',
+                            );
+                            return groups.length === 1 &&
+                                groups[0].dataset.aurMenuDisclosure === 'group'
+                                ? groups[0].open
+                                : null;
+                        }),
                         items: menus.map((menu) =>
                             [...menu.querySelectorAll('[data-aur-menu-item]')].map((item) =>
                                 item.getAttribute('data-aur-menu-item'),
@@ -59,6 +76,10 @@ test('six independent menus use exactly one ordered placement across all themes 
                 tools: theme === 'menu-regions' ? ['primary0'] : [],
                 overflow: theme === 'menu-regions' ? ids.slice(1) : ids,
                 identities: ids,
+                navIdentities:
+                    (theme === 'cyberpunk' ? 'cyberpunk' : 'neutral') === previousPresentation
+                        ? ids
+                        : ids.map(() => null),
                 expanded: ids.map((id) => id === 'primary0'),
                 items: ids.map(() => ['group', 'action', 'disabled', 'native']),
             });
@@ -68,6 +89,10 @@ test('six independent menus use exactly one ordered placement across all themes 
         await expect(page.getByRole('region', { name: 'More menus', exact: true })).toBeVisible();
         for (const id of ids) await expect(page.locator(`[data-aur-menu="${id}"]`)).toBeVisible();
         await expect(page.locator('aur-menu-view nav')).toHaveCount(6);
+        await page.locator('[data-aur-menu]').evaluateAll((nodes) => {
+            for (const node of nodes) node.qaIdentity = node.getAttribute('data-aur-menu');
+        });
+        previousPresentation = theme === 'cyberpunk' ? 'cyberpunk' : 'neutral';
     }
     expect(errors).toEqual([]);
     await page.getByRole('button', { name: 'Zero menus', exact: true }).click();

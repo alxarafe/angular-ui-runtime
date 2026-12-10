@@ -25,7 +25,7 @@ import { PACKAGED_THEMES } from './default-theme';
         <p data-testid="link-cancelled">{{ cancelled() }}</p>
         <p data-testid="link-last">{{ last() }}</p>
         <aur-theme-shell
-            [navigation]="items"
+            [navigation]="items()"
             [content]="content"
             [linkActivation]="mode === 'native' ? undefined : activateLink"
             (navigationSelected)="actions.set(actions() + 1)"
@@ -53,48 +53,64 @@ export class NavigationTestbed {
     readonly last = signal('none');
     readonly draft = signal('Unsaved navigation draft');
     readonly fragmentHref = `${location.pathname}${location.search}#native-fragment`;
-    readonly items: readonly ThemeNavigationItem[] = [
-        { id: 'current', label: 'Current page', href: this.fragmentHref, current: true },
-        {
-            id: 'group',
-            label: 'Navigation group',
-            children: [
-                {
-                    id: 'internal',
-                    label: 'Internal query link',
-                    href: `/default-theme/?scenario=navigation&mode=${this.mode}&destination=first#native-fragment`,
-                },
-                { id: 'fragment', label: 'Fragment link', href: this.fragmentHref },
-                {
-                    id: 'external',
-                    label: 'External link',
-                    href: 'https://external.example/landing?query=exact#end',
-                },
-                {
-                    id: 'blank',
-                    label: 'New tab link',
-                    href: '/default-theme/?scenario=navigation&mode=native',
-                    target: '_blank',
-                },
-                {
-                    id: 'download',
-                    label: 'Download file',
-                    href: '/navigation-download.txt',
-                    download: 'navigation.txt',
-                },
-                {
-                    id: 'disabled',
-                    label: 'Disabled link',
-                    href: '/must-not-navigate',
-                    disabled: true,
-                },
-                { id: 'action', label: 'Consumer action' },
-            ],
-        },
-    ];
+    readonly items = signal<readonly ThemeNavigationItem[]>(
+        this.mode === 'rotate'
+            ? [
+                  { id: 'one', label: 'Module one', href: '#one', current: true },
+                  { id: 'two', label: 'Module two', href: '#two' },
+                  { id: 'three', label: 'Module three', href: '#three' },
+                  { id: 'four', label: 'Module four', href: '#four' },
+                  { id: 'action', label: 'Consumer action' },
+              ]
+            : [
+                  { id: 'current', label: 'Current page', href: this.fragmentHref, current: true },
+                  {
+                      id: 'group',
+                      label: 'Navigation group',
+                      children: [
+                          {
+                              id: 'internal',
+                              label: 'Internal query link',
+                              href: `/default-theme/?scenario=navigation&mode=${this.mode}&destination=first#native-fragment`,
+                          },
+                          { id: 'fragment', label: 'Fragment link', href: this.fragmentHref },
+                          {
+                              id: 'external',
+                              label: 'External link',
+                              href: 'https://external.example/landing?query=exact#end',
+                          },
+                          {
+                              id: 'blank',
+                              label: 'New tab link',
+                              href: '/default-theme/?scenario=navigation&mode=native',
+                              target: '_blank',
+                          },
+                          {
+                              id: 'download',
+                              label: 'Download file',
+                              href: '/navigation-download.txt',
+                              download: 'navigation.txt',
+                          },
+                          {
+                              id: 'disabled',
+                              label: 'Disabled link',
+                              href: '/must-not-navigate',
+                              disabled: true,
+                          },
+                          { id: 'action', label: 'Consumer action' },
+                      ],
+                  },
+              ],
+    );
     readonly activateLink: ThemeLinkActivationHandler = (activation) => {
         this.requests.update((value) => value + 1);
         this.last.set(JSON.stringify({ itemId: activation.itemId, href: activation.href }));
+        if (this.mode === 'rotate') {
+            activation.preventDefault();
+            this.items.update((items) =>
+                items.map((item) => ({ ...item, current: item.id === activation.itemId })),
+            );
+        }
         if (this.mode === 'spa' || this.mode === 'reject') {
             activation.preventDefault();
             if (this.mode === 'spa') {

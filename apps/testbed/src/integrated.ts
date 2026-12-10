@@ -14,6 +14,7 @@ import {
     ThemeShellOutlet,
     ThemeService,
     type MenuDefinition,
+    type MenuPlacement,
     type ThemeNavigationItem,
 } from '@alxarafe/ui-runtime';
 import { EditorTestbed } from './editor';
@@ -27,6 +28,7 @@ import { ListPortsTestbed } from './list-ports';
             [content]="content"
             [navigation]="legacy"
             [menus]="typed() ? menus() : undefined"
+            [menuPlacements]="placements"
             (menuSelected)="navigate('typed', $event.itemId)"
             (navigationSelected)="navigate('legacy', $event.itemId)"
         />
@@ -59,6 +61,13 @@ export class IntegratedTestbed {
     readonly theme = inject(ThemeService);
     readonly themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
     readonly typed = signal(true);
+    readonly placedMenus = new URLSearchParams(location.search).get('placedMenus') === '1';
+    readonly placements: readonly MenuPlacement[] = this.placedMenus
+        ? [
+              { menuId: 'workspace', region: 'navigation-before' },
+              { menuId: 'review', region: 'topbar-actions' },
+          ]
+        : [];
     readonly view = signal('editor');
     readonly events = signal<readonly { source: string; target: string }[]>([]);
     readonly encode = JSON.stringify;
@@ -67,6 +76,16 @@ export class IntegratedTestbed {
         { id: 'list', label: 'List legacy' },
     ];
     readonly menus = computed<readonly MenuDefinition[]>(() => [
+        ...(this.placedMenus
+            ? [
+                  {
+                      id: 'review',
+                      kind: 'secondary' as const,
+                      label: 'Review tools',
+                      items: [{ id: 'status', label: 'Review status', action: 'status' }],
+                  },
+              ]
+            : []),
         {
             id: 'workspace',
             kind: 'primary',
