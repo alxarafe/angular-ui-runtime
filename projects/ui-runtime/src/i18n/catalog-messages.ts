@@ -32,6 +32,11 @@ export const EN_MESSAGES = {
         one: '{count} selected; {outside} outside this page. Range anchor: {anchor}.',
         other: '{count} selected; {outside} outside this page. Range anchor: {anchor}.',
     },
+    'grid.selectionCompact': {
+        one: '{selected} row selected; {outside} outside this page.',
+        other: '{selected} rows selected; {outside} outside this page.',
+    },
+    'grid.pageCompact': 'Page {page} · Total {total}',
     'grid.noAnchor': 'none',
     'grid.loading': 'Loading rows.',
     'grid.multipleSelection': 'Multiple selection',
@@ -139,6 +144,11 @@ export const ES_MESSAGES = {
         one: '{count} fila seleccionada; {outside} fuera de esta página. Ancla del rango: {anchor}.',
         other: '{count} filas seleccionadas; {outside} fuera de esta página. Ancla del rango: {anchor}.',
     },
+    'grid.selectionCompact': {
+        one: '{selected} fila seleccionada; {outside} fuera de esta página.',
+        other: '{selected} filas seleccionadas; {outside} fuera de esta página.',
+    },
+    'grid.pageCompact': 'Página {page} · Total {total}',
     'grid.noAnchor': 'ninguna',
     'grid.loading': 'Cargando filas.',
     'grid.multipleSelection': 'Selección múltiple',

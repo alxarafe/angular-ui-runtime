@@ -376,3 +376,28 @@ test('optional grid presentation resolves active → default → core without ad
         }).get(ThemeResolver),
     );
 });
+
+test('list grid technical details can be suppressed without changing paging or selection', () => {
+    const { instance, close } = host(ListGrid, { ...context(), selectable: true });
+    try {
+        instance.selectedKeys = signal(['a']);
+        instance.paging = signal({ offset: 5, pageSize: 5, total: 6, previous: true, next: false });
+        instance.technicalDetails = signal(false);
+        assert.equal(instance.paginationPresentationState().summary, 'Page 2 · Total 6');
+        assert.equal(
+            instance.selectionFeedback().messages[0].text,
+            '1 row selected; 0 outside this page.',
+        );
+        const before = instance.paginationPresentationState().pageKey;
+        instance.technicalDetails.set(true);
+        assert.equal(
+            instance.paginationPresentationState().summary,
+            'Offset 5 · Page size 5 · Total 6',
+        );
+        assert.match(instance.selectionFeedback().messages[0].text, /Range anchor:/);
+        assert.equal(instance.paginationPresentationState().pageKey, before);
+        assert.deepEqual(instance.selectedKeys(), ['a']);
+    } finally {
+        close();
+    }
+});

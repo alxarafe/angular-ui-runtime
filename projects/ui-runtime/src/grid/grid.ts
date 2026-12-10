@@ -192,6 +192,8 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
 })
 export class ListGrid {
     readonly regionalCounts = input(false);
+    /** Expose technical paging offsets and range anchors for diagnostic consumers. */
+    readonly technicalDetails = input(true);
     protected formatCount(count: number): string {
         return this.regionalCounts()
             ? this.formatter.format(String(count), { kind: 'integer' })
@@ -207,7 +209,11 @@ export class ListGrid {
         return projectOperationalFeedback(
             'list-selection',
             this.i18n.translate({
-                id: this.regionalCounts() ? 'aur.grid.regionalSelection' : 'aur.grid.selection',
+                id: !this.technicalDetails()
+                    ? 'aur.grid.selectionCompact'
+                    : this.regionalCounts()
+                      ? 'aur.grid.regionalSelection'
+                      : 'aur.grid.selection',
                 parameters: {
                     selected: this.formatCount(count),
                     outside: this.formatCount(this.outsideCount()),
@@ -297,8 +303,9 @@ export class ListGrid {
                 parameters: { label: this.grid().label },
             }),
             summary: this.i18n.translate({
-                id: 'aur.grid.pageSummary',
+                id: this.technicalDetails() ? 'aur.grid.pageSummary' : 'aur.grid.pageCompact',
                 parameters: {
+                    page: this.formatCount(Math.floor(page.offset / page.pageSize) + 1),
                     offset: this.formatCount(page.offset),
                     size: this.formatCount(page.pageSize),
                     total:

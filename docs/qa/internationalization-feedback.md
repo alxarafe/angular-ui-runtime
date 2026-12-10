@@ -1,6 +1,6 @@
 # Validation and feedback internationalization audit
 
-> Historical phase audit. Current consolidated coverage is 188 keys per official
+> Historical phase audit. Current consolidated coverage is 190 keys per official
 > language; see the [AUR-I18N-006 readiness audit](internationalization-readiness.md).
 
 AUR-I18N-004 completes the validation, diagnostic and binding exceptions recorded
