@@ -2,9 +2,9 @@
   "packages": [
     {
       "task": "AUR-THEME-EXTRACT-001",
-      "sourceCommit": "a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2",
-      "sourceStatus": " M apps/testbed/src/integrated.ts\n M apps/testbed/src/navigation.ts\n M docs/contracts/design-tokens.md\n M docs/contracts/menu-presentation.md\n M docs/contracts/menus.md\n M docs/contracts/package-versioning.md\n M docs/contracts/theme-composition-v1.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/src/public-api.ts\n M packages/themes/cyberpunk/src/shell.html\n M packages/themes/cyberpunk/theme-package.json\n M packages/themes/cyberpunk/theme.css\n M scripts/theme-package.mjs\n M tests/browser/specs/default-navigation.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/integrated.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n?? packages/themes/cyberpunk/src/menu-tree.html\n?? packages/themes/cyberpunk/src/menu.ts\n?? packages/themes/cyberpunk/src/navigation-tree.html\n?? packages/themes/cyberpunk/src/navigation.ts\n",
-      "sourceTreeSha256": "4b43c86a0199b7602cdf777e000f6273ed949c3f87c261405856d49568953463",
+      "sourceCommit": "baff5e90599951458183ce9a396f09519c41d6c0",
+      "sourceStatus": " M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/theme.css\n?? tests/browser/specs/cyberpunk-business-controls.spec.mjs\n",
+      "sourceTreeSha256": "930448777ec1b82e799cec400263f1bc0340294b19b6a4d88e3a70c29623d9f3",
       "themeSourceSha256": "171a6fafb7b15360ba6e743d10f3e4f8403cef2d4ade98adb7abe1613d22045b",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
@@ -30,7 +30,7 @@
       "runtime": {
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
-        "archiveSha256": "089ac707d979f19cb94c6449cf389dce14542feef3539dc88bad96887106f240"
+        "archiveSha256": "437693c902f515d860cd6d144f9edff91b494964344c3ff80c2e2302aac65912"
       },
       "toolchainLockSha256": "d5a01a5315497eebb706e6f46407055171bc84f1c2138299d4402eea5e4874e8",
       "preservedDependencies": 274,
@@ -52,7 +52,7 @@
         "name": "@alxarafe/ui-theme-default",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-default-0.1.0-alpha.3.tgz",
-        "archiveSha256": "13de00bde7b316179c3020a9a2afb7c01c4db735e1b42f0904823b295e2a6041",
+        "archiveSha256": "17d5f3aa75cce644d5a382b9b0a5974a8ea8798495591a1520e7295a3b8b81e2",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -70,9 +70,9 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2",
-      "sourceStatus": " M apps/testbed/src/integrated.ts\n M apps/testbed/src/navigation.ts\n M docs/contracts/design-tokens.md\n M docs/contracts/menu-presentation.md\n M docs/contracts/menus.md\n M docs/contracts/package-versioning.md\n M docs/contracts/theme-composition-v1.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/src/public-api.ts\n M packages/themes/cyberpunk/src/shell.html\n M packages/themes/cyberpunk/theme-package.json\n M packages/themes/cyberpunk/theme.css\n M scripts/theme-package.mjs\n M tests/browser/specs/default-navigation.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/integrated.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n?? packages/themes/cyberpunk/src/menu-tree.html\n?? packages/themes/cyberpunk/src/menu.ts\n?? packages/themes/cyberpunk/src/navigation-tree.html\n?? packages/themes/cyberpunk/src/navigation.ts\n",
-      "sourceTreeSha256": "4b43c86a0199b7602cdf777e000f6273ed949c3f87c261405856d49568953463",
+      "sourceCommit": "baff5e90599951458183ce9a396f09519c41d6c0",
+      "sourceStatus": " M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/theme.css\n?? tests/browser/specs/cyberpunk-business-controls.spec.mjs\n",
+      "sourceTreeSha256": "930448777ec1b82e799cec400263f1bc0340294b19b6a4d88e3a70c29623d9f3",
       "themeSourceSha256": "54703441c36a1261069eec7e18bf3ca59ad09f68aab993886ef9898ff3d52b9a",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
@@ -88,7 +88,7 @@
       "runtime": {
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
-        "archiveSha256": "089ac707d979f19cb94c6449cf389dce14542feef3539dc88bad96887106f240"
+        "archiveSha256": "437693c902f515d860cd6d144f9edff91b494964344c3ff80c2e2302aac65912"
       },
       "toolchainLockSha256": "d5a01a5315497eebb706e6f46407055171bc84f1c2138299d4402eea5e4874e8",
       "preservedDependencies": 274,
@@ -110,7 +110,7 @@
         "name": "@alxarafe/ui-theme-alternative",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-alternative-0.1.0-alpha.3.tgz",
-        "archiveSha256": "9780b5aba0de074060cf233a05f13ee86e0268c037ccee36322a10787f286d7e",
+        "archiveSha256": "3dba54ab484ffef8a57a450492ff3a61b965cfbf8e77fcd31431411fac6dbf4c",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -128,10 +128,10 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2",
-      "sourceStatus": " M apps/testbed/src/integrated.ts\n M apps/testbed/src/navigation.ts\n M docs/contracts/design-tokens.md\n M docs/contracts/menu-presentation.md\n M docs/contracts/menus.md\n M docs/contracts/package-versioning.md\n M docs/contracts/theme-composition-v1.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/src/public-api.ts\n M packages/themes/cyberpunk/src/shell.html\n M packages/themes/cyberpunk/theme-package.json\n M packages/themes/cyberpunk/theme.css\n M scripts/theme-package.mjs\n M tests/browser/specs/default-navigation.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/integrated.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n?? packages/themes/cyberpunk/src/menu-tree.html\n?? packages/themes/cyberpunk/src/menu.ts\n?? packages/themes/cyberpunk/src/navigation-tree.html\n?? packages/themes/cyberpunk/src/navigation.ts\n",
-      "sourceTreeSha256": "4b43c86a0199b7602cdf777e000f6273ed949c3f87c261405856d49568953463",
-      "themeSourceSha256": "d623b008251290aa5c5cd76dd9eb85ba7e08437dad8d76052cf39054e800f787",
+      "sourceCommit": "baff5e90599951458183ce9a396f09519c41d6c0",
+      "sourceStatus": " M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/theme.css\n?? tests/browser/specs/cyberpunk-business-controls.spec.mjs\n",
+      "sourceTreeSha256": "930448777ec1b82e799cec400263f1bc0340294b19b6a4d88e3a70c29623d9f3",
+      "themeSourceSha256": "15743fc819efcf8e789792d135fa3409e121dff27b1f7e9aab98215b0a77cf29",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
         "revision": "8d1573c315e03a6edbc92bd7b3d41d851bd54ab9",
@@ -147,7 +147,7 @@
       "runtime": {
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
-        "archiveSha256": "089ac707d979f19cb94c6449cf389dce14542feef3539dc88bad96887106f240"
+        "archiveSha256": "437693c902f515d860cd6d144f9edff91b494964344c3ff80c2e2302aac65912"
       },
       "toolchainLockSha256": "d5a01a5315497eebb706e6f46407055171bc84f1c2138299d4402eea5e4874e8",
       "preservedDependencies": 274,
@@ -167,7 +167,7 @@
         "name": "@alxarafe/ui-theme-cyberpunk",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-cyberpunk-0.1.0-alpha.3.tgz",
-        "archiveSha256": "41266b57d542ebed669cd99fb7f88f6b3466fd658faa8ec608612613be4626d3",
+        "archiveSha256": "609f23e5583ffda5cefc92d67f1520c0972826893893c93e1fd06724284176e0",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -185,10 +185,10 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2",
-      "sourceStatus": " M apps/testbed/src/integrated.ts\n M apps/testbed/src/navigation.ts\n M docs/contracts/design-tokens.md\n M docs/contracts/menu-presentation.md\n M docs/contracts/menus.md\n M docs/contracts/package-versioning.md\n M docs/contracts/theme-composition-v1.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/src/public-api.ts\n M packages/themes/cyberpunk/src/shell.html\n M packages/themes/cyberpunk/theme-package.json\n M packages/themes/cyberpunk/theme.css\n M scripts/theme-package.mjs\n M tests/browser/specs/default-navigation.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/integrated.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n?? packages/themes/cyberpunk/src/menu-tree.html\n?? packages/themes/cyberpunk/src/menu.ts\n?? packages/themes/cyberpunk/src/navigation-tree.html\n?? packages/themes/cyberpunk/src/navigation.ts\n",
-      "sourceTreeSha256": "4b43c86a0199b7602cdf777e000f6273ed949c3f87c261405856d49568953463",
-      "themeSourceSha256": "4d86feb7a653e8255550ca59490cc20b7238b1e16d630a08ecfb18cac49cfc13",
+      "sourceCommit": "baff5e90599951458183ce9a396f09519c41d6c0",
+      "sourceStatus": " M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/theme.css\n?? tests/browser/specs/cyberpunk-business-controls.spec.mjs\n",
+      "sourceTreeSha256": "930448777ec1b82e799cec400263f1bc0340294b19b6a4d88e3a70c29623d9f3",
+      "themeSourceSha256": "c27a454a39700d77beb5071523a19193efd99acf809a766d8cbbe48745d396cc",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
         "revision": "8d1573c315e03a6edbc92bd7b3d41d851bd54ab9",
@@ -201,7 +201,7 @@
       "runtime": {
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
-        "archiveSha256": "089ac707d979f19cb94c6449cf389dce14542feef3539dc88bad96887106f240"
+        "archiveSha256": "437693c902f515d860cd6d144f9edff91b494964344c3ff80c2e2302aac65912"
       },
       "toolchainLockSha256": "d5a01a5315497eebb706e6f46407055171bc84f1c2138299d4402eea5e4874e8",
       "preservedDependencies": 274,
@@ -212,7 +212,9 @@
       ],
       "unitEvidence": {
         "compiledDefinitionChecks": "passed",
-        "packageUnitFiles": []
+        "packageUnitFiles": [
+          "icons.test.mjs"
+        ]
       },
       "browserEvidence": "artifacts/testbed/optional-themes/",
       "visualApproval": "pending human review",
@@ -221,7 +223,7 @@
         "name": "@alxarafe/ui-theme-vintage",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-vintage-0.1.0-alpha.3.tgz",
-        "archiveSha256": "8c8f07dd9b737f551370ca998aff37e4c296f18b5506980fb64f27adf9fceb31",
+        "archiveSha256": "72f16be2e2f20932ea2d2c5a48f1b6ed67e7c228690e84dd0696db5c23863e69",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -239,9 +241,9 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2",
-      "sourceStatus": " M apps/testbed/src/integrated.ts\n M apps/testbed/src/navigation.ts\n M docs/contracts/design-tokens.md\n M docs/contracts/menu-presentation.md\n M docs/contracts/menus.md\n M docs/contracts/package-versioning.md\n M docs/contracts/theme-composition-v1.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/src/public-api.ts\n M packages/themes/cyberpunk/src/shell.html\n M packages/themes/cyberpunk/theme-package.json\n M packages/themes/cyberpunk/theme.css\n M scripts/theme-package.mjs\n M tests/browser/specs/default-navigation.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/integrated.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n?? packages/themes/cyberpunk/src/menu-tree.html\n?? packages/themes/cyberpunk/src/menu.ts\n?? packages/themes/cyberpunk/src/navigation-tree.html\n?? packages/themes/cyberpunk/src/navigation.ts\n",
-      "sourceTreeSha256": "4b43c86a0199b7602cdf777e000f6273ed949c3f87c261405856d49568953463",
+      "sourceCommit": "baff5e90599951458183ce9a396f09519c41d6c0",
+      "sourceStatus": " M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/theme.css\n?? tests/browser/specs/cyberpunk-business-controls.spec.mjs\n",
+      "sourceTreeSha256": "930448777ec1b82e799cec400263f1bc0340294b19b6a4d88e3a70c29623d9f3",
       "themeSourceSha256": "f278f09458437b4446259afd093c92ba848b0e0c686feef6fd5fc26395a853ed",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
@@ -257,7 +259,7 @@
       "runtime": {
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
-        "archiveSha256": "089ac707d979f19cb94c6449cf389dce14542feef3539dc88bad96887106f240"
+        "archiveSha256": "437693c902f515d860cd6d144f9edff91b494964344c3ff80c2e2302aac65912"
       },
       "toolchainLockSha256": "d5a01a5315497eebb706e6f46407055171bc84f1c2138299d4402eea5e4874e8",
       "preservedDependencies": 274,
@@ -277,7 +279,7 @@
         "name": "@alxarafe/ui-theme-high-contrast",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-high-contrast-0.1.0-alpha.3.tgz",
-        "archiveSha256": "6dac7a8cc9778d5089cd6d3eebdd5208c34de29caadc7b76784c6e0bee77f0e5",
+        "archiveSha256": "4fa69868f43b3497c0b776b7b20f0418b929e94f607be7afc10da3e171d05602",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -460,7 +462,7 @@
     {
       "from": "vintage",
       "to": "high-contrast",
-      "shellChanged": false,
+      "shellChanged": true,
       "panelChanged": true,
       "retained": true
     },
