@@ -87,3 +87,56 @@ test('HAL NR/1 typed disclosures and overflow retain controlled state and logica
         true,
     );
 });
+
+test('HAL NR/1 dropdown rows align and desktop navigation overlays the workspace', async ({
+    page,
+}, testInfo) => {
+    await page.goto('/default-theme/?scenario=menus&placedMenus=1');
+    await activate(page, 'vintage').click();
+    const shell = page.locator('aur-vintage-shell');
+    const menu = shell.locator('.aur-vintage-navigation [data-aur-menu="primary0"]');
+    const summary = menu.locator('summary');
+    const popup = menu.locator('.aur-vintage-typed-popup');
+    const action = menu.getByRole('button', { name: 'Repeated action', exact: true });
+    const disabled = menu.getByRole('button', { name: 'Disabled action', exact: true });
+    // The testbed writes menu-intent above the shell after activation. Measure
+    // workspace geometry within the shell, not the height of that external output.
+    const contentTop = () =>
+        shell.evaluate((el) => {
+            const workspace = el.querySelector('.aur-vintage-content');
+            return workspace.getBoundingClientRect().top - el.getBoundingClientRect().top;
+        });
+    if (await menu.locator('details').evaluate((el) => el.open)) await summary.click();
+    await expect(popup).toBeHidden();
+    const before = await contentTop();
+    await summary.press('Enter');
+    await expect(popup).toBeVisible();
+    const desktop = testInfo.project.name === 'desktop';
+    await expect(popup).toHaveCSS('position', desktop ? 'absolute' : 'static');
+    if (desktop) {
+        await expect.poll(contentTop).toBe(before);
+        await action.hover();
+        await expect(action).toHaveCSS('background-color', 'rgb(0, 0, 128)');
+    } else {
+        await expect.poll(contentTop).toBeGreaterThan(before);
+    }
+    await expect(action).toHaveCSS('box-shadow', 'none');
+    const rows = await Promise.all([action.boundingBox(), disabled.boundingBox()]);
+    expect(rows[0].x).toBeCloseTo(rows[1].x, 1);
+    expect(rows[0].width).toBeCloseTo(rows[1].width, 1);
+    await expect(disabled).toBeDisabled();
+    await summary.focus();
+    await page.keyboard.press('Tab');
+    await expect(action).toBeFocused();
+    await expect(action).toHaveCSS('background-color', 'rgb(0, 0, 128)');
+    await action.click();
+    await expect(page.getByTestId('menu-intent')).toHaveText('primary0/action');
+    await action.focus();
+    await page.keyboard.press('Escape');
+    await expect(summary).toBeFocused();
+    await expect(popup).toBeHidden();
+    await expect.poll(contentTop).toBe(before);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+    );
+});

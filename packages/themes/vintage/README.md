@@ -10,9 +10,12 @@ The classic-desktop review owns the shell, navigation and panel through
 resolve directly to Default. Navigation uses native disclosure menus with
 keyboard activation and Escape, ordered branches and original link/action
 semantics. Typed menus use `VintageMenuPresentation` and
-`VintageMenuOverflowPresentation`, with horizontal wrapping menu bars and in-flow
-branches. The host retains placement, expansion, admission and focus ownership.
-Open panels remain in flow and wrap on narrow screens. No third-party
+`VintageMenuOverflowPresentation`, with horizontal wrapping menu bars and flat,
+full-width dropdown rows. The host retains placement, expansion, admission and
+focus ownership. On desktop (900px or wider, fine pointer and hover), top-level
+branches in the window navigation region overlay the workspace without moving it.
+The group width bounds its popup; long branches scroll, and nested branches stay
+in flow. Other placements, narrow screens and touch retain in-flow disclosures. No third-party
 artwork or fonts are bundled.
 All missing artifacts resolve directly to default, never through another theme.
 The package has no ordinary dependency on another AUR package or any consumer code.
