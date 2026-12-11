@@ -26,7 +26,7 @@ const THEMES = {
     },
     alternative: { keys: ['field.BOOLEAN'], background: 'rgb(17, 24, 39)' },
     cyberpunk: { keys: ['shell', 'navigation', 'panel'], background: 'rgb(9, 5, 29)' },
-    vintage: { keys: [], background: 'rgb(244, 236, 216)' },
+    vintage: { keys: ['shell', 'navigation', 'panel'], background: 'rgb(122, 184, 184)' },
     'high-contrast': { keys: ['panel'], background: 'rgb(0, 0, 0)' },
 };
 const REGIONS = [
@@ -69,11 +69,24 @@ async function verifyResolution(page, id) {
     await expect(page.locator('aur-cyberpunk-shell')).toHaveCount(id === 'cyberpunk' ? 1 : 0);
     await expect(page.locator('aur-cyberpunk-navigation')).toHaveCount(id === 'cyberpunk' ? 1 : 0);
     await expect(page.locator('aur-cyberpunk-panel')).toHaveCount(id === 'cyberpunk' ? 1 : 0);
+    await expect(page.locator('aur-vintage-shell')).toHaveCount(id === 'vintage' ? 1 : 0);
+    await expect(page.locator('aur-vintage-navigation')).toHaveCount(id === 'vintage' ? 1 : 0);
+    await expect(page.locator('aur-vintage-panel')).toHaveCount(id === 'vintage' ? 1 : 0);
     await expect(page.locator('aur-high-contrast-panel')).toHaveCount(
         id === 'high-contrast' ? 1 : 0,
     );
     await expect(page.getByRole('navigation', { name: 'Application sections' })).toHaveCount(1);
     await expect(page.getByRole('link', { name: 'Editing fields' })).toHaveCount(1);
+    // Vintage groups actions in a native disclosure, including after theme replacement.
+    if (id === 'vintage') {
+        const operations = page.locator(
+            'aur-vintage-navigation li[data-nav-id="operations"] > details',
+        );
+        await expect(operations).toHaveCount(1);
+        if (!(await operations.evaluate((element) => element.open)))
+            await operations.locator(':scope > summary').click();
+        await expect(operations).toHaveJSProperty('open', true);
+    }
     await expect(page.getByRole('button', { name: 'Application action', exact: true })).toHaveCount(
         1,
     );
@@ -124,7 +137,7 @@ for (const id of Object.keys(THEMES))
         const resolution = await verifyResolution(page, id);
         await expect(page.locator('aur-theme-shell')).toHaveClass(`theme-${id}`);
         const shell = page.locator(
-            id === 'cyberpunk' ? '.aur-cyberpunk-shell' : '.aur-default-shell',
+            ['cyberpunk', 'vintage'].includes(id) ? `.aur-${id}-shell` : '.aur-default-shell',
         );
         const palette = await shell.evaluate((element) => {
             const style = getComputedStyle(element);
@@ -147,7 +160,25 @@ for (const id of Object.keys(THEMES))
                 });
             expect(contrast(...current)).toBeGreaterThanOrEqual(4.5);
         }
-        if (id === 'vintage') expect(palette.font).toContain('Georgia');
+        if (id === 'vintage') {
+            const title = shell.locator('.aur-vintage-title');
+            await expect(title).toHaveText('HAL NR/1');
+            await expect(title).toHaveCSS('background-color', 'rgb(0, 0, 128)');
+            await expect(title).toHaveCSS('color', 'rgb(255, 255, 255)');
+            await expect(shell.locator('.aur-vintage-window')).toHaveCSS(
+                'background-color',
+                'rgb(192, 192, 192)',
+            );
+            await expect(shell.locator('.aur-vintage-panel')).toHaveCSS('border-radius', '0px');
+            await expect(shell.locator('.aur-vintage-panel')).toHaveCSS('box-shadow', /inset/);
+            await expect(shell.locator('.aur-vintage-footer')).toBeVisible();
+            await expect(
+                shell.locator('.aur-vintage-navigation aur-vintage-navigation'),
+            ).toHaveCount(1);
+            expect(palette.font).toContain('Tahoma');
+            expect(palette.color).toBe('rgb(22, 22, 22)');
+            expect(palette.scheme).toBe('light');
+        }
         if (id === 'high-contrast') expect(palette.color).toBe('rgb(255, 255, 0)');
         if (id === 'cyberpunk') {
             expect(palette.color).toBe('rgb(238, 246, 255)');
@@ -292,6 +323,8 @@ for (const id of Object.keys(THEMES))
                         animations: 'disabled',
                     });
             }
+        if (id === 'vintage')
+            await page.locator('aur-vintage-navigation details[open] > summary').click();
         await page.locator('#TEXT').focus();
         if (id === 'cyberpunk' && info.project.name === 'mobile')
             await page

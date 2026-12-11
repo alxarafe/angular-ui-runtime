@@ -238,7 +238,7 @@ test('CSS-only, external shell, isolated components, local scopes and legacy pre
                 : {
                       alternative: 'rgb(31, 41, 55)',
                       cyberpunk: 'rgb(7, 21, 40)',
-                      vintage: 'rgb(255, 249, 240)',
+                      vintage: 'rgb(255, 255, 255)',
                       'high-contrast': 'rgb(0, 0, 0)',
                       default: 'rgb(255, 255, 255)',
                   }[id],
@@ -450,7 +450,7 @@ test('nested same-theme hosts preserve intermediate legacy and ordinary CSS over
             .locator('qa-i18n-controls')
             .evaluate((el, id) => el.runtimeOwner.theme.activate(id), id);
         const shell = page.locator(
-            id === 'cyberpunk' ? '.aur-cyberpunk-shell' : '.aur-default-shell',
+            ['cyberpunk', 'vintage'].includes(id) ? `.aur-${id}-shell` : '.aur-default-shell',
         );
         await shell.evaluate((el) => {
             el.style.setProperty('--theme-surface', 'rgb(200, 210, 220)');
@@ -509,7 +509,7 @@ test('five palettes retain text, focus and control-boundary contrast with enlarg
             .evaluate((el, id) => el.runtimeOwner.theme.activate(id), id);
         await rendered(page);
         const shell = page.locator(
-            id === 'cyberpunk' ? '.aur-cyberpunk-shell' : '.aur-default-shell',
+            ['cyberpunk', 'vintage'].includes(id) ? `.aur-${id}-shell` : '.aur-default-shell',
         );
         const field = page.locator('#inside-field input');
         await page.keyboard.press('Tab');
@@ -618,9 +618,9 @@ test('ordinary inherited CSS is not masked by newly introduced host defaults', a
         .locator('qa-i18n-controls')
         .evaluate((el) => el.runtimeOwner.theme.activate('vintage'));
     await page
-        .locator('.aur-default-content')
+        .locator('.aur-vintage-content')
         .evaluate((el) => (el.style.color = 'rgb(90, 60, 30)'));
-    await expect(page.locator('.aur-default-panel')).toHaveCSS('color', 'rgb(90, 60, 30)');
+    await expect(page.locator('.aur-vintage-panel')).toHaveCSS('color', 'rgb(90, 60, 30)');
     await expect(page.locator('#inside-field label')).toHaveCSS('color', 'rgb(90, 60, 30)');
 });
 
@@ -792,4 +792,80 @@ test('Cyberpunk reactive rhomboids retain native hit targets and isolate other v
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
         true,
     );
+});
+
+test('HAL NR/1 classic chrome retains scoped token overrides and native focus', async ({
+    page,
+}) => {
+    await page.goto(route);
+    const scope = page.locator('#token-scope');
+    await expect(scope).toBeVisible();
+    const owner = page.locator('qa-i18n-controls');
+    const field = page.locator('#inside-field input');
+    const outside = page.locator('#other-scope input');
+    const original = await outside.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return [style.borderRadius, style.boxShadow, style.backgroundColor];
+    });
+    await owner.evaluate((el) => el.runtimeOwner.theme.activate('vintage'));
+    await rendered(page);
+    const heading = page.locator('.aur-vintage-window');
+    const current = page.locator('.aur-vintage-navigation').getByRole('link', {
+        name: 'Selected link',
+    });
+    await expect(heading).toHaveCSS('background-color', 'rgb(192, 192, 192)');
+    const panel = page.locator('.aur-vintage-panel');
+    await expect(panel).toHaveCSS('box-shadow', /inset/);
+    await scope.evaluate((el) => {
+        el.style.setProperty('--aur-surface-shadow', 'none');
+        el.style.setProperty('--aur-surface', 'rgb(220, 230, 240)');
+    });
+    await expect(panel).toHaveCSS('box-shadow', 'none');
+    await expect(panel).toHaveCSS('background-color', 'rgb(220, 230, 240)');
+    await scope.evaluate((el) => {
+        el.style.removeProperty('--aur-surface-shadow');
+        el.style.removeProperty('--aur-surface');
+    });
+    await expect(panel).toHaveCSS('box-shadow', /inset/);
+    await expect(field).toHaveCSS('border-radius', '0px');
+    await expect(field).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(field).toHaveCSS('box-shadow', /inset/);
+    await expect(current).toHaveCSS('background-color', 'rgb(0, 0, 128)');
+    await expect(current).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await field.evaluate((el) => (el.readOnly = true));
+    await expect(field).toHaveCSS('background-color', 'rgb(192, 192, 192)');
+    await scope.evaluate((el) => {
+        el.style.setProperty('--aur-radius', '7px');
+        el.style.setProperty('--aur-control-surface', 'rgb(220, 230, 240)');
+        el.style.setProperty('--aur-read-only-surface', 'rgb(210, 220, 230)');
+    });
+    await expect(field).toHaveCSS('border-radius', '7px');
+    await expect(field).toHaveCSS('background-color', 'rgb(210, 220, 230)');
+    await field.evaluate((el) => (el.readOnly = false));
+    await expect(field).toHaveCSS('background-color', 'rgb(220, 230, 240)');
+    await scope.evaluate((el) => {
+        el.style.removeProperty('--aur-radius');
+        el.style.removeProperty('--aur-control-surface');
+        el.style.removeProperty('--aur-read-only-surface');
+    });
+    await expect(field).toHaveCSS('border-radius', '0px');
+    await expect(field).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(panel).toHaveCSS('box-shadow', 'none');
+    await expect(field).toHaveCSS('box-shadow', 'none');
+    await page.keyboard.press('Tab');
+    await field.focus();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveCSS('outline-style', 'solid');
+    await page.emulateMedia({ forcedColors: 'none' });
+    expect(
+        await outside.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return [style.borderRadius, style.boxShadow, style.backgroundColor];
+        }),
+    ).toEqual(original);
+    await owner.evaluate((el) => el.runtimeOwner.theme.activate('default'));
+    await rendered(page);
+    await expect(field).not.toHaveCSS('border-radius', '0px');
+    await expect(field).toHaveCSS('box-shadow', 'none');
 });

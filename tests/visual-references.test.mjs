@@ -38,37 +38,30 @@ const metadata = {
 
 test('visual references: the reviewed bundle has real images, pinned provenance and unchanged design approval status', () => {
     const result = verifyVisualReferences(visualReferencePath, receipt.environment.image);
-    assert.equal(result.id, 'official-themes-cyberpunk-review-001');
-    assert.equal(result.provenance.captureSourceCommit, 'a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2');
+    assert.equal(result.id, 'official-themes-vintage-review-001');
+    assert.equal(result.provenance.captureSourceCommit, 'b8ee009060be93184278aca8f6ecd00d918615e1');
     assert.equal(
         result.provenance.captureSourceTreeSha256,
-        '4b43c86a0199b7602cdf777e000f6273ed949c3f87c261405856d49568953463',
+        '4378496c6dbe4c79b9a691cfe87685016a2c3dc76183e5d268d48002c7ad3151',
     );
-    assert.match(
-        result.provenance.captureSourceStatus,
-        / M packages\/themes\/cyberpunk\/theme\.css/,
-    );
-    assert.equal(result.provenance.previousReference.id, 'official-themes-alternative-review-001');
+    assert.match(result.provenance.captureSourceStatus, / M packages\/themes\/vintage\/theme\.css/);
+    assert.equal(result.provenance.previousReference.id, 'official-themes-cyberpunk-review-001');
     assert.equal(
         result.provenance.previousReference.manifestSha256,
-        'c6c011835d2c8dc2ffc7d2af625875f5faa280ac674450da03e6253d67839c75',
+        '2b0b981adbd346a9ddf7803780e1622af8fd065f47054c2d7f386584e5c9d51c',
     );
     assert.equal(
         result.provenance.previousReference.captureSourceCommit,
-        '00fd2283908228ac85dc94d639693946e03bedac',
+        'a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2',
     );
-    assert.match(result.provenance.preservedFrom, /20261210T174210Z-pack-LQ6GVT/);
+    assert.match(result.provenance.preservedFrom, /20261211T074108Z-check-AOUzXM/);
     assert.deepEqual(result.provenance.updatedFiles, [
-        'desktop/cyberpunk/date-control.png',
-        'desktop/cyberpunk/evidence.json',
-        'desktop/cyberpunk/full-page.png',
-        'desktop/cyberpunk/time-control.png',
-        'desktop/cyberpunk/viewport.png',
-        'mobile/cyberpunk/date-control.png',
-        'mobile/cyberpunk/evidence.json',
-        'mobile/cyberpunk/full-page.png',
-        'mobile/cyberpunk/time-control.png',
-        'mobile/cyberpunk/viewport.png',
+        'desktop/vintage/evidence.json',
+        'desktop/vintage/full-page.png',
+        'desktop/vintage/viewport.png',
+        'mobile/vintage/evidence.json',
+        'mobile/vintage/full-page.png',
+        'mobile/vintage/viewport.png',
     ]);
     assert.equal(result.visualApproval, 'pending human review');
     assert.equal(receipt.files.length, 38);

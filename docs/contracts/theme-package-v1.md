@@ -325,9 +325,10 @@ capabilities, test results, logs and reviewed baseline revisions. Verify:
   equality alone is insufficient; baseline changes need explicit review.
 
 The five AUR theme packages are `default`, `alternative`, `cyberpunk`, `vintage`
-and `high-contrast`. The complete default, BOOLEAN-only alternative, shell/panel
-cyberpunk, CSS-only vintage and panel-only high-contrast exercise independent
-complete and sparse compositions. Historical source inspection is recorded in
+and `high-contrast`. The complete default, BOOLEAN-only alternative, shell/navigation/panel
+cyberpunk, shell/navigation/panel vintage (HAL NR/1) and panel-only high-contrast exercise
+independent complete and sparse compositions. External CSS-only fixtures retain
+coverage of themes with no structural overrides. Historical source inspection is recorded in
 [engineering provenance](../history/engineering-provenance.md); it is not certification.
 The E-QA-001 synthetic themes do not certify these packages.
 

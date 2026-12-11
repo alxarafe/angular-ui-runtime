@@ -1,0 +1,53 @@
+<!-- SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. -->
+<div class="aur-vintage-shell">
+    <div class="aur-vintage-window">
+        <header class="aur-vintage-heading">
+            <div class="aur-vintage-title">
+                <svg
+                    class="aur-vintage-emblem"
+                    viewBox="0 0 16 16"
+                    shape-rendering="crispEdges"
+                    aria-hidden="true"
+                    focusable="false"
+                >
+                    <path fill="#c0c0c0" d="M0 0h16v16H0z" />
+                    <path fill="#fff" d="M0 0h16v1H1v15H0z" />
+                    <path fill="#484848" d="M15 1h1v15H1v-1h14z" />
+                    <path fill="#161616" d="M5 2h6v1h2v2h1v6h-1v2h-2v1H5v-1H3v-2H2V5h1V3h2z" />
+                    <path fill="#870000" d="M5 4h6v1h1v6h-1v1H5v-1H4V5h1z" />
+                    <path fill="#ee2400" d="M6 5h4v1h1v4h-1v1H6v-1H5V6h1z" />
+                    <path fill="#ffc060" d="M7 6h2v3H7z" />
+                </svg>
+                <span>HAL NR/1</span>
+            </div>
+            <div class="aur-vintage-toolbar">
+                <ng-content select='[aur-theme-region="topbar-start"]' />
+                <ng-content select="[aur-shell-heading]" />
+                <ng-content select='[aur-theme-region="topbar-actions"]' />
+            </div>
+        </header>
+        <div class="aur-vintage-navigation">
+            <ng-content select='[aur-theme-region="navigation-before"]' />
+            <aur-theme-navigation
+                [items]="navigation()"
+                [linkActivation]="linkActivation()"
+                (selected)="navigationSelected.emit($event)"
+            />
+            <ng-content select='[aur-theme-region="navigation-after"]' />
+        </div>
+        <main class="aur-vintage-content">
+            <ng-content select='[aur-theme-region="content-before"]' />
+            <ng-content select='[aur-theme-region="contextual-actions"]' />
+            <aur-theme-panel><ng-content select="[aur-shell-content]" /></aur-theme-panel>
+            <ng-content select='[aur-theme-region="content-after"]' />
+            <div class="aur-vintage-tools">
+                <ng-content select='[aur-theme-region="floating-actions"]' />
+            </div>
+            <div><ng-content /></div>
+        </main>
+        <footer class="aur-vintage-footer">
+            <ng-content select="[aur-shell-footer]" />
+            <ng-content select='[aur-theme-region="footer"]' />
+        </footer>
+    </div>
+</div>

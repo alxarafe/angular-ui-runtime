@@ -1,29 +1,25 @@
 {
   "schemaVersion": 1,
-  "id": "official-themes-cyberpunk-review-001",
+  "id": "official-themes-vintage-review-001",
   "provenance": {
-    "captureSourceCommit": "a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2",
-    "captureSourceStatus": " M apps/testbed/src/integrated.ts\n M apps/testbed/src/navigation.ts\n M docs/contracts/design-tokens.md\n M docs/contracts/menu-presentation.md\n M docs/contracts/menus.md\n M docs/contracts/package-versioning.md\n M docs/contracts/theme-composition-v1.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/src/public-api.ts\n M packages/themes/cyberpunk/src/shell.html\n M packages/themes/cyberpunk/theme-package.json\n M packages/themes/cyberpunk/theme.css\n M scripts/theme-package.mjs\n M tests/browser/specs/default-navigation.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/integrated.spec.mjs\n M tests/browser/specs/menus.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n?? packages/themes/cyberpunk/src/menu-tree.html\n?? packages/themes/cyberpunk/src/menu.ts\n?? packages/themes/cyberpunk/src/navigation-tree.html\n?? packages/themes/cyberpunk/src/navigation.ts\n",
-    "captureSourceTreeSha256": "4b43c86a0199b7602cdf777e000f6273ed949c3f87c261405856d49568953463",
-    "preservedFrom": "20261210T174210Z-pack-LQ6GVT; successful pack, focused APF testbed captures 10/10 and browser tests 70/70; diagnostic only, modified worktree; Cyberpunk files only",
+    "captureSourceCommit": "b8ee009060be93184278aca8f6ecd00d918615e1",
+    "captureSourceStatus": " M apps/testbed/src/icons.ts\n M docs/contracts/design-tokens.md\n M docs/contracts/theme-package-v1.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/vintage/NOTICE\n M packages/themes/vintage/README.md\n M packages/themes/vintage/src/public-api.ts\n M packages/themes/vintage/theme-package.json\n M packages/themes/vintage/theme.css\n M scripts/theme-package.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n?? packages/themes/vintage/src/icons.ts\n?? packages/themes/vintage/src/navigation-tree.html\n?? packages/themes/vintage/src/navigation.ts\n?? packages/themes/vintage/src/shell.html\n?? packages/themes/vintage/tests/\n?? tests/browser/specs/vintage-checkbox.spec.mjs\n?? tests/browser/specs/vintage-chrome.spec.mjs\n?? tests/browser/specs/vintage-controls.spec.mjs\n?? tests/browser/specs/vintage-feedback-chrome.spec.mjs\n?? tests/browser/specs/vintage-feedback.spec.mjs\n?? tests/browser/specs/vintage-grid-tabs.spec.mjs\n?? tests/browser/specs/vintage-icons.spec.mjs\n?? tests/browser/specs/vintage-notebook.spec.mjs\n?? tests/browser/specs/vintage-surfaces.spec.mjs\n",
+    "captureSourceTreeSha256": "4378496c6dbe4c79b9a691cfe87685016a2c3dc76183e5d268d48002c7ad3151",
+    "preservedFrom": "20261211T074108Z-check-AOUzXM; original check failed in browser-captures; subsequent diagnostic capture run 2026-12-11T07:59:59.896Z passed 10/10 on reused compiled APF testbed after test-only fix01; focused browser rerun 16/16 after test-only fix02; Vintage files only",
     "previousReference": {
-      "id": "official-themes-alternative-review-001",
-      "manifestSha256": "c6c011835d2c8dc2ffc7d2af625875f5faa280ac674450da03e6253d67839c75",
-      "captureSourceCommit": "00fd2283908228ac85dc94d639693946e03bedac"
+      "id": "official-themes-cyberpunk-review-001",
+      "manifestSha256": "2b0b981adbd346a9ddf7803780e1622af8fd065f47054c2d7f386584e5c9d51c",
+      "captureSourceCommit": "a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2"
     },
     "updatedFiles": [
-      "desktop/cyberpunk/date-control.png",
-      "desktop/cyberpunk/evidence.json",
-      "desktop/cyberpunk/full-page.png",
-      "desktop/cyberpunk/time-control.png",
-      "desktop/cyberpunk/viewport.png",
-      "mobile/cyberpunk/date-control.png",
-      "mobile/cyberpunk/evidence.json",
-      "mobile/cyberpunk/full-page.png",
-      "mobile/cyberpunk/time-control.png",
-      "mobile/cyberpunk/viewport.png"
+      "desktop/vintage/evidence.json",
+      "desktop/vintage/full-page.png",
+      "desktop/vintage/viewport.png",
+      "mobile/vintage/evidence.json",
+      "mobile/vintage/full-page.png",
+      "mobile/vintage/viewport.png"
     ],
-    "note": "Mixed-source bundle: ten Cyberpunk files from the focused capture run; all other 28 files retained byte-for-byte from previousReference. Cyberpunk design accepted by reviewer; global design approval remains pending. Not an official check acceptance."
+    "note": "Mixed-source bundle: six Vintage files from diagnostic captures; all other 32 files retained byte-for-byte from previousReference. Alternative desktop viewport differed by 27 pixels (maximum channel delta 2) in diagnostic capture and is not rebaselined; requires verification with unchanged tolerance. Global design approval remains pending. Not an official check acceptance."
   },
   "environment": {
     "image": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0",
@@ -115,18 +111,18 @@
     },
     {
       "path": "desktop/vintage/evidence.json",
-      "bytes": 36992,
-      "sha256": "abcb68e8da1d9f4aa3a7868f72f5eb3a52d9adb89309c3011cebc885a0ad54c5"
+      "bytes": 24337,
+      "sha256": "679dc8cde797ad0e6ea7ddc8ff8b81763ca02758eb1a33cbb25b4eacf92fc883"
     },
     {
       "path": "desktop/vintage/full-page.png",
-      "bytes": 282492,
-      "sha256": "d001d683385b719d02f82177204755608b1878f4189852b7f8440a0729375218"
+      "bytes": 277525,
+      "sha256": "60611622fc724ec0fccbac1675a73313e59274742d8daa07ebc09671087e56f6"
     },
     {
       "path": "desktop/vintage/viewport.png",
-      "bytes": 66952,
-      "sha256": "f7cc280df4d3ceac1dff04b358d1aa8db6aacc9f405a9a55791e713a25c24faf"
+      "bytes": 50362,
+      "sha256": "b1baec093ac0f871cf44ee0a8d67270cd7a7826b0a0a63ae7fd93c7c05c67b52"
     },
     {
       "path": "mobile/alternative/evidence.json",
@@ -210,18 +206,18 @@
     },
     {
       "path": "mobile/vintage/evidence.json",
-      "bytes": 36991,
-      "sha256": "de9e227b976189e6ace1e6cba9a2a825f2ab6f1fb5870e2d58fca0c2203de2dd"
+      "bytes": 24336,
+      "sha256": "1e58f02b5f36ced73472353e8df8628d309b79b3da556486891fc8d465d29699"
     },
     {
       "path": "mobile/vintage/full-page.png",
-      "bytes": 272061,
-      "sha256": "9af9c6f28f3b72efef1308770d04813686125e987ae87564312cfad5b3c4994e"
+      "bytes": 261354,
+      "sha256": "382f4f0821b67a5438069acc17567dabb0548cee8b34a73134c7f6df24b07751"
     },
     {
       "path": "mobile/vintage/viewport.png",
-      "bytes": 43025,
-      "sha256": "17cbe03180d12876416bb8c4ea69ad242d529b25f3841b86895e913555baeaa6"
+      "bytes": 44604,
+      "sha256": "b36af9504c86a0f5b4be163f85dd37a6c7407ebe71669d1b32ca513a751da25f"
     }
   ]
 }

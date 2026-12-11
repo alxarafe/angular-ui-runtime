@@ -6,7 +6,7 @@ import test from 'node:test';
 const expected = {
     alternative: ['field.BOOLEAN'],
     cyberpunk: ['shell', 'navigation', 'panel'],
-    vintage: [],
+    vintage: ['shell', 'navigation', 'panel'],
     'high-contrast': ['panel'],
 };
 for (const [id, keys] of Object.entries(expected))
@@ -46,7 +46,6 @@ for (const [id, keys] of Object.entries(expected))
                         `Forbidden import ${specifier}`,
                     );
             }
-            if (id === 'vintage') assert(!source.includes('@Component'));
             if (id === 'alternative') assert(!source.includes('extends '));
         }
         assert(

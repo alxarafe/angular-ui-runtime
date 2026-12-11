@@ -298,6 +298,7 @@ test('all five packaged themes forward one link request without losing owned sta
         );
         await openDefaultNavigation(page);
         await expect(page.getByRole('navigation')).toHaveCount(1);
+        if (theme === 'vintage') await page.locator('aur-vintage-navigation summary').click();
         await page.getByRole('link', { name: 'Internal query link' }).click();
         await count(page, ++expected);
         await expect(page.getByTestId('action-count')).toHaveText('0');
@@ -451,4 +452,52 @@ test('Cyberpunk circular navigation follows committed current state, retains foc
     await expect.poll(order).toEqual(['one', 'two', 'three', 'four', 'action']);
     await expect(toggle).toBeFocused();
     await expect(rail).not.toBeVisible();
+});
+
+test('HAL NR/1 native menu disclosures preserve keyboard, link and action semantics', async ({
+    page,
+}) => {
+    await start(page, 'spa');
+    await page.locator('[data-navigation-theme="vintage"]').click();
+    await expect(page.getByTestId('navigation-theme')).toHaveText('vintage');
+    const nav = page.locator('aur-vintage-navigation');
+    const group = nav.locator('summary').filter({ hasText: 'Navigation group' });
+    const branch = group.locator('..');
+    const link = nav.getByRole('link', { name: 'Internal query link' });
+    const action = nav.getByRole('button', { name: 'Consumer action' });
+    await expect(branch).toHaveJSProperty('open', false);
+    await expect(link).toBeHidden();
+    await group.focus();
+    await page.keyboard.press('Enter');
+    await expect(branch).toHaveJSProperty('open', true);
+    await page.keyboard.press('Tab');
+    await expect(link).toBeFocused();
+    await page.keyboard.press('Enter');
+    await count(page, 1);
+    await expect(page.getByTestId('link-cancelled')).toHaveText('true');
+    await expect(page.getByTestId('action-count')).toHaveText('0');
+    await expect(nav.getByText('Disabled link', { exact: true })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+    );
+    await expect(nav.getByRole('link', { name: 'Disabled link' })).toHaveCount(0);
+    await expect(nav.getByRole('link', { name: 'Current page' })).toHaveAttribute(
+        'aria-current',
+        'page',
+    );
+    await action.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('action-count')).toHaveText('1');
+    await count(page, 1);
+    await page.keyboard.press('Escape');
+    await expect(branch).toHaveJSProperty('open', false);
+    await expect(group).toBeFocused();
+    await expect(action).toBeHidden();
+    await group.click();
+    await expect(branch).toHaveJSProperty('open', true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+    );
+    await group.click();
+    await expect(branch).toHaveJSProperty('open', false);
 });
