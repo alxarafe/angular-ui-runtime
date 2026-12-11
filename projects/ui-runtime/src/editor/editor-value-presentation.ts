@@ -145,7 +145,7 @@ class AurExactEditingSurface {
                                     [id]="surface.access.id"
                                     [aurExactEditingSurface]="surface"
                                     [attr.inputmode]="
-                                        surface.numeric?.kind === 'integer' ? 'numeric' : 'decimal'
+                                        surface.numeric.kind === 'integer' ? 'numeric' : 'decimal'
                                     "
                                     class="numeric-editor"
                                     [disabled]="surface.access.disabled"
@@ -163,7 +163,7 @@ class AurExactEditingSurface {
                                             surface: surface.identity,
                                             text: numericText(
                                                 text.value,
-                                                surface.numeric?.decimalSeparator
+                                                surface.numeric.decimalSeparator
                                             ),
                                         })
                                     "
