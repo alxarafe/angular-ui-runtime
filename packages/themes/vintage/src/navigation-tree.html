@@ -1,0 +1,46 @@
+<!-- SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. -->
+<ul [class.aur-vintage-menu-bar]="top()" [class.aur-vintage-menu-branch]="!top()">
+    @for (item of items(); track item.id) {
+    <li [attr.data-nav-id]="item.id">
+        @if (item.disabled) {
+        <span class="aur-vintage-menu-face" aria-disabled="true">{{ item.label }}</span>
+        } @else { @if (item.href) {
+        <a
+            class="aur-vintage-menu-face"
+            [href]="item.href"
+            [attr.target]="item.target ?? null"
+            [attr.download]="item.download ?? null"
+            [attr.aria-current]="item.current ? 'page' : null"
+            (click)="activateLink(item, $event, linkActivation())"
+            >{{ item.label }}</a
+        >
+        } @else if (!item.children?.length) {
+        <button
+            class="aur-vintage-menu-face"
+            type="button"
+            [attr.aria-current]="item.current ? 'page' : null"
+            (click)="selected.emit({ itemId: item.id })"
+        >
+            {{ item.label }}
+        </button>
+        } @if (item.children?.length) {
+        <details (keydown.escape)="closeBranch($event)">
+            <summary
+                class="aur-vintage-menu-face"
+                [attr.aria-label]="item.label"
+                [attr.aria-current]="!item.href && item.current ? 'page' : null"
+            >
+                @if (item.href) {
+                <span aria-hidden="true">▾</span>
+                } @else { {{ item.label }} }
+            </summary>
+            <aur-vintage-navigation-tree
+                [items]="item.children!"
+                [linkActivation]="linkActivation()"
+                (selected)="selected.emit($event)"
+            />
+        </details>
+        } }
+    </li>
+    }
+</ul>

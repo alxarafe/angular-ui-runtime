@@ -19,7 +19,7 @@ from each other and the core runtime:
 | default | `DEFAULT_THEME` | Complete protected 20-key fallback, unchanged implementation. |
 | alternative | `ALTERNATIVE_THEME` | `AlternativeBooleanRenderer`, `BOOLEAN_CHOICES`; only `field.BOOLEAN`. |
 | cyberpunk | `CYBERPUNK_THEME` | `CyberpunkShell`, `CyberpunkNavigation`, `CyberpunkPanel`; only `shell`, `navigation`, `panel`. |
-| vintage | `VINTAGE_THEME` | No components or overrides: genuine CSS-only APF entry. |
+| vintage | `VINTAGE_THEME` | `VintageShell`, `VintageNavigation`, `VintagePanel`; only `shell`, `navigation`, `panel` since VINTAGE-001C. |
 | high-contrast | `HIGH_CONTRAST_THEME` | `HighContrastPanel`; only `panel`. |
 
 Each optional package contains a public entry, declarations/ESM, `theme.css`,
@@ -27,7 +27,8 @@ versioned `theme-package.json`, generated `conformance.json`, LICENSE, NOTICE,
 PROVENANCE.json and README. All expose CSS/manifest/conformance subpaths. Angular
 Core and the public UI Runtime are peers; tslib is the only ordinary dependency.
 No package imports another theme, private source, application classes/services, router,
-backend, HTTP, generator or application store. Vintage creates no fake component.
+backend, HTTP, generator or application store. Vintage owns real shell, navigation and panel presentations; external CSS-only fixtures retain
+zero-override coverage.
 
 In a compatible application's Docker environment, install the runtime and default
 archives plus whichever optional archives are wanted. Include only those optional
@@ -108,8 +109,9 @@ The core archive remains `artifacts/alxarafe-ui-runtime-0.2.0.tgz` and contains 
 theme implementation/dependency. Packing checks public exports, ESM external
 imports, declarations, peers, license/assets and exclusions of sources/tests/tools.
 Compiled checks pin each override set, validate standalone ports and reject any
-optional definition as the sole fallback. The Vintage ESM is checked for absence
-of Angular component definitions. Existing default unit tests and the independent
+optional definition as the sole fallback. The original Vintage ESM was checked for absence
+of Angular component definitions; VINTAGE-001B changes that expected inventory
+to two owned structural components. Existing default unit tests and the independent
 Alternative true/false/null/disabled/read-only tests run before packaging.
 
 The existing root, consumer, testbed and browser dependency locks stay unchanged.
@@ -139,7 +141,7 @@ Intentional adaptations from the historical implementation:
 | --- | --- |
 | Alternative | Dark variant of Default with shared geometry and three BOOLEAN choices. The historical green palette is superseded; native controls use the dark color scheme. |
 | Cyberpunk | Original dark palette, accent border/panel wrapper, different workspace/sidebar and right tool rail. Rail reserves 12rem grid space instead of fixed 96px overlay, fitting real controls; below 680px it moves into normal flow after content. Tools follow the workspace in DOM/tab order so mobile ordering is not merely visual. All regions and native links remain reachable. Dark color-scheme makes Chromium calendar/clock indicators light without inversion filters. |
-| Vintage | Original warm tokens and Georgia/Times typography; all 14 components are unchanged default resolutions. No placeholder artifacts. |
+| Vintage (HAL NR/1) | VINTAGE-001A replaces warm tokens and serif typography with classic desktop colours, sans-serif typography and scoped rectangular chrome. VINTAGE-001B adds a real shell and panel; the other 12 artifacts still resolve directly to Default. No placeholder artifacts. |
 | High Contrast | Original black/yellow/teal/white/magenta palette, stronger panel border/content and focus. Broad application section rules are omitted; emphasis is limited to owned panel and active navigation. Native controls use dark color-scheme. |
 
 Application-owned fixture controls/content differ from historical QA, so pixel

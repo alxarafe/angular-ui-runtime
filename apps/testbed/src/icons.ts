@@ -1,5 +1,6 @@
 /** Disposable installed-APF icon acceptance surface; never distributed. */
 import { Component, ElementRef, inject, input, output, signal } from '@angular/core';
+import { VINTAGE_THEME } from '@alxarafe/ui-theme-vintage';
 import {
     AurIcon,
     AurI18n,
@@ -102,6 +103,7 @@ export class InvalidIconTestbed {
 }
 
 export const ICON_THEMES: readonly ThemeDefinition[] = [
+    VINTAGE_THEME,
     { id: 'icon-css', cssClass: 'theme-icon-css' },
     {
         id: 'icon-partial',

@@ -9,5 +9,6 @@ Changes: public runtime ports and neutral projection replace consumer classes,
 services and slot registries; selectors/styles are scoped to the active theme.
 Alternative implements its own BOOLEAN port without a default implementation
 base class. Cyberpunk's rail is in flow and native controls use a dark color
-scheme. Vintage has no components. High Contrast styles only its own panel and
+scheme. Vintage owns its window, navigation and panel presentations, and original
+HAL NR/1 semantic icon drawings and emblem. High Contrast styles only its own panel and
 active default composition. No reference checkout or QA branch is a build input.

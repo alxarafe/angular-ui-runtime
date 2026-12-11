@@ -17,14 +17,19 @@
   "themes": [
     {
       "id": "vintage",
-      "name": "Vintage",
-      "description": "Optional vintage presentation for Angular UI Runtime (AUR)",
+      "name": "HAL NR/1",
+      "description": "HAL NR/1 classic desktop presentation for Angular UI Runtime (AUR)",
       "cssClass": "theme-vintage",
       "definitionExport": "VINTAGE_THEME",
       "kinds": [
-        "css-only"
+        "partial",
+        "structural"
       ],
-      "artifacts": [],
+      "artifacts": [
+        "shell",
+        "navigation",
+        "panel"
+      ],
       "requiredCapabilities": [
         "structural-composition-ports-v1"
       ]

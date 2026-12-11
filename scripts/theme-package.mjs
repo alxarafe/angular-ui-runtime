@@ -28,7 +28,7 @@ export { THEME_IDS } from './package-metadata.mjs';
 const OVERRIDES = {
     alternative: ['field.BOOLEAN'],
     cyberpunk: ['shell', 'navigation', 'panel'],
-    vintage: [],
+    vintage: ['shell', 'navigation', 'panel'],
     'high-contrast': ['panel'],
 };
 
@@ -126,7 +126,7 @@ export async function buildTheme(id, archivePath) {
         }
         if (id !== 'default')
             assert.throws(() => new runtime.ThemeRegistry([definition]), /every artifact/);
-        if (id === 'default' || id === 'cyberpunk') {
+        if (['default', 'cyberpunk', 'vintage'].includes(id)) {
             for (const key of ['shell', 'navigation'])
                 assert(
                     reflectComponentType(definition.overrides[key]).inputs.some(
@@ -150,7 +150,21 @@ export async function buildTheme(id, archivePath) {
                     shell.ngContentSelectors.includes('*'),
             );
         }
-        if (id === 'cyberpunk' || id === 'high-contrast')
+        if (id === 'vintage') {
+            const navigation = reflectComponentType(definition.overrides.navigation);
+            assert(navigation.isStandalone);
+            assert(navigation.inputs.some((input) => input.templateName === 'items'));
+            assert(navigation.outputs.some((output) => output.templateName === 'selected'));
+            const shell = reflectComponentType(definition.overrides.shell);
+            for (const name of ['navigation', 'linkActivation'])
+                assert(shell.inputs.some((input) => input.templateName === name));
+            assert(shell.outputs.some((output) => output.templateName === 'navigationSelected'));
+            assert(
+                shell.ngContentSelectors.includes('[aur-shell-content]') &&
+                    shell.ngContentSelectors.includes('*'),
+            );
+        }
+        if (['cyberpunk', 'vintage', 'high-contrast'].includes(id))
             assert.deepEqual(reflectComponentType(definition.overrides.panel).ngContentSelectors, [
                 '*',
             ]);
@@ -222,8 +236,11 @@ export async function buildTheme(id, archivePath) {
         );
         if (id === 'vintage')
             assert(
-                !bundle.includes('defineComponent') && !bundle.includes('declareComponent'),
-                'CSS-only Vintage must not contain components',
+                bundle.includes('ɵɵngDeclareComponent') &&
+                    bundle.includes('aur-vintage-shell') &&
+                    bundle.includes('aur-vintage-navigation') &&
+                    bundle.includes('aur-vintage-panel'),
+                'Vintage APF must contain its owned shell, navigation and panel',
             );
         const archive = join(destination, result.filename);
         writeFileSync(

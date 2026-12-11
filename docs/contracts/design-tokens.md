@@ -165,16 +165,16 @@ scheme. Explicit legacy and public overrides retain their precedence.
 
 | Legacy input | Default | Alternative | Cyberpunk | Vintage | High Contrast |
 | --- | --- | --- | --- | --- | --- |
-| `--theme-background` | #f3f6fa | #111827 | #09051d | #f4ecd8 | #000 |
-| `--theme-surface` | #fff | #1f2937 | #071528 | #fff9f0 | #000 |
-| `--theme-text` | #172c46 | #f3f4f6 | #eef6ff | #4e342e | #ffff00 |
-| `--theme-muted` | #52647b | #b0bac8 | #b7c8df | #5d4037 | #ffff00 |
-| `--theme-border` | #76859a | #78869a | #5cc6de | #8d6e63 | #fff |
-| `--theme-accent` | #173e70 | #79b5ff | #52f7ff | #5d4037 | #ffff00 |
+| `--theme-background` | #f3f6fa | #111827 | #09051d | #7ab8b8 | #000 |
+| `--theme-surface` | #fff | #1f2937 | #071528 | #fff | #000 |
+| `--theme-text` | #172c46 | #f3f4f6 | #eef6ff | #161616 | #ffff00 |
+| `--theme-muted` | #52647b | #b0bac8 | #b7c8df | #363636 | #ffff00 |
+| `--theme-border` | #76859a | #78869a | #5cc6de | #484848 | #fff |
+| `--theme-accent` | #173e70 | #79b5ff | #52f7ff | #000080 | #ffff00 |
 | `--theme-on-accent` | #fff | #111827 | #09051d | #fff | #000 |
-| `--theme-link` | #164e9a | #93c5fd | #52f7ff | #5d4037 | #40e0d0 |
-| `--theme-code` | #edf2f8 | #374151 | #124860 | #e8dfc4 | #000 |
-| `--theme-focus` | #bb7b00 | #fbbf24 | #ff78e8 | #5d4037 | #ff00ff |
+| `--theme-link` | #164e9a | #93c5fd | #52f7ff | #000080 | #40e0d0 |
+| `--theme-code` | #edf2f8 | #374151 | #124860 | #c0c0c0 | #000 |
+| `--theme-focus` | #bb7b00 | #fbbf24 | #ff78e8 | #000080 | #ff00ff |
 
 Common original literals: Default field margin 1.25rem, maximum width 42rem,
 label .875rem/600, control minimum 2.6rem (Enum 2.6em), padding 8px, border 1px,
@@ -260,8 +260,13 @@ and 680px. The internal navigation flex layout remains a structural Default rule
 Alternative replaces only Boolean. It shares Default shell and editor geometry
 (including compact navigation, heading spacing and dirty-state styling) and supplies
 its dark palette and native color scheme through `.theme-alternative`. The Default-only
-accent heading remains unchanged. Vintage remains CSS-only, with its cream/brown
-palette and private serif fallback on `.theme-vintage`. High Contrast retains its distinct
+accent heading remains unchanged. Vintage (HAL NR/1) remains CSS-only in
+VINTAGE-001A, with a teal desktop, white data surfaces, grey secondary chrome,
+navy selection, and a private sans-serif fallback on `.theme-vintage`. Scoped
+rectangular controls and inset bevels retain public token precedence and native
+focus. VINTAGE-001B replaces the shell and panel with owned rectangular window
+chrome; the same palette and token precedence apply. VINTAGE-001C owns navigation with an ordered horizontal bar and native
+disclosure branches; scalar fields remain direct Default fallbacks. High Contrast retains its distinct
 panel renderer, black/yellow palette, underlined links and dark color scheme.
 Cyberpunk owns its shell, navigation and panel. Its 1800px maximum width,
 full-shell vector skyline, curved navigation tubes and luminous rounded work

@@ -1,10 +1,16 @@
-# Independent vintage theme (experimental)
+# HAL NR/1 — independent vintage theme (experimental)
 
 `@alxarafe/ui-theme-vintage@0.1.0-alpha.3` is a private optional APF package.
 Import `VINTAGE_THEME` from the public package and explicitly register it alongside
 a complete `DEFAULT_THEME` using `provideThemeRuntime`. Installation does not
 select it. Include the default CSS and this package's `theme.css` export once.
-The identity is `vintage`; overrides are none (genuine CSS-only).
+The visible name is HAL NR/1; the technical identity remains `vintage`.
+The classic-desktop review owns the shell, navigation and panel through
+`VintageShell`, `VintageNavigation` and `VintagePanel`. Field renderers still
+resolve directly to Default. Navigation uses native disclosure menus with
+keyboard activation and Escape, ordered branches and original link/action
+semantics. Open panels remain in flow and wrap on narrow screens. No third-party
+artwork or fonts are bundled.
 All missing artifacts resolve directly to default, never through another theme.
 The package has no ordinary dependency on another AUR package or any consumer code.
 Default `0.1.0-alpha.3` is a mandatory peer alongside runtime `0.3.0-alpha.3`.
@@ -46,3 +52,22 @@ inputs remain supported; their new semantic counterparts win at consumption.
 Palettes use public theme class scopes rather than a deep Default shell selector.
 An ancestor override is inherited; a local component token can refine one instance.
 No JavaScript style injection or automatic CSS loading is introduced.
+
+VINTAGE-001D adds raised command buttons and inset editable controls using scoped
+CSS. Hover and pressed colors respect public tokens. Native checkboxes, select
+options, focus, disabled/readonly behavior and field value ownership are retained.
+Navigation and semantic toggle/selection buttons keep their own presentation;
+forced colors remove decorative bevels. No new artifact or public token is added.
+
+VINTAGE-001E styles the neutral list/detail tables and form tabs with raised
+headers, cell separators and explicit selected colors. The runtime still owns
+row selection, cell editors, tab focus and retained panels. Grid sizing and
+wrapping policies remain controlled by the existing public tokens; external
+presentations retain their own markup and layout. Forced colors remove bevels
+and retain visible selection boundaries.
+
+VINTAGE-001E2-fix02 gives the native Boolean field, document editor checkbox
+and list selection checkbox a classic inset face. The existing checked and
+indeterminate properties drive the marks; no value conversion, ARIA role
+replacement or event handler is introduced. Document input presence remains
+owned by its editor. Forced colors retain native rendering and focus.
