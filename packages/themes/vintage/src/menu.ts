@@ -15,23 +15,44 @@ const menuTreeStyles = `
         gap: var(--aur-space-1, .25rem);
     }
     li, details { min-width: 0; max-width: 100%; }
-    .aur-vintage-typed-branch {
+    .aur-vintage-typed-popup {
+        box-sizing: border-box; min-inline-size: 0;
         padding: var(--aur-space-1, .25rem);
-        padding-inline-start: var(--aur-space-2, .5rem);
         border: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, #484848));
         background: var(--aur-surface, var(--theme-code, #c0c0c0));
         box-shadow: inset 1px 1px #fff, inset -1px -1px #808080;
     }
     .aur-vintage-typed-branch > li { margin-block: 1px; }
+    .aur-vintage-typed-branch .aur-vintage-typed-popup {
+        margin-inline-start: var(--aur-space-2, .5rem);
+    }
+    /* The navigation region is full width; keep other placements and touch in flow.
+       A top-level group's width also bounds its popup, avoiding horizontal escape. */
+    @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+        :host-context(.aur-vintage-navigation) .aur-vintage-typed-bar > li:has(> details) {
+            min-inline-size: min(12rem, 100%);
+        }
+        :host-context(.aur-vintage-navigation) .aur-vintage-typed-bar > li > details {
+            position: relative;
+        }
+        :host-context(.aur-vintage-navigation) .aur-vintage-typed-bar > li > details > .aur-vintage-typed-popup {
+            position: absolute; inset-block-start: 100%; inset-inline: 0;
+            z-index: 2; max-block-size: min(50vh, 24rem); overflow: auto;
+            overscroll-behavior: contain;
+        }
+    }
     summary { cursor: pointer; display: list-item; }
     @media (forced-colors: active) {
-        .aur-vintage-typed-branch { box-shadow: none; }
+        .aur-vintage-typed-popup { box-shadow: none; }
     }
 `;
 
 @Component({
     selector: 'aur-vintage-menu-activation',
-    host: { '[attr.data-menu-kind]': 'context().kind' },
+    host: {
+        '[attr.data-menu-kind]': 'context().kind',
+        '[attr.data-menu-branch]': 'branch() ? "" : null',
+    },
     template: `@if (item().activation; as activation) {
         @if (activation.kind === 'link' && !item().disabled) {
             <a
@@ -62,6 +83,7 @@ const menuTreeStyles = `
 class VintageMenuActivation {
     readonly context = input.required<MenuPresentationContext>();
     readonly item = input.required<MenuPresentationItem>();
+    readonly branch = input(false);
     link(event: MouseEvent): void {
         if (!this.context().request({ kind: 'link', itemId: this.item().id, event }))
             event.preventDefault();
@@ -70,7 +92,10 @@ class VintageMenuActivation {
 
 @Component({
     selector: 'aur-vintage-menu-items',
-    host: { '[attr.data-menu-kind]': 'context().kind' },
+    host: {
+        '[attr.data-menu-kind]': 'context().kind',
+        '[attr.data-menu-branch]': '!top() ? "" : null',
+    },
     imports: [VintageMenuItems, VintageMenuActivation],
     template: `<ul [class.aur-vintage-typed-bar]="top()" [class.aur-vintage-typed-branch]="!top()">
         @for (item of items(); track item.id) {
@@ -91,11 +116,23 @@ class VintageMenuActivation {
                         >
                             {{ item.label }}
                         </summary>
-                        <aur-vintage-menu-activation [context]="context()" [item]="item" />
-                        <aur-vintage-menu-items [context]="context()" [items]="item.children" />
+                        <div class="aur-vintage-typed-popup">
+                            @if (item.activation) {
+                                <aur-vintage-menu-activation
+                                    [context]="context()"
+                                    [item]="item"
+                                    [branch]="true"
+                                />
+                            }
+                            <aur-vintage-menu-items [context]="context()" [items]="item.children" />
+                        </div>
                     </details>
                 } @else {
-                    <aur-vintage-menu-activation [context]="context()" [item]="item" />
+                    <aur-vintage-menu-activation
+                        [context]="context()"
+                        [item]="item"
+                        [branch]="!top()"
+                    />
                 }
             </li>
         }

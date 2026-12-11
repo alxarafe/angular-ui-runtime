@@ -173,7 +173,13 @@ export class MenusTestbed {
         { id: 'legacy', label: 'Legacy should be suppressed' },
     ];
     readonly placements: readonly MenuPlacement[] = [
-        { menuId: 'primary0', region: 'tools' },
+        {
+            menuId: 'primary0',
+            region:
+                new URLSearchParams(location.search).get('placedMenus') === '1'
+                    ? 'navigation-before'
+                    : 'tools',
+        },
         { menuId: 'primary1', region: 'unknown' },
         { menuId: 'account0', region: 'tools' },
         { menuId: 'account0', region: 'tools' },
