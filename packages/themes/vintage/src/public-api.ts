@@ -12,10 +12,14 @@ import {
 } from '@alxarafe/ui-runtime';
 import { VintageNavigation } from './navigation.js';
 import { VINTAGE_ICONS } from './icons.js';
+import { VintageMenuPresentation } from './menu.js';
+import { VintageMenuOverflowPresentation } from './menu-overflow.js';
 
 export { VintageIcon, VINTAGE_ICONS } from './icons.js';
 
 export { VintageNavigation } from './navigation.js';
+export { VintageMenuPresentation } from './menu.js';
+export { VintageMenuOverflowPresentation } from './menu-overflow.js';
 
 @Component({
     selector: 'aur-vintage-panel',
@@ -42,6 +46,10 @@ export const VINTAGE_THEME: ThemeDefinition = Object.freeze({
     id: 'vintage',
     cssClass: 'theme-vintage',
     icons: VINTAGE_ICONS,
+    components: Object.freeze({
+        menu: VintageMenuPresentation,
+        menuOverflow: VintageMenuOverflowPresentation,
+    }),
     overrides: Object.freeze({
         [ThemeArtifact.Shell]: VintageShell,
         [ThemeArtifact.Navigation]: VintageNavigation,

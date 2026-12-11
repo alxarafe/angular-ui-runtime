@@ -35,6 +35,7 @@ test('six independent menus use exactly one ordered placement across all themes 
         'menu-regions',
     ]) {
         await page.getByRole('button', { name: theme, exact: true }).click();
+        const presentation = ['cyberpunk', 'vintage'].includes(theme) ? theme : 'neutral';
         // Counts and retained values also match the previous theme. Wait for the
         // actual placement, reading every region in one browser task.
         await expect
@@ -76,10 +77,7 @@ test('six independent menus use exactly one ordered placement across all themes 
                 tools: theme === 'menu-regions' ? ['primary0'] : [],
                 overflow: theme === 'menu-regions' ? ids.slice(1) : ids,
                 identities: ids,
-                navIdentities:
-                    (theme === 'cyberpunk' ? 'cyberpunk' : 'neutral') === previousPresentation
-                        ? ids
-                        : ids.map(() => null),
+                navIdentities: presentation === previousPresentation ? ids : ids.map(() => null),
                 expanded: ids.map((id) => id === 'primary0'),
                 items: ids.map(() => ['group', 'action', 'disabled', 'native']),
             });
@@ -92,7 +90,7 @@ test('six independent menus use exactly one ordered placement across all themes 
         await page.locator('[data-aur-menu]').evaluateAll((nodes) => {
             for (const node of nodes) node.qaIdentity = node.getAttribute('data-aur-menu');
         });
-        previousPresentation = theme === 'cyberpunk' ? 'cyberpunk' : 'neutral';
+        previousPresentation = presentation;
     }
     expect(errors).toEqual([]);
     await page.getByRole('button', { name: 'Zero menus', exact: true }).click();

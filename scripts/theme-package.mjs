@@ -151,6 +151,18 @@ export async function buildTheme(id, archivePath) {
             );
         }
         if (id === 'vintage') {
+            for (const key of ['menu', 'menuOverflow']) {
+                const component = definition.components?.[key];
+                const mirror = reflectComponentType(component);
+                assert(
+                    mirror?.isStandalone &&
+                        mirror.inputs.some((input) => input.templateName === 'context'),
+                );
+                const methods = ['focus', 'activeTarget'];
+                if (key === 'menu') methods.push('reconcile');
+                for (const method of methods)
+                    assert.equal(typeof component.prototype[method], 'function');
+            }
             const navigation = reflectComponentType(definition.overrides.navigation);
             assert(navigation.isStandalone);
             assert(navigation.inputs.some((input) => input.templateName === 'items'));
@@ -239,8 +251,10 @@ export async function buildTheme(id, archivePath) {
                 bundle.includes('ɵɵngDeclareComponent') &&
                     bundle.includes('aur-vintage-shell') &&
                     bundle.includes('aur-vintage-navigation') &&
-                    bundle.includes('aur-vintage-panel'),
-                'Vintage APF must contain its owned shell, navigation and panel',
+                    bundle.includes('aur-vintage-panel') &&
+                    bundle.includes('aur-vintage-menu') &&
+                    bundle.includes('aur-vintage-menu-overflow'),
+                'Vintage APF must contain its owned shell, navigation, panel and typed menus',
             );
         const archive = join(destination, result.filename);
         writeFileSync(

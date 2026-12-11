@@ -10,7 +10,8 @@
     "requiredCapabilities": [
       "ThemeShellOutlet",
       "ThemeNavigationOutlet",
-      "ThemePanelOutlet"
+      "ThemePanelOutlet",
+      "AurMenuPresentationOutlet"
     ],
     "defaultTheme": "0.1.0-alpha.3"
   },
