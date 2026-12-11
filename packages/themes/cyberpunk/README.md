@@ -84,3 +84,13 @@ The optional `components.menu` presentation uses the same circular rail for
 primary typed menus. It preserves the canonical input order and existing
 explicit placement/overflow rules; secondary and account menus use the public
 neutral presentation.
+
+The native business BOOLEAN checkbox (legacy scalar and document editor) has a
+switch face with red neon for false and green neon for true. A distinct
+indeterminate mark uses the control accent where the native input exposes it.
+The document editor continues to represent null/absence through its own
+presence contract. Grid row selection remains a checkbox. Form tabs
+use a skewed decorative face on the existing native tab buttons: selection,
+keyboard navigation, focus and retained panels remain owned by the runtime.
+Forced colors retain native surfaces. Neither presentation requires a
+consumer override or an additional theme registration.

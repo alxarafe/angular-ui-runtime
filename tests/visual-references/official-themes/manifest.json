@@ -1,25 +1,29 @@
 {
   "schemaVersion": 1,
-  "id": "official-themes-vintage-review-001",
+  "id": "official-themes-cyberpunk-controls-001",
   "provenance": {
-    "captureSourceCommit": "b8ee009060be93184278aca8f6ecd00d918615e1",
-    "captureSourceStatus": " M apps/testbed/src/icons.ts\n M docs/contracts/design-tokens.md\n M docs/contracts/theme-package-v1.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/vintage/NOTICE\n M packages/themes/vintage/README.md\n M packages/themes/vintage/src/public-api.ts\n M packages/themes/vintage/theme-package.json\n M packages/themes/vintage/theme.css\n M scripts/theme-package.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n?? packages/themes/vintage/src/icons.ts\n?? packages/themes/vintage/src/navigation-tree.html\n?? packages/themes/vintage/src/navigation.ts\n?? packages/themes/vintage/src/shell.html\n?? packages/themes/vintage/tests/\n?? tests/browser/specs/vintage-checkbox.spec.mjs\n?? tests/browser/specs/vintage-chrome.spec.mjs\n?? tests/browser/specs/vintage-controls.spec.mjs\n?? tests/browser/specs/vintage-feedback-chrome.spec.mjs\n?? tests/browser/specs/vintage-feedback.spec.mjs\n?? tests/browser/specs/vintage-grid-tabs.spec.mjs\n?? tests/browser/specs/vintage-icons.spec.mjs\n?? tests/browser/specs/vintage-notebook.spec.mjs\n?? tests/browser/specs/vintage-surfaces.spec.mjs\n",
-    "captureSourceTreeSha256": "4378496c6dbe4c79b9a691cfe87685016a2c3dc76183e5d268d48002c7ad3151",
-    "preservedFrom": "20261211T074108Z-check-AOUzXM; original check failed in browser-captures; subsequent diagnostic capture run 2026-12-11T07:59:59.896Z passed 10/10 on reused compiled APF testbed after test-only fix01; focused browser rerun 16/16 after test-only fix02; Vintage files only",
+    "captureSourceCommit": "baff5e90599951458183ce9a396f09519c41d6c0",
+    "captureSourceStatus": " M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/theme.css\n?? tests/browser/specs/cyberpunk-business-controls.spec.mjs\n",
+    "captureSourceTreeSha256": "930448777ec1b82e799cec400263f1bc0340294b19b6a4d88e3a70c29623d9f3",
+    "preservedFrom": "20261211T133000Z-check-HWlATq; accepted check using external candidate references; 20 historical comparisons exact and 10 capture scenarios passed",
     "previousReference": {
-      "id": "official-themes-cyberpunk-review-001",
-      "manifestSha256": "2b0b981adbd346a9ddf7803780e1622af8fd065f47054c2d7f386584e5c9d51c",
-      "captureSourceCommit": "a686e48ee8e58dbc3a83eafbd6b83afdf7219ac2"
+      "id": "official-themes-vintage-review-001",
+      "manifestSha256": "e5227eaa6969bccdc49d95953125e858aec4376e7446e39db8c5dcc3158ed72b",
+      "captureSourceCommit": "b8ee009060be93184278aca8f6ecd00d918615e1"
     },
     "updatedFiles": [
-      "desktop/vintage/evidence.json",
-      "desktop/vintage/full-page.png",
-      "desktop/vintage/viewport.png",
-      "mobile/vintage/evidence.json",
-      "mobile/vintage/full-page.png",
-      "mobile/vintage/viewport.png"
+      "desktop/cyberpunk/date-control.png",
+      "desktop/cyberpunk/evidence.json",
+      "desktop/cyberpunk/full-page.png",
+      "desktop/cyberpunk/time-control.png",
+      "desktop/cyberpunk/viewport.png",
+      "mobile/cyberpunk/date-control.png",
+      "mobile/cyberpunk/evidence.json",
+      "mobile/cyberpunk/full-page.png",
+      "mobile/cyberpunk/time-control.png",
+      "mobile/cyberpunk/viewport.png"
     ],
-    "note": "Mixed-source bundle: six Vintage files from diagnostic captures; all other 32 files retained byte-for-byte from previousReference. Alternative desktop viewport differed by 27 pixels (maximum channel delta 2) in diagnostic capture and is not rebaselined; requires verification with unchanged tolerance. Global design approval remains pending. Not an official check acceptance."
+    "note": "Mixed-source bundle: ten Cyberpunk files from accepted check after fix03. Other 28 files retained byte-for-byte from previousReference. All eight Cyberpunk PNGs identical to the validated external candidate. No tolerance changes. Global visual approval remains pending human review."
   },
   "environment": {
     "image": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0",
@@ -46,18 +50,18 @@
     },
     {
       "path": "desktop/cyberpunk/date-control.png",
-      "bytes": 9454,
-      "sha256": "bff406ded12ce870a3119d840d0f50ae6324d0e2a5f79c00a982c801fdd38bea"
+      "bytes": 9461,
+      "sha256": "33c89a3926617530072c9434c911e3d8a6e3f29f5e30973254097b4501954099"
     },
     {
       "path": "desktop/cyberpunk/evidence.json",
-      "bytes": 23702,
-      "sha256": "80eab5208661fd4753d18cf6cb8fec5b7b810143baf1c99f4d7def40d5aa8395"
+      "bytes": 18937,
+      "sha256": "9ee0e934dac2689b1ad3f8f85f606b40cee6c211e9936bc1ab7e8a947eeebdb9"
     },
     {
       "path": "desktop/cyberpunk/full-page.png",
-      "bytes": 754566,
-      "sha256": "bddbc0b1a5decbff898b91383e75d875102b1f637eab78fe683974f11e3593b6"
+      "bytes": 758068,
+      "sha256": "c0d8a7309e1ca47df950a335befcdaf25f0629ac1e76e0c4dadc07cfa58f2e10"
     },
     {
       "path": "desktop/cyberpunk/time-control.png",
@@ -66,8 +70,8 @@
     },
     {
       "path": "desktop/cyberpunk/viewport.png",
-      "bytes": 447285,
-      "sha256": "0047c6c111e642a75c115372f436f5e15e27dbd2283c23a44b0c8044447a071a"
+      "bytes": 450377,
+      "sha256": "bd92d0a4a9b648ef8428d200c3263a7a490b879ca89b3349d7022f48f9b170ae"
     },
     {
       "path": "desktop/default/evidence.json",
@@ -142,27 +146,27 @@
     {
       "path": "mobile/cyberpunk/date-control.png",
       "bytes": 8526,
-      "sha256": "06a5d6aced23a3f9a46abc38ca5e12b9736efa07a571438e9a630e62c3bdb75b"
+      "sha256": "7d750c31973c9c49763b9ea937d1237496183a2ed6bbc3afe79f2f66e5bcee2e"
     },
     {
       "path": "mobile/cyberpunk/evidence.json",
-      "bytes": 23701,
-      "sha256": "068455f2258e8eeaade9ff74ee72fbc0ac4086433db885704351234bd954e921"
+      "bytes": 18936,
+      "sha256": "1ffbb9f47744ecbf70efc1d40ae565036aaf95fe8e2f8526bf70dc416f95cf79"
     },
     {
       "path": "mobile/cyberpunk/full-page.png",
-      "bytes": 419861,
-      "sha256": "e146ba964a7c7f73f3b098d9b5dc00b496d1a1096b96d8ac7b3900225ead8788"
+      "bytes": 423779,
+      "sha256": "d9a9da7f225685b6d17bda447c5a05c35c65445df9d4732fedb783a5b32b265e"
     },
     {
       "path": "mobile/cyberpunk/time-control.png",
       "bytes": 7685,
-      "sha256": "06a22963a0b65f7b67f7c346d27fb9d8ec408aeb16f401aeefe217bfcdc21ff4"
+      "sha256": "89c0293225779358fe9bc95c64258c32c7f21ea59dcbf0af22a9e4be2d8874ed"
     },
     {
       "path": "mobile/cyberpunk/viewport.png",
-      "bytes": 143561,
-      "sha256": "282ba3fcdafbc5aa458c15a119dc58cccad9dacaa6eab0b722e27fb80f961a26"
+      "bytes": 146420,
+      "sha256": "d73ff6a085a00f003e02b2b75f7179f8d0208f21268f5d8596a82332240da814"
     },
     {
       "path": "mobile/default/evidence.json",

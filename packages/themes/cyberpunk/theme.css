@@ -1492,3 +1492,143 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary .aur-cy
         outline-color: Highlight;
     }
 }
+
+/* Business BOOLEAN surfaces only: keep native checkbox activation and leave
+   row selection, presence controls and external renderers independent. */
+@scope (.theme-cyberpunk) to (aur-theme-shell:not(.theme-cyberpunk), .theme-default, .theme-alternative, .theme-vintage, .theme-high-contrast) {
+    @media (forced-colors: none) {
+        :scope :is(aur-default-boolean, aur-editor-value-presentation) > input[type='checkbox'] {
+            appearance: none;
+            box-sizing: border-box;
+            position: relative;
+            display: inline-block;
+            inline-size: 3.25rem;
+            block-size: 1.75rem;
+            vertical-align: middle;
+            border: var(--aur-border-width, 1px) solid
+                var(--aur-control-border, var(--aur-border, var(--theme-border, #5cc6de)));
+            border-radius: 2rem;
+            background: var(--aur-control-surface, var(--theme-surface, #071528));
+            color: var(--aur-control-accent, var(--aur-accent, var(--theme-accent, #52f7ff)));
+        }
+        :scope
+            :is(aur-default-boolean, aur-editor-value-presentation)
+            > input[type='checkbox']::before {
+            content: '';
+            position: absolute;
+            pointer-events: none;
+            inset-block-start: 50%;
+            inset-inline-start: 25%;
+            inline-size: 1.15rem;
+            block-size: 1.15rem;
+            border-radius: 50%;
+            background: currentColor;
+            transform: translate(-50%, -50%);
+        }
+        :scope
+            :is(aur-default-boolean, aur-editor-value-presentation)
+            > input[type='checkbox']:dir(rtl)::before {
+            transform: translate(50%, -50%);
+        }
+        /* State colours are part of the Cyberpunk theme, not consumer overrides. */
+        :scope
+            :is(aur-default-boolean, aur-editor-value-presentation)
+            > input[type='checkbox']:not(:checked):not(:indeterminate) {
+            color: #ff385e;
+            border-color: currentColor;
+            box-shadow:
+                0 0 0.4rem currentColor,
+                inset 0 0 0.25rem currentColor;
+        }
+        :scope
+            :is(aur-default-boolean, aur-editor-value-presentation)
+            > input[type='checkbox']:checked:not(:indeterminate) {
+            color: #49ff80;
+            background: var(--aur-selected-surface, #164567);
+            border-color: currentColor;
+            box-shadow:
+                0 0 0.4rem currentColor,
+                inset 0 0 0.25rem currentColor;
+        }
+        :scope
+            :is(aur-default-boolean, aur-editor-value-presentation)
+            > input[type='checkbox']:not(:indeterminate)::before {
+            box-shadow: 0 0 0.35rem currentColor;
+        }
+        :scope
+            :is(aur-default-boolean, aur-editor-value-presentation)
+            > input[type='checkbox']:checked:not(:indeterminate)::before {
+            inset-inline-start: 75%;
+        }
+        :scope
+            :is(aur-default-boolean, aur-editor-value-presentation)
+            > input[type='checkbox']:indeterminate::before {
+            inset-inline-start: 50%;
+            block-size: 0.35rem;
+            border-radius: 0.2rem;
+        }
+        :scope
+            :is(aur-default-boolean, aur-editor-value-presentation)
+            > input[type='checkbox']:enabled {
+            cursor: pointer;
+        }
+        :scope
+            :is(aur-default-boolean, aur-editor-value-presentation)
+            > input[type='checkbox']:disabled {
+            opacity: var(--aur-disabled-opacity, 0.65);
+            cursor: default;
+        }
+        @media (pointer: coarse) {
+            :scope
+                :is(aur-default-boolean, aur-editor-value-presentation)
+                > input[type='checkbox'] {
+                block-size: 2rem;
+            }
+        }
+
+        /* Skew the decorative face, never the text or the native focus target. */
+        :scope aur-form-tabs-presentation [role='tablist'] > button[role='tab'][aria-selected],
+        :scope
+            aur-form-tabs-presentation
+            [role='tablist']
+            > button[role='tab'][aria-selected]:hover {
+            position: relative;
+            isolation: isolate;
+            margin-inline: 0.35rem;
+            max-inline-size: calc(100% - 0.7rem);
+            padding-inline: var(--aur-control-padding, 0.65rem);
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+        :scope aur-form-tabs-presentation [role='tablist'] > button[role='tab']::before {
+            content: '';
+            position: absolute;
+            z-index: -1;
+            pointer-events: none;
+            inset: 0;
+            transform: skewX(-15deg);
+            border: var(--aur-border-width, 1px) solid
+                var(--aur-control-border, var(--theme-border, #5cc6de));
+            border-radius: var(--aur-radius, 0.4rem);
+            background: var(--aur-control-surface, var(--theme-surface, #071528));
+            box-shadow: 0 0 5px var(--aur-control-border, var(--theme-border, #5cc6de));
+        }
+        :scope
+            aur-form-tabs-presentation
+            [role='tablist']
+            > button[role='tab'][aria-selected='true']::before {
+            background: var(--aur-selected-surface, #831069);
+            border-color: var(--aur-focus-color, var(--theme-focus, #ff78e8));
+            box-shadow: 0 0 8px var(--aur-focus-color, var(--theme-focus, #ff78e8));
+        }
+        @media (hover: hover) and (pointer: fine) {
+            :scope
+                aur-form-tabs-presentation
+                [role='tablist']
+                > button[role='tab']:hover:not([aria-selected='true'])::before {
+                background: var(--aur-hover-surface, #164567);
+            }
+        }
+    }
+}
