@@ -9,7 +9,10 @@ The classic-desktop review owns the shell, navigation and panel through
 `VintageShell`, `VintageNavigation` and `VintagePanel`. Field renderers still
 resolve directly to Default. Navigation uses native disclosure menus with
 keyboard activation and Escape, ordered branches and original link/action
-semantics. Open panels remain in flow and wrap on narrow screens. No third-party
+semantics. Typed menus use `VintageMenuPresentation` and
+`VintageMenuOverflowPresentation`, with horizontal wrapping menu bars and in-flow
+branches. The host retains placement, expansion, admission and focus ownership.
+Open panels remain in flow and wrap on narrow screens. No third-party
 artwork or fonts are bundled.
 All missing artifacts resolve directly to default, never through another theme.
 The package has no ordinary dependency on another AUR package or any consumer code.
