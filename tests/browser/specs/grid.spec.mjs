@@ -15,6 +15,32 @@ const first = (page) =>
         .locator('aur-detail-grid')
         .filter({ has: page.getByRole('table', { name: 'First rows', exact: true }) });
 const event = (page) => page.getByTestId('grid-event');
+test('compact accessible labels stay inside the horizontal detail scrollport and actions remain clickable', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=grid&compact-labels=1');
+    const grid = first(page);
+    const region = grid.getByRole('region', { name: 'First rows', exact: true });
+    await grid.evaluate((node) => node.style.setProperty('--aur-grid-min-width', '3200px'));
+    await expect(grid.getByLabel('Amount — Row a', { exact: true })).toBeVisible();
+    await expect(grid.getByLabel('Locked — Row a', { exact: true })).toBeDisabled();
+    await expect(region.locator('label.compact-label')).not.toHaveCount(0);
+    expect(await region.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+    const assertViewport = async () => {
+        expect(
+            await page.evaluate(() => {
+                const root = document.documentElement;
+                return root.scrollWidth <= root.clientWidth + 1;
+            }),
+        ).toBe(true);
+    };
+    await assertViewport();
+    await grid.getByRole('button', { name: 'Add row to First rows', exact: true }).click();
+    await expect(event(page)).toContainText('"kind":"add-row"');
+    await grid.getByRole('button', { name: 'Remove Row new-1', exact: true }).click();
+    await expect(event(page)).toContainText('"kind":"remove-row"');
+    await assertViewport();
+});
 test('field reveal scopes the header despite earlier grid cells sharing its field ID', async ({
     page,
 }) => {

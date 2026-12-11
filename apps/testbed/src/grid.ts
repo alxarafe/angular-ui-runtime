@@ -140,6 +140,26 @@ export class GridTestbed {
         'grid-frame',
     ];
     readonly aggregateProbe = new URLSearchParams(location.search).has('aggregate-feedback');
+    readonly compactLabelProbe = new URLSearchParams(location.search).has('compact-labels');
+    private compactRow(row: DetailGridRow): DetailGridRow {
+        if (!this.compactLabelProbe) return row;
+        return {
+            ...row,
+            contexts: {
+                ...row.contexts,
+                amount: {
+                    ...row.contexts?.['amount'],
+                    compactLabel: true,
+                    documentInput: { kind: 'value', value: row.values['amount']! },
+                },
+                locked: {
+                    ...row.contexts?.['locked'],
+                    compactLabel: true,
+                    documentInput: { kind: 'value', value: row.values['locked']! },
+                },
+            },
+        };
+    }
     readonly feedbackMode = signal<'none' | 'legacy' | 'semantic' | 'empty' | 'blank'>('none');
     aggregateFeedback(label: string): Pick<DetailGridRow, 'message' | 'feedbackMessages'> {
         const mode = this.feedbackMode();
@@ -261,10 +281,12 @@ export class GridTestbed {
                     ],
                     rows: this.aggregateProbe
                         ? this.data()[id]!.map((row) => ({
-                              ...row,
+                              ...this.compactRow(row),
                               ...this.aggregateFeedback(row.key),
                           }))
-                        : this.data()[id]!,
+                        : this.compactLabelProbe
+                          ? this.data()[id]!.map((row) => this.compactRow(row))
+                          : this.data()[id]!,
                 } satisfies DetailGridContext,
             ]),
         ),

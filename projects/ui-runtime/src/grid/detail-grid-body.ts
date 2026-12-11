@@ -91,6 +91,8 @@ export interface DetailGridBodyPresentation {
                 text-align: end;
             }
             .scroll {
+                /* Keep visually hidden, positioned labels inside the scrollport. */
+                position: relative;
                 padding-block-end: 0.5rem;
             }
         `,
