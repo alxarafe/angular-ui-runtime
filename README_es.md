@@ -2,47 +2,35 @@
 
 [English](README.md)
 
-AUR es una biblioteca reutilizable de interfaz de usuario para Angular, independiente del backend y orientada a aplicaciones empresariales. Proporciona formularios, rejillas, estado de edición, validación, internacionalización y temas intercambiables, sin imponer una arquitectura de aplicación ni un backend.
+AUR es un motor de interfaces declarativas para aplicaciones empresariales Angular. Describe tus formularios, tablas y acciones una vez, conecta tus datos y deja que AUR gestione su presentación, edición y validación local.
 
-**Estado:** versión preliminar experimental privada para Angular 22; no publicada en el registro público de npm.
+La misma aplicación puede cambiar de tema, idioma y formatos regionales en caliente. Tu aplicación conserva el control de las reglas de negocio, los permisos y el almacenamiento de datos. AUR no requiere un backend concreto.
 
-## Requisitos
+**Estado:** versión preliminar experimental para Angular 22, en preparación de la beta 0.9. Los paquetes se generan desde el código fuente y aún no están publicados en npm. La API puede cambiar antes de la 1.0.
 
-Git, Bash, Docker Engine y acceso a Internet en la primera ejecución. No necesitas instalar Node.js, npm ni Angular CLI en el equipo.
+## Prueba AUR
 
-## Instalación y empaquetado
+Empieza por [AUR Showcase](https://github.com/alxarafe/aur-showcase), una aplicación empresarial de ejemplo con clientes, pedidos y temas intercambiables. Su README explica la configuración actual con Docker.
+
+Para explorar el entorno interactivo de pruebas de la biblioteca, instala Git, Bash y Docker Engine. Necesitas Internet en la primera ejecución; no hace falta instalar Node.js ni Angular CLI en tu equipo.
 
 ```bash
 git clone https://github.com/alxarafe/angular-ui-runtime.git
 cd angular-ui-runtime
-./bin/pack
-```
-
-Genera los siete paquetes APF instalables en `artifacts/`. Para instalarlos y configurarlos en tu aplicación Angular, sigue la [guía de instalación en español](docs/es/inicio-rapido.md).
-
-## Arranque con Docker
-
-```bash
 ./bin/testbed
 ```
 
-Abre <http://127.0.0.1:4173>. Detén el proceso con Ctrl+C. Es el visor local de pruebas de la biblioteca, no una aplicación de producción.
+Abre <http://127.0.0.1:4173>. Detén el proceso con Ctrl+C.
 
-## Pruebas
+## Utiliza AUR en tu aplicación
 
-```bash
-./bin/test
-./bin/check
-```
+Genera los paquetes Angular instalables con `./bin/pack`. Sigue la [guía de inicio](docs/es/inicio-rapido.md) para instalarlos, registrar un tema y conectar tu propia interfaz y tus datos.
 
-Usa `test` para pruebas unitarias y de contratos o `check` para la validación completa (incluye unitarias, empaquetado y Chromium); no es necesario ejecutarlos consecutivamente.
+## Desarrollo y documentación
 
-## Documentación
-
-- [Índice de documentación](docs/README.md)
-- [Instalación y configuración en español](docs/es/inicio-rapido.md)
-- [API pública](docs/api-overview.md)
-- [Contratos de temas y tokens de diseño](docs/contracts/design-tokens.md)
+- `./bin/test`: pruebas unitarias y de contratos.
+- `./bin/check`: validación completa, con empaquetado y pruebas de navegador.
+- [Documentación](docs/README.md) · [API pública](docs/api-overview.md) · [Personalización de temas](docs/contracts/design-tokens.md)
 
 ## Licencia
 

@@ -2,47 +2,35 @@
 
 [Español](README_es.md)
 
-AUR is a reusable, backend-independent Angular UI library for business applications. It provides forms, grids, editing state, validation, internationalization and interchangeable themes, without imposing a backend or application architecture.
+AUR is a declarative user interface engine for Angular business applications. Describe your forms, tables and actions once, connect your data, and let AUR handle their presentation, editing and local validation.
 
-**Status:** private experimental prerelease for Angular 22; not published on public npm.
+The same application can change its theme, language and regional formats at runtime. Your application retains control of business rules, permissions and data storage. AUR does not require a particular backend.
 
-## Requirements
+**Status:** experimental Angular 22 prerelease preparing for the 0.9 beta. Packages are built from source and are not yet published on npm. The API may change before 1.0.
 
-Git, Bash, Docker Engine and internet access on the first run. No host Node.js, npm or Angular CLI is required.
+## Try AUR
 
-## Installation and packaging
+Start with [AUR Showcase](https://github.com/alxarafe/aur-showcase), a sample business application with customers, orders and interchangeable themes. Its README explains the current Docker setup.
+
+To explore the library's own interactive test environment, install Git, Bash and Docker Engine. Internet access is needed on the first run; Node.js and Angular CLI are not required on your machine.
 
 ```bash
 git clone https://github.com/alxarafe/angular-ui-runtime.git
 cd angular-ui-runtime
-./bin/pack
-```
-
-This produces the seven installable APF archives under `artifacts/`. For installation and configuration in your own Angular application, follow the [installation guide](docs/getting-started.md).
-
-## Run with Docker
-
-```bash
 ./bin/testbed
 ```
 
-Open <http://127.0.0.1:4173>. Stop with Ctrl+C. This is the local library QA preview, not a production application.
+Open <http://127.0.0.1:4173>. Stop with Ctrl+C.
 
-## Tests
+## Use AUR in your application
 
-```bash
-./bin/test
-./bin/check
-```
+Generate the installable Angular packages with `./bin/pack`. Follow the [getting started guide](docs/getting-started.md) to install them, register a theme and connect your own UI and data.
 
-Use `test` for unit/contract checks or `check` for full verification (including unit tests, packaging and Chromium); they need not be run consecutively.
+## Development and documentation
 
-## Documentation
-
-- [Documentation index](docs/README.md)
-- [Installation and configuration](docs/getting-started.md)
-- [Public API](docs/api-overview.md)
-- [Theme and design token contracts](docs/contracts/design-tokens.md)
+- `./bin/test`: unit and contract tests.
+- `./bin/check`: full verification, including package builds and browser tests.
+- [Documentation](docs/README.md) · [Public API](docs/api-overview.md) · [Theme customization](docs/contracts/design-tokens.md)
 
 ## License
 
