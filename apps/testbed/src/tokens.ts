@@ -78,6 +78,11 @@ export const TOKEN_THEMES: readonly ThemeDefinition[] = [
                     [definition]="insideDefinition"
                     [contexts]="{ text: insideFormContext, flag: insideBooleanContext }"
                 />
+                <aur-form
+                    id="inside-enum-form"
+                    [definition]="insideEnumDefinition"
+                    [contexts]="{ choice: insideEnumContext }"
+                />
             </ng-template>
             <section id="isolated">
                 <aur-default-string id="probe-field" [context]="context" />
@@ -178,6 +183,24 @@ export class TokenTestbed {
                 artifact: 'field.BOOLEAN' as const,
             },
         ],
+    };
+    // Keep the select probe independent of the two-field wrapping fixture.
+    readonly insideEnumDefinition = {
+        id: 'inside-enum-definition',
+        label: 'Choice',
+        fields: [
+            {
+                id: 'choice',
+                path: [{ kind: 'property' as const, name: 'choice' }],
+                artifact: 'field.ENUM' as const,
+            },
+        ],
+    };
+    readonly insideEnumContext = {
+        id: 'inside-form-choice',
+        label: 'Choice',
+        value: 'A',
+        choices: ['A', 'B'],
     };
     readonly insideBooleanContext = { ...this.booleanContext, id: 'inside-form-boolean' };
     readonly insideFormContext = { ...this.context, id: 'inside-form-value' };

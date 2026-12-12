@@ -4,7 +4,7 @@ import { resolve, dirname } from 'node:path';
 import test from 'node:test';
 
 const expected = {
-    alternative: ['field.BOOLEAN'],
+    alternative: [],
     cyberpunk: ['shell', 'navigation', 'panel'],
     vintage: ['shell', 'navigation', 'panel'],
     'high-contrast': ['panel'],
@@ -32,6 +32,11 @@ for (const [id, keys] of Object.entries(expected))
         );
         assert.equal(manifest.themes[0].id, id);
         assert.deepEqual(manifest.themes[0].artifacts, keys);
+        if (id === 'alternative') {
+            assert.deepEqual(manifest.themes[0].kinds, ['css-only']);
+            assert.deepEqual(readdirSync(`${root}/src`), ['public-api.ts']);
+            assert(!readFileSync(`${root}/theme.css`, 'utf8').includes('.aur-alternative-boolean'));
+        }
         assert.equal(json('PROVENANCE.json').revision, '8d1573c315e03a6edbc92bd7b3d41d851bd54ab9');
         assert.equal(readFileSync(`${root}/LICENSE`, 'utf8'), readFileSync('LICENSE', 'utf8'));
         for (const file of readdirSync(`${root}/src`).filter((file) => file.endsWith('.ts'))) {

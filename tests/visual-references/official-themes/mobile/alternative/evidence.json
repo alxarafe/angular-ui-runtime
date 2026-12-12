@@ -2,9 +2,9 @@
   "packages": [
     {
       "task": "AUR-THEME-EXTRACT-001",
-      "sourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
-      "sourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
-      "sourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
+      "sourceCommit": "3db1e863582dd864c1a6fe4df370456c8d80bde2",
+      "sourceStatus": " M AGENTS.md\n M README.md\n M README_es.md\n M apps/testbed/src/editor-hosts.ts\n M apps/testbed/src/tokens.ts\n M docs/architecture/theme-presentation.md\n M docs/contracts/internationalization.md\n M packages/themes/alternative/NOTICE\n M packages/themes/alternative/README.md\n D packages/themes/alternative/src/boolean.html\n M packages/themes/alternative/src/public-api.ts\n M packages/themes/alternative/tests/alternative.test.mjs\n M packages/themes/alternative/theme-package.json\n M packages/themes/alternative/theme.css\n M scripts/package-compatibility.mjs\n M scripts/theme-package.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n",
+      "sourceTreeSha256": "64fde95a06c915f559b49600fdb540e83b72384133186cf39f3d2b725d56ff02",
       "themeSourceSha256": "171a6fafb7b15360ba6e743d10f3e4f8403cef2d4ade98adb7abe1613d22045b",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
@@ -30,7 +30,7 @@
       "runtime": {
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
-        "archiveSha256": "089ac707d979f19cb94c6449cf389dce14542feef3539dc88bad96887106f240"
+        "archiveSha256": "55b97e2fbe34b8246796337ba051ff43bcc0d1a3a4cbbe4bf4a46e5000ebf821"
       },
       "toolchainLockSha256": "d5a01a5315497eebb706e6f46407055171bc84f1c2138299d4402eea5e4874e8",
       "preservedDependencies": 274,
@@ -52,7 +52,7 @@
         "name": "@alxarafe/ui-theme-default",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-default-0.1.0-alpha.3.tgz",
-        "archiveSha256": "9f0e602d9fdf68911ee62fc1e3048591e33212c0490a9905d50e163dbfde9a54",
+        "archiveSha256": "26f3d293af4b263a1b10af2499f47404608694715b986769b094236684bda5c9",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -70,10 +70,10 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
-      "sourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
-      "sourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
-      "themeSourceSha256": "54703441c36a1261069eec7e18bf3ca59ad09f68aab993886ef9898ff3d52b9a",
+      "sourceCommit": "3db1e863582dd864c1a6fe4df370456c8d80bde2",
+      "sourceStatus": " M AGENTS.md\n M README.md\n M README_es.md\n M apps/testbed/src/editor-hosts.ts\n M apps/testbed/src/tokens.ts\n M docs/architecture/theme-presentation.md\n M docs/contracts/internationalization.md\n M packages/themes/alternative/NOTICE\n M packages/themes/alternative/README.md\n D packages/themes/alternative/src/boolean.html\n M packages/themes/alternative/src/public-api.ts\n M packages/themes/alternative/tests/alternative.test.mjs\n M packages/themes/alternative/theme-package.json\n M packages/themes/alternative/theme.css\n M scripts/package-compatibility.mjs\n M scripts/theme-package.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n",
+      "sourceTreeSha256": "64fde95a06c915f559b49600fdb540e83b72384133186cf39f3d2b725d56ff02",
+      "themeSourceSha256": "a0dfb79dec56cfdc7bfff1280a050878dc52e12cf621f8701f8b173fd466a891",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
         "revision": "8d1573c315e03a6edbc92bd7b3d41d851bd54ab9",
@@ -88,7 +88,7 @@
       "runtime": {
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
-        "archiveSha256": "089ac707d979f19cb94c6449cf389dce14542feef3539dc88bad96887106f240"
+        "archiveSha256": "55b97e2fbe34b8246796337ba051ff43bcc0d1a3a4cbbe4bf4a46e5000ebf821"
       },
       "toolchainLockSha256": "d5a01a5315497eebb706e6f46407055171bc84f1c2138299d4402eea5e4874e8",
       "preservedDependencies": 274,
@@ -110,7 +110,7 @@
         "name": "@alxarafe/ui-theme-alternative",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-alternative-0.1.0-alpha.3.tgz",
-        "archiveSha256": "e11d4ae5c297ef25867fed6412c5f44e8372e33af0fbe536c6e139e13648a569",
+        "archiveSha256": "276abb3755232dc666bb45c2ece726ab873b83f6bf3e8e567081c3ce9cbbca8b",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -128,10 +128,10 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
-      "sourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
-      "sourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
-      "themeSourceSha256": "5e759727f28772a620dfb2d98795de601fe86357f47940739a64dc6143a3b0fb",
+      "sourceCommit": "3db1e863582dd864c1a6fe4df370456c8d80bde2",
+      "sourceStatus": " M AGENTS.md\n M README.md\n M README_es.md\n M apps/testbed/src/editor-hosts.ts\n M apps/testbed/src/tokens.ts\n M docs/architecture/theme-presentation.md\n M docs/contracts/internationalization.md\n M packages/themes/alternative/NOTICE\n M packages/themes/alternative/README.md\n D packages/themes/alternative/src/boolean.html\n M packages/themes/alternative/src/public-api.ts\n M packages/themes/alternative/tests/alternative.test.mjs\n M packages/themes/alternative/theme-package.json\n M packages/themes/alternative/theme.css\n M scripts/package-compatibility.mjs\n M scripts/theme-package.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n",
+      "sourceTreeSha256": "64fde95a06c915f559b49600fdb540e83b72384133186cf39f3d2b725d56ff02",
+      "themeSourceSha256": "15743fc819efcf8e789792d135fa3409e121dff27b1f7e9aab98215b0a77cf29",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
         "revision": "8d1573c315e03a6edbc92bd7b3d41d851bd54ab9",
@@ -147,7 +147,7 @@
       "runtime": {
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
-        "archiveSha256": "089ac707d979f19cb94c6449cf389dce14542feef3539dc88bad96887106f240"
+        "archiveSha256": "55b97e2fbe34b8246796337ba051ff43bcc0d1a3a4cbbe4bf4a46e5000ebf821"
       },
       "toolchainLockSha256": "d5a01a5315497eebb706e6f46407055171bc84f1c2138299d4402eea5e4874e8",
       "preservedDependencies": 274,
@@ -167,7 +167,7 @@
         "name": "@alxarafe/ui-theme-cyberpunk",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-cyberpunk-0.1.0-alpha.3.tgz",
-        "archiveSha256": "3cf3a2039dcee2ef5c74e2c92ac845f2c2eae2c0a68fbf3f70839aa4ac90400c",
+        "archiveSha256": "e53597b215e28551001b56c8d1207dfb3b82c5af52d1ed2c7aaefbae1c03adb9",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -185,10 +185,10 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
-      "sourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
-      "sourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
-      "themeSourceSha256": "4d86feb7a653e8255550ca59490cc20b7238b1e16d630a08ecfb18cac49cfc13",
+      "sourceCommit": "3db1e863582dd864c1a6fe4df370456c8d80bde2",
+      "sourceStatus": " M AGENTS.md\n M README.md\n M README_es.md\n M apps/testbed/src/editor-hosts.ts\n M apps/testbed/src/tokens.ts\n M docs/architecture/theme-presentation.md\n M docs/contracts/internationalization.md\n M packages/themes/alternative/NOTICE\n M packages/themes/alternative/README.md\n D packages/themes/alternative/src/boolean.html\n M packages/themes/alternative/src/public-api.ts\n M packages/themes/alternative/tests/alternative.test.mjs\n M packages/themes/alternative/theme-package.json\n M packages/themes/alternative/theme.css\n M scripts/package-compatibility.mjs\n M scripts/theme-package.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n",
+      "sourceTreeSha256": "64fde95a06c915f559b49600fdb540e83b72384133186cf39f3d2b725d56ff02",
+      "themeSourceSha256": "c27a454a39700d77beb5071523a19193efd99acf809a766d8cbbe48745d396cc",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
         "revision": "8d1573c315e03a6edbc92bd7b3d41d851bd54ab9",
@@ -201,7 +201,7 @@
       "runtime": {
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
-        "archiveSha256": "089ac707d979f19cb94c6449cf389dce14542feef3539dc88bad96887106f240"
+        "archiveSha256": "55b97e2fbe34b8246796337ba051ff43bcc0d1a3a4cbbe4bf4a46e5000ebf821"
       },
       "toolchainLockSha256": "d5a01a5315497eebb706e6f46407055171bc84f1c2138299d4402eea5e4874e8",
       "preservedDependencies": 274,
@@ -212,7 +212,9 @@
       ],
       "unitEvidence": {
         "compiledDefinitionChecks": "passed",
-        "packageUnitFiles": []
+        "packageUnitFiles": [
+          "icons.test.mjs"
+        ]
       },
       "browserEvidence": "artifacts/testbed/optional-themes/",
       "visualApproval": "pending human review",
@@ -221,7 +223,7 @@
         "name": "@alxarafe/ui-theme-vintage",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-vintage-0.1.0-alpha.3.tgz",
-        "archiveSha256": "b52a0665bbe4290cdca20e56d71691396cc5ebad1ec5a9574090458f390aedcb",
+        "archiveSha256": "aa3403db3021d737c04f1bab56db6a61c027670ae2accfb5630447420fc1f01e",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -239,9 +241,9 @@
     },
     {
       "task": "AUR-THEME-EXTRACT-002",
-      "sourceCommit": "00fd2283908228ac85dc94d639693946e03bedac",
-      "sourceStatus": " M docs/contracts/design-tokens.md\n M docs/qa/optional-theme-extraction.md\n M packages/themes/alternative/README.md\n M packages/themes/alternative/theme.css\n M packages/themes/default/src/structure.ts\n M packages/themes/default/theme.css\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/navigation.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n",
-      "sourceTreeSha256": "30d7a21671eced6fddc024e112f19c6cea084aa270359787a66737143cfc3dad",
+      "sourceCommit": "3db1e863582dd864c1a6fe4df370456c8d80bde2",
+      "sourceStatus": " M AGENTS.md\n M README.md\n M README_es.md\n M apps/testbed/src/editor-hosts.ts\n M apps/testbed/src/tokens.ts\n M docs/architecture/theme-presentation.md\n M docs/contracts/internationalization.md\n M packages/themes/alternative/NOTICE\n M packages/themes/alternative/README.md\n D packages/themes/alternative/src/boolean.html\n M packages/themes/alternative/src/public-api.ts\n M packages/themes/alternative/tests/alternative.test.mjs\n M packages/themes/alternative/theme-package.json\n M packages/themes/alternative/theme.css\n M scripts/package-compatibility.mjs\n M scripts/theme-package.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n",
+      "sourceTreeSha256": "64fde95a06c915f559b49600fdb540e83b72384133186cf39f3d2b725d56ff02",
       "themeSourceSha256": "f278f09458437b4446259afd093c92ba848b0e0c686feef6fd5fc26395a853ed",
       "provenance": {
         "repository": "https://github.com/alxarafe/erbas-client",
@@ -257,7 +259,7 @@
       "runtime": {
         "name": "@alxarafe/ui-runtime",
         "version": "0.3.0-alpha.3",
-        "archiveSha256": "089ac707d979f19cb94c6449cf389dce14542feef3539dc88bad96887106f240"
+        "archiveSha256": "55b97e2fbe34b8246796337ba051ff43bcc0d1a3a4cbbe4bf4a46e5000ebf821"
       },
       "toolchainLockSha256": "d5a01a5315497eebb706e6f46407055171bc84f1c2138299d4402eea5e4874e8",
       "preservedDependencies": 274,
@@ -277,7 +279,7 @@
         "name": "@alxarafe/ui-theme-high-contrast",
         "version": "0.1.0-alpha.3",
         "archive": "alxarafe-ui-theme-high-contrast-0.1.0-alpha.3.tgz",
-        "archiveSha256": "18215f97433958a77b4dc1bfd0c3aa37fc63aade0d26aeda0d3bfc68c5bc5140",
+        "archiveSha256": "b7ce2e404e4a069907205209cf0b198b28895fec954f30f99876e3d9b6de4345",
         "files": [
           "LICENSE",
           "NOTICE",
@@ -314,9 +316,7 @@
       "single-string",
       "vintage"
     ],
-    "overrides": [
-      "field.BOOLEAN"
-    ],
+    "overrides": [],
     "artifacts": [
       {
         "key": "shell",
@@ -335,7 +335,7 @@
       },
       {
         "key": "field.BOOLEAN",
-        "selector": "aur-alternative-boolean",
+        "selector": "aur-default-boolean",
         "directFallback": true
       },
       {
@@ -458,7 +458,7 @@
     {
       "from": "vintage",
       "to": "high-contrast",
-      "shellChanged": false,
+      "shellChanged": true,
       "panelChanged": true,
       "retained": true
     },

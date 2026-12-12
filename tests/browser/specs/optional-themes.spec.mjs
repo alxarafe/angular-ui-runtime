@@ -24,7 +24,7 @@ const THEMES = {
         ],
         background: 'rgb(243, 246, 250)',
     },
-    alternative: { keys: ['field.BOOLEAN'], background: 'rgb(17, 24, 39)' },
+    alternative: { keys: [], background: 'rgb(17, 24, 39)' },
     cyberpunk: { keys: ['shell', 'navigation', 'panel'], background: 'rgb(9, 5, 29)' },
     vintage: { keys: ['shell', 'navigation', 'panel'], background: 'rgb(122, 184, 184)' },
     'high-contrast': { keys: ['panel'], background: 'rgb(0, 0, 0)' },
@@ -65,7 +65,9 @@ async function verifyResolution(page, id) {
             ).toHaveCount(1);
         } else await expect(page.locator(artifact.selector)).toHaveCount(1);
     }
-    await expect(page.locator('aur-alternative-boolean')).toHaveCount(id === 'alternative' ? 1 : 0);
+    await expect(page.locator('aur-alternative-boolean')).toHaveCount(0);
+    if (id === 'alternative')
+        await expect(page.locator('aur-default-boolean input[type="checkbox"]')).toHaveCount(1);
     await expect(page.locator('aur-cyberpunk-shell')).toHaveCount(id === 'cyberpunk' ? 1 : 0);
     await expect(page.locator('aur-cyberpunk-navigation')).toHaveCount(id === 'cyberpunk' ? 1 : 0);
     await expect(page.locator('aur-cyberpunk-panel')).toHaveCount(id === 'cyberpunk' ? 1 : 0);
@@ -227,15 +229,14 @@ for (const id of Object.keys(THEMES))
             await expect(result(page, field)).toHaveText(JSON.stringify(value));
         }
         if (id === 'alternative') {
-            for (const [label, value] of [
-                ['Yes', true],
-                ['No', false],
-                ['Not set', null],
-                ['Yes', true],
-            ]) {
-                await page.locator('#BOOLEAN').selectOption({ label });
-                await expect(result(page, 'BOOLEAN')).toHaveText(JSON.stringify(value));
-            }
+            const checkbox = page.locator('#BOOLEAN');
+            await expect(checkbox).toHaveJSProperty('indeterminate', true);
+            await expect(result(page, 'BOOLEAN')).toHaveText('null');
+            await checkbox.check();
+            await expect(result(page, 'BOOLEAN')).toHaveText('true');
+            await checkbox.uncheck();
+            await expect(result(page, 'BOOLEAN')).toHaveText('false');
+            await checkbox.check();
         } else await page.locator('#BOOLEAN').check();
         await expect(result(page, 'BOOLEAN')).toHaveText('true');
         const values = await page.getByTestId('package-values').textContent();
@@ -244,9 +245,9 @@ for (const id of Object.keys(THEMES))
             await expect(page.locator('#BOOLEAN')).toBeDisabled();
             if (id === 'alternative') {
                 await page.locator('#BOOLEAN').evaluate((control) => {
-                    control.value = 'no';
+                    control.checked = false;
                     control.dispatchEvent(new Event('change', { bubbles: true }));
-                    control.value = 'yes';
+                    control.checked = true;
                 });
                 await expect(result(page, 'BOOLEAN')).toHaveText('true');
             }

@@ -1,29 +1,25 @@
 {
   "schemaVersion": 1,
-  "id": "official-themes-cyberpunk-controls-001",
+  "id": "official-themes-alternative-002",
   "provenance": {
-    "captureSourceCommit": "baff5e90599951458183ce9a396f09519c41d6c0",
-    "captureSourceStatus": " M packages/themes/cyberpunk/README.md\n M packages/themes/cyberpunk/theme.css\n?? tests/browser/specs/cyberpunk-business-controls.spec.mjs\n",
-    "captureSourceTreeSha256": "930448777ec1b82e799cec400263f1bc0340294b19b6a4d88e3a70c29623d9f3",
-    "preservedFrom": "20261211T133000Z-check-HWlATq; accepted check using external candidate references; 20 historical comparisons exact and 10 capture scenarios passed",
+    "captureSourceCommit": "3db1e863582dd864c1a6fe4df370456c8d80bde2",
+    "captureSourceStatus": " M AGENTS.md\n M README.md\n M README_es.md\n M apps/testbed/src/editor-hosts.ts\n M apps/testbed/src/tokens.ts\n M docs/architecture/theme-presentation.md\n M docs/contracts/internationalization.md\n M packages/themes/alternative/NOTICE\n M packages/themes/alternative/README.md\n D packages/themes/alternative/src/boolean.html\n M packages/themes/alternative/src/public-api.ts\n M packages/themes/alternative/tests/alternative.test.mjs\n M packages/themes/alternative/theme-package.json\n M packages/themes/alternative/theme.css\n M scripts/package-compatibility.mjs\n M scripts/theme-package.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n",
+    "captureSourceTreeSha256": "64fde95a06c915f559b49600fdb540e83b72384133186cf39f3d2b725d56ff02",
+    "preservedFrom": "20261212T084016Z-check-EBKdLZ; browser-captures succeeded, full check failed (two form-flow failures and expected changed Alternative visual reference); subsequent candidate-reference check reported 631 passed, 1 skipped",
     "previousReference": {
-      "id": "official-themes-vintage-review-001",
-      "manifestSha256": "e5227eaa6969bccdc49d95953125e858aec4376e7446e39db8c5dcc3158ed72b",
-      "captureSourceCommit": "b8ee009060be93184278aca8f6ecd00d918615e1"
+      "id": "official-themes-cyberpunk-controls-001",
+      "manifestSha256": "3f1e7fdbd6341607f654f7dd253253a83356dd296545dfec74291a56a7ae856b",
+      "captureSourceCommit": "baff5e90599951458183ce9a396f09519c41d6c0"
     },
     "updatedFiles": [
-      "desktop/cyberpunk/date-control.png",
-      "desktop/cyberpunk/evidence.json",
-      "desktop/cyberpunk/full-page.png",
-      "desktop/cyberpunk/time-control.png",
-      "desktop/cyberpunk/viewport.png",
-      "mobile/cyberpunk/date-control.png",
-      "mobile/cyberpunk/evidence.json",
-      "mobile/cyberpunk/full-page.png",
-      "mobile/cyberpunk/time-control.png",
-      "mobile/cyberpunk/viewport.png"
+      "desktop/alternative/evidence.json",
+      "desktop/alternative/full-page.png",
+      "desktop/alternative/viewport.png",
+      "mobile/alternative/evidence.json",
+      "mobile/alternative/full-page.png",
+      "mobile/alternative/viewport.png"
     ],
-    "note": "Mixed-source bundle: ten Cyberpunk files from accepted check after fix03. Other 28 files retained byte-for-byte from previousReference. All eight Cyberpunk PNGs identical to the validated external candidate. No tolerance changes. Global visual approval remains pending human review."
+    "note": "Six Alternative files retained from the successful capture stage; other 32 files retained byte-for-byte from the previous reference. All 24 non-Alternative PNGs matched pixel-for-pixel in the captured run. No tolerance changes. Versioned-reference acceptance and formal visual approval remain pending."
   },
   "environment": {
     "image": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0",
@@ -35,18 +31,18 @@
   "files": [
     {
       "path": "desktop/alternative/evidence.json",
-      "bytes": 20355,
-      "sha256": "21df7e26d23181e224d4b0222ee8fd57d30cda11c982dd23611d764b23fcf18b"
+      "bytes": 22324,
+      "sha256": "34d41ee0f17cce5ddeaa41f046288efd47164e13104215dae1f2ed1e4d1f91cc"
     },
     {
       "path": "desktop/alternative/full-page.png",
-      "bytes": 310969,
-      "sha256": "c672ba483b7573cea7d19be3e386a94f8b0882c0edb6be758490195675b77a07"
+      "bytes": 308402,
+      "sha256": "972c70d6a4686a53d10ba97687caf99adc1b82eeb6f2a65dc468df796c43ab1e"
     },
     {
       "path": "desktop/alternative/viewport.png",
-      "bytes": 71600,
-      "sha256": "ea96200cf5ae8d5e77049ba68260e756fdb77390f758ce1ba900f47700261bf9"
+      "bytes": 76773,
+      "sha256": "e2ece0d433aff65d602735f48610f86062869a502c64509f96888f67b52b58ef"
     },
     {
       "path": "desktop/cyberpunk/date-control.png",
@@ -130,18 +126,18 @@
     },
     {
       "path": "mobile/alternative/evidence.json",
-      "bytes": 20354,
-      "sha256": "5cfbcd6de6d656786ae5509da0b167dc2c7e36d2089c64f9390edbd868f7b4e7"
+      "bytes": 22323,
+      "sha256": "6093e5635bb924549502056717b06703d0fd0d4bea9334e81c1c890bbc9d5ed8"
     },
     {
       "path": "mobile/alternative/full-page.png",
-      "bytes": 300460,
-      "sha256": "91e9a6912b0458252bd3051f4468f9020653fe2b4a552eac4ae8fcf96c506580"
+      "bytes": 297510,
+      "sha256": "6d8519d98b4e4005ada0ac4dab3b3f711da4a2ecf52c57b730cf31af5d04ee90"
     },
     {
       "path": "mobile/alternative/viewport.png",
-      "bytes": 46426,
-      "sha256": "fb0a67af66b1223eb40c48da8d898373848220fd8476aeeaa0e259f95eb349cb"
+      "bytes": 48126,
+      "sha256": "be9f0098ed9e548662d737a49edeb83f7c58fd441f7aa6a6df5b68bbac100855"
     },
     {
       "path": "mobile/cyberpunk/date-control.png",

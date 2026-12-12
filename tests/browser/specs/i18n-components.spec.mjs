@@ -219,13 +219,7 @@ test('installed themes translate navigation, ENUM placeholders and BOOLEAN prese
                     document.documentElement.clientWidth + 1,
             ),
         ).toBe(true);
-        if (theme === 'alternative') {
-            await expect(
-                page
-                    .getByRole('combobox', { name: 'BOOLEAN', exact: true })
-                    .getByRole('option', { name: 'Sí', exact: true }),
-            ).toHaveCount(1);
-        }
+        await expect(page.getByRole('checkbox', { name: 'BOOLEAN', exact: true })).toHaveCount(1);
         if (theme === 'cyberpunk')
             await expect(
                 page.getByRole('complementary', { name: 'Herramientas opcionales', exact: true }),

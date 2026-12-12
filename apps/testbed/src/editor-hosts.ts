@@ -33,6 +33,7 @@ import {
     EDITOR_KEYS,
 } from '@alxarafe/ui-runtime';
 import { DEFAULT_THEME } from '@alxarafe/ui-theme-default';
+import { ALTERNATIVE_THEME } from '@alxarafe/ui-theme-alternative';
 
 const modes = [
     'boolean',
@@ -184,6 +185,7 @@ export const EDITOR_HOST_THEMES = [
         ...DEFAULT_THEME,
         overrides: { ...DEFAULT_THEME.overrides, 'field.ENUM': HostScalarRenderer },
     },
+    ALTERNATIVE_THEME,
     {
         id: 'host-external',
         cssClass: 'theme-default',
@@ -200,6 +202,7 @@ export const EDITOR_HOST_THEMES = [
     imports: [FormComposition],
     template: `<button (click)="theme.activate('host-external')">Replace host presentation</button>
         <button (click)="theme.activate('default')">Restore host Default</button>
+        <button (click)="theme.activate('alternative')">Use host Alternative</button>
         <button (click)="theme.activate('host-presence')">Replace host presence</button>
         <button (click)="replayPresence()">Replay host presence</button>
         <button (click)="replaceAndReplayPresence()">Replace presence and replay</button>

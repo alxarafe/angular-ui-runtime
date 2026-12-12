@@ -18,15 +18,13 @@
     {
       "id": "alternative",
       "name": "Alternative",
-      "description": "Optional alternative presentation for Angular UI Runtime (AUR)",
+      "description": "Dark variant of Default for Angular UI Runtime (AUR)",
       "cssClass": "theme-alternative",
       "definitionExport": "ALTERNATIVE_THEME",
       "kinds": [
-        "partial"
+        "css-only"
       ],
-      "artifacts": [
-        "field.BOOLEAN"
-      ],
+      "artifacts": [],
       "requiredCapabilities": [
         "structural-composition-ports-v1"
       ]
