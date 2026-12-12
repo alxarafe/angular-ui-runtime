@@ -132,12 +132,12 @@ export class AurActionHint {
             max-width: min(22rem, calc(100vw - 16px)); white-space: normal;
             overflow-wrap: anywhere; pointer-events: auto;
             padding: var(--aur-control-padding, .4rem .55rem);
-            border: var(--aur-border-width, 1px) solid var(--aur-control-border, ButtonBorder);
+            border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid var(--aur-control-border, ButtonBorder);
             border-radius: var(--aur-radius, .3rem);
             background: var(--aur-surface, Canvas); color: var(--aur-text, CanvasText);
             font-family: var(--aur-font-family, inherit);
-            font-size: var(--aur-secondary-size, .85rem);
-            line-height: var(--aur-line-height, 1.4);`;
+            font-size: var(--aur-secondary-size, var(--_aur-theme-secondary-size, .85rem));
+            line-height: var(--aur-line-height, var(--_aur-theme-line-height, 1.4));`;
         panel.addEventListener('pointerenter', () => {
             this.panelHovered = true;
             this.cancelTimer();

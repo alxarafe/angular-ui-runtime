@@ -27,7 +27,7 @@ const THEMES = {
     alternative: { keys: [], background: 'rgb(17, 24, 39)' },
     cyberpunk: { keys: ['shell', 'navigation', 'panel'], background: 'rgb(9, 5, 29)' },
     vintage: { keys: ['shell', 'navigation', 'panel'], background: 'rgb(122, 184, 184)' },
-    'high-contrast': { keys: ['panel'], background: 'rgb(0, 0, 0)' },
+    'high-contrast': { keys: [], background: 'rgb(0, 0, 0)' },
 };
 const REGIONS = [
     'topbar-start',
@@ -74,9 +74,8 @@ async function verifyResolution(page, id) {
     await expect(page.locator('aur-vintage-shell')).toHaveCount(id === 'vintage' ? 1 : 0);
     await expect(page.locator('aur-vintage-navigation')).toHaveCount(id === 'vintage' ? 1 : 0);
     await expect(page.locator('aur-vintage-panel')).toHaveCount(id === 'vintage' ? 1 : 0);
-    await expect(page.locator('aur-high-contrast-panel')).toHaveCount(
-        id === 'high-contrast' ? 1 : 0,
-    );
+    await expect(page.locator('aur-high-contrast-panel')).toHaveCount(0);
+    if (id === 'high-contrast') await expect(page.locator('aur-default-panel')).toHaveCount(1);
     await expect(page.getByRole('navigation', { name: 'Application sections' })).toHaveCount(1);
     await expect(page.getByRole('link', { name: 'Editing fields' })).toHaveCount(1);
     // Vintage groups actions in a native disclosure, including after theme replacement.
@@ -181,7 +180,20 @@ for (const id of Object.keys(THEMES))
             expect(palette.color).toBe('rgb(22, 22, 22)');
             expect(palette.scheme).toBe('light');
         }
-        if (id === 'high-contrast') expect(palette.color).toBe('rgb(255, 255, 0)');
+        if (id === 'high-contrast') {
+            expect(palette.color).toBe('rgb(255, 255, 0)');
+            expect(palette.scheme).toBe('dark');
+            const current = page.getByRole('link', { name: 'Editing fields' });
+            await expect(current).toHaveCSS('text-decoration-line', 'underline');
+            await expect(current).toHaveCSS('font-weight', '700');
+            await expect(current).toHaveAttribute('aria-current', 'page');
+            await expect(current).toHaveCSS('box-shadow', /inset/);
+            const colors = await current.evaluate((element) => {
+                const style = getComputedStyle(element);
+                return [style.color, style.backgroundColor];
+            });
+            expect(contrast(...colors)).toBeGreaterThanOrEqual(7);
+        }
         if (id === 'cyberpunk') {
             expect(palette.color).toBe('rgb(238, 246, 255)');
             expect(palette.scheme).toBe('dark');
@@ -315,7 +327,9 @@ for (const id of Object.keys(THEMES))
                 });
                 expect(style.scheme).toBe('dark');
                 expect(style.type).toBe(field.toLowerCase());
-                expect(contrast(style.foreground, style.background)).toBeGreaterThanOrEqual(4.5);
+                expect(contrast(style.foreground, style.background)).toBeGreaterThanOrEqual(
+                    id === 'high-contrast' ? 7 : 4.5,
+                );
                 nativeControls[field] = style;
                 // Keep the existing versioned capture inventory unchanged.
                 if (id !== 'alternative')

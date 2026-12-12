@@ -45,7 +45,7 @@ export interface MenuPresentation {
     reconcile(): void;
 }
 
-const styles = `:host{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere}ul{list-style:none;margin:0;padding:.25rem}li{min-width:0}ul ul{padding-inline-start:1rem}a,button,summary{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere;font:inherit;min-height:var(--aur-control-min-height,2.75rem);padding:var(--aur-control-padding,.5rem);color:var(--aur-control-text,inherit)}button{cursor:pointer}:host(:not([data-menu-kind=primary])) button{color:var(--aur-control-text,var(--aur-text,var(--theme-text,ButtonText)))}a{display:inline-block}a:focus-visible,button:focus-visible,summary:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}h2{font:inherit;font-size:var(--aur-secondary-size,.85em);font-weight:bold;overflow-wrap:anywhere;margin:.35rem 0}details{min-width:0}:host([data-menu-kind=primary]) button,:host([data-menu-kind=primary]) a{display:block;width:100%;text-align:start;border:0;background:transparent}:host([data-menu-kind=primary]) button[aria-current=page],:host([data-menu-kind=primary]) a[aria-current=page]{background:var(--aur-selected-surface,var(--theme-code,ButtonFace));color:var(--aur-selected-text,var(--aur-accent,var(--theme-accent,inherit)));box-shadow:inset 3px 0 currentColor;font-weight:var(--aur-strong-weight,700)}:host([data-menu-kind=primary]) button:enabled:hover,:host([data-menu-kind=primary]) a:hover{background:var(--aur-hover-surface,var(--theme-code,ButtonFace))}:host([data-menu-kind=secondary]) > ul{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem}`;
+const styles = `:host{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere}ul{list-style:none;margin:0;padding:.25rem}li{min-width:0}ul ul{padding-inline-start:1rem}a,button,summary{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere;font:inherit;min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,2.75rem));padding:var(--aur-control-padding,.5rem);color:var(--aur-control-text,inherit)}button{cursor:pointer}:host(:not([data-menu-kind=primary])) button{color:var(--aur-control-text,var(--aur-text,var(--theme-text,ButtonText)))}a{display:inline-block}a:focus-visible,button:focus-visible,summary:focus-visible{outline:var(--aur-focus-width,var(--_aur-theme-focus-width,3px)) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,var(--_aur-theme-focus-offset,2px))}h2{font:inherit;font-size:var(--aur-secondary-size,var(--_aur-theme-secondary-size,.85em));font-weight:bold;overflow-wrap:anywhere;margin:.35rem 0}details{min-width:0}:host([data-menu-kind=primary]) button,:host([data-menu-kind=primary]) a{display:block;width:100%;text-align:start;border:0;background:transparent}:host([data-menu-kind=primary]) button[aria-current=page],:host([data-menu-kind=primary]) a[aria-current=page]{background:var(--aur-selected-surface,var(--_aur-theme-selected-surface,var(--theme-code,ButtonFace)));color:var(--aur-selected-text,var(--aur-accent,var(--theme-accent,inherit)));box-shadow:inset 3px 0 currentColor;font-weight:var(--aur-strong-weight,700)}:host([data-menu-kind=primary]) button:enabled:hover,:host([data-menu-kind=primary]) a:hover{background:var(--aur-hover-surface,var(--_aur-theme-hover-surface,var(--theme-code,ButtonFace)))}:host([data-menu-kind=secondary]) > ul{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem}`;
 
 // Only a single, non-activating account disclosure is compacted in the top bar.
 // This is neutral presentation behavior, not a theme or application selector.
@@ -62,7 +62,7 @@ const compactAccountStyles = `
         box-sizing: border-box; display: list-item; cursor: pointer;
         min-height: 2.75rem; white-space: nowrap;
         padding: .55rem .65rem;
-        border: var(--aur-border-width, 1px) solid var(--aur-control-border, ButtonBorder);
+        border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid var(--aur-control-border, ButtonBorder);
         border-radius: var(--aur-radius, .3rem);
         background: var(--aur-control-surface, var(--aur-surface, ButtonFace));
         color: var(--aur-control-text, var(--aur-text, ButtonText));
@@ -71,7 +71,7 @@ const compactAccountStyles = `
         position: absolute; z-index: 30; inset-inline-end: 0; inset-block-start: calc(100% + .25rem);
         width: max-content; min-width: 100%; max-width: calc(100vw - 1.5rem);
         padding: .3rem;
-        border: var(--aur-border-width, 1px) solid var(--aur-control-border, ButtonBorder);
+        border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid var(--aur-control-border, ButtonBorder);
         border-radius: var(--aur-radius, .3rem);
         background: var(--aur-surface, Canvas); color: var(--aur-text, CanvasText);
         box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15);

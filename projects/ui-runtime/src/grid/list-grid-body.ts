@@ -145,7 +145,7 @@ export interface ListGridBodyPresentation {
         </table>
     </div>`,
     styles: [
-        ':host{display:block;min-width:0;max-width:100%}.scroll{overflow-x:auto;max-width:100%;padding:var(--aur-space-1,.25rem)}table{border-collapse:collapse;width:100%;min-width:var(--aur-grid-min-width,auto)}th,td{padding:var(--aur-cell-padding,.25rem .5rem);border-bottom:var(--aur-border-width,1px) solid var(--aur-border,var(--theme-border,currentColor));text-align:start;white-space:var(--aur-grid-white-space,inherit);overflow-wrap:var(--aur-grid-overflow-wrap,inherit);word-break:var(--aur-grid-word-break,inherit)}thead th{background:var(--aur-surface-secondary,var(--theme-code,transparent))}tbody tr[aria-selected=true]{background:var(--aur-selected-surface,var(--theme-code,transparent))}caption{text-align:start;font-weight:bold;padding:var(--aur-cell-padding,.5rem)}button{min-height:var(--aur-control-min-height,auto);font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:break-word}:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
+        ':host{display:block;min-width:0;max-width:100%}.scroll{overflow-x:auto;max-width:100%;padding:var(--aur-space-1,.25rem)}table{border-collapse:collapse;width:100%;min-width:var(--aur-grid-min-width,auto)}th,td{padding:var(--aur-cell-padding,.25rem .5rem);border-bottom:var(--aur-border-width,var(--_aur-theme-border-width,1px)) solid var(--aur-border,var(--theme-border,currentColor));text-align:start;white-space:var(--aur-grid-white-space,inherit);overflow-wrap:var(--aur-grid-overflow-wrap,inherit);word-break:var(--aur-grid-word-break,inherit)}thead th{background:var(--aur-surface-secondary,var(--theme-code,transparent))}tbody tr[aria-selected=true]{background:var(--aur-selected-surface,var(--_aur-theme-selected-surface,var(--theme-code,transparent)))}caption{text-align:start;font-weight:bold;padding:var(--aur-cell-padding,.5rem)}button{min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,auto));font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:break-word}:focus-visible{outline:var(--aur-focus-width,var(--_aur-theme-focus-width,3px)) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,var(--_aur-theme-focus-offset,2px))}',
         `
             td,
             th {
@@ -163,7 +163,10 @@ export interface ListGridBodyPresentation {
                 align-items: center;
                 gap: 0.35rem;
                 margin: 0;
-                min-height: var(--aur-control-min-height, 2.25rem);
+                min-height: var(
+                    --aur-control-min-height,
+                    var(--_aur-theme-control-min-height, 2.25rem)
+                );
             }
         `,
         visualScopeStyles,

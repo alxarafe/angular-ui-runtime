@@ -50,7 +50,7 @@ export interface ListQueryPresentation {
         </button>
     </div>`,
     styles: [
-        ':host{display:block;min-width:0;max-width:100%}.query{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;min-width:0;--_aur-list-query-field-flex:1 1 14rem}button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;flex:none;min-height:var(--aur-control-min-height,2.25rem);font:inherit;padding:var(--aur-control-padding,.5rem);margin:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}',
+        ':host{display:block;min-width:0;max-width:100%}.query{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;min-width:0;--_aur-list-query-field-flex:1 1 14rem}button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;flex:none;min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,2.25rem));font:inherit;padding:var(--aur-control-padding,.5rem);margin:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}',
         visualScopeStyles,
         visualControlStyles,
     ],

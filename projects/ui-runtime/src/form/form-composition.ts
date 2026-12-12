@@ -382,7 +382,10 @@ import {
                 margin: 1rem 0;
             }
             button {
-                min-height: var(--aur-control-min-height, auto);
+                min-height: var(
+                    --aur-control-min-height,
+                    var(--_aur-theme-control-min-height, auto)
+                );
                 max-width: 100%;
                 white-space: normal;
                 overflow-wrap: anywhere;
@@ -400,8 +403,9 @@ import {
                 border-bottom: 0.25rem solid currentColor;
             }
             :focus-visible {
-                outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, currentColor);
-                outline-offset: var(--aur-focus-offset, 2px);
+                outline: var(--aur-focus-width, var(--_aur-theme-focus-width, 3px)) solid
+                    var(--aur-focus-color, currentColor);
+                outline-offset: var(--aur-focus-offset, var(--_aur-theme-focus-offset, 2px));
             }
             fieldset {
                 min-width: 0;

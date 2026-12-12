@@ -36,10 +36,10 @@ export interface ChoiceSelectorContext extends FieldRendererContext {
             </div>
         }`,
     styles: [
-        ':host{display:block;min-width:0}button{min-height:var(--aur-control-min-height,auto)}',
+        ':host{display:block;min-width:0}button{min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,auto))}',
         visualScopeStyles,
         visualControlStyles,
-        'button { font:revert; font-family:var(--aur-font-family,revert); font-size:var(--aur-font-size,revert); line-height:var(--aur-line-height,revert); }',
+        'button { font:revert; font-family:var(--aur-font-family,revert); font-size:var(--aur-font-size,var(--_aur-theme-font-size,revert)); line-height:var(--aur-line-height,var(--_aur-theme-line-height,revert)); }',
     ],
 })
 export class ChoiceSelector {

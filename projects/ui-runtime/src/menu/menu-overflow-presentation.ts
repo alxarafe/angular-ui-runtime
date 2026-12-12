@@ -36,7 +36,7 @@ export interface MenuOverflowPresentation {
             <ng-content />
         </section>`,
     styles: [
-        ':host{display:block;min-width:0;max-width:100%}button{font:inherit;min-height:var(--aur-control-min-height,2.75rem);max-width:100%;white-space:normal;padding:var(--aur-control-padding,.5rem)}[hidden]{display:none!important}section{min-width:0;max-width:100%}',
+        ':host{display:block;min-width:0;max-width:100%}button{font:inherit;min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,2.75rem));max-width:100%;white-space:normal;padding:var(--aur-control-padding,.5rem)}[hidden]{display:none!important}section{min-width:0;max-width:100%}',
         visualScopeStyles,
         visualControlStyles,
     ],

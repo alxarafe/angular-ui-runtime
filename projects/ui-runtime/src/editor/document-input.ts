@@ -85,7 +85,7 @@ import { selectedTime, timeInputBounds } from './native-time.js';
                 min-width: 0;
             }
             :host(.compact-clear) > aur-presence-presentation-outlet {
-                font-size: var(--aur-label-size, inherit);
+                font-size: var(--aur-label-size, var(--_aur-theme-label-size, inherit));
                 margin-block-start: calc(1lh + 0.55rem);
             }
             :host(.compact-clear.compact-label) > aur-presence-presentation-outlet {

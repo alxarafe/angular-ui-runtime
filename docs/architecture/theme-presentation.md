@@ -429,6 +429,12 @@ CSS-only definition. The scalar checkbox uses Default; explicit null and absent
 edits use the standard document presence contract. This supersedes the earlier
 SaaS redesign proposal without introducing a new runtime capability.
 
+The High Contrast review removes its panel override and shares all Default
+presentations. Its scoped palette and public tokens reinforce text legibility,
+control boundaries, keyboard focus and native state cues. For 0.9, sampled
+text contrast targets 7:1, with 200% root text enlargement, narrow reflow and
+forced-colors checks. These targets do not establish accessibility conformance.
+
 ## Accessibility
 
 **Design objective:** WCAG 2.2 AA. Future presentations must address contrast,
