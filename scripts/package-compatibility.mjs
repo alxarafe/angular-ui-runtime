@@ -86,7 +86,7 @@ for (const ids of scenarios) {
       assert.equal(THEME_ARTIFACTS.length, 14);
       for (const theme of themes) {
         assert.equal(service.activate(theme.id), true);
-        for (const key of THEME_ARTIFACTS) assert.equal(resolver.resolve(key), theme.overrides[key] ?? DEFAULT_THEME.overrides[key]);
+        for (const key of THEME_ARTIFACTS) assert.equal(resolver.resolve(key), theme.overrides?.[key] ?? DEFAULT_THEME.overrides[key]);
       }
       assert.equal(service.activate('unavailable'), false);
       assert.equal(service.current().id, 'default');

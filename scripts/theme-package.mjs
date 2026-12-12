@@ -26,7 +26,7 @@ import {
 } from './package-metadata.mjs';
 export { THEME_IDS } from './package-metadata.mjs';
 const OVERRIDES = {
-    alternative: ['field.BOOLEAN'],
+    alternative: [],
     cyberpunk: ['shell', 'navigation', 'panel'],
     vintage: ['shell', 'navigation', 'panel'],
     'high-contrast': ['panel'],
@@ -114,9 +114,10 @@ export async function buildTheme(id, archivePath) {
         assert.equal(definition.id, id);
         assert.equal(definition.cssClass, sourceManifest.themes[0].cssClass);
         const expected = id === 'default' ? runtime.THEME_ARTIFACTS : OVERRIDES[id];
-        assert.deepEqual(Object.keys(definition.overrides).sort(), [...expected].sort());
+        const overrides = definition.overrides ?? {};
+        assert.deepEqual(Object.keys(overrides).sort(), [...expected].sort());
         assert.deepEqual([...sourceManifest.themes[0].artifacts].sort(), [...expected].sort());
-        for (const [key, component] of Object.entries(definition.overrides)) {
+        for (const [key, component] of Object.entries(overrides)) {
             const mirror = reflectComponentType(component);
             assert(mirror?.isStandalone);
             if (key.startsWith('field.')) {
@@ -246,6 +247,11 @@ export async function buildTheme(id, archivePath) {
             imports.every((name) => ['@angular/core', '@alxarafe/ui-runtime'].includes(name)),
             `Unexpected theme imports: ${imports}`,
         );
+        if (id === 'alternative')
+            assert(
+                !bundle.includes('ɵɵngDeclareComponent'),
+                'Alternative APF must remain CSS-only',
+            );
         if (id === 'vintage')
             assert(
                 bundle.includes('ɵɵngDeclareComponent') &&

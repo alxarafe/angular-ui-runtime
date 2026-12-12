@@ -246,12 +246,13 @@ test('CSS-only, external shell, isolated components, local scopes and legacy pre
         await expect(field).toHaveCSS('color', 'rgb(70, 90, 110)');
         await expect(other).toHaveCSS('color', original);
         if (id === 'alternative') {
-            const alternate = page.locator('#inside-form .aur-alternative-boolean select');
+            const alternate = page.locator('#inside-enum-form select');
             await scope.evaluate((el) => {
                 el.style.setProperty('--aur-font-family', 'monospace');
                 el.style.setProperty('--aur-disabled-opacity', '0.65');
             });
             await expect(alternate).toHaveCSS('font-family', 'monospace');
+            await expect(page.locator('#inside-form input[type="checkbox"]')).toBeChecked();
             await alternate.evaluate((el) => (el.disabled = true));
             await expect(alternate).toHaveCSS('opacity', '0.65');
             await alternate.evaluate((el) => (el.disabled = false));
@@ -563,11 +564,15 @@ test('five palettes retain text, focus and control-boundary contrast with enlarg
         await field.evaluate((el) => (el.readOnly = false));
         let alternativeSelect;
         if (id === 'alternative') {
-            const select = page.locator('#inside-form .aur-alternative-boolean select');
+            const select = page.locator('#inside-enum-form select');
             await expect(select).toBeEnabled();
             await select.focus();
             alternativeSelect = await readBoundary(select);
             assertBoundary(alternativeSelect, id + ' select');
+            await expect(page.locator('#inside-form input[type="checkbox"]')).toHaveCSS(
+                'color-scheme',
+                'dark',
+            );
         }
         const textRatio = contrast(colors.foreground, colors.background),
             controlRatio = contrast(control.foreground, control.background),

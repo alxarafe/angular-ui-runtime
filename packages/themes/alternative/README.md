@@ -4,10 +4,15 @@
 Import `ALTERNATIVE_THEME` from the public package and explicitly register it alongside
 a complete `DEFAULT_THEME` using `provideThemeRuntime`. Installation does not
 select it. Include the default CSS and this package's `theme.css` export once.
-The identity is `alternative`; overrides are field.BOOLEAN. Alternative shares
-Default layout and editor geometry, with a complete dark palette and native
-`color-scheme: dark`. The three-state Boolean selector remains independent.
-All missing artifacts resolve directly to default, never through another theme.
+The identity is `alternative`. This CSS-only theme uses the same structural,
+field, editor and component presentations as Default, with a dark palette and
+native `color-scheme: dark`. It does not own any renderer or override.
+All artifacts resolve directly to Default, never through another optional theme.
+
+The former scalar three-state BOOLEAN selector and its exports are removed in
+this prerelease. The scalar checkbox displays a null value as indeterminate;
+use the standard document editing and presence APIs for explicit null and absent
+edits. This is the same behavior in Default and Alternative.
 The package has no ordinary dependency on another AUR package or any consumer code.
 Default `0.1.0-alpha.3` is a mandatory peer alongside runtime `0.3.0-alpha.3`.
 Supported npm 11 strict-peer installations automatically resolve both missing peers;
@@ -28,8 +33,8 @@ public archive, with no other theme or consumer source available. Each directory
 has its own APF entry/configuration and standalone tsconfigs. Build outputs exclude
 sources, tests and tools, and export declarations, CSS, manifest and evidence.
 
-Styles activate only under the matching `aur-theme-shell.theme-alternative` host or
-this package's own component boundary. They do not import other theme styles.
+Styles activate only in the matching public `.theme-alternative` scope.
+They do not import other theme styles.
 Consumers must retain default CSS for fallback components. See the repository's
 `docs/qa/optional-theme-extraction.md` for composition examples, CSS order, intended
 differences, limits and human review. No 1.0 validation/document engine or theme

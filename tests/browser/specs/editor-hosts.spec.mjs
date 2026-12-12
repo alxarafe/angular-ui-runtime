@@ -405,3 +405,44 @@ test('localized editable DECIMAL retains its exact draft, selection and single e
     await expect(field).toHaveValue('9007199254740993.0001');
     await expect(page.getByTestId('host-events')).toHaveText('1');
 });
+
+test('Alternative and Default share explicit lossless BOOLEAN presence and permission behavior', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=editor-hosts&field=boolean');
+    const checkbox = page.getByRole('checkbox', { name: 'Host exact', exact: true });
+    const input = page.getByTestId('host-input');
+    const events = page.getByTestId('host-events');
+    const scalar = page.getByTestId('host-scalar');
+    await expect(input).toHaveText('{"kind":"value","value":false}');
+    await page.getByRole('button', { name: 'Use host Alternative', exact: true }).click();
+    await expect(events).toHaveText('0');
+    await checkbox.check();
+    await expect(input).toHaveText('{"kind":"value","value":true}');
+    await checkbox.uncheck();
+    await expect(input).toHaveText('{"kind":"value","value":false}');
+    await (await presenceAction(page, 'Set null Host exact')).click();
+    await expect(input).toHaveText('{"kind":"value","value":null}');
+    await page.getByRole('button', { name: 'Restore host Default', exact: true }).click();
+    await expect(input).toHaveText('{"kind":"value","value":null}');
+    await expect(events).toHaveText('3');
+    await page.getByRole('button', { name: 'Use host Alternative', exact: true }).click();
+    await (await presenceAction(page, 'Unset Host exact')).click();
+    await expect(input).toHaveText('{"kind":"absent"}');
+    await checkbox.check();
+    await expect(input).toHaveText('{"kind":"value","value":true}');
+    await expect(events).toHaveText('5');
+    await page.getByRole('button', { name: 'Host Spanish', exact: true }).click();
+    const setNull = await presenceAction(page, 'Establecer nulo en Host exact');
+    await expect(setNull).toBeVisible();
+    await page.getByRole('button', { name: 'Host readonly', exact: true }).click();
+    await expect(checkbox).toBeDisabled();
+    await expect(setNull).toBeDisabled();
+    await checkbox.evaluate((el) => {
+        el.checked = false;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await expect(input).toHaveText('{"kind":"value","value":true}');
+    await expect(events).toHaveText('5');
+    await expect(scalar).toHaveText('0');
+});

@@ -415,17 +415,19 @@ themes requires separate human approval of its visual proposal before implementa
 | Theme         | Future identity                                                                                                                                                                                                      |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Default       | Professional, productive, functional ERP presentation, with lateral navigation and everyday work-oriented organization; the shared library remains independent of ERP business logic                                 |
-| Alternative   | Modern, spacious SaaS presentation with cards, differentiated composition and mobile adaptation                                                                                                                      |
+| Alternative   | Dark equivalent of Default, using the same presentations and interaction contracts; only the scoped dark palette differs                                                                                                                      |
 | Cyberpunk     | Retrofuturistic computing as imagined in the 1980s/1990s: CRT displays, electronic panels, pronounced geometry and luminous elements; neither a contemporary operations center nor a historical desktop reproduction |
 | Vintage       | Classic 1980s/1990s desktop computing: traditional menus, toolbars, relief and period control aesthetics; clearly distinct from Cyberpunk                                                                            |
 | High Contrast | Reinforced accessibility, legibility, visible focus, contrast and clear interaction; more than color inversion                                                                                                       |
 | Custom        | An external demonstration of independent customization/extensibility; not a sixth mandatory distributed official theme                                                                                               |
 
-Current implementations remain different in scope: Default supplies all fourteen
-artifacts; Alternative replaces BOOLEAN; Cyberpunk supplies its own shell/panel;
-Vintage is CSS-only; High Contrast replaces its panel and supplies scoped styles.
-The token migration preserved those existing structures and palettes. It did not
-implement the future identities above or authorize a visual redesign.
+At the historical extraction baseline, Default supplied all fourteen artifacts;
+Alternative replaced BOOLEAN; Cyberpunk supplied its own shell/panel; Vintage
+was CSS-only; High Contrast replaced its panel and supplied scoped styles.
+The current Alternative review replaces its former BOOLEAN override with a
+CSS-only definition. The scalar checkbox uses Default; explicit null and absent
+edits use the standard document presence contract. This supersedes the earlier
+SaaS redesign proposal without introducing a new runtime capability.
 
 ## Accessibility
 

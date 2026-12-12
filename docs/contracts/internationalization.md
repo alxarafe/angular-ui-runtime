@@ -220,9 +220,9 @@ Key, plural-branch and named-parameter parity are checked automatically. See the
 The runtime catalogs include shared `aur.value.*` states and `aur.menu.*`,
 `aur.form.*`, `aur.grid.*`, `aur.editor.*`, `aur.feedback.*` presentation messages.
 Theme-only meanings use `aur.theme.default.*` and `aur.theme.cyberpunk.*`. The
-alternative BOOLEAN renderer reuses common state/yes/no keys. Vintage and High
-Contrast have no linguistic literals of their own and inherit translated default
-artifacts. Keeping these messages in the runtime's default catalogs avoids a new
+Alternative is a CSS-only theme and inherits Default's translated presentations,
+including the standard document presence labels. Vintage and High Contrast also
+have no linguistic literals of their own and inherit translated default artifacts. Keeping these messages in the runtime's default catalogs avoids a new
 provider requirement or a registration side effect when a theme is selected.
 Themes inject `AurI18n` exclusively from the runtime's public APF entry point.
 
