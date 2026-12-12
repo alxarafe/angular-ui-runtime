@@ -46,7 +46,7 @@ export interface ListPaginationPresentation {
         </button>
     </nav>`,
     styles: [
-        ':host{display:block;min-width:0;max-width:100%}nav{display:flex;flex-wrap:wrap;align-items:center}button{min-height:var(--aur-control-min-height,auto);font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:anywhere}span{min-width:0;overflow-wrap:anywhere}',
+        ':host{display:block;min-width:0;max-width:100%}nav{display:flex;flex-wrap:wrap;align-items:center}button{min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,auto));font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:anywhere}span{min-width:0;overflow-wrap:anywhere}',
         visualScopeStyles,
         visualControlStyles,
     ],

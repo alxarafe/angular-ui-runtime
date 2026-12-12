@@ -15,9 +15,15 @@ or hydration.
 
 Tokens are read at the element/property where used. No public `--aur-*` defaults
 are declared by runtime or official theme CSS. Missing tokens use nested `var()`
-fallbacks: control-specific token, general semantic token, corresponding legacy
-palette input if any, literal/system/inherited original value. Consequently a
-consumer token on an ancestor is not hidden by a component declaring a default.
+fallbacks: control-specific token, general semantic token, internal theme
+presentation default where supplied, corresponding legacy palette input if any,
+then literal/system/inherited original value. Consequently a consumer token on
+an ancestor is not hidden by a component or theme declaring a default.
+High Contrast supplies its enlarged text, control geometry and state defaults
+through internal `--_aur-theme-*` fallbacks; these are implementation details,
+not additional public tokens. Other official theme scopes reset those defaults.
+The public catalog remains 55 tokens; ordinary public overrides on an ancestor
+or local instance continue to win.
 The ordinary cascade resolves declarations of the *same* custom property: a local
 instance declaration wins over inheritance, then specificity/order apply locally.
 CSS-wide values and invalid CSS values obey browser rules; `var()` cannot repair

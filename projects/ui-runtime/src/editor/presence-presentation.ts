@@ -100,7 +100,7 @@ export interface PresencePresentation {
                 display: inline-block;
                 vertical-align: middle;
                 max-width: 100%;
-                font-size: var(--aur-secondary-size, 0.8em);
+                font-size: var(--aur-secondary-size, var(--_aur-theme-secondary-size, 0.8em));
             }
             details[open] {
                 display: block;
@@ -121,28 +121,37 @@ export interface PresencePresentation {
                 font: inherit;
                 max-width: 100%;
                 box-sizing: border-box;
-                min-height: var(--aur-control-min-height, 1.75rem);
+                min-height: var(
+                    --aur-control-min-height,
+                    var(--_aur-theme-control-min-height, 1.75rem)
+                );
                 padding: var(--aur-control-padding, 0.25rem 0.4rem);
             }
             button.clear-action {
                 display: inline-grid;
                 place-items: center;
                 vertical-align: top;
-                inline-size: var(--aur-control-min-height, 2.25rem);
+                inline-size: var(
+                    --aur-control-min-height,
+                    var(--_aur-theme-control-min-height, 2.25rem)
+                );
                 min-inline-size: 24px;
                 min-block-size: 24px;
-                block-size: var(--aur-control-min-height, 2.25rem);
+                block-size: var(
+                    --aur-control-min-height,
+                    var(--_aur-theme-control-min-height, 2.25rem)
+                );
                 margin: 0;
                 padding: 0.25rem;
                 font-size: 1.125rem;
                 line-height: 1;
-                border: var(--aur-border-width, 1px) solid
+                border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
                     var(--aur-control-border, var(--aur-border, currentColor));
                 background: var(--aur-control-surface, var(--aur-surface, ButtonFace));
                 cursor: pointer;
             }
             button.clear-action:enabled:hover {
-                background: var(--aur-hover-surface, ButtonFace);
+                background: var(--aur-hover-surface, var(--_aur-theme-hover-surface, ButtonFace));
             }
             button.clear-action:disabled {
                 cursor: default;

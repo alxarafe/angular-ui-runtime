@@ -129,10 +129,25 @@ test('five themes and structural frame replacement retain summary DOM/focus and 
             .evaluate((el) => el.click());
         await expect(button).toBeFocused();
         expect((await events(page)).requests.length).toBe(count);
-        if (theme === 'high-contrast')
+        const panel = page.locator('aur-theme-panel').first();
+        if (['default', 'cyberpunk', 'vintage'].includes(theme))
+            await expect(panel).not.toHaveClass(
+                /(?:^|\s)theme-(?:default|cyberpunk|vintage)(?:\s|$)/,
+            );
+        if (theme === 'alternative') await expect(panel).toHaveClass('theme-alternative');
+        if (theme === 'high-contrast') {
+            await expect(panel).toHaveClass('theme-high-contrast');
+            await expect(button).toHaveCSS('min-height', '44px');
             expect(
                 await button.evaluate((el) => el.getBoundingClientRect().height),
             ).toBeGreaterThan(height);
+            // A standalone panel must inherit consumer tokens, even without a shell.
+            const owner = page.locator('qa-testbed');
+            await owner.evaluate((el) => el.style.setProperty('--aur-control-min-height', '56px'));
+            await expect(button).toHaveCSS('min-height', '56px');
+            await owner.evaluate((el) => el.style.removeProperty('--aur-control-min-height'));
+            await expect(button).toHaveCSS('min-height', '44px');
+        }
         await action(page, 'Cell failure one').click();
         await expect(page.getByRole('textbox', { name: /^Editable cell/ })).toBeFocused();
         expect(await state(page)).toBe(before);

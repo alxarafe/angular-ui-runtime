@@ -29,7 +29,7 @@ const OVERRIDES = {
     alternative: [],
     cyberpunk: ['shell', 'navigation', 'panel'],
     vintage: ['shell', 'navigation', 'panel'],
-    'high-contrast': ['panel'],
+    'high-contrast': [],
 };
 
 // Deliberately limited to the five reviewed packages; not a plugin discovery mechanism.
@@ -177,7 +177,7 @@ export async function buildTheme(id, archivePath) {
                     shell.ngContentSelectors.includes('*'),
             );
         }
-        if (['cyberpunk', 'vintage', 'high-contrast'].includes(id))
+        if (['cyberpunk', 'vintage'].includes(id))
             assert.deepEqual(reflectComponentType(definition.overrides.panel).ngContentSelectors, [
                 '*',
             ]);
@@ -247,11 +247,8 @@ export async function buildTheme(id, archivePath) {
             imports.every((name) => ['@angular/core', '@alxarafe/ui-runtime'].includes(name)),
             `Unexpected theme imports: ${imports}`,
         );
-        if (id === 'alternative')
-            assert(
-                !bundle.includes('ɵɵngDeclareComponent'),
-                'Alternative APF must remain CSS-only',
-            );
+        if (['alternative', 'high-contrast'].includes(id))
+            assert(!bundle.includes('ɵɵngDeclareComponent'), `${id} APF must remain CSS-only`);
         if (id === 'vintage')
             assert(
                 bundle.includes('ɵɵngDeclareComponent') &&

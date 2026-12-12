@@ -140,7 +140,10 @@ test('long labels and enlarged high contrast controls remain reachable without h
 }) => {
     await page.goto('/default-theme/?scenario=menus');
     await page.getByRole('button', { name: 'high-contrast', exact: true }).click();
-    await page.locator('aur-theme-shell').evaluate((el) => (el.style.fontSize = '24px'));
+    await page.locator('aur-theme-shell').evaluate((el) => {
+        el.style.fontSize = '24px';
+        el.style.setProperty('--aur-font-size', '24px');
+    });
     await page.getByRole('button', { name: 'More menus', exact: true }).click();
     const summaries = page.locator('[data-aur-menu] summary');
     await expect(summaries).toHaveCount(ids.length);
@@ -156,6 +159,7 @@ test('long labels and enlarged high contrast controls remain reachable without h
         .all()) {
         await button.scrollIntoViewIfNeeded();
         await expect(button).toBeVisible();
+        await expect(button).toHaveCSS('font-size', '24px');
         const box = await button.boundingBox();
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);

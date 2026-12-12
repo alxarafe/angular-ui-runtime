@@ -14,6 +14,22 @@
     --theme-code: #124860;
     --theme-focus: #ff78e8;
 }
+
+/* Do not inherit another official theme's internal presentation defaults. */
+.theme-cyberpunk {
+    --_aur-theme-font-size: initial;
+    --_aur-theme-label-size: initial;
+    --_aur-theme-secondary-size: initial;
+    --_aur-theme-line-height: initial;
+    --_aur-theme-border-width: initial;
+    --_aur-theme-control-min-height: initial;
+    --_aur-theme-control-accent: initial;
+    --_aur-theme-focus-width: initial;
+    --_aur-theme-focus-offset: initial;
+    --_aur-theme-hover-surface: initial;
+    --_aur-theme-selected-surface: initial;
+}
+
 .theme-cyberpunk {
     color-scheme: dark;
     display: block;

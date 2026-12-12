@@ -54,7 +54,7 @@ export interface DetailActionsPresentation {
         }
     </div>`,
     styles: [
-        ':host{display:block;min-width:0}button{min-height:var(--aur-control-min-height,auto);font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:break-word}',
+        ':host{display:block;min-width:0}button{min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,auto));font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:break-word}',
         `
             [role='group'] {
                 display: flex;
@@ -67,7 +67,10 @@ export interface DetailActionsPresentation {
                 align-items: center;
                 justify-content: center;
                 gap: 0.35rem;
-                min-height: var(--aur-control-min-height, 2.25rem);
+                min-height: var(
+                    --aur-control-min-height,
+                    var(--_aur-theme-control-min-height, 2.25rem)
+                );
                 min-width: 24px;
                 margin: 0;
             }

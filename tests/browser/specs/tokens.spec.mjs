@@ -578,20 +578,97 @@ test('five palettes retain text, focus and control-boundary contrast with enlarg
             controlRatio = contrast(control.foreground, control.background),
             focusRatio = contrast(control.focus, control.background),
             borderRatio = contrast(control.border, control.background);
-        expect(textRatio, id + ' text').toBeGreaterThanOrEqual(4.5);
-        expect(controlRatio, id + ' control text').toBeGreaterThanOrEqual(4.5);
+        const minimumTextContrast = id === 'high-contrast' ? 7 : 4.5;
+        expect(textRatio, id + ' text').toBeGreaterThanOrEqual(minimumTextContrast);
+        expect(controlRatio, id + ' control text').toBeGreaterThanOrEqual(minimumTextContrast);
         expect(focusRatio, id + ' focus').toBeGreaterThanOrEqual(3);
         expect(
             contrast(control.focus, control.adjacent),
             id + ' adjacent focus',
         ).toBeGreaterThanOrEqual(3);
         expect(control.height, id + ' control target').toBeGreaterThanOrEqual(24);
+        if (id === 'high-contrast') {
+            expect(control.borderWidth).toBeGreaterThanOrEqual(2);
+            expect(control.height).toBeGreaterThanOrEqual(44);
+            await expect(field).toHaveCSS('font-size', '18px');
+            await expect(field).toHaveCSS('outline-width', '4px');
+            await expect(field).toHaveCSS('outline-offset', '3px');
+            const documentField = page.locator('#inside-form input:not([type="checkbox"])');
+            await expect(documentField).toHaveCSS('font-size', '18px');
+            await expect(documentField).toHaveCSS('border-top-width', '2px');
+            await expect(documentField).toHaveCSS('min-height', '44px');
+            const select = page.locator('#inside-enum-form select');
+            await expect(select).toHaveCSS('font-size', '18px');
+            await expect(select).toHaveCSS('min-height', '44px');
+            await expect(page.locator('#inside-form input[type="checkbox"]')).toBeChecked();
+            await expect(page.locator('#inside-form input[type="checkbox"]')).toHaveCSS(
+                'accent-color',
+                'rgb(255, 255, 0)',
+            );
+            // The public inputs must win even when declared outside the theme scope.
+            const scope = page.locator('#token-scope');
+            const overrides = {
+                '--aur-font-size': '20px',
+                '--aur-control-min-height': '52px',
+                '--aur-border-width': '3px',
+                '--aur-focus-width': '5px',
+            };
+            await scope.evaluate((el, values) => {
+                for (const [name, value] of Object.entries(values))
+                    el.style.setProperty(name, value);
+            }, overrides);
+            for (const target of [field, documentField, select]) {
+                await expect(target).toHaveCSS('font-size', '20px');
+                await expect(target).toHaveCSS('min-height', '52px');
+                await expect(target).toHaveCSS('border-top-width', '3px');
+            }
+            await expect(field).toHaveCSS('outline-width', '5px');
+            await scope.evaluate((el, names) => {
+                for (const name of names) el.style.removeProperty(name);
+            }, Object.keys(overrides));
+            await expect(field).toHaveCSS('font-size', '18px');
+            await expect(field).toHaveCSS('min-height', '44px');
+            await expect(field).toHaveCSS('border-top-width', '2px');
+            await expect(field).toHaveCSS('outline-width', '4px');
+            const host = page.locator('#inside-field');
+            await host.evaluate((el) => el.style.setProperty('--aur-font-size', '1.25rem'));
+            await expect(field).toHaveCSS('font-size', '20px');
+            await expect(documentField).toHaveCSS('font-size', '18px');
+            await host.evaluate((el) => el.style.removeProperty('--aur-font-size'));
+            await expect(field).toHaveCSS('font-size', '18px');
+        }
         await page.setViewportSize({ width: 320, height: 800 });
         await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
         expect(
             await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
             id + ' reflow',
         ).toBe(true);
+        if (id === 'high-contrast') {
+            await expect(field).toHaveCSS('font-size', '36px');
+            await expect(field).toHaveCSS('min-height', '88px');
+            await page.emulateMedia({ forcedColors: 'active' });
+            const highlight = await page.evaluate(() => {
+                const probe = document.createElement('span');
+                probe.style.color = 'Highlight';
+                probe.style.forcedColorAdjust = 'none';
+                document.body.append(probe);
+                const color = getComputedStyle(probe).color;
+                probe.remove();
+                return color;
+            });
+            for (const target of [
+                field,
+                page.locator('#inside-form input:not([type="checkbox"])'),
+            ]) {
+                await page.keyboard.press('Tab');
+                await target.focus();
+                await expect(target).toBeFocused();
+                await expect(target).toHaveCSS('forced-color-adjust', 'auto');
+                await expect(target).toHaveCSS('outline-style', 'solid');
+                await expect(target).toHaveCSS('outline-color', highlight);
+            }
+            await page.emulateMedia({ forcedColors: 'none' });
+        }
         evidence.push({
             id,
             textRatio,

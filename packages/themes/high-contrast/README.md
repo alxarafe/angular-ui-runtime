@@ -1,11 +1,17 @@
-# Independent high-contrast theme (experimental)
+# High Contrast: accessible variant of Default (experimental)
 
 `@alxarafe/ui-theme-high-contrast@0.1.0-alpha.3` is a private optional APF package.
 Import `HIGH_CONTRAST_THEME` from the public package and explicitly register it alongside
 a complete `DEFAULT_THEME` using `provideThemeRuntime`. Installation does not
 select it. Include the default CSS and this package's `theme.css` export once.
-The identity is `high-contrast`; overrides are panel.
-All missing artifacts resolve directly to default, never through another theme.
+The identity is `high-contrast`. It is a CSS-only theme: every artifact and
+presentation resolves directly to Default. The black/yellow palette, larger
+root-relative text, stronger borders and focus outlines, and generous control
+heights improve legibility without changing interaction or layout structure.
+Links remain underlined; native controls, selected-state markers and semantic
+labels preserve non-color cues. Browser forced colors remain enabled.
+These are scoped accessibility design targets for 0.9, not WCAG conformance or
+assistive-technology certification.
 The package has no ordinary dependency on another AUR package or any consumer code.
 Default `0.1.0-alpha.3` is a mandatory peer alongside runtime `0.3.0-alpha.3`.
 Supported npm 11 strict-peer installations automatically resolve both missing peers;
@@ -26,8 +32,8 @@ public archive, with no other theme or consumer source available. Each directory
 has its own APF entry/configuration and standalone tsconfigs. Build outputs exclude
 sources, tests and tools, and export declarations, CSS, manifest and evidence.
 
-Styles activate only under the matching `aur-theme-shell.theme-high-contrast` host or
-this package's own component boundary. They do not import other theme styles.
+Styles activate only within the matching public `.theme-high-contrast` scope.
+They do not import other theme styles or depend on private Default selectors.
 Consumers must retain default CSS for fallback components. See the repository's
 `docs/qa/optional-theme-extraction.md` for composition examples, CSS order, intended
 differences, limits and human review. No 1.0 validation/document engine or theme
@@ -44,5 +50,7 @@ providers or a complete catalog. Default fallbacks remain available. Load Defaul
 CSS first, then additional themes, then consumer CSS. Legacy `--theme-*` palette
 inputs remain supported; their new semantic counterparts win at consumption.
 Palettes use public theme class scopes rather than a deep Default shell selector.
-An ancestor override is inherited; a local component token can refine one instance.
+The active theme scope supplies internal presentation defaults. Public semantic
+tokens inherited from a consumer ancestor or set on a local component take
+precedence over those defaults.
 No JavaScript style injection or automatic CSS loading is introduced.

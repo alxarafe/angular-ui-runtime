@@ -78,11 +78,14 @@ export function nextFormTab(
                 flex-wrap: wrap;
                 gap: var(--aur-action-gap, var(--aur-space-2, 0.5rem));
                 margin: 0.75rem 0;
-                border-bottom: var(--aur-border-width, 1px) solid
+                border-bottom: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
                     var(--aur-border, var(--theme-border, currentColor));
             }
             button[role='tab'] {
-                min-height: var(--aur-control-min-height, auto);
+                min-height: var(
+                    --aur-control-min-height,
+                    var(--_aur-theme-control-min-height, auto)
+                );
                 max-width: 100%;
                 white-space: normal;
                 overflow-wrap: anywhere;
@@ -104,8 +107,9 @@ export function nextFormTab(
                 border-bottom: 0.25rem solid currentColor;
             }
             :focus-visible {
-                outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, currentColor);
-                outline-offset: var(--aur-focus-offset, 2px);
+                outline: var(--aur-focus-width, var(--_aur-theme-focus-width, 3px)) solid
+                    var(--aur-focus-color, currentColor);
+                outline-offset: var(--aur-focus-offset, var(--_aur-theme-focus-offset, 2px));
             }
         `,
         visualScopeStyles,

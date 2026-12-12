@@ -47,8 +47,9 @@ export type FeedbackReveal = (path: ValuePath) => boolean | Promise<boolean>;
                 overflow-wrap: anywhere;
             }
             :host:focus-visible {
-                outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, currentColor);
-                outline-offset: var(--aur-focus-offset, 2px);
+                outline: var(--aur-focus-width, var(--_aur-theme-focus-width, 3px)) solid
+                    var(--aur-focus-color, currentColor);
+                outline-offset: var(--aur-focus-offset, var(--_aur-theme-focus-offset, 2px));
             }
         `,
         visualScopeStyles,

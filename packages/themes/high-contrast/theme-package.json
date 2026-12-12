@@ -18,16 +18,13 @@
     {
       "id": "high-contrast",
       "name": "High Contrast",
-      "description": "Optional high-contrast presentation for Angular UI Runtime (AUR)",
+      "description": "High-contrast variant of Default for Angular UI Runtime (AUR)",
       "cssClass": "theme-high-contrast",
       "definitionExport": "HIGH_CONTRAST_THEME",
       "kinds": [
-        "partial",
-        "structural"
+        "css-only"
       ],
-      "artifacts": [
-        "panel"
-      ],
+      "artifacts": [],
       "requiredCapabilities": [
         "structural-composition-ports-v1"
       ]

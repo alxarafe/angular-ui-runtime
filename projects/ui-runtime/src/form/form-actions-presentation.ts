@@ -41,7 +41,7 @@ export interface FormActionsPresentation {
         }
     </div>`,
     styles: [
-        ':host{display:block;min-width:0}[role=group]{display:flex;flex-wrap:wrap;gap:var(--aur-action-gap,.5rem);margin-block:.5rem}button{display:inline-flex;align-items:center;gap:.4rem;min-height:var(--aur-control-min-height,2.25rem);max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:var(--aur-control-padding,.5rem);margin:0;font:inherit;cursor:pointer}',
+        ':host{display:block;min-width:0}[role=group]{display:flex;flex-wrap:wrap;gap:var(--aur-action-gap,.5rem);margin-block:.5rem}button{display:inline-flex;align-items:center;gap:.4rem;min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,2.25rem));max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:var(--aur-control-padding,.5rem);margin:0;font:inherit;cursor:pointer}',
         visualScopeStyles,
         visualControlStyles,
     ],

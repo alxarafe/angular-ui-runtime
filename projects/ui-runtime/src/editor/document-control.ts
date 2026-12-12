@@ -65,7 +65,7 @@ import { editingText, fieldEditsBlocked } from './input-behavior.js';
             (editChange)="edit($event)"
         />`,
     styles: [
-        ':host{display:block;min-width:0}label{display:block}select{font:inherit;max-width:100%;box-sizing:border-box}select:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}',
+        ':host{display:block;min-width:0}label{display:block}select{font:inherit;max-width:100%;box-sizing:border-box}select:focus-visible{outline:var(--aur-focus-width,var(--_aur-theme-focus-width,3px)) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,var(--_aur-theme-focus-offset,2px))}',
         visualScopeStyles,
         visualControlStyles,
     ],

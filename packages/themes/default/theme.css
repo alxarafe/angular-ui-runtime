@@ -4,6 +4,22 @@
     --theme-navigation-link-decoration: initial;
     --theme-navigation-link-weight: initial;
 }
+
+/* Do not inherit another official theme's internal presentation defaults. */
+.theme-default {
+    --_aur-theme-font-size: initial;
+    --_aur-theme-label-size: initial;
+    --_aur-theme-secondary-size: initial;
+    --_aur-theme-line-height: initial;
+    --_aur-theme-border-width: initial;
+    --_aur-theme-control-min-height: initial;
+    --_aur-theme-control-accent: initial;
+    --_aur-theme-focus-width: initial;
+    --_aur-theme-focus-offset: initial;
+    --_aur-theme-hover-surface: initial;
+    --_aur-theme-selected-surface: initial;
+}
+
 /* Capture inherited legacy inputs on the host before exposing defaults on its
    owned root. Separate elements avoid cycles and preserve inherited overrides. */
 aur-default-shell {
@@ -38,8 +54,8 @@ aur-default-shell {
     background: var(--aur-background, var(--theme-background, #f3f6fa));
     color: var(--aur-text, var(--theme-text, #172c46));
     font-family: var(--aur-font-family, var(--_aur-theme-font, system-ui, sans-serif));
-    font-size: var(--aur-font-size, inherit);
-    line-height: var(--aur-line-height, 1.45);
+    font-size: var(--aur-font-size, var(--_aur-theme-font-size, inherit));
+    line-height: var(--aur-line-height, var(--_aur-theme-line-height, 1.45));
     align-content: start;
 }
 .aur-default-shell,
@@ -54,12 +70,13 @@ aur-default-shell {
     gap: var(--aur-space-4, 1rem);
     padding: var(--aur-space-4, 0.65rem) var(--aur-space-5, 1.25rem);
     background: var(--aur-surface, var(--theme-surface, #fff));
-    border-bottom: var(--aur-border-width, 1px) solid
+    border-bottom: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
         var(--aur-border, var(--theme-border, #76859a));
 }
 .aur-default-navigation {
     padding: var(--aur-space-5, 1rem) var(--aur-space-4, 0.75rem);
-    border-right: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, #76859a));
+    border-right: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
+        var(--aur-border, var(--theme-border, #76859a));
     background: var(--aur-surface, var(--theme-surface, #fff));
     min-width: 0;
 }
@@ -113,7 +130,7 @@ aur-default-navigation button {
     background: transparent;
     text-decoration: none;
     font: inherit;
-    min-height: var(--aur-control-min-height, auto);
+    min-height: var(--aur-control-min-height, var(--_aur-theme-control-min-height, auto));
     text-align: left;
     cursor: pointer;
 }
@@ -146,7 +163,7 @@ aur-default-navigation span {
 .aur-default-field label {
     display: block;
     font: inherit;
-    font-size: var(--aur-label-size, 0.875rem);
+    font-size: var(--aur-label-size, var(--_aur-theme-label-size, 0.875rem));
     font-weight: var(--aur-label-weight, 600);
     margin-bottom: 0.4rem;
 }
@@ -157,7 +174,7 @@ aur-default-enum.aur-default-field {
 }
 aur-default-string.aur-default-field label,
 aur-default-enum.aur-default-field label {
-    font-size: var(--aur-label-size, inherit);
+    font-size: var(--aur-label-size, var(--_aur-theme-label-size, inherit));
     font-weight: var(--aur-label-weight, inherit);
     margin-bottom: 0.2rem;
 }
@@ -180,8 +197,8 @@ aur-default-enum.aur-default-field label.compact-label {
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    min-height: var(--aur-control-min-height, 2.25rem);
-    border: var(--aur-border-width, 1px) solid
+    min-height: var(--aur-control-min-height, var(--_aur-theme-control-min-height, 2.25rem));
+    border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
         var(--aur-control-border, var(--aur-border, var(--theme-border, #76859a)));
     border-radius: var(--aur-radius, 0.3rem);
     font: inherit;
@@ -199,8 +216,9 @@ aur-default-enum.aur-default-field label.compact-label {
 .aur-default-shell :focus-visible,
 .aur-default-field :focus-visible,
 aur-default-navigation :focus-visible {
-    outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, var(--theme-focus, #bb7b00));
-    outline-offset: var(--aur-focus-offset, 3px);
+    outline: var(--aur-focus-width, var(--_aur-theme-focus-width, 3px)) solid
+        var(--aur-focus-color, var(--theme-focus, #bb7b00));
+    outline-offset: var(--aur-focus-offset, var(--_aur-theme-focus-offset, 3px));
 }
 @media (max-width: 800px) {
     .aur-default-shell {
@@ -216,7 +234,7 @@ aur-default-navigation :focus-visible {
     }
     .aur-default-navigation {
         border-right: 0;
-        border-bottom: var(--aur-border-width, 1px) solid
+        border-bottom: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
             var(--aur-border, var(--theme-border, #76859a));
         padding: var(--aur-space-5, 0.5rem) var(--aur-space-4, 1rem);
     }
@@ -237,7 +255,10 @@ aur-default-navigation :focus-visible {
     color: var(--aur-control-placeholder, var(--aur-text-secondary, var(--theme-muted, #52647b)));
 }
 .aur-default-field input[type='checkbox'] {
-    accent-color: var(--aur-control-accent, var(--aur-accent, auto));
+    accent-color: var(
+        --aur-control-accent,
+        var(--aur-accent, var(--_aur-theme-control-accent, auto))
+    );
 }
 .aur-default-field :disabled {
     opacity: var(--aur-disabled-opacity, 1);
@@ -255,12 +276,15 @@ aur-default-binary output {
 }
 aur-default-navigation a:hover,
 aur-default-navigation button:hover {
-    background: var(--aur-hover-surface, var(--aur-background, var(--theme-background, #f3f6fa)));
+    background: var(
+        --aur-hover-surface,
+        var(--aur-background, var(--_aur-theme-hover-surface, var(--theme-background, #f3f6fa)))
+    );
 }
 aur-default-navigation a[aria-current='page'] {
     background: var(
         --aur-selected-surface,
-        var(--aur-surface-secondary, var(--theme-code, #edf2f8))
+        var(--aur-surface-secondary, var(--_aur-theme-selected-surface, var(--theme-code, #edf2f8)))
     );
     color: var(--aur-selected-text, var(--aur-accent, var(--theme-accent, #173e70)));
 }
@@ -270,8 +294,8 @@ aur-default-navigation,
 .aur-default-panel {
     color: var(--aur-text, inherit);
     font-family: var(--aur-font-family, inherit);
-    font-size: var(--aur-font-size, inherit);
-    line-height: var(--aur-line-height, inherit);
+    font-size: var(--aur-font-size, var(--_aur-theme-font-size, inherit));
+    line-height: var(--aur-line-height, var(--_aur-theme-line-height, inherit));
 }
 @media (forced-colors: active) {
     .aur-default-shell :focus-visible,
@@ -310,7 +334,7 @@ aur-theme-shell.theme-default > aur-default-shell > .aur-default-shell > .aur-de
     min-width: 0;
     min-height: 0;
     background: var(--aur-surface, var(--theme-surface, #fff));
-    border-inline-end: var(--aur-border-width, 1px) solid
+    border-inline-end: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
         var(--aur-border, var(--theme-border, #76859a));
 }
 .aur-default-navigation-frame > .aur-default-navigation {
@@ -373,7 +397,7 @@ aur-theme-shell:is(.theme-default, .theme-alternative)
         line-height: 1;
     }
     .aur-default-shell.is-compact .aur-default-navigation-frame[open] > .aur-default-navigation {
-        border-bottom: var(--aur-border-width, 1px) solid
+        border-bottom: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
             var(--aur-border, var(--theme-border, #76859a));
     }
 }
@@ -399,7 +423,7 @@ aur-theme-shell:is(.theme-default, .theme-alternative)
     )[data-aur-editor-role] {
     box-sizing: border-box;
     block-size: max(
-        var(--aur-control-min-height, 2.25rem),
-        calc(1lh + 0.8rem + 2 * var(--aur-border-width, 1px))
+        var(--aur-control-min-height, var(--_aur-theme-control-min-height, 2.25rem)),
+        calc(1lh + 0.8rem + 2 * var(--aur-border-width, var(--_aur-theme-border-width, 1px)))
     );
 }

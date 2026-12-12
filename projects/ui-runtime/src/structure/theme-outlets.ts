@@ -133,7 +133,7 @@ interface OwnedProjection {
             (openChange)="overflowOpen.set($event)"
         />`,
     styles: [
-        ':host{display:block;min-width:0;overflow-wrap:anywhere}button{font:inherit;min-height:var(--aur-control-min-height,2.75rem);max-width:100%;white-space:normal;padding:var(--aur-control-padding,.5rem)}button:focus-visible{outline:var(--aur-focus-width,3px) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,2px)}[hidden]{display:none!important}section{min-width:0;max-width:100%}',
+        ':host{display:block;min-width:0;overflow-wrap:anywhere}button{font:inherit;min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,2.75rem));max-width:100%;white-space:normal;padding:var(--aur-control-padding,.5rem)}button:focus-visible{outline:var(--aur-focus-width,var(--_aur-theme-focus-width,3px)) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,var(--_aur-theme-focus-offset,2px))}[hidden]{display:none!important}section{min-width:0;max-width:100%}',
         visualScopeStyles,
         visualControlStyles,
     ],
@@ -396,8 +396,16 @@ export class ThemeNavigationOutlet {
     selector: 'aur-theme-panel',
     template:
         '<ng-template #projected><ng-content /></ng-template><ng-container #owned /><ng-container #target />',
+    host: { '[class]': 'fallbackCssClass()' },
 })
 export class ThemePanelOutlet {
+    private readonly theme = inject(ThemeService);
+    // Only fallback panels need the selected theme's scope on this host.
+    // Owned presentations retain their own structural and styling boundaries.
+    protected readonly fallbackCssClass = computed(() => {
+        const active = this.theme.current();
+        return active.overrides[ThemeArtifact.Panel] ? '' : active.cssClass;
+    });
     private readonly projected = viewChild<TemplateRef<unknown>>('projected');
     private readonly owned = viewChild('owned', { read: ViewContainerRef });
     private readonly target = viewChild('target', { read: ViewContainerRef });

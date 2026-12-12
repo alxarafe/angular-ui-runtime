@@ -83,15 +83,20 @@ export interface FeedbackSummaryPresentation {
                 display: block;
                 min-width: 0;
                 padding: var(--aur-space-3, 0.75rem);
-                border: var(--aur-border-width, 1px) solid var(--aur-border, currentColor);
+                border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
+                    var(--aur-border, currentColor);
                 overflow-wrap: anywhere;
             }
             button {
-                min-height: var(--aur-control-min-height, auto);
+                min-height: var(
+                    --aur-control-min-height,
+                    var(--_aur-theme-control-min-height, auto)
+                );
                 font: inherit;
                 color: var(--aur-control-text, inherit);
                 background: transparent;
-                border: var(--aur-border-width, 1px) solid var(--aur-border, currentColor);
+                border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
+                    var(--aur-border, currentColor);
                 max-width: 100%;
                 white-space: normal;
                 text-align: start;
@@ -105,8 +110,9 @@ export interface FeedbackSummaryPresentation {
                 padding-inline-start: 1.5rem;
             }
             button:focus-visible {
-                outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, currentColor);
-                outline-offset: var(--aur-focus-offset, 2px);
+                outline: var(--aur-focus-width, var(--_aur-theme-focus-width, 3px)) solid
+                    var(--aur-focus-color, currentColor);
+                outline-offset: var(--aur-focus-offset, var(--_aur-theme-focus-offset, 2px));
             }
             button[aria-disabled='true'] {
                 cursor: wait;
@@ -116,7 +122,7 @@ export interface FeedbackSummaryPresentation {
         visualControlStyles,
         `
             button:hover {
-                background: var(--aur-hover-surface, transparent);
+                background: var(--aur-hover-surface, var(--_aur-theme-hover-surface, transparent));
             }
             button:active {
                 background: var(--aur-active-surface, transparent);
