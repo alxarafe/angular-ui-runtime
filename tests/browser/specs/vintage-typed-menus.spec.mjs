@@ -80,7 +80,14 @@ test('HAL NR/1 typed disclosures and overflow retain controlled state and logica
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await expect(toggle).toBeFocused();
     await toggle.press('Enter');
-    await summary.press('Enter');
+    // The projected menu remains in the DOM while the overflow is hidden.
+    // Wait for the controlled render before directing keyboard input to it.
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(summary).toBeVisible();
+    await summary.focus();
+    await expect(summary).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(first.locator('details')).toHaveAttribute('open', '');
     await expect(action).toBeVisible();
     await expect(page.getByLabel('Owned draft')).toHaveValue('Still owned');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
