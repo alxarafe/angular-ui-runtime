@@ -1,6 +1,7 @@
 import { openDefaultNavigation } from './default-navigation.mjs';
 import { test, expect } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const THEMES = {
     default: {
@@ -44,6 +45,22 @@ const REGIONS = [
 const state = async (page) =>
     JSON.parse(await page.getByTestId('package-resolution').textContent());
 const result = (page, id) => page.locator(`[data-field="${id}"] [data-testid="field-result"]`);
+// Stabilize the rendered capture, not its agreement with a historical reference.
+// A stable regression must still fail the independent numerical comparison.
+async function captureStableViewport(page, path) {
+    const hashes = [];
+    let previous;
+    for (let attempt = 1; attempt <= 6; attempt++) {
+        const current = await page.screenshot({ animations: 'disabled' });
+        hashes.push(createHash('sha256').update(current).digest('hex'));
+        if (previous?.equals(current)) {
+            writeFileSync(path, current);
+            return { attempts: attempt, hashes };
+        }
+        previous = current;
+    }
+    throw new Error(`Unstable viewport capture ${path}: ${hashes.join(', ')}`);
+}
 async function activate(page, id) {
     await page.locator(`[data-package-theme="${id}"]`).click();
     await expect(page.getByTestId('package-status')).toHaveText(`${id} · 14 artifacts`);
@@ -346,7 +363,14 @@ for (const id of Object.keys(THEMES))
                 .locator('.aur-cyberpunk-navigation-frame')
                 .evaluate((panel) => (panel.open = false));
         await shell.evaluate((element) => element.scrollIntoView({ block: 'start' }));
-        await page.screenshot({ path: `${directory}/viewport.png`, animations: 'disabled' });
+        // Only the desktop Cyberpunk viewport has shown transient compositing drift.
+        // Repeating full-page captures can change document geometry in Chromium.
+        const captureStability =
+            id === 'cyberpunk' && info.project.name === 'desktop'
+                ? await captureStableViewport(page, `${directory}/viewport.png`)
+                : null;
+        if (!captureStability)
+            await page.screenshot({ path: `${directory}/viewport.png`, animations: 'disabled' });
         await page.screenshot({
             path: `${directory}/full-page.png`,
             fullPage: true,
@@ -462,6 +486,7 @@ for (const id of Object.keys(THEMES))
                         'Retained native node focus asserted for every transition; no logical-field mapping',
                     results: 'passed all assertions',
                     screenshots: ['viewport.png', 'full-page.png'],
+                    captureStability,
                     visualApproval: 'pending human review',
                 },
                 null,
