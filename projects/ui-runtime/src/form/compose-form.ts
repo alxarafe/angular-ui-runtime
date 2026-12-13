@@ -3,6 +3,7 @@ import { OFFICIAL_ICON_NAMES } from '../theme/icons.js';
 import { validateFormFieldRenderer } from './form-field-renderer.js';
 import { snapshotGridPath, type FormCollection } from '../grid/grid-definition.js';
 import { formPathKey } from './value-path.js';
+import { snapshotActionParameters } from './action-parameters.js';
 export { formPathKey } from './value-path.js';
 import type {
     ContextAction,
@@ -97,7 +98,9 @@ export function composeForm(
             if (action.icon !== undefined && !OFFICIAL_ICON_NAMES.includes(action.icon))
                 throw new Error('Invalid form action icon');
             if (typeof action.enabled !== 'boolean') throw new Error('Invalid action state');
-            return [action.id, Object.freeze({ ...action })] as const;
+            const { parameters, ...presentation } = action;
+            if (parameters !== undefined) snapshotActionParameters(parameters);
+            return [action.id, Object.freeze(presentation)] as const;
         }),
     );
     const placed = new Set<string>(),

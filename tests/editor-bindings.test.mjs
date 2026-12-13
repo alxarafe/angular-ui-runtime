@@ -100,6 +100,37 @@ function fixture(flags = {}) {
     return { session, options };
 }
 
+test('document bindings project only effective business action catalogues for current keyed rows', () => {
+    const { session, options } = fixture();
+    const action = { id: 'lookup', label: 'Lookup', enabled: true, parameters: [] };
+    const rowAction = {
+        id: 'lookup',
+        label: 'Lookup',
+        enabled: true,
+        rowParameters: [{ name: 'text', path: path('text') }],
+    };
+    options.collections.rows.actions = [action];
+    options.collections.rows.rowActions = (row) => (row.key === 'b' ? [rowAction] : []);
+    const before = session.state;
+    const snapshot = bindDocumentEditor(session, options).collectionContexts.rows;
+    assert.deepEqual(snapshot.actions, [action]);
+    assert.deepEqual(snapshot.rows[0].actions, []);
+    assert.deepEqual(snapshot.rows[1].actions[0].parameters[0].path, [
+        ...path('rows'),
+        rowKey('b'),
+        prop('text'),
+    ]);
+    assert(Object.isFrozen(snapshot.actions[0].parameters));
+    assert(Object.isFrozen(snapshot.rows[1].actions[0].parameters[0].path));
+    assert.equal(session.state, before);
+    session.change({ kind: 'remove-row', path: path('rows'), key: 'b' });
+    assert.deepEqual(
+        bindDocumentEditor(session, options).collectionContexts.rows.rows.map((row) => row.key),
+        ['a'],
+    );
+    assert.equal(rowAction.rowParameters[0].path.length, 1);
+});
+
 test('help remains application-owned plain text in header and keyed cell projections without editing', () => {
     const { session, options } = fixture();
     options.fields.absent.help = '<b>Header help</b>';

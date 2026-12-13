@@ -4,6 +4,7 @@ import { validationMessage } from '../validation/messages.js';
 import type { FieldRendererContext } from '../field-types/renderer-context.js';
 import type {
     FormDefinition,
+    FormActionDefinition,
     FormFieldChange,
     FormFieldEdit,
     FormFieldContexts,
@@ -17,6 +18,10 @@ import type {
     DetailGridColumn,
     FormCollectionContexts,
 } from '../grid/grid-definition.js';
+import {
+    snapshotDetailBusinessActions,
+    type DetailGridRowActionDefinition,
+} from '../grid/detail-business-actions.js';
 import {
     isDocumentFieldDirty,
     type DocumentNode,
@@ -67,6 +72,12 @@ export interface DocumentBindingOptions {
             {
                 readonly label: string;
                 readonly columns: readonly DetailGridColumn[];
+                /** Consumer-supplied effective collection actions; no inferred operations. */
+                readonly actions?: readonly FormActionDefinition[];
+                /** Consumer supplies effective actions for each current keyed row. */
+                readonly rowActions?: (
+                    row: DocumentRow,
+                ) => readonly DetailGridRowActionDefinition[];
                 /** Explicit accessible row labels remain literal. Omission selects the generated descriptor. */
                 readonly rowLabel?: (row: DocumentRow) => string;
                 /** Per-property presentation only; document identity/input remain session-owned. */
@@ -257,6 +268,9 @@ export function bindDocumentEditor(
             path: descriptor.path,
             label: base.label,
             columns: base.columns,
+            ...(base.actions !== undefined
+                ? { actions: snapshotDetailBusinessActions(base.actions) }
+                : {}),
             ordered: node.ordered,
             readOnly: session.locked || result.readOnly,
             disabled: result.disabled,
@@ -286,6 +300,9 @@ export function bindDocumentEditor(
                     const rowMessages = messages.filter((item) => below(item.path, path));
                     return Object.freeze({
                         key: row.key,
+                        ...(base.rowActions !== undefined
+                            ? { actions: snapshotDetailBusinessActions(base.rowActions(row), path) }
+                            : {}),
                         label: base.rowLabel ? base.rowLabel(row) : 'Row ' + row.key,
                         ...(!base.rowLabel
                             ? {

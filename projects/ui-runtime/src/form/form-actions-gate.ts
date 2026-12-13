@@ -7,10 +7,13 @@ export interface FormActionsState {
     readonly label: string;
     readonly active: boolean;
     readonly actions: readonly ContextAction[];
+    /** Internal semantic identities, never projected into a presentation context. */
+    readonly parameterKeys?: ReadonlyMap<string, string>;
 }
 interface ActionLifetime {
     readonly enabled: boolean;
     readonly token: object;
+    readonly parameterKey: string | undefined;
 }
 const token = () => Object.freeze({});
 
@@ -51,9 +54,14 @@ export class FormActionsGate {
             state.actions.map((action) => {
                 const enabled = state.active && action.enabled;
                 const previous = this.entries.get(action.id);
+                const parameterKey = state.parameterKeys?.get(action.id);
                 entries.set(
                     action.id,
-                    previous?.enabled === enabled ? previous : { enabled, token: token() },
+                    previous &&
+                        previous.enabled === enabled &&
+                        previous.parameterKey === parameterKey
+                        ? previous
+                        : { enabled, parameterKey, token: token() },
                 );
                 return Object.freeze({
                     id: action.id,

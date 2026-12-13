@@ -9,6 +9,7 @@
 ## Architecture and contracts
 
 - [Theme presentation architecture](architecture/theme-presentation.md)
+- [Automatic, mixed and manual pages — pending acceptance](architecture/manual-page-composition.md)
 - [Public design tokens](contracts/design-tokens.md)
 - [List grid bodies](contracts/list-grid-body-presentation.md) and [detail grid bodies](contracts/detail-grid-body-presentation.md)
 - [Semantic icons](contracts/semantic-icons.md)

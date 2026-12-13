@@ -1,25 +1,29 @@
 {
   "schemaVersion": 1,
-  "id": "official-themes-alternative-002",
+  "id": "official-themes-high-contrast-001",
   "provenance": {
-    "captureSourceCommit": "3db1e863582dd864c1a6fe4df370456c8d80bde2",
-    "captureSourceStatus": " M AGENTS.md\n M README.md\n M README_es.md\n M apps/testbed/src/editor-hosts.ts\n M apps/testbed/src/tokens.ts\n M docs/architecture/theme-presentation.md\n M docs/contracts/internationalization.md\n M packages/themes/alternative/NOTICE\n M packages/themes/alternative/README.md\n D packages/themes/alternative/src/boolean.html\n M packages/themes/alternative/src/public-api.ts\n M packages/themes/alternative/tests/alternative.test.mjs\n M packages/themes/alternative/theme-package.json\n M packages/themes/alternative/theme.css\n M scripts/package-compatibility.mjs\n M scripts/theme-package.mjs\n M tests/browser/specs/editor-hosts.spec.mjs\n M tests/browser/specs/i18n-components.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/optional-themes-boundary.test.mjs\n",
-    "captureSourceTreeSha256": "64fde95a06c915f559b49600fdb540e83b72384133186cf39f3d2b725d56ff02",
-    "preservedFrom": "20261212T084016Z-check-EBKdLZ; browser-captures succeeded, full check failed (two form-flow failures and expected changed Alternative visual reference); subsequent candidate-reference check reported 631 passed, 1 skipped",
+    "captureSourceCommit": "fb52210abc56662b814bb7585a5ce22c6fe410ff",
+    "captureSourceStatus": " M docs/README.md\n A docs/architecture/manual-page-composition.md\n A docs/contracts/document-actions.md\n M docs/contracts/form-composition.md\n A projects/ui-runtime/src/editor/document-actions.ts\n M projects/ui-runtime/src/editor/document-bindings.ts\n A projects/ui-runtime/src/form/action-parameters.ts\n M projects/ui-runtime/src/form/compose-form.ts\n M projects/ui-runtime/src/form/form-actions-gate.ts\n M projects/ui-runtime/src/form/form-actions-outlet.ts\n M projects/ui-runtime/src/form/form-composition.ts\n M projects/ui-runtime/src/form/form-definition.ts\n A projects/ui-runtime/src/grid/detail-business-actions.ts\n M projects/ui-runtime/src/grid/grid-definition.ts\n M projects/ui-runtime/src/grid/grid.ts\n A projects/ui-runtime/src/grid/list-business-actions.ts\n M projects/ui-runtime/src/public-api.ts\n A projects/ui-runtime/src/theme/icon-names.ts\n M projects/ui-runtime/src/theme/icons.ts\n A tests/detail-business-actions.test.mjs\n A tests/document-actions.test.mjs\n M tests/editor-bindings.test.mjs\n A tests/form-action-parameters.test.mjs\n A tests/list-business-actions.test.mjs\n",
+    "captureSourceTreeSha256": "ed435d5c5859c9720359161c5333e847a3c504895655648d621e3a29a121cc0b",
+    "preservedFrom": "20261213T094016Z-check-QmAlTJ; browser-captures 10 passed; full check failed at historical High Contrast pixel comparison (630 passed, 1 failed, 1 skipped)",
     "previousReference": {
-      "id": "official-themes-cyberpunk-controls-001",
-      "manifestSha256": "3f1e7fdbd6341607f654f7dd253253a83356dd296545dfec74291a56a7ae856b",
-      "captureSourceCommit": "baff5e90599951458183ce9a396f09519c41d6c0"
+      "id": "official-themes-alternative-002",
+      "manifestSha256": "e496c0f1966008b02054a2ccdd6c00a3ddd90c920c20557d32d7d69872723932",
+      "captureSourceCommit": "3db1e863582dd864c1a6fe4df370456c8d80bde2"
     },
     "updatedFiles": [
-      "desktop/alternative/evidence.json",
-      "desktop/alternative/full-page.png",
-      "desktop/alternative/viewport.png",
-      "mobile/alternative/evidence.json",
-      "mobile/alternative/full-page.png",
-      "mobile/alternative/viewport.png"
+      "desktop/high-contrast/date-control.png",
+      "desktop/high-contrast/evidence.json",
+      "desktop/high-contrast/full-page.png",
+      "desktop/high-contrast/time-control.png",
+      "desktop/high-contrast/viewport.png",
+      "mobile/high-contrast/date-control.png",
+      "mobile/high-contrast/evidence.json",
+      "mobile/high-contrast/full-page.png",
+      "mobile/high-contrast/time-control.png",
+      "mobile/high-contrast/viewport.png"
     ],
-    "note": "Six Alternative files retained from the successful capture stage; other 32 files retained byte-for-byte from the previous reference. All 24 non-Alternative PNGs matched pixel-for-pixel in the captured run. No tolerance changes. Versioned-reference acceptance and formal visual approval remain pending."
+    "note": "Candidate regression baseline for the High Contrast accessible Default variant (47a50aab8ab780a8fb5bb7ad2973d4553b9966fc). Eight PNGs and two original evidence JSON files are retained unchanged from the successful capture stage; all other 28 files remain byte-for-byte unchanged. All 20 non-High Contrast PNGs match the preceding bundle byte-for-byte. The action-contract worktree was the actual capture source; no independent clean-base capture is claimed. No tolerance changes. Versioned-reference acceptance and formal visual approval remain pending."
   },
   "environment": {
     "image": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0",
@@ -86,28 +90,28 @@
     },
     {
       "path": "desktop/high-contrast/date-control.png",
-      "bytes": 6612,
-      "sha256": "77f1e936f927786d3f5c45b3ef18f4cafea18347f744e49705b9163516e9101e"
+      "bytes": 7735,
+      "sha256": "8cf5da50ddced4e962b43da683ee45e29757860fb4875e181473397b959e7a17"
     },
     {
       "path": "desktop/high-contrast/evidence.json",
-      "bytes": 37299,
-      "sha256": "a40f39bc7ff318a202bfc038f46864d6a91761f8c81daa246eb03ca162a51ffd"
+      "bytes": 23758,
+      "sha256": "43e0bc1ae8f6311d42b724b92d783abdccb29da6dbeb81b8142851ce886a4ea7"
     },
     {
       "path": "desktop/high-contrast/full-page.png",
-      "bytes": 283567,
-      "sha256": "a2c238b99999146ae815803ec1c5ade2d1356b205be9ae6e93d77bc7a493b6b9"
+      "bytes": 337229,
+      "sha256": "d5554924df4acd3ddff0eaaf96690e6973e09e6f1b4cd2bebcabc3fe77224783"
     },
     {
       "path": "desktop/high-contrast/time-control.png",
-      "bytes": 7215,
-      "sha256": "f113c320b54b627c1b089508fa476899b29fc5e1aeba83979e724407b3077308"
+      "bytes": 7376,
+      "sha256": "df27a3dd269e5912834fa4ad223b3572d15bc0ef2f9c1ec871123df3ec7bfa4e"
     },
     {
       "path": "desktop/high-contrast/viewport.png",
-      "bytes": 59796,
-      "sha256": "e725b92d0011d5118aa38aec99aa4652fbf30245c54c04286f160c5360e9ca6b"
+      "bytes": 61090,
+      "sha256": "2c6c956a136e094b3895a5576f17aaf8ae84c73f8cdae2bfa52c709b1f729202"
     },
     {
       "path": "desktop/vintage/evidence.json",
@@ -181,28 +185,28 @@
     },
     {
       "path": "mobile/high-contrast/date-control.png",
-      "bytes": 5871,
-      "sha256": "57cecd3c2390123c71803f2feb01653933e7e9aa547f9f45d8ee2a3f139fb670"
+      "bytes": 6901,
+      "sha256": "d1674bedadef541a881cabd995eff392b9e403fd10b2b9a92b10422fbd2fdff7"
     },
     {
       "path": "mobile/high-contrast/evidence.json",
-      "bytes": 37298,
-      "sha256": "b2671ad1cabea2cb75413215cd0d2ad6873b6f415f482c6a127ca9f303781af5"
+      "bytes": 23757,
+      "sha256": "da5ce23d895f2d85c8e4de1dcc156e4cfc7863066b57123cfa90e4626bfded50"
     },
     {
       "path": "mobile/high-contrast/full-page.png",
-      "bytes": 267568,
-      "sha256": "979c0fb0b073ee0896a17587f82cf37385acac3072845e4ecd7cb0eb0dbd6445"
+      "bytes": 314177,
+      "sha256": "3e6177d14ffb207c38f31b3dd074ec05ede06981d70e8b8e99a81af027d28b95"
     },
     {
       "path": "mobile/high-contrast/time-control.png",
-      "bytes": 6408,
-      "sha256": "c1ac164a94bcaadfa3311cdad8fe929de016b18baed76d2a78b34e6e105ed704"
+      "bytes": 6564,
+      "sha256": "750549d3c635feb1dcdb39cb99236de43f14fb09816a6ec7cf7c61bad2a64a6d"
     },
     {
       "path": "mobile/high-contrast/viewport.png",
-      "bytes": 37372,
-      "sha256": "bf4d10307d46081ed64a700fe5cf282feb0e324e31e34e1957f0e7787ad0feb2"
+      "bytes": 37444,
+      "sha256": "d92debf57d96d295a71c8d380b2ea7ac3cf5fd5377e2df96ca69ee35c74d5553"
     },
     {
       "path": "mobile/vintage/evidence.json",
