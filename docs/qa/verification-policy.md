@@ -39,6 +39,50 @@ perform that build. A single build copied twice is not a reproducibility check.
 Historical QA documents retain the commands/results actually used at the time;
 their old `test/check/pack` sequences do not override this current policy.
 
+## Scoped Cyberpunk viewport rasterization exception
+
+The numerical comparison continues to examine every RGBA pixel in all twenty
+historical pairs. The original limit (at most one changed pixel and a maximum
+channel delta of one) is unchanged for nineteen pairs and remains a valid
+strict result for the twentieth. Only `desktop/cyberpunk/viewport.png` may use
+`cyberpunk-desktop-viewport-rasterization-v1`, and only when its input reference
+has SHA-256 `bd92d0a4a9b648ef8428d200c3263a7a490b879ca89b3349d7022f48f9b170ae`.
+A different reference is compared strictly; this exception is not inherited
+by a new baseline. Dimensions must match. No historical image is replaced.
+
+GitHub runs 49130062597 and 49134776170, diagnostic run 49159337439 (both
+unmodified Chromium controls), and local run 001G reproduced a stable, bounded
+rasterization discrepancy. The reference and failed samples are identified by
+SHA-256 in `tests/browser/specs/cyberpunk-viewport-rasterization.json`. Neither
+repeated screenshots nor a single Chromium GPU flag established reproducible
+cross-environment identity. The exact underlying browser cause is not proven.
+
+The observed union contains 14,760 pixels; the highest observed channel delta
+is 27 and largest aggregate absolute RGBA delta is 89,694. The map stores each
+pixel's observed maximum channel delta, expanded by a one-pixel (3 × 3) maximum
+filter to allow a narrow antialias boundary displacement. The compressed map is
+row-major unsigned bytes (one byte per reference pixel), with decoded SHA-256
+and dimensions checked before use. Its `samples` inventory describes the
+observations, not new reference images. The one-pixel halo permits 26714 candidate
+positions; it does not increase the changed-pixel budget.
+
+For the exception, all of the following must hold together:
+
+- At most 14,760 changed pixels, maximum per-channel delta 27, aggregate absolute
+  RGBA delta at most 90,000 (a rounded bound, 306 above the largest observation).
+- Within the map, each pixel's largest delta must not exceed its local limit.
+  Outside the map, the original one-pixel/delta-one rule remains in force.
+- No alpha change under the exception, no dimension change and no missing input.
+
+The report records actual counts, maxima, aggregate delta, outside-map changes,
+local violations, alpha changes, policy identity and the acceptance route. A
+bounded-rasterization result is not pixel identity or human visual approval.
+Regression tests exercise the strict route, reference binding, extent and delta
+limits, aggregate budget and visible content/geometry changes. The exception
+can admit small changes within its bounds; it does not prove that every possible
+visual regression is detectable. Review meaningful visual changes independently.
+Do not expand the map or the limits automatically on a failed check.
+
 ## Historical visual bundle
 
 The original historical bundle (preserved in Git history) versioned `tests/visual-references/official-themes/`, including

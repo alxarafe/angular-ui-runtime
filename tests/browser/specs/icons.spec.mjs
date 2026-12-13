@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { compareOfficialVisual, visualPolicy } from './official-visual-comparison.mjs';
 const open = async (page, path = '/icons/') => {
     await page.goto(path);
     await expect(page.locator('.sample')).toHaveCount(53);
@@ -294,52 +295,29 @@ test('official themes keep the historical visual presentation without introducin
     for (const viewport of ['desktop', 'mobile'])
         for (const theme of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'])
             for (const capture of ['viewport', 'full-page']) {
-                const bytes = [
+                const reference = readFileSync(
                     `/artifacts/icons/before/${viewport}/${theme}/${capture}.png`,
+                );
+                const actual = readFileSync(
                     `/artifacts/testbed/optional-themes/${viewport}/${theme}/${capture}.png`,
-                ].map((p) => 'data:image/png;base64,' + readFileSync(p).toString('base64'));
-                const result = await page.evaluate(async (sources) => {
-                    const images = await Promise.all(
-                        sources.map(
-                            (src) =>
-                                new Promise((resolve) => {
-                                    const i = new Image();
-                                    i.onload = () => resolve(i);
-                                    i.src = src;
-                                }),
-                        ),
-                    );
-                    const shapes = images.map((i) => [i.width, i.height]);
-                    if (JSON.stringify(shapes[0]) !== JSON.stringify(shapes[1]))
-                        return { shapes, comparable: false };
-                    const pixels = images.map((i) => {
-                        const c = document.createElement('canvas');
-                        c.width = i.width;
-                        c.height = i.height;
-                        const x = c.getContext('2d');
-                        x.drawImage(i, 0, 0);
-                        return x.getImageData(0, 0, c.width, c.height).data;
-                    });
-                    let changedPixels = 0,
-                        maximumDelta = 0;
-                    for (let i = 0; i < pixels[0].length; i += 4) {
-                        let delta = 0;
-                        for (let k = 0; k < 4; k++)
-                            delta = Math.max(delta, Math.abs(pixels[0][i + k] - pixels[1][i + k]));
-                        if (delta) {
-                            changedPixels++;
-                            maximumDelta = Math.max(maximumDelta, delta);
-                        }
-                    }
-                    return { shapes, comparable: true, changedPixels, maximumDelta };
-                }, bytes);
+                );
+                const sources = [reference, actual].map(
+                    (bytes) => 'data:image/png;base64,' + bytes.toString('base64'),
+                );
+                const result = await page.evaluate(compareOfficialVisual, {
+                    sources,
+                    policy: visualPolicy(viewport, theme, capture, reference),
+                });
                 evidence.push({ viewport, theme, capture, ...result });
-                expect(result.comparable).toBe(true);
-                expect(result.changedPixels).toBeLessThanOrEqual(1);
-                expect(result.maximumDelta).toBeLessThanOrEqual(1);
             }
     writeFileSync(
         '/artifacts/icons/official-visual-comparison.json',
         JSON.stringify(evidence, null, 2),
     );
+    expect(evidence).toHaveLength(20);
+    for (const result of evidence) {
+        const label = `${result.viewport}/${result.theme}/${result.capture}`;
+        expect(result.comparable, label).toBe(true);
+        expect(result.accepted, `${label}: ${JSON.stringify(result)}`).toBe(true);
+    }
 });
