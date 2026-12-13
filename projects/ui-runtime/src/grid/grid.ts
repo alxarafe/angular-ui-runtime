@@ -47,6 +47,20 @@ import type {
 import { ListGridBodyOutlet } from './list-grid-body-outlet.js';
 import type { ListGridBodyState } from './list-grid-body-gate.js';
 import { DetailActionsOutlet } from './detail-actions-outlet.js';
+import { FormActionsOutlet, type FormActionScope } from '../form/form-actions-outlet.js';
+import type { FormActionsState } from '../form/form-actions-gate.js';
+import {
+    detailBusinessActionState,
+    detailBusinessActions,
+    type DetailBusinessActionOwner,
+    type DetailGridActionSelection,
+} from './detail-business-actions.js';
+import {
+    listBusinessActionState,
+    selectListBusinessAction,
+    type ListGridActionScope,
+    type ListGridActionSelection,
+} from './list-business-actions.js';
 import { DetailGridFragments } from './detail-grid-fragments.js';
 import { DetailGridCellFocus, DetailGridCellFocusRegistry } from './detail-grid-cell-focus.js';
 import { DetailGridBodyOutlet } from './detail-grid-body-outlet.js';
@@ -140,6 +154,7 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
         ListPaginationOutlet,
         ListGridBodyOutlet,
         FeedbackMessagesOutlet,
+        FormActionsOutlet,
     ],
     styles: [
         styles,
@@ -164,9 +179,26 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
                 }
             </aur-list-query-outlet>
         }
+        @if (grid().actions?.length) {
+            <aur-form-actions-outlet
+                [scope]="['root']"
+                [source]="listActionState"
+                (selected)="requestListAction({ kind: 'list' }, $event)"
+            />
+        }
         @if (keys()) {
             <div role="status">
                 <aur-feedback-messages-outlet [context]="selectionFeedback()" />
+            </div>
+        }
+        @if (grid().selectionActions?.length && keys() !== undefined) {
+            <div>
+                <span>{{ i18n.translate({ id: 'aur.grid.multipleSelection' }) }}</span>
+                <aur-form-actions-outlet
+                    [scope]="['selection']"
+                    [source]="listActionState"
+                    (selected)="requestListAction({ kind: 'selection' }, $event)"
+                />
             </div>
         }
         @if (busy()) {
@@ -182,6 +214,18 @@ const styles = `:host, aur-form-frame { display:block; min-width:0; max-width:10
             (activated)="select($event)"
             (rangeStep)="stepRange($event, body)"
         />
+        @for (row of grid().rows; track row.key) {
+            @if (row.actions?.length) {
+                <div>
+                    <span>{{ rowLabel(row) }}</span>
+                    <aur-form-actions-outlet
+                        [scope]="['row', row.key]"
+                        [source]="listActionState"
+                        (selected)="requestListAction({ kind: 'row', rowKey: row.key }, $event)"
+                    />
+                </div>
+            }
+        }
         @if (page()) {
             <aur-list-pagination-outlet
                 [source]="paginationPresentationState"
@@ -228,6 +272,7 @@ export class ListGrid {
     );
     readonly context = input.required<ListGridContext>();
     readonly rowSelected = output<string>();
+    readonly actionSelected = output<ListGridActionSelection>();
     readonly selectedKeys = input<readonly string[]>();
     readonly selectionChange = output<ListSelectionChange>();
     readonly selectionRangeChange = output<ListSelectionRangeChange>();
@@ -327,6 +372,44 @@ export class ListGrid {
     );
     protected isSelected(key: string): boolean {
         return this.keys()?.includes(key) ?? false;
+    }
+    /** List business actions do not reuse selection or activation event channels. */
+    protected readonly listActionState = (scope: FormActionScope): FormActionsState | undefined => {
+        const grid = this.grid();
+        const blocked = this.blocked();
+        if (scope[0] === 'root')
+            return listBusinessActionState(grid, { kind: 'list' }, undefined, blocked, grid.label);
+        if (scope[0] === 'selection') {
+            const keys = this.keys();
+            if (keys === undefined) return undefined;
+            return listBusinessActionState(
+                grid,
+                { kind: 'selection' },
+                keys,
+                blocked,
+                this.i18n.translate({ id: 'aur.grid.multipleSelection' }),
+            );
+        }
+        if (scope[0] !== 'row') return undefined;
+        const row = grid.rows.find((entry) => entry.key === scope[1]);
+        if (!row) return undefined;
+        return listBusinessActionState(
+            grid,
+            { kind: 'row', rowKey: row.key },
+            undefined,
+            blocked,
+            this.rowLabel(row),
+        );
+    };
+    protected requestListAction(scope: ListGridActionScope, actionId: string): void {
+        const selection = selectListBusinessAction(
+            this.grid(),
+            scope,
+            this.keys(),
+            this.blocked(),
+            actionId,
+        );
+        if (selection) this.actionSelected.emit(selection);
     }
     protected readonly bodyContext = computed<ListGridBodyModel>(() => {
         const grid = this.grid();
@@ -526,6 +609,7 @@ export class ListGrid {
         FormFrame,
         FormFieldOutlet,
         DetailActionsOutlet,
+        FormActionsOutlet,
         DetailGridBodyOutlet,
         DetailGridCellFocus,
         FeedbackMessagesOutlet,
@@ -612,6 +696,13 @@ export class ListGrid {
                 [source]="detailActionsState"
                 (requested)="requestDetailAction(row.key, $event)"
             />
+            @if (row.actions?.length) {
+                <aur-form-actions-outlet
+                    [scope]="['row', row.key]"
+                    [source]="businessActionState"
+                    (selected)="requestBusinessAction(row.key, $event)"
+                />
+            }
         </ng-template>
         <aur-detail-grid-body-outlet
             [source]="detailBodyState"
@@ -623,6 +714,13 @@ export class ListGrid {
             [source]="detailActionsState"
             (requested)="requestDetailAction(undefined, $event)"
         />
+        @if (grid().actions?.length) {
+            <aur-form-actions-outlet
+                [scope]="['collection']"
+                [source]="businessActionState"
+                (selected)="requestBusinessAction(undefined, $event)"
+            />
+        }
     </aur-form-frame>`,
 })
 export class DetailGrid {
@@ -744,6 +842,9 @@ export class DetailGrid {
     readonly gridEdit = output<DetailGridEdit>();
     readonly gridPage = output<DetailGridPage>();
     readonly gridTouched = output<DetailGridTouch>();
+    readonly actionSelected = output<DetailGridActionSelection>();
+    /** Internal placement binding used by FormComposition; standalone grids omit it. */
+    readonly businessActionOwner = input<DetailBusinessActionOwner>();
     protected readonly theme = inject(ThemeService);
     readonly grid = computed(() => {
         validateGrid(this.context(), true);
@@ -798,6 +899,44 @@ export class DetailGrid {
             })),
         };
     };
+    private currentBusinessContext(): DetailGridContext | undefined {
+        const context = this.grid();
+        const owner = this.businessActionOwner();
+        return owner ? owner.source(owner.scope, context.id, context.path) : context;
+    }
+    /** Reuse the form action admission port, but retain grid-origin event identity. */
+    protected readonly businessActionState = (
+        scope: FormActionScope,
+    ): FormActionsState | undefined => {
+        if (scope[0] !== 'collection' && scope[0] !== 'row') return undefined;
+        const context = this.currentBusinessContext();
+        if (!context) return undefined;
+        const key = scope[0] === 'row' ? scope[1] : undefined;
+        const state = detailBusinessActionState(context, key);
+        if (!state) return undefined;
+        const owner = this.businessActionOwner();
+        return {
+            ...state,
+            id: owner ? JSON.stringify([owner.scope, state.id]) : state.id,
+            label: key === undefined ? context.label : rowLabels(context.rows, this.i18n).get(key)!,
+        };
+    };
+    protected requestBusinessAction(rowKey: string | undefined, actionId: string): void {
+        const context = this.currentBusinessContext();
+        if (!context || context.disabled) return;
+        const action = detailBusinessActions(context, rowKey).find(
+            (entry) => entry.id === actionId,
+        );
+        if (!action?.enabled) return;
+        this.actionSelected.emit(
+            Object.freeze({
+                collectionId: context.id,
+                collectionPath: snapshotGridPath(context.path),
+                ...(rowKey !== undefined ? { rowKey } : {}),
+                actionId,
+            }),
+        );
+    }
     private readonly actionRowIndexes = computed(
         () => new Map(this.grid().rows.map((row, index) => [row.key, index] as const)),
     );

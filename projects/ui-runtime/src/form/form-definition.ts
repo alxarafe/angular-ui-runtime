@@ -35,6 +35,21 @@ export interface ContextAction {
     readonly label: string;
     readonly enabled: boolean;
 }
+/** Named parameter bound to an eligible field of the current editing document. */
+export interface ActionParameterBinding {
+    readonly name: string;
+    readonly path: ValuePath;
+    /** Defaults to true; false permits a validated absent slot to be omitted. */
+    readonly required?: boolean;
+    /** Defaults to false; true still requires the field definition to allow null. */
+    readonly nullable?: boolean;
+    /** Explicitly permit a locally parsed value requiring authoritative deferred checks. */
+    readonly allowDeferred?: boolean;
+}
+/** Business parameter metadata belongs to the form catalogue, not the presentation port. */
+export interface FormActionDefinition extends ContextAction {
+    readonly parameters?: readonly ActionParameterBinding[];
+}
 export interface FormActionReference {
     readonly id: string;
 }
@@ -63,7 +78,7 @@ export interface FormDefinition {
     readonly id: string;
     readonly label: string;
     readonly fields: readonly FormFieldDefinition[];
-    readonly actions?: readonly ContextAction[];
+    readonly actions?: readonly FormActionDefinition[];
 }
 /** Application template identities, rendered after fields and collections in this group. */
 export interface FormSlotReference {

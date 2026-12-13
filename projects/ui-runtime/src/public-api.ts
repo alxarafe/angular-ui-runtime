@@ -73,6 +73,8 @@ export type {
     PathSegment,
     ValuePath,
     ContextAction,
+    ActionParameterBinding,
+    FormActionDefinition,
     FormActionReference,
     FormField,
     OptionalControlFormField,
@@ -98,6 +100,21 @@ export type {
     FormComposition as FormCompositionResult,
 } from './form/compose-form.js';
 export { FormComposition } from './form/form-composition.js';
+export { resolveDocumentAction, resolveDetailGridAction } from './editor/document-actions.js';
+export type {
+    DocumentActionRequest,
+    DetailGridActionRequest,
+    DocumentActionResult,
+    DocumentActionDiagnostic,
+    DocumentActionDiagnosticCode,
+    DocumentActionIntent,
+} from './editor/document-actions.js';
+export type {
+    DetailGridActionSelection,
+    DetailGridRowActionDefinition,
+} from './grid/detail-business-actions.js';
+export type { ListGridActionScope, ListGridActionSelection } from './grid/list-business-actions.js';
+export type { ListGridRow } from './grid/grid-definition.js';
 export { ListGrid, DetailGrid } from './grid/grid.js';
 export { AurListQueryPresentation } from './grid/list-query-presentation.js';
 export type {

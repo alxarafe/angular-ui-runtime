@@ -19,6 +19,12 @@ import {
 import { FormSlot, FormSlotOutlet } from './form-slot.js';
 import { FormActionsOutlet, type FormActionScope } from './form-actions-outlet.js';
 import type { FormActionsState } from './form-actions-gate.js';
+import { formActionParameterKeys } from './action-parameters.js';
+import {
+    formCollectionBusinessContext,
+    type DetailBusinessActionOwner,
+    type DetailGridActionSelection,
+} from '../grid/detail-business-actions.js';
 import {
     FormGroupOutlet,
     FormSectionOutlet,
@@ -238,6 +244,20 @@ import {
                                                                                 ]!
                                                                             "
                                                                             [readOnly]="readOnly()"
+                                                                            [businessActionOwner]="{
+                                                                                scope: [
+                                                                                    definition().id,
+                                                                                    tab.id,
+                                                                                    section.id,
+                                                                                    group.id,
+                                                                                ],
+                                                                                source: collectionBusinessSource,
+                                                                            }"
+                                                                            (actionSelected)="
+                                                                                collectionActionSelected.emit(
+                                                                                    $event
+                                                                                )
+                                                                            "
                                                                             (gridChange)="
                                                                                 collectionChange.emit(
                                                                                     $event
@@ -341,6 +361,11 @@ import {
                             <aur-detail-grid
                                 [context]="boundCollections()[collection.id]!"
                                 [readOnly]="readOnly()"
+                                [businessActionOwner]="{
+                                    scope: [definition().id],
+                                    source: collectionBusinessSource,
+                                }"
+                                (actionSelected)="collectionActionSelected.emit($event)"
                                 (gridChange)="collectionChange.emit($event)"
                                 (gridEdit)="collectionEdit.emit($event)"
                                 (gridPage)="collectionPage.emit($event)"
@@ -444,6 +469,7 @@ export class FormComposition {
     protected readonly i18n = inject(AurI18n);
     readonly collectionContexts = input<FormCollectionContexts>({});
     readonly collectionChange = output<DetailGridChange>();
+    readonly collectionActionSelected = output<DetailGridActionSelection>();
     protected readonly boundCollections = computed(() => {
         const contexts = this.collectionContexts();
         for (const collection of this.definition().collections ?? []) {
@@ -589,8 +615,22 @@ export class FormComposition {
         )
             this.expand(tab, section, collapsed);
     }
+    protected readonly collectionBusinessSource: DetailBusinessActionOwner['source'] = (
+        scope,
+        collectionId,
+        collectionPath,
+    ) =>
+        formCollectionBusinessContext(scope, collectionId, collectionPath, {
+            formId: this.definition().id,
+            composition: this.composition(),
+            contexts: this.boundCollections(),
+            selectedTab: this.selectedTab(),
+            collapsed: (tabId, section) => this.collapsed(tabId, section),
+        });
     /** Resolve at admission time; never authorize using a captured catalogue entry. */
     protected readonly actionSource = (scope: FormActionScope): FormActionsState | undefined => {
+        if (scope[0] === 'collection' || scope[0] === 'row' || scope[0] === 'selection')
+            return undefined;
         const composition = this.composition();
         const id = this.domId('actions', ...scope);
         let actions: readonly ContextAction[];
@@ -618,7 +658,13 @@ export class FormComposition {
                 parameters: { label },
             });
         }
-        return { id, label, active, actions };
+        return {
+            id,
+            label,
+            active,
+            actions,
+            parameterKeys: formActionParameterKeys(this.definition(), actions),
+        };
     };
     private readonly revealLifetime = new FormRevealLifetime();
     /** Reveal a header, keyed cell, row or collection. Optional completion reports actual focus. */

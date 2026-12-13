@@ -21,7 +21,12 @@ import { FormActionsGate, type FormActionsState } from './form-actions-gate.js';
 import type { FormActionsPresentation } from './form-actions-presentation.js';
 
 export type FormActionScope =
-    readonly ['root'] | readonly ['tab', string] | readonly ['section', string, string];
+    | readonly ['root']
+    | readonly ['tab', string]
+    | readonly ['section', string, string]
+    | readonly ['collection']
+    | readonly ['selection']
+    | readonly ['row', string];
 
 /** Internal action outlet. The source reads the current composition, not a delayed child input. */
 @Component({

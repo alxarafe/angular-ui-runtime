@@ -5,9 +5,18 @@ import type { AurMoneyOptions } from '../i18n/money-profile.js';
 import { validateGridMoney } from './grid-money.js';
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
-import type { FormFieldDefinition, ValuePath } from '../form/form-definition.js';
+import type {
+    FormActionDefinition,
+    FormFieldDefinition,
+    ValuePath,
+} from '../form/form-definition.js';
 import { formPathKey } from '../form/value-path.js';
 import { validateFormFieldRenderer } from '../form/form-field-renderer.js';
+import {
+    snapshotDetailBusinessActions,
+    type DetailGridRowActionDefinition,
+} from './detail-business-actions.js';
+import { snapshotListBusinessActions } from './list-business-actions.js';
 
 export interface GridColumn {
     readonly id: string;
@@ -33,11 +42,17 @@ export interface GridRow {
     readonly message?: string;
     readonly feedbackMessages?: readonly AurFeedbackMessage[];
 }
+export interface ListGridRow extends GridRow {
+    /** Effective business actions for this visible record. */
+    readonly actions?: readonly import('../form/form-definition.js').ContextAction[];
+}
 export interface ListGridContext {
     readonly id: string;
     readonly label: string;
     readonly columns: readonly GridColumn[];
-    readonly rows: readonly GridRow[];
+    readonly rows: readonly ListGridRow[];
+    readonly actions?: readonly import('../form/form-definition.js').ContextAction[];
+    readonly selectionActions?: readonly import('../form/form-definition.js').ContextAction[];
     readonly selectable?: boolean;
     readonly emptyLabel?: string;
 }
@@ -53,6 +68,8 @@ export type DetailGridColumn = GridColumn & {
         | { readonly kind: 'control'; readonly controlId: string; readonly artifact?: never }
     );
 export interface DetailGridRow extends GridRow {
+    /** Effective business catalogue for this stable row key. */
+    readonly actions?: readonly DetailGridRowActionDefinition[];
     /** Per-property renderer options. Identity, label and exact value are host-owned. */
     readonly contexts?: Readonly<
         Record<string, Omit<FieldRendererContext, 'id' | 'label' | 'value'>>
@@ -60,9 +77,11 @@ export interface DetailGridRow extends GridRow {
 }
 export interface DetailGridContext extends Omit<
     ListGridContext,
-    'columns' | 'rows' | 'selectable'
+    'columns' | 'rows' | 'selectable' | 'actions' | 'selectionActions'
 > {
     readonly path: ValuePath;
+    /** Business actions are independent of structural row operations. */
+    readonly actions?: readonly FormActionDefinition[];
     readonly message?: string;
     readonly feedbackMessages?: readonly AurFeedbackMessage[];
     readonly columns: readonly DetailGridColumn[];
@@ -231,11 +250,23 @@ export function validateGrid(context: ListGridContext, detail = false): void {
         )
             throw new Error('Unknown cell context');
     }
+    if (!detail) {
+        snapshotListBusinessActions(context.actions);
+        snapshotListBusinessActions(context.selectionActions);
+        for (const row of context.rows) snapshotListBusinessActions(row.actions);
+    }
     if (detail) {
         const collection = context as DetailGridContext;
         if (collection.message !== undefined && typeof collection.message !== 'string')
             throw new Error('Invalid grid collection message');
         snapshotGridPath(collection.path);
+        if (collection.actions !== undefined) snapshotDetailBusinessActions(collection.actions);
+        for (const row of collection.rows)
+            if (row.actions !== undefined)
+                snapshotDetailBusinessActions(row.actions, [
+                    ...collection.path,
+                    { kind: 'row', key: row.key },
+                ]);
         for (const flag of [
             collection.ordered,
             collection.readOnly,

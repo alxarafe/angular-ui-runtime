@@ -6,63 +6,9 @@ import {
     type Type,
 } from '@angular/core';
 
-/** Authoritative official identities. An identity does not implement an operation. */
-export const OFFICIAL_ICON_NAMES = Object.freeze([
-    'add',
-    'remove',
-    'edit',
-    'save',
-    'cancel',
-    'copy',
-    'undo',
-    'redo',
-    'refresh',
-    'close',
-    'move-up',
-    'move-down',
-    'home',
-    'menu',
-    'back',
-    'forward',
-    'first',
-    'previous',
-    'next',
-    'last',
-    'expand',
-    'collapse',
-    'apply-query',
-    'search',
-    'filter',
-    'sort',
-    'sort-ascending',
-    'sort-descending',
-    'select',
-    'clear-selection',
-    'success',
-    'error',
-    'warning',
-    'info',
-    'pending',
-    'loading',
-    'disabled',
-    'read-only',
-    'draft',
-    'unknown',
-    'unset',
-    'null',
-    'empty',
-    'value',
-    'clear',
-    'reveal',
-    'file',
-    'folder',
-    'upload',
-    'download',
-    'print',
-    'export',
-    'attachment',
-] as const);
-export type OfficialIconName = (typeof OFFICIAL_ICON_NAMES)[number];
+import { OFFICIAL_ICON_NAMES, type OfficialIconName } from './icon-names.js';
+
+export { OFFICIAL_ICON_NAMES, type OfficialIconName } from './icon-names.js';
 export type ExternalIconName = `${string}.${string}`;
 export type IconName = OfficialIconName | ExternalIconName;
 export interface IconRenderContext {
