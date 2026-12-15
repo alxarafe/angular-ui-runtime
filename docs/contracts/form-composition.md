@@ -112,6 +112,9 @@ Malformed definitions, duplicate catalogue IDs/field paths, duplicate container 
 within a parent, invalid renderer bindings and inconsistent collapse settings reject.
 Container IDs are scoped by parent; DOM IDs encode the full form/container tuple.
 Unknown references are recoverable diagnostics, not malformed-definition exceptions.
+Admitted named metadata (including exclusion flags, action state, renderer identity
+and container state) survives composition even when a supplied own property is not
+enumerable. An excluded field or collection cannot return through snapshot copying.
 
 ## Accessible visual state and integration boundary
 

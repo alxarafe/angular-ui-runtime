@@ -203,6 +203,99 @@ test('malformed catalogues, duplicate identities/paths and inconsistent collapse
         assert.throws(() => composeForm(definition, { tabs, actions: [] }));
 });
 
+test('composition preserves own non-enumerable exclusions and action admission metadata', () => {
+    const hidden = (value, names) => {
+        for (const name of names) Object.defineProperty(value, name, { enumerable: false });
+        return value;
+    };
+    const visible = hidden(field('visible'), ['id', 'artifact']);
+    const excluded = hidden(field('secret', true), ['excluded']);
+    const collections = [
+        hidden({ id: 'secret-lines', path: path('secret-lines'), excluded: true }, ['excluded']),
+        hidden({ id: 'lines', path: path('lines') }, ['id']),
+    ];
+    const disabled = hidden({ id: 'save', label: 'Save', enabled: false }, [
+        'id',
+        'label',
+        'enabled',
+    ]);
+    const catalogue = {
+        ...definition,
+        fields: [visible, excluded],
+        collections,
+        actions: [disabled],
+    };
+    const simple = composeForm(catalogue);
+    assert.deepEqual(
+        simple.unplaced.map(({ id, artifact }) => [id, artifact]),
+        [['visible', 'field.STRING']],
+    );
+    assert.deepEqual(
+        simple.unplacedCollections.map(({ id }) => id),
+        ['lines'],
+    );
+    assert.deepEqual(simple.actions, [{ id: 'save', label: 'Save', enabled: false }]);
+    const placed = composeForm(catalogue, {
+        actions: [],
+        tabs: [
+            tab('t', [
+                section('s', [
+                    { ...group('g', [path('secret')]), collections: [path('secret-lines')] },
+                ]),
+            ]),
+        ],
+    });
+    assert.equal(placed.tabs[0].sections[0].groups[0].fields.length, 0);
+    assert.equal(placed.tabs[0].sections[0].groups[0].collections.length, 0);
+    assert.deepEqual(
+        placed.diagnostics.map(({ code }) => code),
+        ['excluded-field', 'excluded-collection'],
+    );
+});
+
+test('composition preserves admitted typed paths and container metadata', () => {
+    const hide = (value, names) => {
+        for (const name of names) Object.defineProperty(value, name, { enumerable: false });
+        return value;
+    };
+    const segment = hide({ kind: 'property', name: 'exact' }, ['kind', 'name']);
+    const control = hide({ id: 'exact', path: [segment], kind: 'control', controlId: 'rating' }, [
+        'kind',
+        'controlId',
+    ]);
+    const g = hide({ ...group('g', [path('exact')]), label: 'Group' }, ['id', 'label']);
+    const s = hide({ ...section('s', [g]), label: 'Section', initiallyCollapsed: true }, [
+        'id',
+        'label',
+        'collapsible',
+        'initiallyCollapsed',
+    ]);
+    const t = hide({ ...tab('t', [s]), label: 'Tab' }, ['id', 'label']);
+    const result = composeForm({ ...definition, fields: [control] }, { tabs: [t], actions: [] });
+    const composedTab = result.tabs[0],
+        composedSection = composedTab.sections[0],
+        composedGroup = composedSection.groups[0];
+    assert.deepEqual(
+        [
+            composedTab.id,
+            composedTab.label,
+            composedSection.id,
+            composedSection.label,
+            composedGroup.id,
+            composedGroup.label,
+        ],
+        ['t', 'Tab', 's', 'Section', 'g', 'Group'],
+    );
+    assert.equal(composedSection.collapsible, true);
+    assert.equal(composedSection.initiallyCollapsed, true);
+    assert.deepEqual(composedGroup.fields[0], {
+        id: 'exact',
+        path: path('exact'),
+        kind: 'control',
+        controlId: 'rating',
+    });
+});
+
 test('form presentation integrates with the same registry/resolver without changing base obligations', () => {
     const injector = Injector.create({
         providers: provideThemeRuntime([
