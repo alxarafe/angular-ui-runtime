@@ -1,4 +1,9 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import type { EditorBindingIdentity } from '../editor/editor-identity.js';
+import {
+    editorIdentitiesCurrent,
+    sameEditorIdentities,
+} from '../editor/document-editor-lifetime.js';
 import type {
     DetailActionId,
     DetailActionsPresentationContext,
@@ -7,6 +12,8 @@ import type {
 export interface DetailActionsState extends Omit<DetailActionsPresentationContext, 'request'> {
     /** Ordered row identities; a move must not be interpreted on a different row order. */
     readonly viewKey: string;
+    readonly bindingIdentities?: readonly (EditorBindingIdentity | undefined)[];
+    readonly viewIdentities?: readonly (EditorBindingIdentity | undefined)[];
 }
 const token = () => Object.freeze({});
 function enabled(state: DetailActionsState, id: DetailActionId): boolean {
@@ -27,7 +34,12 @@ export class DetailActionsGate {
         private readonly refresh: () => void,
     ) {}
     update(state: DetailActionsState | undefined, implementation: unknown) {
-        if (this.destroyed || !state) {
+        if (
+            this.destroyed ||
+            !state ||
+            !editorIdentitiesCurrent(state.bindingIdentities) ||
+            !editorIdentitiesCurrent(state.viewIdentities)
+        ) {
             this.state = undefined;
             this.binding = undefined;
             this.mount = undefined;
@@ -35,7 +47,11 @@ export class DetailActionsGate {
             this.signature = undefined;
             return undefined;
         }
-        if (!this.binding || this.state?.id !== state.id) {
+        if (
+            !this.binding ||
+            this.state?.id !== state.id ||
+            !sameEditorIdentities(this.state?.bindingIdentities, state.bindingIdentities)
+        ) {
             this.binding = token();
             this.mount = undefined;
         }
@@ -48,12 +64,16 @@ export class DetailActionsGate {
         if (
             !this.admission ||
             this.state?.viewKey !== state.viewKey ||
+            !sameEditorIdentities(this.state?.viewIdentities, state.viewIdentities) ||
             this.signature !== signature
         )
             this.admission = token();
         this.signature = signature;
         const snapshot: DetailActionsState = Object.freeze({
             ...state,
+            bindingIdentities:
+                state.bindingIdentities && Object.freeze([...state.bindingIdentities]),
+            viewIdentities: state.viewIdentities && Object.freeze([...state.viewIdentities]),
             actions: Object.freeze(state.actions.map((action) => Object.freeze({ ...action }))),
         });
         this.state = snapshot;
@@ -63,9 +83,21 @@ export class DetailActionsGate {
             label: snapshot.label,
             actions: snapshot.actions,
             request: (id: DetailActionId) => {
-                if (this.destroyed || !enabled(snapshot, id)) return false;
+                if (
+                    this.destroyed ||
+                    !enabled(snapshot, id) ||
+                    !editorIdentitiesCurrent(snapshot.bindingIdentities) ||
+                    !editorIdentitiesCurrent(snapshot.viewIdentities)
+                )
+                    return false;
                 this.refresh();
-                if (this.admission !== admission || !this.state || !enabled(this.state, id))
+                if (
+                    this.admission !== admission ||
+                    !this.state ||
+                    !editorIdentitiesCurrent(snapshot.bindingIdentities) ||
+                    !editorIdentitiesCurrent(snapshot.viewIdentities) ||
+                    !enabled(this.state, id)
+                )
                     return false;
                 this.emit(id);
                 return true;

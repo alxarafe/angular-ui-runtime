@@ -1,4 +1,5 @@
 import type { EditingInput } from '../state/document-state.js';
+import type { EditorBindingIdentity } from '../editor/editor-identity.js';
 import type { AurFeedbackMessage, AurMessageDescriptor } from '../i18n/contracts.js';
 import type { AurValueFormat } from '../i18n/value-format.js';
 import type { AurMoneyOptions } from '../i18n/money-profile.js';
@@ -68,6 +69,8 @@ export type DetailGridColumn = GridColumn & {
         | { readonly kind: 'control'; readonly controlId: string; readonly artifact?: never }
     );
 export interface DetailGridRow extends GridRow {
+    /** Optional logical row lifetime, independent of the reusable key. */
+    readonly editingIdentity?: EditorBindingIdentity;
     /** Effective business catalogue for this stable row key. */
     readonly actions?: readonly DetailGridRowActionDefinition[];
     /** Per-property renderer options. Identity, label and exact value are host-owned. */
@@ -80,6 +83,8 @@ export interface DetailGridContext extends Omit<
     'columns' | 'rows' | 'selectable' | 'actions' | 'selectionActions'
 > {
     readonly path: ValuePath;
+    /** Optional logical collection lifetime, independent of its path. */
+    readonly editingIdentity?: EditorBindingIdentity;
     /** Business actions are independent of structural row operations. */
     readonly actions?: readonly FormActionDefinition[];
     readonly message?: string;

@@ -2,6 +2,8 @@ import { provideAurI18n } from '../out-tsc/tests/projects/ui-runtime/src/public-
 import { ElementRef, Injector, runInInjectionContext, signal } from '@angular/core';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { DetailActionsGate } from '../out-tsc/tests/projects/ui-runtime/src/grid/detail-actions-gate.js';
+import { FormActionsGate } from '../out-tsc/tests/projects/ui-runtime/src/form/form-actions-gate.js';
 import { attachRevealRegion, registerRevealCell } from './fixtures/detail-grid-reveal.mjs';
 import {
     DocumentSession,
@@ -129,6 +131,74 @@ test('document bindings project only effective business action catalogues for cu
         ['a'],
     );
     assert.equal(rowAction.rowParameters[0].path.length, 1);
+});
+
+test('detail action callbacks retire across session replacement and row key reuse', () => {
+    const { session, options } = fixture();
+    options.collections.rows.actions = [{ id: 'lookup', label: 'Lookup', enabled: true }];
+    options.collections.rows.rowActions = () => options.collections.rows.actions;
+    const injector = Injector.create({
+        providers: [
+            provideAurI18n(),
+            { provide: ThemeService, useValue: { current: () => ({ cssClass: 'default' }) } },
+        ],
+    });
+    try {
+        const grid = runInInjectionContext(injector, () => new DetailGrid());
+        grid.context = signal(bindDocumentEditor(session, options).collectionContexts.rows);
+        const implementation = {};
+        const events = [];
+        const structural = new DetailActionsGate(
+            (id) => events.push(id),
+            () => updateStructural(),
+        );
+        const business = new FormActionsGate(
+            (id) => events.push(id),
+            () => updateBusiness(),
+        );
+        const collection = new FormActionsGate(
+            (id) => events.push(id),
+            () => updateCollection(),
+        );
+        const updateStructural = () =>
+            structural.update(grid.detailActionsState('b'), implementation);
+        const updateBusiness = () =>
+            business.update(grid.businessActionState(['row', 'b']), implementation);
+        const updateCollection = () =>
+            collection.update(grid.businessActionState(['collection']), implementation);
+        const initial = updateStructural().context;
+        const rowAction = updateBusiness().context;
+        const collectionAction = updateCollection().context;
+
+        // A logically new row can reuse the same key before any view refresh.
+        session.change({ kind: 'remove-row', path: path('rows'), key: 'b' });
+        applyDocumentCollectionIntent(
+            session,
+            { kind: 'add-row', collectionId: 'rows', collectionPath: path('rows') },
+            row('b'),
+        );
+        assert.equal(initial.request('remove'), false);
+        assert.equal(rowAction.request('lookup'), false);
+        grid.context.set(bindDocumentEditor(session, options).collectionContexts.rows);
+        const next = updateStructural().context;
+        const nextRow = updateBusiness().context;
+        assert.equal(initial.request('remove'), false);
+        assert.equal(rowAction.request('lookup'), false);
+        assert.equal(collectionAction.request('lookup'), true);
+        assert.equal(next.request('remove'), true);
+        assert.equal(nextRow.request('lookup'), true);
+
+        // A replacement session may have the same collection path and all the same keys.
+        grid.context.set(bindDocumentEditor(fixture().session, options).collectionContexts.rows);
+        assert.equal(next.request('remove'), false);
+        assert.equal(nextRow.request('lookup'), false);
+        assert.equal(collectionAction.request('lookup'), false);
+        assert.equal(updateStructural().context.request('remove'), true);
+        assert.equal(updateBusiness().context.request('lookup'), true);
+        assert.deepEqual(events, ['lookup', 'remove', 'lookup', 'remove', 'lookup']);
+    } finally {
+        injector.destroy();
+    }
 });
 
 test('help remains application-owned plain text in header and keyed cell projections without editing', () => {

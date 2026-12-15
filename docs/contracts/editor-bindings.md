@@ -58,6 +58,15 @@ and header fields retain identity. A clean discard that changes no state retires
 nothing. Standalone immutable STATE reset still needs a replacement session or a
 new manual identity; there is no session reset setter.
 
+The document binding adapter also supplies the same opaque lifetime protocol on
+`DetailGridContext.editingIdentity` and `DetailGridRow.editingIdentity`. Captured
+structural callbacks are retired on collection/row replacement or an obsolete
+row order, including reuse of a removed row key before projection. Collection
+and row business callbacks track their own collection and row lifetime; changing
+an unrelated row does not retire them. Manual grid owners may provide these
+optional identities and must replace them when the logical target is replaced.
+No token is included in outward intents or projected to theme components.
+
 Manual controlled contexts remain valid without the member: their effective life
 is the mounted field/path. Owners that replace an otherwise indistinguishable
 document may use `createEditorBindingIdentity()` and replace that token. Do not
