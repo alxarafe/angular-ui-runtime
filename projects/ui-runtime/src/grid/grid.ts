@@ -1000,6 +1000,16 @@ export class DetailGrid {
             id: JSON.stringify([grid.id, formPathKey(grid.path), key ?? null]),
             label,
             viewKey: this.actionViewKey(),
+            bindingIdentities: [grid.editingIdentity, grid.rows[index]?.editingIdentity],
+            // Only neighbours relevant to move-up/down, not a row-sized copy per outlet.
+            viewIdentities:
+                index >= 0 && grid.ordered && grid.allowReorder
+                    ? [
+                          grid.rows[index - 1]?.editingIdentity,
+                          grid.rows[index + 1]?.editingIdentity,
+                          grid.rows[index + 2]?.editingIdentity,
+                      ]
+                    : [],
             actions,
         };
     };

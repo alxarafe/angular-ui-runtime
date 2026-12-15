@@ -43,3 +43,13 @@ export function retireDocumentEditors(owner: object, prefix?: ValuePath): void {
 export function editorIdentityCurrent(identity: EditorBindingIdentity | undefined): boolean {
     return identity === undefined || !retired.has(identity);
 }
+
+type EditorIdentities = readonly (EditorBindingIdentity | undefined)[];
+
+export function editorIdentitiesCurrent(identities: EditorIdentities = []): boolean {
+    return identities.every(editorIdentityCurrent);
+}
+
+export function sameEditorIdentities(a: EditorIdentities = [], b: EditorIdentities = []): boolean {
+    return a.length === b.length && a.every((identity, index) => identity === b[index]);
+}

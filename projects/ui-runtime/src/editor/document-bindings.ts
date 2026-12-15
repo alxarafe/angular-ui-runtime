@@ -265,6 +265,7 @@ export function bindDocumentEditor(
         collectionContexts[descriptor.id] = Object.freeze({
             id: descriptor.id,
             path: descriptor.path,
+            editingIdentity: documentEditorIdentity(session, descriptor.path),
             label: base.label,
             columns: base.columns,
             ...(base.actions !== undefined
@@ -299,6 +300,7 @@ export function bindDocumentEditor(
                     const rowMessages = messages.filter((item) => below(item.path, path));
                     return Object.freeze({
                         key: row.key,
+                        editingIdentity: documentEditorIdentity(session, path),
                         ...(base.rowActions !== undefined
                             ? { actions: snapshotDetailBusinessActions(base.rowActions(row), path) }
                             : {}),

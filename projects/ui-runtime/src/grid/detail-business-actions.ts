@@ -119,6 +119,10 @@ export function detailBusinessActionState(
         id,
         label,
         active: active && !context.disabled,
+        bindingIdentities: [
+            context.editingIdentity,
+            context.rows.find((row) => row.key === rowKey)?.editingIdentity,
+        ],
         actions,
         parameterKeys: formActionParameterKeys(
             { id, label, fields: [], actions: catalogue },

@@ -1,4 +1,9 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import type { EditorBindingIdentity } from '../editor/editor-identity.js';
+import {
+    editorIdentitiesCurrent,
+    sameEditorIdentities,
+} from '../editor/document-editor-lifetime.js';
 import type { ContextAction } from './form-definition.js';
 import type { FormActionsPresentationContext } from './form-actions-presentation.js';
 
@@ -9,6 +14,7 @@ export interface FormActionsState {
     readonly actions: readonly ContextAction[];
     /** Internal semantic identities, never projected into a presentation context. */
     readonly parameterKeys?: ReadonlyMap<string, string>;
+    readonly bindingIdentities?: readonly (EditorBindingIdentity | undefined)[];
 }
 interface ActionLifetime {
     readonly enabled: boolean;
@@ -21,6 +27,7 @@ const token = () => Object.freeze({});
 export class FormActionsGate {
     private id?: string;
     private binding?: object;
+    private bindingIdentities?: readonly (EditorBindingIdentity | undefined)[];
     private mount?: object;
     private implementation?: unknown;
     private entries = new Map<string, ActionLifetime>();
@@ -30,15 +37,21 @@ export class FormActionsGate {
         private readonly refresh: () => void,
     ) {}
     update(state: FormActionsState | undefined, implementation: unknown) {
-        if (this.destroyed || !state) {
+        if (this.destroyed || !state || !editorIdentitiesCurrent(state.bindingIdentities)) {
             this.id = undefined;
             this.binding = undefined;
+            this.bindingIdentities = undefined;
             this.mount = undefined;
             this.entries.clear();
             return undefined;
         }
-        if (state.id !== this.id || !this.binding) {
+        if (
+            state.id !== this.id ||
+            !this.binding ||
+            !sameEditorIdentities(this.bindingIdentities, state.bindingIdentities)
+        ) {
             this.id = state.id;
+            this.bindingIdentities = state.bindingIdentities && [...state.bindingIdentities];
             this.binding = token();
             this.mount = undefined;
         }
@@ -49,6 +62,7 @@ export class FormActionsGate {
         }
         const mount = this.mount,
             binding = this.binding;
+        const identities = this.bindingIdentities;
         const entries = new Map<string, ActionLifetime>();
         const actions = Object.freeze(
             state.actions.map((action) => {
@@ -77,12 +91,22 @@ export class FormActionsGate {
             label: state.label,
             actions,
             request: (id: string) => {
-                if (this.destroyed || typeof id !== 'string') return false;
+                if (
+                    this.destroyed ||
+                    typeof id !== 'string' ||
+                    !editorIdentitiesCurrent(identities)
+                )
+                    return false;
                 const captured = entries.get(id);
                 if (!captured?.enabled) return false;
                 this.refresh();
                 const current = this.entries.get(id);
-                if (this.mount !== mount || !current?.enabled || current.token !== captured.token)
+                if (
+                    this.mount !== mount ||
+                    !editorIdentitiesCurrent(identities) ||
+                    !current?.enabled ||
+                    current.token !== captured.token
+                )
                     return false;
                 this.emit(id);
                 return true;
