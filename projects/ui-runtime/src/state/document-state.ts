@@ -60,8 +60,25 @@ function plainRecord(value: unknown): value is Record<string, unknown> {
         !!value &&
         typeof value === 'object' &&
         !Array.isArray(value) &&
-        [Object.prototype, null].includes(Object.getPrototypeOf(value))
+        [Object.prototype, null].includes(Object.getPrototypeOf(value)) &&
+        Reflect.ownKeys(value).every((key) =>
+            Object.hasOwn(Object.getOwnPropertyDescriptor(value, key)!, 'value'),
+        )
     );
+}
+/** Only ordinary dense arrays of own data entries belong to the STATE contract. */
+function denseArray(value: unknown): value is readonly unknown[] {
+    if (
+        !Array.isArray(value) ||
+        Object.getPrototypeOf(value) !== Array.prototype ||
+        Reflect.ownKeys(value).length !== value.length + 1
+    )
+        return false;
+    for (let index = 0; index < value.length; index++) {
+        const entry = Object.getOwnPropertyDescriptor(value, String(index));
+        if (!entry || !Object.hasOwn(entry, 'value')) return false;
+    }
+    return true;
 }
 function record(value: unknown): asserts value is Record<string, unknown> {
     if (!plainRecord(value)) fail();
@@ -154,7 +171,7 @@ export function documentNodeProblem(
             if (typeof value[flag] !== 'boolean') return 'collection';
         }
         const rows = value['rows'];
-        if (!Array.isArray(rows) || Object.keys(rows).length !== rows.length) return 'collection';
+        if (!denseArray(rows)) return 'collection';
         const seen = new Set<string>();
         for (const row of rows) {
             if (!plainRecord(row) || !onlyKeys(row, ['key', 'value'])) return 'row';
@@ -204,7 +221,11 @@ function snapshot(
         result = {
             kind: 'field',
             ...flags,
-            equality: Object.freeze({ ...node.equality }),
+            equality: Object.freeze<FieldEquality>(
+                node.equality.type === 'DECIMAL'
+                    ? { type: 'DECIMAL', allowExponent: node.equality.allowExponent }
+                    : { type: node.equality.type },
+            ),
             input: inputSnapshot(node.input, accepted),
         };
     } else if (node.kind === 'object') {
@@ -315,12 +336,9 @@ export function assertDocumentState(document: DocumentState): void {
 }
 /** Accepts a structurally admitted tree, not a semantically validated document. */
 export function createDocumentState(document: DocumentObject, initialRevision = 0): DocumentState {
-    if (document?.kind !== 'object') fail();
-    return state(
-        snapshot(document, true) as DocumentObject,
-        snapshot(document, true) as DocumentObject,
-        initialRevision,
-    );
+    if (!plainRecord(document) || document.kind !== 'object') fail();
+    const original = snapshot(document, true) as DocumentObject;
+    return state(original, snapshot(original, true) as DocumentObject, initialRevision);
 }
 function update(
     node: DocumentNode,
@@ -420,7 +438,7 @@ export function applyDocumentChange(
         default:
             fail();
     }
-    if (!Array.isArray(change.path) || !change.path.length) fail();
+    if (!denseArray(change.path) || !change.path.length) fail();
     for (const segment of change.path as ValuePath) {
         record(segment);
         if (segment.kind === 'property') {

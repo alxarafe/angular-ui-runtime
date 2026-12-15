@@ -341,6 +341,83 @@ test('structural admission rejects malformed trees, cycles, raw accepted input a
     ])
         assert.throws(() => createDocumentState(source));
 });
+test('admitted own equality metadata survives snapshots and exact comparison', () => {
+    for (const semantics of [{ type: 'INTEGER' }, { type: 'DECIMAL', allowExponent: true }]) {
+        const equality = Object.defineProperties(
+            {},
+            Object.fromEntries(Object.entries(semantics).map(([name, value]) => [name, { value }])),
+        );
+        const s = createDocumentState(object({ amount: field('1', equality) }));
+        assert.deepEqual(s.original.properties.amount.equality, semantics);
+        assert.deepEqual(s.current.properties.amount.equality, semantics);
+        const equivalent = semantics.type === 'INTEGER' ? '+001' : '100e-2';
+        assert.equal(edit(s, ['amount'], value(equivalent)).dirty, false);
+        assert.equal(edit(s, ['amount'], value('2')).dirty, true);
+        assert(Object.isFrozen(s.current.properties.amount.equality));
+    }
+});
+test('collection admission rejects ambiguous arrays before iteration or copying', () => {
+    let invoked = 0;
+    const disguised = [{ ...row('a'), key: '' }];
+    disguised[Symbol.iterator] = function* () {
+        invoked++;
+        yield row('valid');
+    };
+    const sparse = [, row('b')];
+    sparse.extra = row('a');
+    class DroppingRows extends Array {
+        map() {
+            invoked++;
+            return [];
+        }
+    }
+    const accessor = [row('a')];
+    Object.defineProperty(accessor, '0', {
+        get() {
+            invoked++;
+            return row('a');
+        },
+    });
+    for (const rows of [disguised, sparse, new DroppingRows(row('a')), accessor])
+        assert.throws(() => createDocumentState(object({ rows: collection(rows) })));
+    assert.equal(invoked, 0);
+});
+test('STATE rejects accessor-backed data without evaluating it', () => {
+    let invoked = 0;
+    const getter = () => {
+        invoked++;
+        return 'unexpected';
+    };
+    const root = object({});
+    Object.defineProperty(root, 'kind', { get: getter });
+    assert.throws(() => createDocumentState(root));
+    const source = model();
+    Object.defineProperty(source.properties.title.input, 'value', { get: getter });
+    assert.throws(() => createDocumentState(source));
+    const s = createDocumentState(model());
+    const input = value('before');
+    Object.defineProperty(input, 'value', { get: getter });
+    assert.throws(() => edit(s, ['title'], input));
+    const prepared = row('new');
+    Object.defineProperty(prepared, 'key', { get: getter });
+    assert.throws(() => op(s, 'add-row', { row: prepared }));
+    assert.equal(invoked, 0);
+    assert.equal(s.revision, 0);
+    assert.equal(s.dirty, false);
+});
+test('STATE rejects path arrays with divergent iteration and indexed entries', () => {
+    const s = createDocumentState(model());
+    const target = path('title');
+    let invoked = 0;
+    target[Symbol.iterator] = function* () {
+        invoked++;
+        yield { kind: 'property', name: 'optional' };
+    };
+    assert.throws(() => applyDocumentChange(s, { kind: 'field', path: target, input: value('x') }));
+    assert.equal(invoked, 0);
+    assert.equal(scalar(s, 'title').value, 'Original');
+    assert.equal(s.revision, 0);
+});
 test('row insertion preserves the whole-document nesting bound', () => {
     let node = collection([]);
     for (let i = 0; i < 127; i++) node = object({ child: node });
