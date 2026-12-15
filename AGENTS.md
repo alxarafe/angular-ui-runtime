@@ -2,6 +2,7 @@
 
 - Work on small tasks authorized in advance. Keep changes within the agreed scope.
 - Design for anticipated evolution without imposing unnecessary future constraints, but do not implement features or abstractions ahead of the current authorized scope.
+- During the beta, follow the [contract-first delivery policy](docs/qa/aur-pre-beta-contract-first.md): prioritize public contract and integrity guarantees, track non-blocking private improvements as issues, and validate the evolving contract through real consumers towards ARP.
 - Develop, install dependencies, build and run tests exclusively through ephemeral Docker containers. Do not require Node.js, npm or Angular CLI on the host.
 - During development, run focused Docker tests according to the affected functionality.
 - Have candidate diffs reviewed externally before full acceptance.

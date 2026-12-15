@@ -25,6 +25,7 @@
 ## Development and quality
 
 - [Working agreement](../AGENTS.md)
+- [Pre-beta contract-first delivery policy](qa/aur-pre-beta-contract-first.md) · [Original architecture audit](qa/aur-pre-beta-audit-001a.md)
 - [Verification policy](qa/verification-policy.md) and [execution evidence](qa/verification-runs.md)
 - [Theme conformance](qa/theme-conformance-acceptance.md)
 - [Grid sizing acceptance](qa/grid-sizing-acceptance.md)
