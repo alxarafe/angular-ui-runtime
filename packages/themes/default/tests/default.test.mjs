@@ -121,7 +121,14 @@ test('independent compiled default is complete and backs sparse and unknown sele
             assert.equal(resolver.resolve(artifact), DEFAULT_ARTIFACTS[artifact]);
             const mirror = reflectComponentType(resolver.resolve(artifact));
             assert(mirror.isStandalone);
-            if (artifact.startsWith('field.')) {
+            if (artifact === 'field.PASSWORD') {
+                assert.deepEqual(
+                    mirror.inputs.map((input) => input.templateName),
+                    ['context'],
+                );
+                assert.deepEqual(mirror.outputs, []);
+                assert.deepEqual(mirror.ngContentSelectors, ['*']);
+            } else if (artifact.startsWith('field.')) {
                 assert(mirror.inputs.some((input) => input.templateName === 'context'));
                 assert(mirror.outputs.some((output) => output.templateName === 'valueChange'));
             }

@@ -1,5 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, ElementRef, computed, inject, input, type InputSignal } from '@angular/core';
+import { AurActionFace } from '../theme/action-face.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import type { MenuKind } from './menu-definition.js';
 
@@ -83,6 +84,7 @@ const compactAccountStyles = `
 
 @Component({
     selector: 'aur-menu-presentation-activation',
+    imports: [AurActionFace],
     standalone: true,
     host: { '[attr.data-menu-kind]': 'context().kind' },
     template: `@if (item().activation; as activation) {
@@ -95,7 +97,10 @@ const compactAccountStyles = `
                 [attr.data-aur-menu-focus]="item().id"
                 data-aur-menu-role="activation"
                 (click)="link($event)"
-                >{{ item().label }}</a
+                ><ng-container
+                    *aurActionFace="['menu-activation', context().id, item().id]; navigation: true"
+                    >{{ item().label }}</ng-container
+                ></a
             >
         } @else {
             <button
@@ -106,7 +111,10 @@ const compactAccountStyles = `
                 data-aur-menu-role="activation"
                 (click)="context().request({ kind: 'select', itemId: item().id })"
             >
-                {{ item().label }}
+                <ng-container
+                    *aurActionFace="['menu-activation', context().id, item().id]; navigation: true"
+                    >{{ item().label }}</ng-container
+                >
             </button>
         }
     }`,
@@ -125,7 +133,7 @@ class MenuPresentationActivationView {
     selector: 'aur-menu-presentation-items',
     standalone: true,
     host: { '[attr.data-menu-kind]': 'context().kind' },
-    imports: [MenuPresentationItemsView, MenuPresentationActivationView],
+    imports: [AurActionFace, MenuPresentationItemsView, MenuPresentationActivationView],
     template: `<ul [class.compact-account-root]="compactAccount()">
         @for (item of items(); track item.id) {
             <li [attr.data-aur-menu-item]="item.id">
@@ -143,7 +151,13 @@ class MenuPresentationActivationView {
                             data-aur-menu-role="disclosure"
                             (click)="expand(item, $event)"
                         >
-                            {{ item.label }}
+                            <ng-container
+                                *aurActionFace="
+                                    ['menu-disclosure', context().id, item.id];
+                                    navigation: true
+                                "
+                                >{{ item.label }}</ng-container
+                            >
                         </summary>
                         <aur-menu-presentation-activation [context]="context()" [item]="item" />
                         <aur-menu-presentation-items
@@ -193,6 +207,7 @@ class MenuPresentationItemsView {
 /** Neutral typed-menu representation; the controlled host owns all semantic state. */
 @Component({
     selector: 'aur-menu-presentation',
+    host: { class: 'aur-control-group' },
     standalone: true,
     imports: [MenuPresentationItemsView],
     template: `<nav [attr.aria-label]="context().label" [attr.data-aur-menu]="context().id">

@@ -213,7 +213,7 @@ test('form presentation integrates with the same registry/resolver without chang
     try {
         const resolver = injector.get(ThemeResolver),
             service = injector.get(ThemeService);
-        assert.equal(THEME_ARTIFACTS.length, 14);
+        assert.equal(THEME_ARTIFACTS.length, 15);
         assert.equal(resolver.resolveComponent('form').name, 'DefaultFormPresentation');
         service.activate('frame');
         assert.equal(resolver.resolveComponent('form'), AlternateFrame);

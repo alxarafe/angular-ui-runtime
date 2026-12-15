@@ -1,5 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, ElementRef, input, viewChildren, type InputSignal } from '@angular/core';
+import { AurActionFace } from '../theme/action-face.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 
 export interface FormTabPresentationItem {
@@ -45,6 +46,8 @@ export function nextFormTab(
 }
 @Component({
     selector: 'aur-form-tabs-presentation',
+    host: { class: 'aur-control-group aur-tabs' },
+    imports: [AurActionFace],
     standalone: true,
     template: `
         <div role="tablist" [attr.aria-label]="context().label">
@@ -61,7 +64,10 @@ export function nextFormTab(
                     (click)="context().request(tab.id)"
                     (keydown)="navigate($event, tab.id)"
                 >
-                    {{ tab.label }}
+                    <ng-container
+                        *aurActionFace="['tab', context().id, tab.id]; navigation: true"
+                        >{{ tab.label }}</ng-container
+                    >
                 </button>
             }
         </div>

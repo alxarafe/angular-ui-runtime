@@ -1,5 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, ElementRef, input, viewChild, type InputSignal } from '@angular/core';
+import { AurActionFace } from '../theme/action-face.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 
 export type MenuOverflowFocusTarget = 'toggle' | 'close';
@@ -20,6 +21,8 @@ export interface MenuOverflowPresentation {
 /** Neutral frame; the shell owns the projected menu nodes and their state. */
 @Component({
     selector: 'aur-menu-overflow-presentation',
+    imports: [AurActionFace],
+    host: { class: 'aur-control-group' },
     standalone: true,
     template: `<button
             type="button"
@@ -27,11 +30,17 @@ export interface MenuOverflowPresentation {
             [attr.aria-expanded]="context().open"
             (click)="context().request(!context().open)"
         >
-            {{ context().label }}
+            <ng-container
+                *aurActionFace="['menu-overflow', undefined, 'toggle']; navigation: true"
+                >{{ context().label }}</ng-container
+            >
         </button>
         <section [attr.aria-label]="context().label" [hidden]="!context().open">
             <button type="button" #close (click)="context().request(false)">
-                {{ context().closeLabel }}
+                <ng-container
+                    *aurActionFace="['menu-overflow', undefined, 'close']; navigation: true"
+                    >{{ context().closeLabel }}</ng-container
+                >
             </button>
             <ng-content />
         </section>`,

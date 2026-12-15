@@ -36,6 +36,7 @@ import type { ThemeLinkActivationHandler } from './link-activation.js';
 import { captureRetainedFocus } from './retained-focus.js';
 import { ThemeArtifact } from '../theme/theme-definition.js';
 import { ThemeResolver, ThemeService } from '../theme/theme-runtime.js';
+import { injectPresentationFamilyOverrides } from '../theme/presentation-family.js';
 import {
     THEME_NAVIGATION_BINDINGS,
     THEME_REGION_ATTRIBUTE,
@@ -399,12 +400,23 @@ export class ThemeNavigationOutlet {
     host: { '[class]': 'fallbackCssClass()' },
 })
 export class ThemePanelOutlet {
+    /** Exact presentation identity, required only for an instance specialization. */
+    readonly presentationId = input<string>();
     private readonly theme = inject(ThemeService);
-    // Only fallback panels need the selected theme's scope on this host.
-    // Owned presentations retain their own structural and styling boundaries.
+    private readonly local = injectPresentationFamilyOverrides();
+    private readonly specialized = computed(() =>
+        this.resolver.resolvePresentationSlot(
+            ['panel', 'surface'],
+            ThemeArtifact.Panel,
+            this.presentationId(),
+            this.local,
+        ),
+    );
+    // Fallback and opt-in projecting panels use the active scope on this host.
+    // Legacy owned presentations retain their existing styling boundaries.
     protected readonly fallbackCssClass = computed(() => {
         const active = this.theme.current();
-        return active.overrides[ThemeArtifact.Panel] ? '' : active.cssClass;
+        return active.overrides[ThemeArtifact.Panel] && !this.specialized() ? '' : active.cssClass;
     });
     private readonly projected = viewChild<TemplateRef<unknown>>('projected');
     private readonly owned = viewChild('owned', { read: ViewContainerRef });
@@ -419,7 +431,7 @@ export class ThemePanelOutlet {
                 owned = this.owned(),
                 target = this.target();
             if (!source || !owned || !target) return;
-            const component = this.resolver.resolve(ThemeArtifact.Panel);
+            const component = this.specialized() ?? this.resolver.resolve(ThemeArtifact.Panel);
             if (component === this.rendered) return;
             structureSelectors(component, ThemeArtifact.Panel);
             this.view ??= owned.createEmbeddedView(source);

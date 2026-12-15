@@ -108,7 +108,7 @@ step. An APF tarball alone does not establish model C compatibility. A future C
 solution must define an executable/linkable format compatible with the already
 running Angular application before accepting compiled components.
 
-Field artifacts MUST retain `context` input and `valueChange` output names and
+Ordinary value-carrying field artifacts MUST retain `context` input and `valueChange` output names and
 exact `FieldValue` semantics. Reflection checks names and standalone metadata;
 it does not prove payload correctness, accessibility or visual behavior. Structure
 artifacts must satisfy the host's documented presentation bindings; current
@@ -139,17 +139,25 @@ It cannot be disabled or removed. Failure of default validation is a fatal
 configuration failure: stop theme-dependent startup and provide host-owned error
 reporting; do not pretend another sparse theme is a valid fallback.
 
-The current mandatory set is exactly these 14 keys:
+The current mandatory set is exactly these 15 keys:
 
 ```text
 shell navigation panel
 field.BOOLEAN field.STRING field.TEXT field.INTEGER
 field.DECIMAL field.UUID field.DATE field.TIME field.DATETIME field.ENUM field.BINARY
+field.PASSWORD
 ```
 
 `default.overrides` MUST contain a valid component for every key. Reusing one
 component for multiple field keys is allowed if it honors each semantic contract.
-Semantic icons are a separate optional capability, not a fifteenth artifact.
+`field.PASSWORD` is the dedicated sensitive-input projection artifact. Its
+[password field contract](password-field.md) requires a value-free `context`,
+no outputs and exactly one catch-all projection, not the ordinary value-change
+renderer contract. Themes can reuse the public
+[common presentation roles](common-presentation-roles.md) rather than depending
+on another component's private selectors or enumerating individual field types.
+
+Semantic icons are a separate optional capability, not a required artifact.
 The [icon contract](semantic-icons.md) preserves legacy Default omission; an
 explicit Default icon collection must cover all 53 official identities before
 that capability is available. Additional themes cannot supply a missing root.
@@ -169,7 +177,7 @@ For each legacy artifact resolution is exactly selected override → default.
 There is no parent identity, chained inheritance or previous-theme fallback.
 Omitted overrides and missing entries in sparse or empty maps are expected and MUST NOT trigger
 failure notifications. Invalid supplied overrides are rejected, not treated as
-intentional omissions. A complete optional theme can replace all 14 components;
+intentional omissions. A complete optional theme can replace all 15 components;
 CSS-only themes replace none. A structural theme replaces any of shell,
 navigation or panel and may also supply field overrides.
 
@@ -314,7 +322,7 @@ revision/lockfile, Docker commands, browser/environment, supplied overrides and
 capabilities, test results, logs and reviewed baseline revisions. Verify:
 
 - Public-export installation/build against every claimed compatibility profile,
-  default completeness, invalid registration rejection and all 14 fallback paths.
+  default completeness, invalid registration rejection and all 15 fallback paths.
 - CSS-only, sparse and structural selection; unknown/rejected requests; future
   lifecycle operations when implemented, including protected default and failures.
 - Definition → browser interaction → validation → emitted result, exact values,

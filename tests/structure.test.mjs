@@ -22,7 +22,7 @@ import {
 } from '../out-tsc/tests/tests/fixtures/structure-components.js';
 import { DEFAULT_THEME, StructureProbe } from '../out-tsc/tests/tests/fixtures/theme-components.js';
 
-test('compiled structural ports are additive to the legacy registry and fourteen-key fallback', () => {
+test('compiled structural ports are additive to the legacy registry and fifteen-key fallback', () => {
     const registry = new ThemeRegistry([
         DEFAULT_THEME,
         {

@@ -1,6 +1,7 @@
 /** SPDX-License-Identifier: Apache-2.0; Modified for AUR; see NOTICE for provenance and changes. */
 import { Component, inject, input, output } from '@angular/core';
 import {
+    AurActionFace,
     AurI18n,
     activateThemeLink,
     type ThemeLinkActivationHandler,
@@ -11,7 +12,7 @@ import {
 
 @Component({
     selector: 'aur-vintage-navigation-tree',
-    imports: [VintageNavigationTree],
+    imports: [AurActionFace, VintageNavigationTree],
     templateUrl: './navigation-tree.html',
 })
 class VintageNavigationTree {

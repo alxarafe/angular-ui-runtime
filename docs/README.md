@@ -5,10 +5,16 @@
 - [Installation and configuration](getting-started.md) · [Guía rápida en español](es/inicio-rapido.md)
 - [Public API and feature status](api-overview.md)
 - [Internationalization guide](internationalization-guide.md)
+- [Action presentation specialization](action-presentation-specialization.md)
+- [Presentation specialization guide](presentation-specialization-guide.md)
+- [Manual and mixed page composition guide](manual-page-composition-guide.md)
+- [Navigation presentation specialization](navigation-presentation-specialization.md)
+- [Feedback and text presentation specialization](feedback-presentation-specialization.md)
 
 ## Architecture and contracts
 
 - [Theme presentation architecture](architecture/theme-presentation.md)
+- [Presentation family specialization](contracts/presentation-family-specialization.md) · [Transversal audit and pending work](qa/presentation-family-audit.md)
 - [Automatic, mixed and manual pages — pending acceptance](architecture/manual-page-composition.md)
 - [Public design tokens](contracts/design-tokens.md)
 - [List grid bodies](contracts/list-grid-body-presentation.md) and [detail grid bodies](contracts/detail-grid-body-presentation.md)

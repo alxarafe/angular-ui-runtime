@@ -39,7 +39,8 @@
         "field.TIME",
         "field.DATETIME",
         "field.ENUM",
-        "field.BINARY"
+        "field.BINARY",
+        "field.PASSWORD"
       ],
       "requiredCapabilities": [
         "structural-composition-ports-v1"

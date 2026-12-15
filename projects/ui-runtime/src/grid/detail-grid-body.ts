@@ -1,6 +1,10 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, ElementRef, input, viewChild, type InputSignal } from '@angular/core';
-import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+import {
+    visualScopeStyles,
+    visualControlStyles,
+    visualGridTableStyles,
+} from '../theme/visual-styles.js';
 import { AurDetailGridPlacement } from './detail-grid-placement.js';
 
 /** Opaque runtime-issued placement. Forward the current object unchanged to the directive. */
@@ -38,17 +42,18 @@ export interface DetailGridBodyPresentation {
 
 @Component({
     selector: 'aur-detail-grid-body-presentation',
+    host: { class: 'aur-control-group' },
     standalone: true,
     imports: [AurDetailGridPlacement],
     template: `<div
         #region
-        class="scroll"
+        class="scroll aur-grid-scroll"
         role="region"
         [attr.aria-label]="context().label"
         [attr.aria-describedby]="context().describedBy ?? null"
         tabindex="0"
     >
-        <table>
+        <table class="aur-grid-table">
             <caption>
                 {{
                     context().label
@@ -81,11 +86,11 @@ export interface DetailGridBodyPresentation {
         </table>
     </div>`,
     styles: [
-        ':host{display:block;min-width:0;max-width:100%}.scroll{overflow-x:auto;max-width:100%;padding:var(--aur-space-1,.25rem)}table{border-collapse:collapse;width:100%;min-width:var(--aur-grid-min-width,auto)}th,td{padding:var(--aur-cell-padding,.35rem .5rem);border-bottom:var(--aur-border-width,var(--_aur-theme-border-width,1px)) solid var(--aur-border,var(--theme-border,currentColor));text-align:start;white-space:var(--aur-grid-white-space,inherit);overflow-wrap:var(--aur-grid-overflow-wrap,inherit);word-break:var(--aur-grid-word-break,inherit)}thead th{background:var(--aur-surface-secondary,var(--theme-code,transparent))}tbody tr[aria-selected=true]{background:var(--aur-selected-surface,var(--_aur-theme-selected-surface,var(--theme-code,transparent)))}caption{text-align:start;font-weight:bold;padding:var(--aur-cell-padding,.5rem)}',
+        visualGridTableStyles,
         `
-            td,
-            th {
-                vertical-align: middle;
+            th,
+            td {
+                padding: var(--aur-cell-padding, 0.35rem 0.5rem);
             }
             th.numeric {
                 text-align: end;

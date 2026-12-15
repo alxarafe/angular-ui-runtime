@@ -1,7 +1,8 @@
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, computed, inject, input, output, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, output, viewChild } from '@angular/core';
+import { RetainedFieldFrameOutlet } from '../structure/retained-field-frame-outlet.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import { FeedbackMessagesOutlet } from '../feedback/feedback-messages-outlet.js';
 import { projectFeedbackMessages } from '../feedback/feedback-messages-projection.js';
@@ -21,14 +22,24 @@ export interface ChoiceSelectorContext extends FieldRendererContext {
 /** Controlled selector: all input state is application/session-owned. */
 @Component({
     selector: 'aur-choice-selector',
-    imports: [DocumentInput, FeedbackMessagesOutlet],
+    host: { class: 'aur-control-group' },
+    imports: [DocumentInput, FeedbackMessagesOutlet, RetainedFieldFrameOutlet],
     template: `<aur-document-input
+            #ownedEditor
             [context]="binding()"
             [enumeration]="true"
             editorKey="choice-selector"
             [legacy]="context().documentInput === undefined"
             (editChange)="edit($event)"
             (pageChange)="pageChange.emit($event)"
+        />
+        <ng-container
+            [aurRetainedFieldFrame]="{
+                node: ownedEditorNode()?.nativeElement,
+                type: 'choice-selector',
+                id: context().id,
+                owned: fieldFrameOwned(),
+            }"
         />
         @if (hasFeedback()) {
             <div [id]="context().id + '-feedback'" aria-live="polite">
@@ -57,6 +68,9 @@ export class ChoiceSelector {
     );
 
     readonly context = input.required<ChoiceSelectorContext>();
+    /** @internal The enclosing FormFieldOutlet already resolves the field frame. */
+    readonly fieldFrameOwned = input(false);
+    protected readonly ownedEditorNode = viewChild('ownedEditor', { read: ElementRef });
     readonly editChange = output<EditingInput>();
     readonly valueChange = output<FieldValue>();
     private readonly editor = viewChild(DocumentInput);

@@ -12,7 +12,10 @@
             [attr.download]="item.download ?? null"
             [attr.aria-current]="item.current ? 'page' : null"
             (click)="activateLink(item, $event, linkActivation())"
-            >{{ item.label }}</a
+            ><ng-container
+                *aurActionFace="['navigation-activation', undefined, item.id]; navigation: true"
+                >{{ item.label }}</ng-container
+            ></a
         >
         } @else if (!item.children?.length) {
         <button
@@ -21,7 +24,10 @@
             [attr.aria-current]="item.current ? 'page' : null"
             (click)="selected.emit({ itemId: item.id })"
         >
-            {{ item.label }}
+            <ng-container
+                *aurActionFace="['navigation-activation', undefined, item.id]; navigation: true"
+                >{{ item.label }}</ng-container
+            >
         </button>
         } @if (item.children?.length) {
         <details (keydown.escape)="closeBranch($event)">
@@ -30,9 +36,13 @@
                 [attr.aria-label]="item.label"
                 [attr.aria-current]="!item.href && item.current ? 'page' : null"
             >
-                @if (item.href) {
-                <span aria-hidden="true">▾</span>
-                } @else { {{ item.label }} }
+                <ng-container
+                    *aurActionFace="['navigation-disclosure', undefined, item.id]; navigation: true"
+                >
+                    @if (item.href) {
+                    <span aria-hidden="true">▾</span>
+                    } @else { {{ item.label }} }
+                </ng-container>
             </summary>
             <aur-vintage-navigation-tree
                 [items]="item.children!"

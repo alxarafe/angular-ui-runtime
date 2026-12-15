@@ -85,3 +85,16 @@ puntos de extensión ni los rediseños visuales como capacidades ya disponibles.
 ## Licencia
 
 Apache-2.0. Consultar los archivos `LICENSE` y `NOTICE` de la distribución.
+
+
+## Páginas manuales y especialización de temas
+
+`ThemeScope` permite componer contenido propio con el tema activo sin montar
+la estructura completa de una aplicación. `SemanticField` (`aur-field`) utiliza
+el mismo motor de campos que los formularios declarativos. `PasswordField`
+(`aur-password-field`) consume y limpia la contraseña expresamente, sin
+incorporarla a los valores del documento. Consulta el [manual de composición
+manual y mixta](../manual-page-composition-guide.md) y la [guía de especialización
+por familia, tipo, instancia y ámbito](../presentation-specialization-guide.md).
+Los ejemplos de autenticación son exclusivamente demostraciones de composición;
+AUR no proporciona un servicio de autenticación.

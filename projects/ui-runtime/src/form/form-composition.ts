@@ -105,7 +105,11 @@ import {
                                 [source]="tabsSource"
                                 (selected)="selectTab($event)"
                             >
-                                <div data-aur-form-panels style="display: contents">
+                                <div
+                                    class="aur-tab-panels"
+                                    data-aur-form-panels
+                                    style="display: contents"
+                                >
                                     @for (tab of composition().tabs; track tab.id) {
                                         <div
                                             role="tabpanel"

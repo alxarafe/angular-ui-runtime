@@ -1,9 +1,15 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import { AurActionFace } from '../theme/action-face.js';
 import { forwardRef, Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
 import { AurIcon } from '../theme/aur-icon.js';
 import { AurActionHint } from '../theme/action-hint.js';
 import { ThemeRegistry } from '../theme/theme-runtime.js';
-import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+import {
+    visualScopeStyles,
+    visualControlStyles,
+    visualActionLayoutStyles,
+    visualGridTableStyles,
+} from '../theme/visual-styles.js';
 import type { ListSelectionChange } from './list-ports.js';
 
 export interface ListGridFocusTarget {
@@ -65,10 +71,16 @@ export interface ListGridBodyPresentation {
 /** Neutral body. Owns native DOM, not row ordering or selection state. */
 @Component({
     selector: 'aur-list-grid-body',
+    host: { class: 'aur-control-group' },
     standalone: true,
-    imports: [forwardRef(() => AurIcon), AurActionHint],
-    template: `<div class="scroll" role="region" [attr.aria-label]="context().label" tabindex="0">
-        <table>
+    imports: [AurActionFace, forwardRef(() => AurIcon), AurActionHint],
+    template: `<div
+        class="scroll aur-grid-scroll"
+        role="region"
+        [attr.aria-label]="context().label"
+        tabindex="0"
+    >
+        <table class="aur-grid-table">
             <caption>
                 {{
                     context().label
@@ -114,16 +126,21 @@ export interface ListGridBodyPresentation {
                         @if (context().selectable) {
                             <td class="selection">
                                 <button
+                                    class="aur-action-button"
                                     type="button"
                                     (click)="selectClick(row.key, $event)"
                                     [disabled]="context().blocked"
                                     [attr.aria-label]="row.selectLabel"
                                     [aurActionHint]="context().selectCaption"
                                 >
-                                    @if (hasIcons) {
-                                        <aur-icon name="select" />
-                                    }
-                                    {{ context().selectCaption }}
+                                    <ng-container
+                                        *aurActionFace="['row-select', context().id, row.key]"
+                                    >
+                                        @if (hasIcons) {
+                                            <aur-icon name="select" />
+                                        }
+                                        {{ context().selectCaption }}
+                                    </ng-container>
                                 </button>
                             </td>
                         }
@@ -145,12 +162,10 @@ export interface ListGridBodyPresentation {
         </table>
     </div>`,
     styles: [
-        ':host{display:block;min-width:0;max-width:100%}.scroll{overflow-x:auto;max-width:100%;padding:var(--aur-space-1,.25rem)}table{border-collapse:collapse;width:100%;min-width:var(--aur-grid-min-width,auto)}th,td{padding:var(--aur-cell-padding,.25rem .5rem);border-bottom:var(--aur-border-width,var(--_aur-theme-border-width,1px)) solid var(--aur-border,var(--theme-border,currentColor));text-align:start;white-space:var(--aur-grid-white-space,inherit);overflow-wrap:var(--aur-grid-overflow-wrap,inherit);word-break:var(--aur-grid-word-break,inherit)}thead th{background:var(--aur-surface-secondary,var(--theme-code,transparent))}tbody tr[aria-selected=true]{background:var(--aur-selected-surface,var(--_aur-theme-selected-surface,var(--theme-code,transparent)))}caption{text-align:start;font-weight:bold;padding:var(--aur-cell-padding,.5rem)}button{min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,auto));font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:break-word}:focus-visible{outline:var(--aur-focus-width,var(--_aur-theme-focus-width,3px)) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,var(--_aur-theme-focus-offset,2px))}',
+        visualActionLayoutStyles,
+        visualGridTableStyles,
+        'button{overflow-wrap:break-word}:focus-visible{outline:var(--aur-focus-width,var(--_aur-theme-focus-width,3px)) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,var(--_aur-theme-focus-offset,2px))}',
         `
-            td,
-            th {
-                vertical-align: middle;
-            }
             .numeric {
                 text-align: end;
                 font-variant-numeric: tabular-nums;
@@ -163,10 +178,6 @@ export interface ListGridBodyPresentation {
                 align-items: center;
                 gap: 0.35rem;
                 margin: 0;
-                min-height: var(
-                    --aur-control-min-height,
-                    var(--_aur-theme-control-min-height, 2.25rem)
-                );
             }
         `,
         visualScopeStyles,

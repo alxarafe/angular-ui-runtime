@@ -257,7 +257,7 @@ It uses one provider composition and public installed exports, with no applicati
 generator, backend or production theme dependency. Candidate screenshots are not
 approved visual baselines or proof of all 1.0 requirements.
 
-All 14 required keys, protected complete default, one-hop resolution,
+All 15 required keys, protected complete default, one-hop resolution,
 `activate(id): boolean`, field bindings and provider isolation remain unchanged.
 These invariants remain intact in alpha.3. Independent Default and optional theme
 packages now exist; see [package versioning](package-versioning.md). Typed menus and functional overflow are implemented; full visual review and
@@ -266,7 +266,7 @@ cross-consumer acceptance remain open.
 Before real default-theme extraction, a separate task must adapt its imports,
 replace router-specific navigation with consumer handling, project consumer-owned
 shell extensions into regions, reconcile old bindings/projection attributes and
-package all 14 default artifacts plus CSS/assets. Package compatibility,
+package all 15 default artifacts plus CSS/assets. Package compatibility,
 separation of consumer-targeted CSS (such as resource-screen selectors),
 licensing/provenance, five-theme consumer/browser evidence and human visual review
 remain required; this task does not automatically adapt or migrate application themes.
@@ -317,9 +317,9 @@ const providers = provideThemeRuntime([DEFAULT_THEME, CORPORATE_THEME]);
 ```
 
 No overrides, presentation components, optional controls, catalogs or adapters are
-required on the new definition. Each of the fourteen artifacts resolves directly
-from the selected theme to Default: Shell, Navigation, Panel and eleven field
-artifacts. Each `components` slot (`form`, `listGrid`, `detailGrid`) independently
+required on the new definition. Each of the fifteen artifacts resolves directly
+from the selected theme to Default: Shell, Navigation, Panel, eleven ordinary field
+artifacts and the dedicated password presentation. Each `components` slot (`form`, `listGrid`, `detailGrid`) independently
 resolves selected → Default → the runtime's existing `DefaultFormPresentation`.
 Replacing Navigation does not require replacing Shell. Themes are not parents of
 other themes; there is no previous-theme fallback or second registry.
@@ -375,7 +375,7 @@ entries remain supported and are copied into detached frozen maps. Malformed
 supplied collections (including `null`, arrays, primitives, dates, regular
 expressions and boxed primitives) and invalid entries throw rather than silently
 becoming empty maps. Omissions do not produce warnings. The Default
-identity must still provide all fourteen artifacts, including when every other
+identity must still provide all fifteen artifacts, including when every other
 theme omits its maps. Icons apply the stricter record and component admission rules
 in the [semantic icon contract](semantic-icons.md): only ordinary/null-prototype
 records with own enumerable data entries are accepted; class instances and
@@ -404,7 +404,7 @@ or package version changes are included here.
 `tests/fixtures/theme-base.type-test.ts` checks minimal/legacy inputs, the explicit
 input-read incompatibility and normalized output types. The disposable APF
 consumer compiles a minimal theme using only public package imports. Unit tests
-cover normalization, immutability, invalid inputs, complete Default, fourteen-way
+cover normalization, immutability, invalid inputs, complete Default, fifteen-way
 resolution, independent frame slots, optional-control fallback and isolation.
 The installed-APF browser tests exercise the CSS/renderer/navigation/frame cases,
 retain exact state/focus/drafts/feedback, and change language and locale under a

@@ -58,7 +58,7 @@ test('presence is independently resolved by active, Default and neutral fallback
             AurPresencePresentation,
         );
         assert.throws(() => resolver.resolveComponent('unknown'), /Unknown theme component/);
-        assert.equal(THEME_ARTIFACTS.length, 14);
+        assert.equal(THEME_ARTIFACTS.length, 15);
         assert.equal(EDITOR_KEYS.length, 13);
         assert.equal(reflectComponentType(AurPresencePresentation).isStandalone, true);
     } finally {

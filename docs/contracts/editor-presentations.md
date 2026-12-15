@@ -274,3 +274,13 @@ retains this hint. The neutral single-surface editor and Default enumeration ren
 may visually conceal the associated label while preserving the accessible name.
 Multiple surfaces retain their labels. The hint never changes field identity, values
 or validation, and other presentations may ignore it.
+
+
+## Sparse controlled editor specialization (001G4A candidate)
+
+`presentationFamilies.editor` and `providePresentationFamilies({ editor: ... })`
+select a common `EditorPresentation`, a type or an exact owner instance through
+one resolver. The legacy `editors` catalogue remains compatible. See the
+[family contract](presentation-family-specialization.md#controlled-value-editor-family-001g4a-candidate)
+for precedence, identity, retained frame independence and the password boundary.
+This changes presentation selection, not the observation or admission protocol.

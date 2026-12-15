@@ -90,7 +90,7 @@ function expected(variant, icons) {
                     : 'external',
             ]),
         );
-    const artifacts = ['shell', 'navigation', 'panel', ...fields];
+    const artifacts = ['shell', 'navigation', 'panel', 'field.PASSWORD', ...fields];
     const editors = [...fields, 'choice-selector', 'optional-control'];
     const unavailable = ['icons-controls', 'mixed'].includes(variant);
     return {

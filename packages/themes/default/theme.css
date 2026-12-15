@@ -20,9 +20,22 @@
     --_aur-theme-selected-surface: initial;
 }
 
+/* One typography definition for the Default family and independent scopes.
+   The owned shell remains the compatibility consumer: do not evaluate relative
+   font sizes twice or reset an intermediate same-theme font override. */
+.aur-default-shell,
+.theme-default:not(:where(aur-theme-shell, .theme-default .theme-default)),
+.theme-alternative:not(:where(aur-theme-shell, .theme-alternative .theme-alternative)),
+.theme-high-contrast:not(:where(aur-theme-shell, .theme-high-contrast .theme-high-contrast)) {
+    font-family: var(--aur-font-family, var(--_aur-theme-font, system-ui, sans-serif));
+    font-size: var(--aur-font-size, var(--_aur-theme-font-size, inherit));
+    line-height: var(--aur-line-height, var(--_aur-theme-line-height, 1.45));
+}
+
 /* Capture inherited legacy inputs on the host before exposing defaults on its
    owned root. Separate elements avoid cycles and preserve inherited overrides. */
-aur-default-shell {
+aur-default-shell,
+aur-theme-scope {
     --_aur-default-legacy-background: var(--theme-background, #f3f6fa);
     --_aur-default-legacy-surface: var(--theme-surface, #fff);
     --_aur-default-legacy-heading-surface: var(--theme-surface);
@@ -35,7 +48,8 @@ aur-default-shell {
     --_aur-default-legacy-code: var(--theme-code, #edf2f8);
     --_aur-default-legacy-focus: var(--theme-focus, #bb7b00);
 }
-.aur-default-shell {
+.aur-default-shell,
+:where(.aur-theme-scope) {
     --theme-background: var(--_aur-default-legacy-background, #f3f6fa);
     --theme-surface: var(--_aur-default-legacy-surface, #fff);
     --theme-text: var(--_aur-default-legacy-text, #172c46);
@@ -46,16 +60,14 @@ aur-default-shell {
     --theme-link: var(--_aur-default-legacy-link, #164e9a);
     --theme-code: var(--_aur-default-legacy-code, #edf2f8);
     --theme-focus: var(--_aur-default-legacy-focus, #bb7b00);
-
+}
+.aur-default-shell {
     display: grid;
     grid-template-columns: 14rem minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     min-height: 100vh;
     background: var(--aur-background, var(--theme-background, #f3f6fa));
     color: var(--aur-text, var(--theme-text, #172c46));
-    font-family: var(--aur-font-family, var(--_aur-theme-font, system-ui, sans-serif));
-    font-size: var(--aur-font-size, var(--_aur-theme-font-size, inherit));
-    line-height: var(--aur-line-height, var(--_aur-theme-line-height, 1.45));
     align-content: start;
 }
 .aur-default-shell,
@@ -155,33 +167,81 @@ aur-default-navigation span {
     color: var(--aur-text-secondary, var(--theme-muted, #52647b));
     font-weight: var(--aur-strong-weight, 650);
 }
-.aur-default-field {
+/* Ordinary actions opt in independently of their component or owning form.
+   The neutral runtime styles remain available without a registered theme. */
+:where(.aur-control-group:has(.aur-action-button)) {
+    color: var(--aur-text, inherit);
+    font-family: var(--aur-font-family, inherit);
+    font-size: var(--aur-font-size, var(--_aur-theme-font-size, inherit));
+    line-height: var(--aur-line-height, var(--_aur-theme-line-height, inherit));
+}
+:where(.aur-action-button) {
+    min-height: var(--aur-control-min-height, var(--_aur-theme-control-min-height, 2.25rem));
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: var(--aur-control-padding, 0.5rem);
+    font: inherit;
+    cursor: pointer;
+}
+.aur-control-group .aur-action-button {
+    box-sizing: border-box;
+    border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
+        var(--aur-control-border, var(--aur-border, var(--theme-border, ButtonBorder)));
+    border-radius: var(--aur-radius, 0.3rem);
+    background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, ButtonFace)));
+}
+.aur-control-group .aur-action-button:not(:disabled) {
+    color: var(--aur-control-text, var(--aur-text, var(--theme-text, revert)));
+}
+:where(.aur-action-button:disabled, .aur-action-button[aria-disabled='true']) {
+    opacity: var(--aur-disabled-opacity, 0.65);
+    cursor: default;
+}
+.aur-control-group .aur-action-button:enabled:hover {
+    background: var(
+        --aur-hover-surface,
+        var(--_aur-theme-hover-surface, var(--theme-code, ButtonFace))
+    );
+}
+.aur-control-group .aur-action-button:enabled:active {
+    background: var(--aur-active-surface, var(--theme-code, ButtonFace));
+}
+:where(.aur-action-button):focus-visible {
+    outline: var(--aur-focus-width, var(--_aur-theme-focus-width, 3px)) solid
+        var(--aur-focus-color, var(--theme-focus, currentColor));
+    outline-offset: var(--aur-focus-offset, var(--_aur-theme-focus-offset, 2px));
+}
+@media (forced-colors: active) {
+    :where(.aur-action-button):focus-visible {
+        outline-color: Highlight;
+    }
+}
+.aur-field-presentation {
     display: block;
     margin-block: var(--aur-field-gap, 0.75rem);
     max-width: var(--aur-field-max-width, 42rem);
 }
-.aur-default-field label {
+.aur-field-presentation label {
     display: block;
     font: inherit;
     font-size: var(--aur-label-size, var(--_aur-theme-label-size, 0.875rem));
     font-weight: var(--aur-label-weight, 600);
     margin-bottom: 0.4rem;
 }
-/* Default scalar query renderers share the neutral editor label rhythm. */
-aur-default-string.aur-default-field,
-aur-default-enum.aur-default-field {
+/* Compact scalar presentations share the neutral editor label rhythm. */
+.aur-field-presentation.aur-field-compact {
     margin-block: var(--aur-field-gap, 0.35rem) 0;
 }
-aur-default-string.aur-default-field label,
-aur-default-enum.aur-default-field label {
+.aur-field-presentation.aur-field-compact label {
     font-size: var(--aur-label-size, var(--_aur-theme-label-size, inherit));
     font-weight: var(--aur-label-weight, inherit);
     margin-bottom: 0.2rem;
 }
-aur-default-enum.aur-default-field:has(label.compact-label) {
+aur-default-enum.aur-field-presentation:has(label.compact-label) {
     margin-block: 0;
 }
-aur-default-enum.aur-default-field label.compact-label {
+aur-default-enum.aur-field-presentation label.compact-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -191,9 +251,9 @@ aur-default-enum.aur-default-field label.compact-label {
     clip-path: inset(50%);
     white-space: nowrap;
 }
-.aur-default-field input:not([type='checkbox']),
-.aur-default-field textarea,
-.aur-default-field select {
+.aur-field-presentation input:not([type='checkbox']),
+.aur-field-presentation textarea,
+.aur-field-presentation select {
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
@@ -206,15 +266,15 @@ aur-default-enum.aur-default-field label.compact-label {
     background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, #fff)));
     padding: var(--aur-control-padding, 0.4rem 0.55rem);
 }
-.aur-default-field input[readonly],
-.aur-default-field textarea[readonly] {
+.aur-field-presentation input[readonly],
+.aur-field-presentation textarea[readonly] {
     background: transparent;
 }
-.aur-default-field output {
+.aur-field-presentation output {
     overflow-wrap: anywhere;
 }
 .aur-default-shell :focus-visible,
-.aur-default-field :focus-visible,
+.aur-field-presentation :focus-visible,
 aur-default-navigation :focus-visible {
     outline: var(--aur-focus-width, var(--_aur-theme-focus-width, 3px)) solid
         var(--aur-focus-color, var(--theme-focus, #bb7b00));
@@ -250,21 +310,21 @@ aur-default-navigation :focus-visible {
     }
 }
 
-.aur-default-field input::placeholder,
-.aur-default-field textarea::placeholder {
+.aur-field-presentation input::placeholder,
+.aur-field-presentation textarea::placeholder {
     color: var(--aur-control-placeholder, var(--aur-text-secondary, var(--theme-muted, #52647b)));
 }
-.aur-default-field input[type='checkbox'] {
+.aur-field-presentation input[type='checkbox'] {
     accent-color: var(
         --aur-control-accent,
         var(--aur-accent, var(--_aur-theme-control-accent, auto))
     );
 }
-.aur-default-field :disabled {
+.aur-field-presentation :disabled {
     opacity: var(--aur-disabled-opacity, 1);
 }
-.aur-default-field input[readonly],
-.aur-default-field textarea[readonly] {
+.aur-field-presentation input[readonly],
+.aur-field-presentation textarea[readonly] {
     background: var(--aur-read-only-surface, transparent);
 }
 aur-default-binary output {
@@ -272,6 +332,16 @@ aur-default-binary output {
 }
 .aur-default-panel {
     background: var(--aur-surface, transparent);
+}
+/* Ordinary framed surfaces: public role, independent of the content owner. */
+.aur-surface-frame {
+    padding: var(--aur-space-4, 1rem);
+    border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
+        var(--aur-border, var(--theme-border, currentColor));
+    border-radius: var(--aur-radius, 0.5rem);
+    background: var(--aur-surface, var(--theme-surface, transparent));
+}
+.aur-surface-raised {
     box-shadow: var(--aur-surface-shadow, none);
 }
 aur-default-navigation a:hover,
@@ -289,7 +359,7 @@ aur-default-navigation a[aria-current='page'] {
     color: var(--aur-selected-text, var(--aur-accent, var(--theme-accent, #173e70)));
 }
 
-.aur-default-field,
+.aur-field-presentation,
 aur-default-navigation,
 .aur-default-panel {
     color: var(--aur-text, inherit);
@@ -299,13 +369,13 @@ aur-default-navigation,
 }
 @media (forced-colors: active) {
     .aur-default-shell :focus-visible,
-    .aur-default-field :focus-visible,
+    .aur-field-presentation :focus-visible,
     aur-default-navigation :focus-visible {
         outline-color: Highlight;
     }
 }
 
-.aur-default-field select:has(> option[value='']:disabled:checked) {
+.aur-field-presentation select:has(> option[value='']:disabled:checked) {
     color: var(
         --aur-control-placeholder,
         var(--aur-control-text, var(--aur-text, var(--theme-text, #172c46)))
@@ -411,19 +481,171 @@ aur-theme-shell:is(.theme-default, .theme-alternative)
     box-shadow: inset 0 0 0 1px var(--aur-link, var(--theme-link, #164e9a));
 }
 
-/* Single-line document editors share the same border-box height. Native
-   temporal inputs retain their calendar/clock controls and intrinsic width. */
+/* Single-line native field controls share one border-box height, including
+   independent and delegated editors. Native control categories, not semantic
+   field types, determine eligibility. Keep the existing editor hooks for
+   independently authored presentations. */
 :is(.theme-default, .theme-alternative)
     :is(
-        input[type='text'],
-        input[type='date'],
-        input[type='time'],
-        input[type='datetime-local'],
+        input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='hidden'],
+            [type='button'],
+            [type='submit'],
+            [type='reset'],
+            [type='image'],
+            [type='file'],
+            [type='range'],
+            [type='color']
+        ),
         select
-    )[data-aur-editor-role] {
+    ):is(.aur-field-controls *, .aur-editor-controls *, [data-aur-editor-role]) {
     box-sizing: border-box;
     block-size: max(
         var(--aur-control-min-height, var(--_aur-theme-control-min-height, 2.25rem)),
         calc(1lh + 0.8rem + 2 * var(--aur-border-width, var(--_aur-theme-border-width, 1px)))
     );
+}
+
+/* Native table presentation, including independently authored opted-in tables.
+   Neutral runtime styles remain available when Default is not installed. */
+:where(.aur-grid-scroll) {
+    overflow-x: auto;
+    max-width: 100%;
+    padding: var(--aur-space-1, 0.25rem);
+}
+:where(.aur-grid-table) {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: var(--aur-grid-min-width, auto);
+}
+:where(.aur-grid-table) > :is(thead, tbody, tfoot) > tr > :is(th, td) {
+    padding: var(--aur-cell-padding, 0.25rem 0.5rem);
+    border-bottom: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
+        var(--aur-border, var(--theme-border, currentColor));
+    text-align: start;
+    vertical-align: middle;
+    white-space: var(--aur-grid-white-space, inherit);
+    overflow-wrap: var(--aur-grid-overflow-wrap, inherit);
+    word-break: var(--aur-grid-word-break, inherit);
+}
+:where(.aur-grid-table) > thead > tr > th {
+    background: var(--aur-surface-secondary, var(--theme-code, transparent));
+}
+:where(.aur-grid-table) > tbody > tr[aria-selected='true'] {
+    background: var(
+        --aur-selected-surface,
+        var(--_aur-theme-selected-surface, var(--theme-code, transparent))
+    );
+    color: var(
+        --aur-selected-text,
+        var(--aur-control-text, var(--aur-text, var(--theme-text, inherit)))
+    );
+}
+:where(.aur-grid-scroll):focus-visible {
+    outline: var(--aur-focus-width, var(--_aur-theme-focus-width, 3px)) solid
+        var(--aur-focus-color, var(--theme-focus, currentColor));
+    outline-offset: var(--aur-focus-offset, var(--_aur-theme-focus-offset, 2px));
+}
+@media (forced-colors: active) {
+    :where(.aur-grid-scroll):focus-visible {
+        outline-color: Highlight;
+    }
+}
+:where(.aur-grid-table) > caption {
+    text-align: start;
+    font-weight: bold;
+    padding: var(--aur-cell-padding, 0.5rem);
+}
+
+/* Public native tab family. The neutral runtime presentation remains available
+   without Default; specialized themes replace this family at its boundary. */
+:where(.aur-tabs) {
+    display: block;
+    min-width: 0;
+    color: var(--aur-text, inherit);
+    font-family: var(--aur-font-family, inherit);
+    font-size: var(--aur-font-size, var(--_aur-theme-font-size, inherit));
+    line-height: var(--aur-line-height, var(--_aur-theme-line-height, inherit));
+}
+:where(.aur-tabs > [role='tablist']) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--aur-action-gap, var(--aur-space-2, 0.5rem));
+    margin: 0.75rem 0;
+    border-bottom: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
+        var(--aur-border, var(--theme-border, currentColor));
+}
+:where(.aur-tabs > [role='tablist'] > button[role='tab']) {
+    box-sizing: border-box;
+    min-height: var(--aur-control-min-height, var(--_aur-theme-control-min-height, auto));
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: var(--aur-control-padding, 0.5rem);
+    margin: 0;
+    font: inherit;
+    cursor: pointer;
+    color: var(--aur-control-text, var(--aur-text, var(--theme-text, revert)));
+    border: 0;
+    border-radius: var(--aur-radius, 0);
+    border-bottom: 0.25rem solid transparent;
+    background: transparent;
+}
+:where(.aur-tabs > [role='tablist'] > button[role='tab']:enabled:hover) {
+    background: var(
+        --aur-hover-surface,
+        var(--_aur-theme-hover-surface, var(--theme-code, ButtonFace))
+    );
+}
+:where(.aur-tabs > [role='tablist'] > button[role='tab']:enabled:active) {
+    background: var(--aur-active-surface, var(--theme-code, ButtonFace));
+}
+:where(.aur-tabs > [role='tablist'] > button[role='tab'][aria-selected='true']) {
+    color: var(--aur-selected-text, var(--aur-control-text, var(--aur-text, ButtonText)));
+    font-weight: bold;
+    border-bottom: 0.25rem solid currentColor;
+}
+:where(.aur-tabs > [role='tablist'] > button[role='tab']:focus-visible) {
+    outline: var(--aur-focus-width, var(--_aur-theme-focus-width, 3px)) solid
+        var(--aur-focus-color, var(--theme-focus, currentColor));
+    outline-offset: var(--aur-focus-offset, var(--_aur-theme-focus-offset, 2px));
+}
+@media (forced-colors: active) {
+    :where(.aur-tabs > [role='tablist'] > button[role='tab']:focus-visible) {
+        outline-color: Highlight;
+    }
+}
+
+/* Feedback roles are passive presentation, never a new message or live-region owner. */
+:where(.aur-feedback-messages) {
+    display: contents;
+}
+:where(.aur-feedback-summary) {
+    display: block;
+    min-width: 0;
+    padding: var(--aur-space-3, 0.75rem);
+    border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
+        var(--aur-border, currentColor);
+    overflow-wrap: anywhere;
+    color: var(--aur-text, inherit);
+    font-family: var(--aur-font-family, inherit);
+    font-size: var(--aur-font-size, var(--_aur-theme-font-size, inherit));
+    line-height: var(--aur-line-height, var(--_aur-theme-line-height, inherit));
+}
+:where(.aur-feedback-summary > h2, .aur-feedback-group > h3) {
+    font-weight: var(--aur-strong-weight, revert);
+}
+:where(.aur-feedback-group > ul) {
+    padding-inline-start: 1.5rem;
+}
+:where(.aur-feedback-group > ul > li) {
+    margin-block: 0.25rem;
+}
+:where(.aur-feedback-group[data-aur-feedback-kind='errors']) {
+    color: var(--aur-error-color, inherit);
+}
+:where(.aur-feedback-group[data-aur-feedback-kind='deferred']) {
+    color: var(--aur-info-color, inherit);
 }

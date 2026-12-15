@@ -1,5 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0; adapted from AUR neutral overflow presentation. */
 import { Component, ElementRef, input, viewChild } from '@angular/core';
+import { AurActionFace } from '@alxarafe/ui-runtime';
 import type {
     MenuOverflowFocusTarget,
     MenuOverflowPresentation,
@@ -10,17 +11,24 @@ import { classicMenuStyles } from './menu-styles.js';
 /** Classic beveled frame; the shell owns the projected menu nodes and their state. */
 @Component({
     selector: 'aur-vintage-menu-overflow',
+    imports: [AurActionFace],
     template: `<button
             type="button"
             #toggle
             [attr.aria-expanded]="context().open"
             (click)="context().request(!context().open)"
         >
-            {{ context().label }}
+            <ng-container
+                *aurActionFace="['menu-overflow', undefined, 'toggle']; navigation: true"
+                >{{ context().label }}</ng-container
+            >
         </button>
         <section [attr.aria-label]="context().label" [hidden]="!context().open">
             <button type="button" #close (click)="context().request(false)">
-                {{ context().closeLabel }}
+                <ng-container
+                    *aurActionFace="['menu-overflow', undefined, 'close']; navigation: true"
+                    >{{ context().closeLabel }}</ng-container
+                >
             </button>
             <ng-content />
         </section>`,

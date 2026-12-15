@@ -41,6 +41,8 @@ import { ThemeRegistry, ThemeResolver, ThemeService } from '../theme/theme-runti
 import { observeUserBlur, focusNavigationVersion } from '../structure/user-interaction.js';
 import { formPathKey } from './value-path.js';
 import { captureRetainedFocus } from '../structure/retained-focus.js';
+import { injectPresentationFamilyOverrides } from '../theme/presentation-family.js';
+import { RetainedPresentationFrame } from '../structure/retained-presentation-frame.js';
 import { resolveFormFieldRenderer } from './form-field-renderer.js';
 import type {
     FormFieldDefinition,
@@ -63,6 +65,7 @@ export class FormFrame {
     private readonly owned = viewChild('owned', { read: ViewContainerRef });
     private readonly target = viewChild('target', { read: ViewContainerRef });
     private readonly resolver = inject(ThemeResolver);
+    private readonly local = injectPresentationFamilyOverrides();
     private readonly injector = inject(Injector);
     private view?: EmbeddedViewRef<unknown>;
     private rendered?: Type<unknown>;
@@ -73,7 +76,14 @@ export class FormFrame {
                 owned = this.owned(),
                 target = this.target();
             if (!source || !owned || !target) return;
-            const component = this.resolver.resolveComponent(this.presentation());
+            const type = this.presentation();
+            const specialized = this.resolver.resolvePresentationSlot(
+                'surface',
+                type,
+                this.context().id,
+                this.local,
+            );
+            const component = specialized ?? this.resolver.resolveComponent(type);
             if (component === this.rendered) return;
             this.view ??= owned.createEmbeddedView(source);
             const roots = this.view.rootNodes as Node[];
@@ -85,7 +95,7 @@ export class FormFrame {
             target.clear();
             target.createComponent(component, {
                 projectableNodes: [this.view.rootNodes],
-                bindings: [inputBinding('context', this.context)],
+                bindings: specialized ? [] : [inputBinding('context', this.context)],
             });
             this.rendered = component;
             restore();
@@ -120,7 +130,7 @@ export class FormFrame {
 @Component({
     selector: 'aur-form-field',
     imports: [FeedbackMessagesOutlet, FormTextOutlet],
-    template: `<ng-container #target />
+    template: `<ng-container #target /><ng-container #frameTarget />
         @if (context().help) {
             <aur-form-text-outlet
                 [attr.id]="context().id + '-help'"
@@ -233,6 +243,10 @@ export class FormFieldOutlet {
     private activeMount?: object;
     private synchronousEdits = false;
     private readonly target = viewChild('target', { read: ViewContainerRef });
+    private readonly frameTarget = viewChild('frameTarget', { read: ViewContainerRef });
+    private readonly localFrames = injectPresentationFamilyOverrides();
+    private frame?: RetainedPresentationFrame;
+    private mountedNode?: HTMLElement;
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly resolver = inject(ThemeResolver);
     private readonly injector = inject(Injector);
@@ -285,8 +299,21 @@ export class FormFieldOutlet {
             );
         });
         effect(() => {
-            const target = this.target();
-            if (!target) return;
+            const target = this.target(),
+                frameTarget = this.frameTarget();
+            if (!target || !frameTarget) return;
+            const field = this.field();
+            const frame = this.resolver.resolvePresentationSlot(
+                'fieldFrame',
+                field.kind === 'control' ? `control.${field.controlId}` : field.artifact,
+                this.context().id,
+                this.localFrames,
+            );
+            const updateFrame = () => {
+                if (frame) this.frame ??= new RetainedPresentationFrame();
+                if (this.mountedNode)
+                    this.frame?.update(frame, this.mountedNode, target, frameTarget, this.injector);
+            };
             const component = this.binding().component;
             const identity = this.observationIdentity();
             const wrapper =
@@ -298,8 +325,10 @@ export class FormFieldOutlet {
                 component === this.rendered &&
                 identity.mount === this.renderedMount &&
                 (wrapper || this.synchronousEdits || identity.surface === this.renderedSurface)
-            )
+            ) {
+                updateFrame();
                 return;
+            }
             const retiringContext = this.boundContext();
             const mount = Object.freeze({});
             let synchronousEdits = false;
@@ -320,6 +349,7 @@ export class FormFieldOutlet {
             const logicalRole = active?.getAttribute('data-aur-editor-role');
             const generation = ++this.generation;
             this.activeMount = mount;
+            this.frame?.release(target, frameTarget);
             target.clear();
             const mounted = target.createComponent(component as Type<unknown>, {
                 bindings: [
@@ -331,6 +361,7 @@ export class FormFieldOutlet {
                     ),
                     ...(component === ChoiceSelector
                         ? [
+                              inputBinding('fieldFrameOwned', () => true),
                               outputBinding<EditingInput>('editChange', (input) => {
                                   if (admitted())
                                       this.fieldEdit.emit({
@@ -430,6 +461,8 @@ export class FormFieldOutlet {
                             ]),
                 ],
             });
+            this.mountedNode = mounted.location.nativeElement as HTMLElement;
+            updateFrame();
             this.editor = wrapper ? (mounted.instance as { focus(): boolean }) : undefined;
             synchronousEdits =
                 !wrapper && (mounted.instance as Partial<FieldRenderer>).synchronousEdits === true;

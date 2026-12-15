@@ -19,8 +19,8 @@ test('Default single-line editors share height and show a distinct dirty border'
         });
     await expect(date).toBeVisible();
     const before = await geometry(date);
-    expect(Math.abs(before.height - (await geometry(text)).height)).toBeLessThan(1);
-    expect(Math.abs(before.height - (await geometry(select)).height)).toBeLessThan(1);
+    expect((await geometry(text)).height).toBe(before.height);
+    expect((await geometry(select)).height).toBe(before.height);
     await date.fill('2024-03-01');
     await expect(date).toHaveAttribute('data-aur-dirty', 'true');
     await date.evaluate((element) => element.blur());
@@ -71,6 +71,9 @@ test('Alternative retains Default editor geometry and dirty indication in dark m
     await page.getByRole('button', { name: 'alternative', exact: true }).click();
     await expect(date).toHaveCSS('color-scheme', 'dark');
     const dark = await Promise.all([date, text, select].map(read));
+    for (const control of dark) {
+        expect(control.height).toBe(dark[0].height);
+    }
     for (const [index, control] of dark.entries()) {
         expect(Math.abs(control.height - before[index].height)).toBeLessThan(1);
         expect(control.scheme).toBe('dark');

@@ -355,7 +355,7 @@ test('optional grid presentation resolves active → default → core without ad
     try {
         const resolver = injector.get(ThemeResolver),
             service = injector.get(ThemeService);
-        assert.equal(THEME_ARTIFACTS.length, 14);
+        assert.equal(THEME_ARTIFACTS.length, 15);
         service.activate('active');
         assert.equal(resolver.resolveComponent('listGrid'), DefaultFrame);
         assert.equal(resolver.resolveComponent('detailGrid'), AlternateFrame);

@@ -16,6 +16,8 @@ import {
     type ComponentRef,
 } from '@angular/core';
 import { ThemeResolver } from '../theme/theme-runtime.js';
+import { injectPresentationFamilyOverrides } from '../theme/presentation-family.js';
+import { RetainedPresentationFrame } from '../structure/retained-presentation-frame.js';
 import { EditorPresentationGate } from './editor-presentation-gate.js';
 import type {
     EditorPresentation,
@@ -27,27 +29,42 @@ import type {
 /** Controlled value port shared by functional document and scalar hosts. */
 @Component({
     selector: 'aur-editor-presentation-outlet',
-    template: '<ng-container #target />',
+    template: '<ng-container #target /><ng-container #frameTarget />',
     styles: [':host{display:contents}'],
-    host: { '(focusin)': 'rememberFocus($event)' },
+    host: { class: 'aur-editor-controls', '(focusin)': 'rememberFocus($event)' },
 })
 export class AurEditorPresentationOutlet {
     readonly context = input.required<EditorPresentationContext>();
+    /** @internal A functional field owner already resolves the frame. */
+    readonly fieldFrameOwned = input(false);
+    /** Exact owner identity for a composite editor with distinct surface IDs. */
+    readonly frameId = input<string>();
     private readonly resolver = inject(ThemeResolver);
     private readonly owner = inject(DestroyRef);
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly injector = inject(Injector);
     private readonly target = viewChild('target', { read: ViewContainerRef });
+    private readonly frameTarget = viewChild('frameTarget', { read: ViewContainerRef });
+    private readonly localFrames = injectPresentationFamilyOverrides();
+    private frame?: RetainedPresentationFrame;
     private readonly gate = new EditorPresentationGate(
         (identity) => this.reconcile(identity),
         () => {
             this.projection();
         },
     );
+    private readonly presentationId = computed(() => {
+        const surfaces = this.context().surfaces;
+        return this.frameId() ?? (surfaces.length === 1 ? surfaces[0].access.id : undefined);
+    });
     private readonly projection = computed(() => {
-        const source = this.context(),
-            resolution = this.resolver.resolveEditor(source.key);
-        return { resolution, ...this.gate.update(source, resolution.component) };
+        const source = this.context();
+        const component = this.resolver.resolveEditorComponent(
+            source.key,
+            this.presentationId(),
+            this.localFrames,
+        );
+        return { component, ...this.gate.update(source, component) };
     });
     private component?: ComponentRef<EditorPresentation>;
     private mount?: object;
@@ -60,9 +77,29 @@ export class AurEditorPresentationOutlet {
     constructor() {
         this.owner.onDestroy(() => this.gate.destroy());
         effect(() => {
-            const target = this.target();
-            if (!target) return;
+            const target = this.target(),
+                frameTarget = this.frameTarget();
+            if (!target || !frameTarget) return;
             const projection = this.projection();
+            const frame = this.fieldFrameOwned()
+                ? undefined
+                : this.resolver.resolvePresentationSlot(
+                      'fieldFrame',
+                      projection.context.key,
+                      this.presentationId(),
+                      this.localFrames,
+                  );
+            const updateFrame = () => {
+                if (frame) this.frame ??= new RetainedPresentationFrame();
+                if (this.component)
+                    this.frame?.update(
+                        frame,
+                        this.component.location.nativeElement as HTMLElement,
+                        target,
+                        frameTarget,
+                        this.injector,
+                    );
+            };
             const root = this.root.nativeElement,
                 document = root.ownerDocument;
             const retained =
@@ -86,13 +123,15 @@ export class AurEditorPresentationOutlet {
                 projection.context.surfaces.length !== this.surfaceIds.size;
             this.surfaceIds = new Set(projection.context.surfaces.map((s) => s.identity));
             if (this.mount === mount) {
+                updateFrame();
                 if (role && changed) this.restoreFocus(role, mount);
                 return;
             }
             this.mount = mount;
             this.capturedFocus = undefined;
+            this.frame?.release(target, frameTarget);
             target.clear();
-            this.component = target.createComponent(projection.resolution.component, {
+            this.component = target.createComponent(projection.component, {
                 bindings: [
                     inputBinding('context', () =>
                         this.projection().identity.mount === mount
@@ -101,6 +140,7 @@ export class AurEditorPresentationOutlet {
                     ),
                 ],
             });
+            updateFrame();
             if (role) this.restoreFocus(role, mount);
         });
     }

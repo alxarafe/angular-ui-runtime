@@ -58,11 +58,16 @@ import { selectedTime, timeInputBounds } from './native-time.js';
     selector: 'aur-document-input',
     imports: [AurEditorPresentationOutlet, AurPresencePresentationOutlet],
     host: {
+        class: 'aur-control-group aur-field-controls',
         '[class.compact-clear]': 'compactClearLayout()',
         '[class.compact-label]': 'context().compactLabel && presentation().surfaces.length === 1',
     },
     template: `@if (!presenceOnly()) {
-            <aur-editor-presentation-outlet [context]="presentation()" />
+            <aur-editor-presentation-outlet
+                [context]="presentation()"
+                [fieldFrameOwned]="true"
+                [frameId]="context().id"
+            />
         }
         @if (presence().actions.length) {
             <aur-presence-presentation-outlet [context]="presence()" />

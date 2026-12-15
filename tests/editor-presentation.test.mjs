@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Injector } from '@angular/core';
+import { Injector, runInInjectionContext } from '@angular/core';
 import {
     EDITOR_KEYS,
     ThemeRegistry,
     ThemeResolver,
     ThemeService,
     provideThemeRuntime,
+    providePresentationFamilies,
     AurEditorValuePresentation,
     createEditorBindingIdentity,
     createEditorSurfaceIdentity,
 } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import { snapshotEditorContext } from '../out-tsc/tests/projects/ui-runtime/src/editor/editor-presentation.js';
+import { injectPresentationFamilyOverrides } from '../out-tsc/tests/projects/ui-runtime/src/theme/presentation-family.js';
 import { EditorPresentationGate } from '../out-tsc/tests/projects/ui-runtime/src/editor/editor-presentation-gate.js';
 import { editorRendererEpoch } from '../out-tsc/tests/projects/ui-runtime/src/editor/editor-presentation-gate.js';
 import {
@@ -24,6 +26,7 @@ import {
     DEFAULT_THEME,
     FieldProbe,
     NonStandaloneProbe,
+    CommonFieldFrameProbe,
 } from '../out-tsc/tests/tests/fixtures/theme-components.js';
 
 test('editor catalog has thirteen semantic keys and independent active/Default/legacy resolution', () => {
@@ -530,4 +533,114 @@ test('optional dirty metadata is copied without changing surface identity or edi
     assert.equal(snapshotEditorContext(source).surfaces[0].access.dirty, false);
     source.surfaces[0].access.dirty = 'yes';
     assert.throws(() => snapshotEditorContext(source), /Invalid editor surface/);
+});
+
+test('controlled editor families reuse sparse scope resolution and preserve the legacy typed catalogue', () => {
+    const defaultTheme = {
+        ...DEFAULT_THEME,
+        presentationFamilies: { editor: { common: EditorProbe } },
+    };
+    const active = {
+        id: 'editor-family',
+        cssClass: 'theme-family',
+        editors: { 'field.TEXT': EditorProbe, 'field.INTEGER': EditorProbe },
+        presentationFamilies: {
+            editor: {
+                common: AlternateEditorProbe,
+                types: { 'field.INTEGER': AlternateEditorProbe },
+                instances: { customer_name: EditorProbe, undefined: EditorProbe },
+            },
+            fieldFrame: { common: CommonFieldFrameProbe },
+        },
+    };
+    const root = Injector.create({ providers: provideThemeRuntime([defaultTheme, active]) });
+    const local = Injector.create({
+        parent: root,
+        providers: [providePresentationFamilies({ editor: { common: EditorProbe } })],
+    });
+    const child = Injector.create({
+        parent: local,
+        providers: [
+            providePresentationFamilies({ editor: { instances: { exact: AlternateEditorProbe } } }),
+        ],
+    });
+    try {
+        const resolver = root.get(ThemeResolver);
+        for (const key of EDITOR_KEYS) {
+            assert.equal(resolver.resolveEditor(key).component, EditorProbe);
+            assert.equal(resolver.resolveEditor(key).source, 'default');
+        }
+        root.get(ThemeService).activate(active.id);
+        for (const key of EDITOR_KEYS) {
+            assert.equal(
+                resolver.resolveEditorComponent(key, undefined),
+                key === 'field.TEXT' ? EditorProbe : AlternateEditorProbe,
+            );
+        }
+        assert.equal(resolver.resolveEditor('field.INTEGER').source, 'active');
+        assert.equal(resolver.resolveEditorComponent('field.STRING', 'customer_name'), EditorProbe);
+        assert.equal(
+            resolver.resolveEditorComponent('field.STRING', 'customer_name_other'),
+            AlternateEditorProbe,
+        );
+        assert.equal(resolver.resolveEditorComponent('field.STRING', 'undefined'), EditorProbe);
+        const scopes = runInInjectionContext(child, injectPresentationFamilyOverrides);
+        assert.equal(child.get(ThemeResolver), resolver);
+        assert.equal(
+            resolver.resolveEditorComponent('field.STRING', 'exact', scopes),
+            AlternateEditorProbe,
+        );
+        assert.equal(
+            resolver.resolveEditorComponent('field.INTEGER', 'other', scopes),
+            EditorProbe,
+        );
+        assert.equal(
+            resolver.resolvePresentationSlot('fieldFrame', 'field.PASSWORD', 'secret', scopes),
+            CommonFieldFrameProbe,
+        );
+        assert.equal(resolver.resolve('field.PASSWORD'), DEFAULT_THEME.overrides['field.PASSWORD']);
+        assert.throws(
+            () => resolver.resolveEditorComponent('field.PASSWORD', 'secret'),
+            /Unknown editor key/,
+        );
+    } finally {
+        child.destroy();
+        local.destroy();
+        root.destroy();
+    }
+});
+
+test('typed editor family admission is shared with the existing catalogue and isolated from projecting slots', () => {
+    const family = { common: EditorProbe, types: { 'field.STRING': AlternateEditorProbe } };
+    const registry = new ThemeRegistry([
+        DEFAULT_THEME,
+        { id: 'editor-family', cssClass: 'theme-family', presentationFamilies: { editor: family } },
+    ]);
+    family.common = AlternateEditorProbe;
+    family.types['field.STRING'] = EditorProbe;
+    const snapshot = registry.require('editor-family').presentationFamilies.editor;
+    assert.equal(snapshot.common, EditorProbe);
+    assert.equal(snapshot.types['field.STRING'], AlternateEditorProbe);
+    assert(Object.isFrozen(snapshot));
+    assert(Object.isFrozen(snapshot.types));
+    for (const editor of [
+        { common: CommonFieldFrameProbe },
+        { common: InvalidEditorProbe },
+        { types: { 'field.PASSWORD': EditorProbe } },
+        { instances: { secret: FieldProbe } },
+    ]) {
+        assert.throws(() => providePresentationFamilies({ editor }), /editor presentation/);
+        assert.throws(
+            () =>
+                new ThemeRegistry([
+                    DEFAULT_THEME,
+                    { id: 'bad-editor', cssClass: 'theme-bad', presentationFamilies: { editor } },
+                ]),
+            /editor presentation/,
+        );
+    }
+    assert.throws(
+        () => providePresentationFamilies({ fieldFrame: { common: EditorProbe } }),
+        /projecting presentation family/,
+    );
 });

@@ -1,4 +1,5 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import { AurActionFace } from '../theme/action-face.js';
 import {
     forwardRef,
     Component,
@@ -11,7 +12,11 @@ import {
 import { AurIcon } from '../theme/aur-icon.js';
 import { AurActionHint } from '../theme/action-hint.js';
 import { ThemeRegistry } from '../theme/theme-runtime.js';
-import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+import {
+    visualScopeStyles,
+    visualControlStyles,
+    visualActionLayoutStyles,
+} from '../theme/visual-styles.js';
 
 /** Effective chrome only: controls, query values and interpretation stay with their owners. */
 export interface ListQueryPresentationContext {
@@ -32,25 +37,30 @@ export interface ListQueryPresentation {
 
 @Component({
     selector: 'aur-list-query-presentation',
+    host: { class: 'aur-control-group' },
     standalone: true,
-    imports: [forwardRef(() => AurIcon), AurActionHint],
+    imports: [AurActionFace, forwardRef(() => AurIcon), AurActionHint],
     template: `<div class="query" role="group" [attr.aria-label]="context().label">
         <ng-content />
         <button
+            class="aur-action-button"
             #apply
             type="button"
             [disabled]="!context().enabled"
             [aurActionHint]="context().applyLabel"
             (click)="context().request()"
         >
-            @if (hasIcons) {
-                <aur-icon name="apply-query" />
-            }
-            {{ context().applyLabel }}
+            <ng-container *aurActionFace="['query', context().id, 'apply']">
+                @if (hasIcons) {
+                    <aur-icon name="apply-query" />
+                }
+                {{ context().applyLabel }}
+            </ng-container>
         </button>
     </div>`,
     styles: [
-        ':host{display:block;min-width:0;max-width:100%}.query{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;min-width:0;--_aur-list-query-field-flex:1 1 14rem}button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;flex:none;min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,2.25rem));font:inherit;padding:var(--aur-control-padding,.5rem);margin:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}',
+        visualActionLayoutStyles,
+        ':host{display:block;min-width:0;max-width:100%}.query{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;min-width:0;--_aur-list-query-field-flex:1 1 14rem}button{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;flex:none;margin:0}',
         visualScopeStyles,
         visualControlStyles,
     ],

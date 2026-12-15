@@ -27,7 +27,8 @@ import type { EditorPresentationContext, EditorKey, EditorSurface } from './edit
 @Component({
     selector: 'aur-scalar-editor',
     imports: [AurEditorPresentationOutlet],
-    template: '<aur-editor-presentation-outlet [context]="presentation()" />',
+    template:
+        '<aur-editor-presentation-outlet [context]="presentation()" [fieldFrameOwned]="true" [frameId]="context().id" />',
     styles: [':host{display:contents}'],
 })
 export class ScalarEditor {

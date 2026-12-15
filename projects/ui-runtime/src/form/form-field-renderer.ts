@@ -1,5 +1,5 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { THEME_ARTIFACTS } from '../theme/theme-definition.js';
+import { isFieldArtifact } from '../theme/theme-definition.js';
 import type { ThemeRegistry, ThemeResolver } from '../theme/theme-runtime.js';
 import type { FieldRendererContext } from '../field-types/renderer-context.js';
 import { snapshotRequest } from '../theme/optional-controls.js';
@@ -17,9 +17,7 @@ export function validateFormFieldRenderer(field: FormFieldDefinition): void {
     } else if (
         (field.kind !== undefined && field.kind !== 'artifact') ||
         Object.hasOwn(field, 'controlId') ||
-        typeof field.artifact !== 'string' ||
-        !field.artifact.startsWith('field.') ||
-        !THEME_ARTIFACTS.includes(field.artifact)
+        !isFieldArtifact(field.artifact)
     ) {
         throw new Error('Invalid field artifact');
     }

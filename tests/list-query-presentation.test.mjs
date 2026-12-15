@@ -43,7 +43,7 @@ test('list query resolves independently through active, Default and neutral', ()
             neutral.get(ThemeResolver).resolveComponent('listQuery'),
             AurListQueryPresentation,
         );
-        assert.equal(THEME_ARTIFACTS.length, 14);
+        assert.equal(THEME_ARTIFACTS.length, 15);
         assert.equal(EDITOR_KEYS.length, 13);
     } finally {
         injector.destroy();

@@ -1,0 +1,151 @@
+# Compose manual, automatic and mixed pages
+
+Use the existing AUR bootstrap providers and installed theme styles described in
+[Getting started](getting-started.md). All examples use the public facade;
+advanced consumers can import the same runtime APIs from `@alxarafe/ui-runtime`.
+No ARP service, new theme or duplicate runtime is required.
+
+## Manual page with a controlled semantic field
+
+The page owns layout, values, events and navigation. `ThemeScope` supplies the
+active theme without a shell. `SemanticField` uses the ordinary shared field
+host; the catalogue ID and typed path describe the business field, while the
+renderer `context.id` identifies this exact mounted presentation.
+
+```ts
+import { Component, computed, signal } from '@angular/core';
+import {
+    SemanticField,
+    ThemeScope,
+    type FieldRendererContext,
+    type FieldValue,
+    type FormFieldChange,
+    type FormFieldDefinition,
+} from '@alxarafe/aur';
+
+@Component({
+    imports: [ThemeScope, SemanticField],
+    template: `
+        <aur-theme-scope>
+            <h1>Customer</h1>
+            <aur-field [field]="field" [context]="context()" (fieldChange)="change($event)" />
+        </aur-theme-scope>
+    `,
+})
+export class CustomerPage {
+    readonly value = signal<FieldValue>('');
+    readonly field: FormFieldDefinition = {
+        id: 'name',
+        path: [{ kind: 'property', name: 'name' }],
+        artifact: 'field.STRING',
+    };
+    readonly context = computed<FieldRendererContext>(() => ({
+        id: 'customer_name',
+        label: 'Customer name',
+        value: this.value(),
+    }));
+    change(event: FormFieldChange): void {
+        this.value.set(event.value);
+    }
+}
+```
+
+Inside an already themed shell, a second `ThemeScope` is unnecessary. Supply
+new context snapshots as values and permissions change. Give mounted controls
+unique exact renderer IDs. The scope does not create another theme service.
+
+The scalar `fieldChange` and lossless `fieldEdit` channels are intentionally
+separate. For lossless values opt into `context.documentInput`, consume
+`fieldEdit` and echo its `input` back into the context. For a paged selector
+supply the existing `selector` context and handle `fieldPage`; `fieldTouched`
+can feed application interaction state. The [form contract](contracts/form-composition.md#independent-semantic-fields-aur-manual-composition-001b)
+and [editor bindings](contracts/editor-bindings.md) specify the exact channels.
+Use those contracts instead of coercing numbers, raw drafts, null or absence
+through a new local editor engine. `readOnly`, disabled, exclusion and feedback
+use the existing field contracts. The application remains responsible for
+business validation, persistence and access policy.
+
+## Password entry on an application-owned page
+
+`PasswordField` is separate from ordinary document fields. Import it from the
+same public package. For example, inside a **manual** native form (not inside
+another `aur-form`):
+
+```html
+<form (submit)="submit($event, password)">
+    <aur-password-field
+        #password
+        inputId="login-password"
+        label="Password"
+        [required]="true"
+        autocomplete="current-password"
+    />
+    <button type="submit">Continue</button>
+</form>
+```
+
+A demonstration handler can consume the input without storing or displaying it:
+
+```ts
+import { PasswordField } from '@alxarafe/aur';
+
+submit(event: Event, password: PasswordField): void {
+    event.preventDefault();
+    // Synthetic demonstration only; no authentication is performed.
+    if (password.takeValue() === undefined) return;
+}
+```
+
+Use synthetic input only for this demonstration. A real application checks its
+own submission policy, consumes the exact value before disabling the control,
+and passes it directly to the intended authentication operation. Never place it
+in document state, logs or diagnostic events. Clear on cancellation. See the
+[password contract](contracts/password-field.md) for native validation,
+consumption, focus, accessibility and security limits. AUR does not implement
+login, logout or authentication policy.
+
+## Automatic and mixed pages
+
+Use `FormComposition` when a catalogue should drive field placement and actions.
+For mixed pages, import `FormSlot` alongside `FormComposition` and place ordinary
+Angular templates into the existing form layout. For example, an existing group
+may declare `slots: [{ id: 'extension' }]` and the template can contain
+application-owned content:
+
+```html
+<aur-form [definition]="definition" [contexts]="contexts" [layout]="layout">
+    <ng-template aurFormSlot="extension" let-readOnly="readOnly">
+        <app-extension [readOnly]="readOnly" />
+    </ng-template>
+</aur-form>
+```
+
+Here `app-extension`, the form definition, its contexts and its layout belong to
+the consuming application. Use the existing [slot placement contract](contracts/form-composition.md#retained-application-content-aur-form-slots-001)
+for group IDs, ordering and controlled state. Do not nest a second native form
+in a form slot. Application content is retained by its existing owner, not
+compiled from arbitrary HTML received from a backend.
+
+An application can navigate between manual, automatic and mixed routes using
+its own router and navigation policy. Theme/language/locale changes use the
+existing services; application labels must be translated by their owner and
+passed as updated contexts. Layout, validation and navigation rules are not
+implied by a theme.
+
+## Optional specialization
+
+No additional configuration is needed for ordinary fields. Common CSS tokens
+and the [family specialization guide](presentation-specialization-guide.md)
+cover optional visual and structural changes. Use exact identities, including
+`customer_name` in the first example, to specialize one field in one scope.
+Do not register all field types to obtain a common appearance. Preserve
+application state and the separate password contract.
+
+## Acceptance status
+
+Installed standalone semantic fields, password and retained field frames have
+selective browser evidence. This guide describes their actual public contracts;
+it is not evidence that the combined automatic/mixed/manual Showcase pages,
+all optional controls or live locale/navigation combinations have passed. Those
+consumer checks and the cumulative verification remain in the
+[transversal audit](qa/presentation-family-audit.md).

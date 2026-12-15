@@ -1,7 +1,12 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import { AurActionFace, AurPassiveFace } from '../theme/action-face.js';
 import { Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
 import type { AurFeedbackMessage } from '../i18n/contracts.js';
-import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+import {
+    visualScopeStyles,
+    visualControlStyles,
+    visualActionLayoutStyles,
+} from '../theme/visual-styles.js';
 
 /** Snapshot-local logical action identifiers; never document paths or row keys. */
 export type FeedbackSummaryActionId = 'first-invalid' | `item-${number}`;
@@ -36,21 +41,43 @@ export interface FeedbackSummaryPresentation {
 
 @Component({
     selector: 'aur-feedback-summary-presentation',
+    host: { class: 'aur-control-group aur-surface-raised aur-feedback-summary' },
     standalone: true,
-    template: `<h2>{{ context().heading }}</h2>
+    imports: [AurActionFace, AurPassiveFace],
+    template: `<h2 class="aur-surface-title">
+            <ng-container *aurPassiveFace="[['feedbackFace', 'textFace'], 'summary-heading']">
+                {{ context().heading }}
+            </ng-container>
+        </h2>
         @for (group of [context().errors, context().deferred]; track group.kind) {
-            <section [attr.aria-label]="group.label">
-                <h3>{{ group.heading }}</h3>
+            <section
+                class="aur-surface-inset aur-feedback-group"
+                [attr.data-aur-feedback-kind]="group.kind"
+                [attr.aria-label]="group.label"
+            >
+                <h3>
+                    <ng-container
+                        *aurPassiveFace="[
+                            ['feedbackFace', 'textFace'],
+                            'summary-' + group.kind + '-heading',
+                        ]"
+                    >
+                        {{ group.heading }}
+                    </ng-container>
+                </h3>
                 @if (group.kind === 'errors') {
                     @if (context().firstInvalid; as first) {
                         <button
+                            class="aur-action-context-color"
                             type="button"
                             data-aur-summary-action="first-invalid"
                             [disabled]="!first.enabled"
                             [attr.aria-disabled]="context().busy || !first.enabled"
                             (click)="context().request('first-invalid')"
                         >
-                            {{ first.label }}
+                            <ng-container *aurActionFace="['feedback', undefined, 'first-invalid']">
+                                {{ first.label }}
+                            </ng-container>
                         </button>
                     }
                 }
@@ -59,25 +86,49 @@ export interface FeedbackSummaryPresentation {
                         <li>
                             @if (item.action; as action) {
                                 <button
+                                    class="aur-action-context-color"
                                     type="button"
                                     [attr.data-aur-summary-action]="action"
                                     [attr.aria-disabled]="context().busy"
                                     (click)="context().request(action)"
                                 >
-                                    {{ item.text }}
+                                    <ng-container *aurActionFace="['feedback', undefined, action]">
+                                        {{ item.text }}
+                                    </ng-container>
                                 </button>
                             } @else {
-                                <span>{{ item.text }}</span>
+                                <span>
+                                    <ng-container
+                                        *aurPassiveFace="[
+                                            ['feedbackFace', 'textFace'],
+                                            'summary-' + group.kind + '-message',
+                                        ]"
+                                    >
+                                        {{ item.text }}
+                                    </ng-container>
+                                </span>
                             }
                         </li>
                     }
                 </ul>
                 @if (!group.items.length) {
-                    <p>{{ group.emptyText }}</p>
+                    <p>
+                        @if (group.emptyText) {
+                            <ng-container
+                                *aurPassiveFace="[
+                                    ['feedbackFace', 'textFace'],
+                                    'summary-' + group.kind + '-empty',
+                                ]"
+                            >
+                                {{ group.emptyText }}
+                            </ng-container>
+                        }
+                    </p>
                 }
             </section>
         }`,
     styles: [
+        visualActionLayoutStyles,
         `
             :host {
                 display: block;
@@ -92,15 +143,11 @@ export interface FeedbackSummaryPresentation {
                     --aur-control-min-height,
                     var(--_aur-theme-control-min-height, auto)
                 );
-                font: inherit;
                 color: var(--aur-control-text, inherit);
                 background: transparent;
                 border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid
                     var(--aur-border, currentColor);
-                max-width: 100%;
-                white-space: normal;
                 text-align: start;
-                padding: var(--aur-control-padding, 0.5rem);
                 cursor: pointer;
             }
             li {
@@ -127,10 +174,10 @@ export interface FeedbackSummaryPresentation {
             button:active {
                 background: var(--aur-active-surface, transparent);
             }
-            section:first-of-type {
+            .aur-feedback-group[data-aur-feedback-kind='errors'] {
                 color: var(--aur-error-color, inherit);
             }
-            section:nth-of-type(2) {
+            .aur-feedback-group[data-aur-feedback-kind='deferred'] {
                 color: var(--aur-info-color, inherit);
             }
         `,

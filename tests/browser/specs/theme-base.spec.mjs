@@ -59,7 +59,7 @@ async function retain(page, input, outputs = []) {
     };
 }
 
-test('Default needs no extra presentation configuration; consumer CSS and a minimal theme preserve all fourteen artifacts', async ({
+test('Default needs no extra presentation configuration; consumer CSS and a minimal theme preserve all fourteen ordinary gallery artifacts', async ({
     page,
 }) => {
     const errors = failures(page);

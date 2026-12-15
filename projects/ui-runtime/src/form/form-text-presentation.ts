@@ -1,5 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, input, type InputSignal } from '@angular/core';
+import { AurPassiveFace } from '../theme/action-face.js';
 
 /** Only the passive text leaves of form composition; not validation or operational feedback. */
 export type FormTextScope =
@@ -19,7 +20,14 @@ export interface FormTextPresentation {
 @Component({
     selector: 'aur-form-text-presentation',
     standalone: true,
-    template: '<p>{{ context().text }}</p>',
+    imports: [AurPassiveFace],
+    template: `<p>
+        @if (context().text) {
+            <ng-container *aurPassiveFace="['textFace', context().scope]">
+                {{ context().text }}
+            </ng-container>
+        }
+    </p>`,
     styles: [':host{display:block;min-width:0}p{overflow-wrap:anywhere}'],
 })
 export class AurFormTextPresentation implements FormTextPresentation {

@@ -3,8 +3,14 @@ import { AurI18n } from '@alxarafe/ui-runtime';
 import { inject, Component, Directive, computed, input, output } from '@angular/core';
 import { FieldRenderer, FieldRendererContext, FieldValue } from '@alxarafe/ui-runtime';
 
+@Directive({ host: { class: 'aur-control-group aur-field-controls aur-field-presentation' } })
+export abstract class DefaultFieldPresentationBase {}
+
 @Directive()
-export abstract class FieldRendererBase implements FieldRenderer {
+export abstract class FieldRendererBase
+    extends DefaultFieldPresentationBase
+    implements FieldRenderer
+{
     readonly context = input.required<FieldRendererContext>();
     readonly valueChange = output<FieldValue>();
     readonly text = computed(() => {
@@ -17,37 +23,32 @@ export abstract class FieldRendererBase implements FieldRenderer {
 }
 @Component({
     selector: 'aur-default-boolean',
-    host: { class: 'aur-default-field' },
     templateUrl: './boolean.html',
 })
 export class DefaultBooleanRenderer extends FieldRendererBase {}
 @Component({
     selector: 'aur-default-string',
-    host: { class: 'aur-default-field' },
+    host: { class: 'aur-field-compact' },
     templateUrl: './string.html',
 })
 export class DefaultStringRenderer extends FieldRendererBase {}
 @Component({
     selector: 'aur-default-text',
-    host: { class: 'aur-default-field' },
     templateUrl: './text.html',
 })
 export class DefaultTextRenderer extends FieldRendererBase {}
 @Component({
     selector: 'aur-default-number',
-    host: { class: 'aur-default-field' },
     templateUrl: './number.html',
 })
 export class DefaultNumberRenderer extends FieldRendererBase {}
 @Component({
     selector: 'aur-default-date',
-    host: { class: 'aur-default-field' },
     templateUrl: './date.html',
 })
 export class DefaultDateRenderer extends FieldRendererBase {}
 @Component({
     selector: 'aur-default-time',
-    host: { class: 'aur-default-field' },
     templateUrl: './time.html',
 })
 export class DefaultTimeRenderer extends FieldRendererBase {
@@ -58,7 +59,7 @@ export class DefaultTimeRenderer extends FieldRendererBase {
 }
 @Component({
     selector: 'aur-default-enum',
-    host: { class: 'aur-default-field' },
+    host: { class: 'aur-field-compact' },
     templateUrl: './enum.html',
     styles: [
         ':host select { min-height: var(--aur-control-min-height, var(--_aur-theme-control-min-height, 2.25rem)); }',
@@ -113,7 +114,6 @@ export class DefaultEnumRenderer extends FieldRendererBase {
 }
 @Component({
     selector: 'aur-default-binary',
-    host: { class: 'aur-default-field' },
     templateUrl: './binary.html',
 })
 export class DefaultBinaryRenderer extends FieldRendererBase {}

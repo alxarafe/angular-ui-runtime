@@ -1,4 +1,5 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import { AurActionFace } from '../theme/action-face.js';
 import {
     Component,
     Directive,
@@ -68,7 +69,8 @@ class AurExactEditingSurface {
 /** Reusable display only: the functional host owns every projection and observation decision. */
 @Component({
     selector: 'aur-editor-value-presentation',
-    imports: [AurEditorRendererOutlet, AurExactEditingSurface],
+    host: { class: 'aur-control-group aur-field-controls' },
+    imports: [AurActionFace, AurEditorRendererOutlet, AurExactEditingSurface],
     template: `@for (surface of context().surfaces; track surface.identity) {
             @if (surface.kind === 'renderer') {
                 <aur-editor-renderer-outlet [context]="context()" [surface]="surface" />
@@ -300,7 +302,17 @@ class AurExactEditingSurface {
                             [disabled]="page.busy || !page.previous || blocked()"
                             (click)="context().observe({ kind: 'page', direction: 'previous' })"
                         >
-                            {{ i18n.translate({ id: 'aur.editor.previousChoices' }) }}
+                            <ng-container
+                                *aurActionFace="[
+                                    'choice-page',
+                                    context().surfaces.length === 1
+                                        ? context().surfaces[0]?.access.id
+                                        : undefined,
+                                    'previous',
+                                ]"
+                            >
+                                {{ i18n.translate({ id: 'aur.editor.previousChoices' }) }}
+                            </ng-container>
                         </button>
                         <button
                             type="button"
@@ -308,7 +320,17 @@ class AurExactEditingSurface {
                             [disabled]="page.busy || !page.next || blocked()"
                             (click)="context().observe({ kind: 'page', direction: 'next' })"
                         >
-                            {{ i18n.translate({ id: 'aur.editor.nextChoices' }) }}
+                            <ng-container
+                                *aurActionFace="[
+                                    'choice-page',
+                                    context().surfaces.length === 1
+                                        ? context().surfaces[0]?.access.id
+                                        : undefined,
+                                    'next',
+                                ]"
+                            >
+                                {{ i18n.translate({ id: 'aur.editor.nextChoices' }) }}
+                            </ng-container>
                         </button>
                     }
                     @if (page.label) {

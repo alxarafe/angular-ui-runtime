@@ -54,7 +54,7 @@ test('typed menu presentation resolves independently through active, Default and
         assert.equal(legacy.get(ThemeResolver).resolveComponent('menu'), AurMenuPresentation);
         legacy.get(ThemeService).activate('css-only');
         assert.equal(legacy.get(ThemeResolver).resolveComponent('menu'), AurMenuPresentation);
-        assert.equal(THEME_ARTIFACTS.length, 14);
+        assert.equal(THEME_ARTIFACTS.length, 15);
         assert.equal(EDITOR_KEYS.length, 13);
         const mirror = reflectComponentType(AurMenuPresentation);
         assert.equal(mirror.isStandalone, true);

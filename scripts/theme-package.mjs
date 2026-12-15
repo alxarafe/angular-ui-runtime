@@ -120,7 +120,14 @@ export async function buildTheme(id, archivePath) {
         for (const [key, component] of Object.entries(overrides)) {
             const mirror = reflectComponentType(component);
             assert(mirror?.isStandalone);
-            if (key.startsWith('field.')) {
+            if (key === 'field.PASSWORD') {
+                assert.deepEqual(
+                    mirror.inputs.map((input) => input.templateName),
+                    ['context'],
+                );
+                assert.deepEqual(mirror.outputs, []);
+                assert.deepEqual(mirror.ngContentSelectors, ['*']);
+            } else if (key.startsWith('field.')) {
                 assert(mirror.inputs.some((input) => input.templateName === 'context'));
                 assert(mirror.outputs.some((output) => output.templateName === 'valueChange'));
             }

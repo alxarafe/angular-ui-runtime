@@ -47,6 +47,7 @@ import { editingText, fieldEditsBlocked } from './input-behavior.js';
     selector: 'aur-document-control',
     imports: [DocumentInput, AurEditorPresentationOutlet, FeedbackMessagesOutlet],
     host: {
+        class: 'aur-control-group aur-field-controls',
         role: 'group',
         '[attr.aria-describedby]': "context().describedBy?.join(' ') || null",
         '[attr.aria-invalid]': 'context().invalid || null',
@@ -56,7 +57,11 @@ import { editingText, fieldEditsBlocked } from './input-behavior.js';
                 <aur-feedback-messages-outlet [context]="fallbackFeedback()" />
             </div>
         }
-        <aur-editor-presentation-outlet [context]="presentation()" />
+        <aur-editor-presentation-outlet
+            [context]="presentation()"
+            [fieldFrameOwned]="true"
+            [frameId]="context().id"
+        />
         <aur-document-input
             [context]="context()"
             [draftLabel]="true"

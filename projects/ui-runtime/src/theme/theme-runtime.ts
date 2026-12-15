@@ -12,11 +12,14 @@ import {
     ThemeId,
     THEME_ARTIFACTS,
 } from './theme-definition.js';
+import { snapshotPresentationFamilies, resolvePresentationFamily } from './presentation-family.js';
+import type { PresentationFamilies, PresentationFamily } from './presentation-family.js';
 import { FIELD_RENDERER_BINDINGS } from '../field-types/renderer-context.js';
 import {
     snapshotEditorPresentations,
     isEditorKey,
     type EditorKey,
+    type EditorPresentation,
     type EditorResolution,
 } from '../editor/editor-presentation.js';
 import { AurEditorValuePresentation } from '../editor/editor-value-presentation.js';
@@ -143,6 +146,17 @@ export class ThemeRegistry {
                 const mirror = reflectComponentType(component as Type<unknown>);
                 if (!mirror?.isStandalone)
                     throw new Error('Theme artifacts must be compiled standalone components');
+                if (key === ThemeArtifact.FieldPassword) {
+                    if (
+                        mirror.inputs.length !== 1 ||
+                        mirror.inputs[0]?.templateName !== 'context' ||
+                        mirror.outputs.length !== 0 ||
+                        mirror.ngContentSelectors.length !== 1 ||
+                        mirror.ngContentSelectors[0] !== '*'
+                    )
+                        throw new Error('Invalid password presentation contract');
+                    continue;
+                }
                 if (
                     key.startsWith('field.') &&
                     (!mirror.inputs.some(
@@ -500,6 +514,19 @@ export class ThemeRegistry {
                     ];
                 }),
             );
+            const familyDeclaration = (key: 'fieldFrame' | 'presentationFamilies'): unknown => {
+                const descriptor = Object.getOwnPropertyDescriptor(definition, key);
+                if (
+                    key in definition &&
+                    (!descriptor || !('value' in descriptor) || !descriptor.enumerable)
+                )
+                    throw new Error('Invalid presentation family declaration');
+                return descriptor?.value;
+            };
+            const presentationFamilies = snapshotPresentationFamilies(
+                familyDeclaration('presentationFamilies'),
+                familyDeclaration('fieldFrame'),
+            );
             const normalized = {
                 ...definition,
                 overrides: Object.freeze(overrides),
@@ -507,6 +534,10 @@ export class ThemeRegistry {
                 components: Object.freeze(components),
                 icons,
                 editors: snapshotEditorPresentations(definition.editors),
+                presentationFamilies,
+                fieldFrame: Object.hasOwn(presentationFamilies, 'fieldFrame')
+                    ? presentationFamilies['fieldFrame']
+                    : undefined,
             };
             Reflect.deleteProperty(normalized, OMITTED_ICONS);
             if (inputIcons === undefined)
@@ -551,17 +582,24 @@ export class ThemeResolver {
     private readonly service = inject(ThemeService);
     resolveEditor(key: EditorKey): EditorResolution {
         if (!isEditorKey(key)) throw new Error('Unknown editor key');
-        const active = this.service.current(),
-            fallback = this.registry.require(ThemeId.Default);
-        if (Object.hasOwn(active.editors, key))
+        const selected = this.selectPresentationSlot('editor', key, undefined);
+        if (selected)
             return Object.freeze({
                 key,
-                component: active.editors[key]!,
-                source: active.id === ThemeId.Default ? 'default' : 'active',
+                component: selected.component as Type<EditorPresentation>,
+                source: selected.theme === ThemeId.Default ? 'default' : 'active',
             });
-        if (Object.hasOwn(fallback.editors, key))
-            return Object.freeze({ key, component: fallback.editors[key]!, source: 'default' });
         return Object.freeze({ key, component: AurEditorValuePresentation, source: 'legacy' });
+    }
+    /** Resolve the controlled owner in its own scope; preserve the unscoped catalog API. */
+    resolveEditorComponent(
+        key: EditorKey,
+        id: string | undefined,
+        local?: readonly PresentationFamilies[] | null,
+    ): Type<EditorPresentation> {
+        if (!isEditorKey(key)) throw new Error('Unknown editor key');
+        return (this.resolvePresentationSlot('editor', key, id, local) ??
+            AurEditorValuePresentation) as Type<EditorPresentation>;
     }
     resolveIcon(name: IconName): IconResolution {
         if (!isIconName(name)) throw new InvalidIconNameError();
@@ -680,6 +718,63 @@ export class ThemeResolver {
             }
         }
         throw new OptionalControlUnavailableError();
+    }
+    /** Resolve a slot, optionally with its parent slot, within each scope before falling back. */
+    resolvePresentationSlot(
+        slot: string | readonly string[],
+        type: string,
+        id: string | undefined,
+        local?: readonly PresentationFamilies[] | null,
+    ): Type<unknown> | undefined {
+        return this.selectPresentationSlot(slot, type, id, local)?.component;
+    }
+    private selectPresentationSlot(
+        slot: string | readonly string[],
+        type: string,
+        id: string | undefined,
+        local?: readonly PresentationFamilies[] | null,
+    ): { component: Type<unknown>; theme?: string } | undefined {
+        const slots = typeof slot === 'string' ? [slot] : slot;
+        const resolve = (families: PresentationFamilies, theme?: RegisteredThemeDefinition) => {
+            for (const key of slots) {
+                // The old editor catalog is an explicit type specialization in this theme.
+                const existingType =
+                    key === 'editor' &&
+                    theme &&
+                    isEditorKey(type) &&
+                    Object.hasOwn(theme.editors, type)
+                        ? theme.editors[type]
+                        : undefined;
+                const family = Object.hasOwn(families, key) ? families[key] : undefined;
+                const component = resolvePresentationFamily(family, type, id, existingType);
+                if (component) return component;
+            }
+            return undefined;
+        };
+        if (local) {
+            for (const families of local) {
+                const component = resolve(families);
+                if (component) return { component };
+            }
+        }
+        for (const theme of [this.service.current(), this.registry.require(ThemeId.Default)]) {
+            const component = resolve(theme.presentationFamilies, theme);
+            if (component) return { component, theme: theme.id };
+        }
+        return undefined;
+    }
+    /** Compatible field-specific entry to the same resolution. */
+    resolveFieldFrame(
+        type: string,
+        id: string | undefined,
+        local?: readonly PresentationFamily[] | null,
+    ): Type<unknown> | undefined {
+        return this.resolvePresentationSlot(
+            'fieldFrame',
+            type,
+            id,
+            local?.map((fieldFrame) => ({ fieldFrame })),
+        );
     }
     resolve<K extends ThemeArtifact>(artifact: K): ThemeArtifacts[K] {
         if (!THEME_ARTIFACTS.includes(artifact)) throw new Error('Unknown theme artifact');

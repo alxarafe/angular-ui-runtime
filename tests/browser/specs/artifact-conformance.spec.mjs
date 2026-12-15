@@ -32,7 +32,7 @@ test.afterEach(({ page }) => expect(faults.get(page)).toEqual([]));
 for (const suffix of routes) {
     const mode = suffix ? 'facade' : 'advanced runtime';
     const open = (page) => page.goto('/default-theme/?scenario=artifact-conformance' + suffix);
-    test(`${mode}: all fourteen external artifacts resolve and mount; projection and navigation stay application controlled`, async ({
+    test(`${mode}: all fifteen external artifacts resolve and mount; projection and navigation stay application controlled`, async ({
         page,
     }) => {
         await open(page);
@@ -40,7 +40,13 @@ for (const suffix of routes) {
         const result = await read(page, 'artifact-resolution');
         expect(result.theme).toBe('artifact-conformance-external');
         expect(result.artifacts.map((item) => item.key).sort()).toEqual(
-            ['shell', 'navigation', 'panel', ...keys.map((key) => 'field.' + key)].sort(),
+            [
+                'shell',
+                'navigation',
+                'panel',
+                'field.PASSWORD',
+                ...keys.map((key) => 'field.' + key),
+            ].sort(),
         );
         expect(result.artifacts.every((item) => item.external)).toBe(true);
         await expect(page.locator('qa-conformance-navigation')).toHaveCount(1);
@@ -58,6 +64,9 @@ for (const suffix of routes) {
             page.getByTestId('artifact-unclaimed').getByText('Consumer unclaimed contribution'),
         ).toBeVisible();
         for (const key of keys) await expect(field(page, key)).toBeVisible();
+        await expect(
+            page.locator('qa-conformance-password').getByLabel('PASSWORD'),
+        ).toHaveAttribute('type', 'password');
         await expect(page.locator('qa-conformance-text')).toHaveCount(7);
         for (const kind of ['multiline', 'boolean', 'enum', 'binary']) {
             await expect(page.locator('qa-conformance-' + kind)).toHaveCount(1);
@@ -85,10 +94,12 @@ for (const suffix of routes) {
             'target',
             '_blank',
         );
-        expect(await read(page, 'artifact-navigation-events')).toEqual([
-            { kind: 'link', id: 'current' },
-            { kind: 'action', id: 'action' },
-        ]);
+        await expect
+            .poll(() => read(page, 'artifact-navigation-events'))
+            .toEqual([
+                { kind: 'link', id: 'current' },
+                { kind: 'action', id: 'action' },
+            ]);
         expect(await read(page, 'artifact-events')).toEqual([]);
         await expect(page.getByTestId('artifact-unexpected')).toHaveText('0');
     });

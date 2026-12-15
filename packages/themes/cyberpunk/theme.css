@@ -35,6 +35,14 @@
     display: block;
     background: var(--aur-background, var(--theme-background, #09051d));
 }
+/* Independent scopes share the shell typography, not its page structure. */
+.aur-cyberpunk-shell,
+.theme-cyberpunk:not(:where(aur-theme-shell, .theme-cyberpunk .theme-cyberpunk)) {
+    font-family: var(--aur-font-family, system-ui, sans-serif);
+    font-size: var(--aur-font-size, inherit);
+    line-height: var(--aur-line-height, 1.5);
+}
+
 /* Capture inherited legacy inputs on the host before exposing defaults on its
    owned root. Separate elements avoid cycles and preserve inherited overrides. */
 aur-cyberpunk-shell {
@@ -64,9 +72,6 @@ aur-cyberpunk-shell {
     color-scheme: dark;
     color: var(--aur-text, var(--theme-text, #eef6ff));
     background-color: var(--aur-background, var(--theme-background, #09051d));
-    font-family: var(--aur-font-family, system-ui, sans-serif);
-    font-size: var(--aur-font-size, inherit);
-    line-height: var(--aur-line-height, 1.5);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
@@ -172,7 +177,7 @@ aur-cyberpunk-navigation ul {
     margin: 0;
     padding: 0;
 }
-aur-cyberpunk-navigation .aur-cyberpunk-nav-rail {
+.aur-cyberpunk-nav-rail {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -191,7 +196,7 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-rail {
     isolation: isolate;
     min-width: 0;
 }
-.aur-cyberpunk-nav-rail > li > .aur-cyberpunk-nav-face {
+.aur-cyberpunk-nav-rail > li > :is(.aur-cyberpunk-nav-face, details) {
     --_aur-cyberpunk-tube: var(--aur-control-border, var(--aur-border, var(--aur-link, #52f7ff)));
     --_aur-cyberpunk-tab-fill: var(
         --aur-control-surface,
@@ -199,7 +204,7 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-rail {
     );
     color: var(--aur-link, var(--theme-link, #52f7ff));
 }
-.aur-cyberpunk-nav-rail > li.is-current > .aur-cyberpunk-nav-face {
+.aur-cyberpunk-nav-rail > li.is-current > :is(.aur-cyberpunk-nav-face, details) {
     --_aur-cyberpunk-tube: var(--aur-control-border, var(--aur-border, #ff78e8));
     --_aur-cyberpunk-tab-fill: var(--aur-selected-surface, var(--aur-surface-secondary, #831069));
     color: var(--aur-selected-text, var(--aur-text, #eef6ff));
@@ -221,7 +226,12 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-rail {
     stroke-width: var(--aur-border-width, 2.5px);
     vector-effect: non-scaling-stroke;
 }
-aur-cyberpunk-navigation .aur-cyberpunk-nav-face > :is(a, button, span) {
+.aur-cyberpunk-rail-control,
+aur-cyberpunk-navigation
+    :where(.aur-cyberpunk-nav-branch)
+    .aur-cyberpunk-nav-face
+    > :is(a, button, span) {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -322,7 +332,7 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
         min-height: 5rem;
         padding: var(--aur-space-3, 0.75rem);
     }
-    aur-cyberpunk-navigation .aur-cyberpunk-nav-rail {
+    .aur-cyberpunk-nav-rail {
         flex-direction: column;
         gap: var(--aur-action-gap, 0.2rem);
         padding: var(--aur-space-2, 0.5rem);
@@ -412,27 +422,7 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
 /* Only AUR-owned neutral presentation surfaces participate. A nested shell of
    another theme, or a nested explicit official palette, ends this visual scope. */
 @scope (.theme-cyberpunk) to (aur-theme-shell:not(.theme-cyberpunk), .theme-default, .theme-alternative, .theme-vintage, .theme-high-contrast) {
-    :scope
-        :is(
-            .aur-default-field,
-            aur-editor-value-presentation,
-            aur-document-input,
-            aur-document-control,
-            aur-form-actions-presentation,
-            aur-form-tabs-presentation,
-            aur-menu-presentation,
-            aur-menu-overflow-presentation,
-            aur-presence-presentation,
-            aur-choice-selector,
-            aur-list-query-presentation,
-            aur-list-pagination-presentation,
-            aur-list-grid-body,
-            aur-detail-grid-body-presentation,
-            aur-detail-actions-presentation,
-            aur-feedback-summary-presentation,
-            aur-feedback-messages-presentation
-        )
-        :is(input, textarea, select, button, summary, a[href]) {
+    :scope .aur-control-group :is(input, textarea, select, button, summary, a[href]) {
         --_aur-cyberpunk-react-hue: var(
             --aur-control-border,
             var(--aur-link, var(--theme-link, #52f7ff))
@@ -444,25 +434,7 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
         transform-origin: center;
     }
     :scope
-        :is(
-            .aur-default-field,
-            aur-editor-value-presentation,
-            aur-document-input,
-            aur-document-control,
-            aur-form-actions-presentation,
-            aur-form-tabs-presentation,
-            aur-menu-presentation,
-            aur-menu-overflow-presentation,
-            aur-presence-presentation,
-            aur-choice-selector,
-            aur-list-query-presentation,
-            aur-list-pagination-presentation,
-            aur-list-grid-body,
-            aur-detail-grid-body-presentation,
-            aur-detail-actions-presentation,
-            aur-feedback-summary-presentation,
-            aur-feedback-messages-presentation
-        )
+        .aur-control-group
         :is(
             input:not(
                 [type='checkbox'],
@@ -481,25 +453,7 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
             color-mix(in srgb, var(--_aur-cyberpunk-react-hue) 16%, transparent);
     }
     :scope
-        :is(
-            .aur-default-field,
-            aur-editor-value-presentation,
-            aur-document-input,
-            aur-document-control,
-            aur-form-actions-presentation,
-            aur-form-tabs-presentation,
-            aur-menu-presentation,
-            aur-menu-overflow-presentation,
-            aur-presence-presentation,
-            aur-choice-selector,
-            aur-list-query-presentation,
-            aur-list-pagination-presentation,
-            aur-list-grid-body,
-            aur-detail-grid-body-presentation,
-            aur-detail-actions-presentation,
-            aur-feedback-summary-presentation,
-            aur-feedback-messages-presentation
-        )
+        .aur-control-group
         :is(
             button,
             summary,
@@ -524,25 +478,7 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
             inset 0 0 7px color-mix(in srgb, var(--_aur-cyberpunk-react-hue) 14%, transparent);
     }
     :scope
-        :is(
-            .aur-default-field,
-            aur-editor-value-presentation,
-            aur-document-input,
-            aur-document-control,
-            aur-form-actions-presentation,
-            aur-form-tabs-presentation,
-            aur-menu-presentation,
-            aur-menu-overflow-presentation,
-            aur-presence-presentation,
-            aur-choice-selector,
-            aur-list-query-presentation,
-            aur-list-pagination-presentation,
-            aur-list-grid-body,
-            aur-detail-grid-body-presentation,
-            aur-detail-actions-presentation,
-            aur-feedback-summary-presentation,
-            aur-feedback-messages-presentation
-        )
+        .aur-control-group
         :is(input, textarea, select, button, summary, a[href]):is(
             [aria-selected='true'],
             [aria-current='page']
@@ -551,48 +487,22 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
         background: var(--aur-selected-surface, #57134e);
         color: var(--aur-selected-text, var(--aur-control-text, var(--aur-text, #eef6ff)));
     }
-    :scope
-        :is(
-            .aur-default-field,
-            aur-editor-value-presentation,
-            aur-document-input,
-            aur-document-control
-        )
-        label {
+    :scope .aur-field-controls label {
         color: var(--aur-text, var(--aur-link, var(--theme-link, #52f7ff)));
     }
-    :scope aur-default-form-presentation .aur-form-surface {
+    :scope .aur-surface-frame {
         border-radius: var(--aur-radius, 1.5rem);
         box-shadow: var(--aur-surface-shadow, 0 0 7px #ff43dc66, inset 0 0 12px #00eaff18);
     }
-    :scope :is(aur-list-grid-body, aur-detail-grid-body-presentation) thead th {
+    /* Retain the reviewed shared grid fills and their inherited token precedence. */
+    :scope table.aur-grid-table > thead > tr > th {
         color: var(--aur-text, var(--aur-link, #a7f9ff));
-        background: var(--aur-surface-secondary, var(--theme-code, #124860));
     }
-    :scope aur-list-grid-body tbody tr[aria-selected='true'] {
-        background: var(--aur-selected-surface, #57134e);
+    :scope table.aur-grid-table > tbody > tr[aria-selected='true'] {
         color: var(--aur-selected-text, var(--aur-text, #eef6ff));
     }
     :scope
-        :is(
-            .aur-default-field,
-            aur-editor-value-presentation,
-            aur-document-input,
-            aur-document-control,
-            aur-form-actions-presentation,
-            aur-form-tabs-presentation,
-            aur-menu-presentation,
-            aur-menu-overflow-presentation,
-            aur-presence-presentation,
-            aur-choice-selector,
-            aur-list-query-presentation,
-            aur-list-pagination-presentation,
-            aur-list-grid-body,
-            aur-detail-grid-body-presentation,
-            aur-detail-actions-presentation,
-            aur-feedback-summary-presentation,
-            aur-feedback-messages-presentation
-        )
+        .aur-control-group
         :is(input, textarea, select, button, summary, a[href]):is(
             :disabled,
             [disabled],
@@ -609,25 +519,7 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
     }
     @media (hover: hover) and (pointer: fine) {
         :scope
-            :is(
-                .aur-default-field,
-                aur-editor-value-presentation,
-                aur-document-input,
-                aur-document-control,
-                aur-form-actions-presentation,
-                aur-form-tabs-presentation,
-                aur-menu-presentation,
-                aur-menu-overflow-presentation,
-                aur-presence-presentation,
-                aur-choice-selector,
-                aur-list-query-presentation,
-                aur-list-pagination-presentation,
-                aur-list-grid-body,
-                aur-detail-grid-body-presentation,
-                aur-detail-actions-presentation,
-                aur-feedback-summary-presentation,
-                aur-feedback-messages-presentation
-            )
+            .aur-control-group
             :is(
                 button,
                 summary,
@@ -652,25 +544,7 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
                 0 0 15px var(--_aur-cyberpunk-react-hue);
         }
         :scope
-            :is(
-                .aur-default-field,
-                aur-editor-value-presentation,
-                aur-document-input,
-                aur-document-control,
-                aur-form-actions-presentation,
-                aur-form-tabs-presentation,
-                aur-menu-presentation,
-                aur-menu-overflow-presentation,
-                aur-presence-presentation,
-                aur-choice-selector,
-                aur-list-query-presentation,
-                aur-list-pagination-presentation,
-                aur-list-grid-body,
-                aur-detail-grid-body-presentation,
-                aur-detail-actions-presentation,
-                aur-feedback-summary-presentation,
-                aur-feedback-messages-presentation
-            )
+            .aur-control-group
             :is(
                 input:not(
                     [type='checkbox'],
@@ -700,25 +574,7 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
                 0 0 13px color-mix(in srgb, var(--_aur-cyberpunk-react-hue) 65%, transparent);
         }
         :scope
-            :is(
-                .aur-default-field,
-                aur-editor-value-presentation,
-                aur-document-input,
-                aur-document-control,
-                aur-form-actions-presentation,
-                aur-form-tabs-presentation,
-                aur-menu-presentation,
-                aur-menu-overflow-presentation,
-                aur-presence-presentation,
-                aur-choice-selector,
-                aur-list-query-presentation,
-                aur-list-pagination-presentation,
-                aur-list-grid-body,
-                aur-detail-grid-body-presentation,
-                aur-detail-actions-presentation,
-                aur-feedback-summary-presentation,
-                aur-feedback-messages-presentation
-            )
+            .aur-control-group
             :is(
                 input[type='checkbox'],
                 input[type='radio'],
@@ -738,32 +594,14 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
             scale: 1.08;
             box-shadow: 0 0 8px var(--_aur-cyberpunk-react-hue);
         }
-        :scope aur-list-grid-body tbody tr[tabindex='0']:hover td {
+        :scope table.aur-grid-table > tbody > tr[tabindex='0']:hover > td {
             box-shadow:
                 inset 0 1px var(--aur-link, #52f7ff),
                 inset 0 -1px var(--aur-link, #52f7ff);
         }
     }
     :scope
-        :is(
-            .aur-default-field,
-            aur-editor-value-presentation,
-            aur-document-input,
-            aur-document-control,
-            aur-form-actions-presentation,
-            aur-form-tabs-presentation,
-            aur-menu-presentation,
-            aur-menu-overflow-presentation,
-            aur-presence-presentation,
-            aur-choice-selector,
-            aur-list-query-presentation,
-            aur-list-pagination-presentation,
-            aur-list-grid-body,
-            aur-detail-grid-body-presentation,
-            aur-detail-actions-presentation,
-            aur-feedback-summary-presentation,
-            aur-feedback-messages-presentation
-        )
+        .aur-control-group
         :is(
             input:not(
                 [type='checkbox'],
@@ -798,25 +636,7 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
                 );
     }
     :scope
-        :is(
-            .aur-default-field,
-            aur-editor-value-presentation,
-            aur-document-input,
-            aur-document-control,
-            aur-form-actions-presentation,
-            aur-form-tabs-presentation,
-            aur-menu-presentation,
-            aur-menu-overflow-presentation,
-            aur-presence-presentation,
-            aur-choice-selector,
-            aur-list-query-presentation,
-            aur-list-pagination-presentation,
-            aur-list-grid-body,
-            aur-detail-grid-body-presentation,
-            aur-detail-actions-presentation,
-            aur-feedback-summary-presentation,
-            aur-feedback-messages-presentation
-        )
+        .aur-control-group
         :is(input, textarea, select, button, summary, a[href]):not(
             :disabled,
             [disabled],
@@ -833,78 +653,20 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-branch {
         outline-offset: var(--aur-focus-offset, 3px);
     }
     @media (prefers-reduced-motion: reduce) {
-        :scope
-            :is(
-                .aur-default-field,
-                aur-editor-value-presentation,
-                aur-document-input,
-                aur-document-control,
-                aur-form-actions-presentation,
-                aur-form-tabs-presentation,
-                aur-menu-presentation,
-                aur-menu-overflow-presentation,
-                aur-presence-presentation,
-                aur-choice-selector,
-                aur-list-query-presentation,
-                aur-list-pagination-presentation,
-                aur-list-grid-body,
-                aur-detail-grid-body-presentation,
-                aur-detail-actions-presentation,
-                aur-feedback-summary-presentation,
-                aur-feedback-messages-presentation
-            )
-            :is(input, textarea, select, button, summary, a[href]) {
+        :scope .aur-control-group :is(input, textarea, select, button, summary, a[href]) {
             scale: 1 !important;
             transition: none !important;
         }
     }
     @media (forced-colors: active) {
-        :scope
-            :is(
-                .aur-default-field,
-                aur-editor-value-presentation,
-                aur-document-input,
-                aur-document-control,
-                aur-form-actions-presentation,
-                aur-form-tabs-presentation,
-                aur-menu-presentation,
-                aur-menu-overflow-presentation,
-                aur-presence-presentation,
-                aur-choice-selector,
-                aur-list-query-presentation,
-                aur-list-pagination-presentation,
-                aur-list-grid-body,
-                aur-detail-grid-body-presentation,
-                aur-detail-actions-presentation,
-                aur-feedback-summary-presentation,
-                aur-feedback-messages-presentation
-            )
-            :is(input, textarea, select, button, summary, a[href]),
-        :scope aur-default-form-presentation .aur-form-surface,
-        :scope aur-list-grid-body tbody tr td {
+        :scope .aur-control-group :is(input, textarea, select, button, summary, a[href]),
+        :scope .aur-surface-frame,
+        :scope table.aur-grid-table > tbody > tr > td {
             scale: 1 !important;
             box-shadow: none !important;
         }
         :scope
-            :is(
-                .aur-default-field,
-                aur-editor-value-presentation,
-                aur-document-input,
-                aur-document-control,
-                aur-form-actions-presentation,
-                aur-form-tabs-presentation,
-                aur-menu-presentation,
-                aur-menu-overflow-presentation,
-                aur-presence-presentation,
-                aur-choice-selector,
-                aur-list-query-presentation,
-                aur-list-pagination-presentation,
-                aur-list-grid-body,
-                aur-detail-grid-body-presentation,
-                aur-detail-actions-presentation,
-                aur-feedback-summary-presentation,
-                aur-feedback-messages-presentation
-            )
+            .aur-control-group
             :is(input, textarea, select, button, summary, a[href]):focus-visible {
             outline-color: Highlight;
         }
@@ -1013,29 +775,6 @@ aur-cyberpunk-menu-tree ul {
     margin: 0;
     padding: 0;
 }
-aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--aur-action-gap, 0);
-    padding: var(--aur-space-2, 0.5rem) var(--aur-space-4, 1rem);
-}
-aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > :is(.aur-cyberpunk-nav-face, details) {
-    --_aur-cyberpunk-tube: var(--aur-control-border, var(--aur-border, var(--aur-link, #52f7ff)));
-    --_aur-cyberpunk-tab-fill: var(
-        --aur-control-surface,
-        var(--aur-surface, var(--theme-surface, #071528))
-    );
-    color: var(--aur-link, var(--theme-link, #52f7ff));
-}
-aur-cyberpunk-menu-tree
-    .aur-cyberpunk-nav-rail
-    > li.is-current
-    > :is(.aur-cyberpunk-nav-face, details) {
-    --_aur-cyberpunk-tube: var(--aur-control-border, var(--aur-border, #ff78e8));
-    --_aur-cyberpunk-tab-fill: var(--aur-selected-surface, var(--aur-surface-secondary, #831069));
-    color: var(--aur-selected-text, var(--aur-text, #eef6ff));
-}
 aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary {
     display: block;
     position: relative;
@@ -1056,32 +795,6 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary::after 
 }
 aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details[open] > summary::after {
     transform: translateY(-30%) rotate(225deg);
-}
-aur-cyberpunk-menu-tree
-    .aur-cyberpunk-nav-rail
-    > li
-    > .aur-cyberpunk-nav-face
-    > aur-cyberpunk-menu-activation
-    > :is(a, button),
-aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary > .aur-cyberpunk-nav-face {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-width: 0;
-    min-height: var(--aur-control-min-height, 3.75rem);
-    padding: var(--aur-control-padding, 0.65rem 1rem);
-    box-sizing: border-box;
-    border: 0;
-    border-radius: var(--aur-radius, 999px);
-    background: transparent;
-    font: inherit;
-    font-weight: var(--aur-navigation-link-weight, var(--aur-strong-weight, 750));
-    color: inherit;
-    text-decoration: var(--aur-navigation-link-decoration, none);
-    text-align: center;
-    white-space: normal;
-    overflow-wrap: anywhere;
 }
 aur-cyberpunk-menu-tree :is(a, button, summary):focus-visible {
     outline: var(--aur-focus-width, 3px) solid var(--aur-focus-color, var(--theme-focus, #ff78e8));
@@ -1178,13 +891,6 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-branch [aria-current='page'] {
         box-shadow: 0 0 8px var(--aur-control-border, var(--aur-link, #52f7ff));
     }
 }
-@media (max-width: 600px) {
-    aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail {
-        flex-direction: column;
-        gap: var(--aur-action-gap, 0.2rem);
-        padding: var(--aur-space-2, 0.5rem);
-    }
-}
 @media (prefers-reduced-motion: reduce), (forced-colors: active) {
     aur-cyberpunk-menu-tree :is(a, button, summary) {
         scale: 1 !important;
@@ -1207,14 +913,11 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-branch [aria-current='page'] {
 /* Standalone navigation is not necessarily a descendant of the themed shell.
    Reserve room for the overlapping decorative SVG and its hover scale without
    clipping the glow, focus outline or native interactive surface. */
-aur-cyberpunk-navigation .aur-cyberpunk-nav-face > :is(a, button, span) {
-    box-sizing: border-box;
-}
-:is(aur-cyberpunk-navigation, aur-cyberpunk-menu-tree) .aur-cyberpunk-nav-rail {
+.aur-cyberpunk-nav-rail {
     padding-inline: max(var(--aur-space-4, 1rem), 9%);
 }
 @media (max-width: 600px) {
-    :is(aur-cyberpunk-navigation, aur-cyberpunk-menu-tree) .aur-cyberpunk-nav-rail {
+    .aur-cyberpunk-nav-rail {
         padding-inline: max(var(--aur-space-2, 0.5rem), 3%);
     }
 }
@@ -1323,30 +1026,20 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-face > :is(a, button, span) {
             filter: drop-shadow(0 0 3px var(--aur-focus-color, #ff43dc));
             pointer-events: none;
         }
-        :scope aur-form-section-presentation h3,
-        :scope aur-form-group-presentation legend {
+        :scope h3.aur-section-heading,
+        :scope fieldset.aur-surface-inset > legend {
             color: var(--aur-text, var(--aur-link, #a7f9ff));
             font-weight: var(--aur-strong-weight, 750);
         }
-        :scope aur-form-group-presentation fieldset {
+        :scope fieldset.aur-surface-inset {
             border-radius: var(--aur-radius, 0.85rem);
         }
-        :scope :is(aur-list-grid-body, aur-detail-grid-body-presentation) caption {
+        :scope table.aur-grid-table > caption {
             color: var(--aur-text, var(--theme-text, #eef6ff));
             font-weight: var(--aur-strong-weight, 750);
             font-style: italic;
         }
-        :scope :is(aur-list-grid-body, aur-detail-grid-body-presentation) thead th {
-            color: var(--aur-text, var(--aur-link, #a7f9ff));
-            background: var(
-                --aur-surface-secondary,
-                linear-gradient(180deg, #16465c, var(--theme-code, #124860))
-            );
-        }
-        :scope
-            :is(aur-list-grid-body, aur-detail-grid-body-presentation)
-            tbody
-            tr:nth-child(even):not([aria-selected='true']) {
+        :scope table.aur-grid-table > tbody > tr:nth-child(even):not([aria-selected='true']) {
             background-color: var(
                 --aur-surface,
                 color-mix(in srgb, var(--theme-surface, #071528) 87%, var(--theme-code, #124860))
@@ -1357,42 +1050,17 @@ aur-cyberpunk-navigation .aur-cyberpunk-nav-face > :is(a, button, span) {
 
 /* CYBERPUNK-001E: approved rail typography, public decorative icons and
    compact disclosure for a primary menu projected into the official shell. */
-:is(aur-cyberpunk-navigation, aur-cyberpunk-menu-tree)
-    .aur-cyberpunk-nav-rail
-    > li
-    > .aur-cyberpunk-nav-face
-    > :is(a, button, span),
-aur-cyberpunk-menu-tree
-    .aur-cyberpunk-nav-rail
-    > li
-    > .aur-cyberpunk-nav-face
-    > aur-cyberpunk-menu-activation
-    > :is(a, button),
-aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary > .aur-cyberpunk-nav-face {
+/* One primary-rail family for native links, actions and disclosure faces. */
+.aur-cyberpunk-nav-rail .aur-cyberpunk-rail-control {
     gap: var(--aur-space-2, 0.5rem);
+    white-space: normal;
     font-size: var(--aur-font-size, clamp(1rem, 1.35vw, 1.25rem));
     font-weight: var(--aur-navigation-link-weight, var(--aur-strong-weight, 800));
     letter-spacing: 0.035em;
     text-transform: uppercase;
     line-height: var(--aur-line-height, 1.2);
 }
-aur-cyberpunk-navigation
-    .aur-cyberpunk-nav-rail
-    > li.is-current
-    > .aur-cyberpunk-nav-face
-    > :is(a, button, span),
-aur-cyberpunk-menu-tree
-    .aur-cyberpunk-nav-rail
-    > li.is-current
-    > .aur-cyberpunk-nav-face
-    > aur-cyberpunk-menu-activation
-    > :is(a, button),
-aur-cyberpunk-menu-tree
-    .aur-cyberpunk-nav-rail
-    > li.is-current
-    > details
-    > summary
-    > .aur-cyberpunk-nav-face {
+.aur-cyberpunk-nav-rail > li.is-current .aur-cyberpunk-rail-control {
     font-weight: var(--aur-strong-weight, 850);
 }
 .aur-cyberpunk-nav-rail .aur-cyberpunk-rail-icon,
@@ -1409,29 +1077,13 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary .aur-cy
     padding-inline-end: 0.65em;
 }
 @media (min-width: 601px) {
-    :is(aur-cyberpunk-navigation, aur-cyberpunk-menu-tree) .aur-cyberpunk-nav-rail {
+    .aur-cyberpunk-nav-rail {
         justify-content: center;
     }
-    :is(aur-cyberpunk-navigation, aur-cyberpunk-menu-tree) .aur-cyberpunk-nav-rail > li {
+    .aur-cyberpunk-nav-rail > li {
         max-inline-size: min(100%, 19rem);
     }
-    aur-cyberpunk-navigation
-        .aur-cyberpunk-nav-rail
-        > li
-        > .aur-cyberpunk-nav-face
-        > :is(a, button, span),
-    aur-cyberpunk-menu-tree
-        .aur-cyberpunk-nav-rail
-        > li
-        > .aur-cyberpunk-nav-face
-        > aur-cyberpunk-menu-activation
-        > :is(a, button),
-    aur-cyberpunk-menu-tree
-        .aur-cyberpunk-nav-rail
-        > li
-        > details
-        > summary
-        > .aur-cyberpunk-nav-face {
+    .aur-cyberpunk-nav-rail .aur-cyberpunk-rail-control {
         min-height: var(--aur-control-min-height, 4.5rem);
     }
 }
@@ -1603,11 +1255,8 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary .aur-cy
         }
 
         /* Skew the decorative face, never the text or the native focus target. */
-        :scope aur-form-tabs-presentation [role='tablist'] > button[role='tab'][aria-selected],
-        :scope
-            aur-form-tabs-presentation
-            [role='tablist']
-            > button[role='tab'][aria-selected]:hover {
+        :scope .aur-tabs > [role='tablist'] > button[role='tab'][aria-selected],
+        :scope .aur-tabs > [role='tablist'] > button[role='tab'][aria-selected]:hover {
             position: relative;
             isolation: isolate;
             margin-inline: 0.35rem;
@@ -1617,7 +1266,7 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary .aur-cy
             background: transparent;
             box-shadow: none;
         }
-        :scope aur-form-tabs-presentation [role='tablist'] > button[role='tab']::before {
+        :scope .aur-tabs > [role='tablist'] > button[role='tab']::before {
             content: '';
             position: absolute;
             z-index: -1;
@@ -1630,18 +1279,15 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-rail > li > details > summary .aur-cy
             background: var(--aur-control-surface, var(--theme-surface, #071528));
             box-shadow: 0 0 5px var(--aur-control-border, var(--theme-border, #5cc6de));
         }
-        :scope
-            aur-form-tabs-presentation
-            [role='tablist']
-            > button[role='tab'][aria-selected='true']::before {
+        :scope .aur-tabs > [role='tablist'] > button[role='tab'][aria-selected='true']::before {
             background: var(--aur-selected-surface, #831069);
             border-color: var(--aur-focus-color, var(--theme-focus, #ff78e8));
             box-shadow: 0 0 8px var(--aur-focus-color, var(--theme-focus, #ff78e8));
         }
         @media (hover: hover) and (pointer: fine) {
             :scope
-                aur-form-tabs-presentation
-                [role='tablist']
+                .aur-tabs
+                > [role='tablist']
                 > button[role='tab']:hover:not([aria-selected='true'])::before {
                 background: var(--aur-hover-surface, #164567);
             }
