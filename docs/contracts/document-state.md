@@ -287,7 +287,9 @@ only effective-content equality, never evidence of persistence success. Overall
 completion requires `save.kind === 'idle'` without a rejection. Pending evidence on
 an old submission remains pending forever; the adapter explicitly acknowledges
 all its deferred checks using `checksConfirmed: true` when providing acceptance.
-Local validity alone is never server confirmation.
+Only the boolean `true` confirms these checks, both on `resolve` and on `recover`;
+truthy non-boolean values do not confirm them. Local validity alone is never server
+confirmation.
 
 ### Authoritative documents, identity and feedback
 
@@ -311,7 +313,10 @@ and local revalidation remains explicit rather than inventing a backend validato
 
 `DocumentSaveIssue` holds an application code/message and typed `ValuePath`, including
 root (`[]`), row and field paths. `rejected` feedback is copied and frozen and never
-modifies validation evidence or edits. Display it in application-owned accessible
+modifies validation evidence or edits. Issue lists and paths must be ordinary dense
+arrays of own data entries without additional members. Malformed feedback throws
+without unlocking the active saving attempt; omitted issues mean an empty list,
+not explicit `null`. Display feedback in application-owned accessible
 feedback; sanitize application messages and avoid protected-data disclosure. An
 explicit successful edit clears old rejection feedback; the application revalidates
 and remaps server issues as needed. No error-mapping plugin or business-rule engine
