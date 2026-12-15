@@ -77,3 +77,20 @@ test('invalid money metadata and conflicting scale fail explicitly', () => {
         RangeError,
     );
 });
+
+test('money derivation rejects malformed decimal restrictions instead of repairing them', () => {
+    for (const constraints of [null, false, 0, [], { minimum: null }, { unknown: true }])
+        assert.throws(
+            () => createAurMoneyProfile({ currency: 'EUR' }, { ...policy, constraints }),
+            RangeError,
+        );
+});
+
+test('money derivation preserves non-enumerable own restrictions admitted by validation', () => {
+    const constraints = Object.defineProperty({}, 'minimum', { value: { value: '100' } });
+    const restricted = Object.defineProperty({ ...policy }, 'constraints', { value: constraints });
+    const profile = createAurMoneyProfile({ currency: 'EUR' }, restricted);
+    assert.deepEqual(check(profile, '99').issues.map((issue) => issue.code), ['minimum']);
+    assert.equal(check(profile, '100').state, 'valid');
+    assert.equal(profile.definition.constraints.scale, 2);
+});

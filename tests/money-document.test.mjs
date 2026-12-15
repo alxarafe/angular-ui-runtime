@@ -146,3 +146,43 @@ test('row reordering retains money profiles, values and editor identity by key',
     assert.equal(moved.contexts.price.moneyProfile.scale, 4);
     assert.equal(moved.contexts.price.editingIdentity, initial.contexts.price.editingIdentity);
 });
+
+test('malformed monetary restrictions cannot pass document validation or unlock submit', () => {
+    for (const currency of ['EUR', { path: [prop('currency')] }]) {
+        for (const constraints of [null, false, 0, [], { minimum: null }, { unknown: true }]) {
+            const { session, plan } = fixture();
+            const invalid = {
+                ...plan,
+                properties: {
+                    ...plan.properties,
+                    total: { ...money(currency), definition: { ...decimal, constraints } },
+                },
+            };
+            const before = session.state;
+            assert.equal(
+                validateDocument({ document: before.current, plan: invalid }).state,
+                'definition-error',
+            );
+            assert.equal(session.submit(invalid).kind, 'blocked');
+            assert.equal(session.state, before);
+            assert.equal(session.locked, false);
+        }
+    }
+});
+
+test('monetary document validation and submit retain declared own restrictions', () => {
+    for (const currency of ['EUR', { path: [prop('currency')] }]) {
+        const { session, plan } = fixture();
+        const constraints = Object.defineProperty({}, 'minimum', { value: { value: '100' } });
+        const definition = Object.defineProperty({ ...decimal }, 'constraints', { value: constraints });
+        const restricted = {
+            ...plan,
+            properties: { ...plan.properties, total: { ...money(currency), definition } },
+        };
+        const result = session.submit(restricted);
+        assert.equal(result.kind, 'blocked');
+        assert.equal(result.validation.state, 'invalid');
+        assert(result.validation.issues.some((issue) => issue.code === 'minimum'));
+        assert.equal(session.locked, false);
+    }
+});

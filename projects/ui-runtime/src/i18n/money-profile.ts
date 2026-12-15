@@ -1,5 +1,8 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import type { DecimalFieldDefinition } from '../validation/validate-field.js';
+import {
+    validateFieldDefinition,
+    type DecimalFieldDefinition,
+} from '../validation/validate-field.js';
 import { currencyScale } from './currency-scale.js';
 import type { AurValueFormat } from './value-format.js';
 
@@ -47,9 +50,28 @@ export function createAurMoneyProfile(
         !['auto', 'before', 'after'].includes(options.currencyPosition)
     )
         throw new RangeError('Invalid currency position');
-    if (!policy || typeof policy !== 'object') throw new RangeError('Invalid decimal policy');
-    if (policy.constraints && Object.hasOwn(policy.constraints, 'scale'))
+    if (
+        !policy ||
+        typeof policy !== 'object' ||
+        Array.isArray(policy) ||
+        ![Object.prototype, null].includes(Object.getPrototypeOf(policy)) ||
+        Object.hasOwn(policy, 'type')
+    )
+        throw new RangeError('Invalid decimal policy');
+    // Validate the unmodified constraint object before deriving scale. Spreading
+    // null, an array or other malformed metadata could otherwise erase the error.
+    const definition = {
+        ...Object.fromEntries(Reflect.ownKeys(policy).map((key) => [key, Reflect.get(policy, key)])),
+        type: 'DECIMAL',
+    } as DecimalFieldDefinition;
+    if (validateFieldDefinition(definition, [])) throw new RangeError('Invalid decimal policy');
+    const constraints = definition.constraints ?? {};
+    if (Object.hasOwn(constraints, 'scale'))
         throw new RangeError('Monetary scale is derived from currency and precision');
+    // Preserve all own semantic members admitted by the shared validator.
+    const derivedConstraints = Object.fromEntries(
+        Reflect.ownKeys(constraints).map((key) => [key, Reflect.get(constraints, key)]),
+    );
     return {
         scale,
         format: {
@@ -58,12 +80,11 @@ export function createAurMoneyProfile(
             precision: options.precision ?? 0,
             currencyDisplay: options.currencyDisplay ?? 'symbol',
             currencyPosition: options.currencyPosition ?? 'auto',
-            allowExponent: policy.allowExponent,
+            allowExponent: definition.allowExponent,
         },
         definition: {
-            ...policy,
-            type: 'DECIMAL',
-            constraints: { ...policy.constraints, scale },
+            ...definition,
+            constraints: { ...derivedConstraints, scale },
         },
     };
 }
