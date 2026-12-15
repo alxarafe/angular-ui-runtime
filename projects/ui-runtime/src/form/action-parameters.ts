@@ -11,19 +11,44 @@ import { formPathKey } from './value-path.js';
 const flags = ['required', 'nullable', 'allowDeferred'] as const;
 const members = ['name', 'path', ...flags];
 
+/** Declarative arrays must not override iteration or hide missing entries. */
+function denseDataArray(value: unknown): boolean {
+    if (
+        !Array.isArray(value) ||
+        Object.getPrototypeOf(value) !== Array.prototype ||
+        Reflect.ownKeys(value).length !== value.length + 1
+    )
+        return false;
+    for (let index = 0; index < value.length; index++) {
+        const entry = Object.getOwnPropertyDescriptor(value, String(index));
+        if (!entry || !Object.hasOwn(entry, 'value')) return false;
+    }
+    return true;
+}
+
+function dataRecord(value: unknown): boolean {
+    return (
+        !!value &&
+        typeof value === 'object' &&
+        !Array.isArray(value) &&
+        [Object.prototype, null].includes(Object.getPrototypeOf(value)) &&
+        Reflect.ownKeys(value).every((key) =>
+            Object.hasOwn(Object.getOwnPropertyDescriptor(value, key)!, 'value'),
+        )
+    );
+}
+
 /** Validate and detach JSON-shaped metadata without exposing it to visual ports. */
 export function snapshotActionParameters(
     parameters: readonly ActionParameterBinding[],
 ): readonly ActionParameterBinding[] {
-    if (!Array.isArray(parameters) || Object.keys(parameters).length !== parameters.length)
-        throw new Error('Invalid action parameter bindings');
+    if (!denseDataArray(parameters)) throw new Error('Invalid action parameter bindings');
     const names = new Set<string>();
     return Object.freeze(
         Array.from(parameters, (parameter: ActionParameterBinding, index) => {
             if (
                 !Object.hasOwn(parameters, index) ||
-                !parameter ||
-                ![Object.prototype, null].includes(Object.getPrototypeOf(parameter)) ||
+                !dataRecord(parameter) ||
                 !Object.hasOwn(parameter, 'name') ||
                 !Object.hasOwn(parameter, 'path') ||
                 Reflect.ownKeys(parameter).some(
@@ -40,7 +65,7 @@ export function snapshotActionParameters(
                 throw new Error('Invalid action parameter binding');
             names.add(parameter.name);
             const path: ValuePath = parameter.path;
-            if (!Array.isArray(path) || Object.keys(path).length !== path.length)
+            if (!denseDataArray(path) || !path.every(dataRecord))
                 throw new Error('Invalid action parameter path');
             formPathKey(path);
             if (
@@ -49,7 +74,6 @@ export function snapshotActionParameters(
                 path.some(
                     (segment: PathSegment, index: number) =>
                         !Object.hasOwn(path, index) ||
-                        ![Object.prototype, null].includes(Object.getPrototypeOf(segment)) ||
                         Reflect.ownKeys(segment).length !== 2 ||
                         !Object.hasOwn(segment, 'kind') ||
                         !Object.hasOwn(segment, segment.kind === 'property' ? 'name' : 'key') ||
