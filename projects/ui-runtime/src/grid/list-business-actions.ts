@@ -1,5 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { ContextAction } from '../form/form-definition.js';
+import { assertActionCatalogueData } from '../form/action-parameters.js';
 import type { FormActionsState } from '../form/form-actions-gate.js';
 import { OFFICIAL_ICON_NAMES } from '../theme/icon-names.js';
 import type { ListGridContext } from './grid-definition.js';
@@ -24,8 +25,7 @@ export function snapshotListBusinessActions(
     actions: readonly ContextAction[] | undefined,
 ): readonly ContextAction[] {
     if (actions === undefined) return Object.freeze([]);
-    if (!Array.isArray(actions) || Object.keys(actions).length !== actions.length)
-        throw new Error('Invalid list business actions');
+    assertActionCatalogueData(actions);
     const ids = new Set<string>();
     return Object.freeze(
         Array.from(actions, (action: ContextAction, index) => {

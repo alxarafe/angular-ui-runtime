@@ -3,7 +3,7 @@ import { OFFICIAL_ICON_NAMES } from '../theme/icons.js';
 import { snapshotFormField } from './form-field-definition.js';
 import { snapshotGridPath, type FormCollection } from '../grid/grid-definition.js';
 import { formPathKey } from './value-path.js';
-import { snapshotActionParameters } from './action-parameters.js';
+import { assertActionCatalogueData, snapshotActionParameters } from './action-parameters.js';
 export { formPathKey } from './value-path.js';
 import type {
     ContextAction,
@@ -76,6 +76,7 @@ export function composeForm(
         collections.set(key, Object.freeze({ ...collection, path }));
     }
     const placedCollections = new Set<string>();
+    assertActionCatalogueData(definition.actions ?? []);
     distinct(definition.actions ?? []);
     const fields = new Map<string, FormFieldDefinition>();
     for (const field of definition.fields) {

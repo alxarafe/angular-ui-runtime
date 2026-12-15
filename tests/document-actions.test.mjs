@@ -294,6 +294,32 @@ test('parameter admission rejects accessors before reading bindings or paths', (
     assert.equal(ready(resolve(state, plan, def)).inputs.code, 'ABC');
 });
 
+test('form action catalogues reject executable metadata before reading permissions', () => {
+    const { state, plan, def } = simple();
+    const action = def.actions[0];
+    let reads = 0;
+    const accessor = Object.defineProperty({ ...action }, 'enabled', {
+        get() {
+            reads++;
+            return true;
+        },
+    });
+    const iterator = [action];
+    iterator[Symbol.iterator] = function* () {
+        reads++;
+        yield { ...action, enabled: true };
+    };
+    for (const actions of [[accessor], iterator, Object.assign(new Array(1), { extra: action })]) {
+        const invalid = { ...def, actions };
+        assert.throws(() => composeForm(invalid), /Invalid action catalogue data/);
+        assert.throws(() => resolve(state, plan, invalid), /Invalid action catalogue data/);
+        assert.throws(() => formActionParameterKeys(invalid, []), /Invalid action catalogue data/);
+    }
+    assert.equal(reads, 0);
+    const disabled = { ...def, actions: [{ ...action, enabled: false }] };
+    assert.deepEqual(codes(resolve(state, plan, disabled)), ['disabled-action']);
+});
+
 function actionHost(initial, onAction) {
     let current = initial;
     const implementation = {};

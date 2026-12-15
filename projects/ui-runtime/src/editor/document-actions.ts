@@ -1,7 +1,7 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import type { FieldValue } from '../field-types/renderer-context.js';
 import type { FormDefinition, ValuePath } from '../form/form-definition.js';
-import { snapshotActionParameters } from '../form/action-parameters.js';
+import { assertActionCatalogueData, snapshotActionParameters } from '../form/action-parameters.js';
 import { formPathKey } from '../form/value-path.js';
 import {
     assertDocumentState,
@@ -79,6 +79,7 @@ function resolveAction(
 ): DocumentActionResult {
     const { definition, actionId, state, plan } = request;
     assertDocumentState(state);
+    assertActionCatalogueData(definition.actions ?? []);
     const actions = (definition.actions ?? []).filter((action) => action.id === actionId);
     if (actions.length > 1) throw new Error('Duplicate form action identity');
     const action = actions[0];
