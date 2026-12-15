@@ -10,6 +10,7 @@ import {
 } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import { DEFAULT_THEME } from '../out-tsc/tests/tests/fixtures/theme-components.js';
 import { FormActionsGate } from '../out-tsc/tests/projects/ui-runtime/src/form/form-actions-gate.js';
+import { DetailActionsGate } from '../out-tsc/tests/projects/ui-runtime/src/grid/detail-actions-gate.js';
 import {
     detailBusinessActionState,
     formCollectionBusinessContext,
@@ -365,6 +366,114 @@ test('form collection owner only admits the current visible placement and exact 
         collections: [{ ...definition.collections[0], excluded: true }],
     });
     assert.equal(lookup([definition.id]), undefined);
+});
+
+test('structural grid actions reject an obsolete parent snapshot and placement', () => {
+    const { definition, context } = fixture();
+    const injector = Injector.create({
+        providers: [provideAurI18n(), provideThemeRuntime([DEFAULT_THEME])],
+    });
+    try {
+        const grid = runInInjectionContext(injector, () => new DetailGrid());
+        grid.context = signal(context);
+        const current = signal(context);
+        const composition = signal(composeForm(definition));
+        const parentReadOnly = signal(false);
+        grid.businessActionOwner = signal({
+            scope: [definition.id],
+            source: (scope, id, valuePath) =>
+                formCollectionBusinessContext(scope, id, valuePath, {
+                    formId: definition.id,
+                    composition: composition(),
+                    contexts: { lines: current() },
+                    selectedTab: undefined,
+                    collapsed: () => false,
+                }),
+            readOnly: parentReadOnly,
+        });
+        const events = [];
+        grid.gridChange.subscribe((event) => events.push(event));
+        const make = (key) => {
+            const update = () => gate.update(grid.detailActionsState(key), grid);
+            const gate = new DetailActionsGate((id) => grid.requestDetailAction(key, id), update);
+            return update;
+        };
+        const add = make(undefined);
+        const row = make('b');
+        const initialAdd = add().context;
+        const initialRow = row().context;
+
+        // The parent has replaced its snapshot; the child input has not caught up.
+        const reordered = { ...context, rows: [...context.rows].reverse() };
+        current.set(reordered);
+        assert.equal(initialAdd.request('add'), false);
+        assert.equal(initialRow.request('remove'), false);
+        assert.equal(initialRow.request('move-up'), false);
+        grid.add();
+        grid.remove('b');
+        grid.move('b', 'a');
+        grid.step('b', -1);
+        assert.deepEqual(events, []);
+        grid.context.set(reordered);
+        assert.equal(initialRow.request('remove'), false);
+        assert.equal(row().context.request('move-down'), true);
+
+        // Removal/exclusion of the current placement also closes admission.
+        const visible = add().context;
+        composition.set(composeForm({ ...definition, collections: [] }));
+        assert.equal(visible.request('add'), false);
+        grid.add();
+        assert.equal(events.length, 1);
+        composition.set(composeForm(definition));
+        assert.equal(visible.request('add'), false);
+        assert.equal(add().context.request('add'), true);
+        assert.deepEqual(
+            events.map((event) => event.kind),
+            ['move-row', 'add-row'],
+        );
+    } finally {
+        injector.destroy();
+    }
+});
+
+test('structural actions consult live parent readonly without disabling business actions', () => {
+    const { context } = fixture();
+    const injector = Injector.create({
+        providers: [provideAurI18n(), provideThemeRuntime([DEFAULT_THEME])],
+    });
+    try {
+        const grid = runInInjectionContext(injector, () => new DetailGrid());
+        grid.context = signal(context);
+        grid.readOnly = signal(false);
+        const parentReadOnly = signal(false);
+        grid.businessActionOwner = signal({
+            scope: ['form'],
+            source: () => context,
+            readOnly: parentReadOnly,
+        });
+        const events = [],
+            business = [];
+        grid.gridChange.subscribe((event) => events.push(event));
+        grid.actionSelected.subscribe((event) => business.push(event));
+        const update = () => gate.update(grid.detailActionsState('b'), grid);
+        const gate = new DetailActionsGate((id) => grid.requestDetailAction('b', id), update);
+        const initial = update().context;
+        parentReadOnly.set(true);
+        assert.equal(initial.request('remove'), false);
+        assert(update().context.actions.every((action) => !action.enabled));
+        grid.add();
+        grid.remove('b');
+        grid.move('b', 'a');
+        grid.requestBusinessAction('b', 'lookup');
+        assert.deepEqual(events, []);
+        assert.equal(business.length, 1);
+        parentReadOnly.set(false);
+        assert.equal(initial.request('remove'), false);
+        assert.equal(update().context.request('remove'), true);
+        assert.equal(events.length, 1);
+    } finally {
+        injector.destroy();
+    }
 });
 
 test('grid host refreshes authoritative owner before admitting captured business actions', () => {
