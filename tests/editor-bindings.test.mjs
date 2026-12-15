@@ -11,6 +11,7 @@ import {
     ThemeService,
     createDocumentState,
     bindDocumentEditor,
+    presentDocumentEditor,
     applyDocumentFieldIntent,
     applyDocumentCollectionIntent,
 } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
@@ -101,6 +102,34 @@ function fixture(flags = {}) {
     };
     return { session, options };
 }
+
+test('document identity survives editing and row changes but retires on discard and acceptance', async () => {
+    const { session, options } = fixture();
+    const initial = bindDocumentEditor(session, options);
+    assert(initial.editingIdentity);
+    assert(Object.isFrozen(initial.editingIdentity));
+    assert.equal(
+        presentDocumentEditor(initial, options.definition, { localErrors: 'always' })
+            .editingIdentity,
+        initial.editingIdentity,
+    );
+    applyDocumentFieldIntent(session, {
+        id: 'empty',
+        path: path('empty'),
+        input: { kind: 'value', value: 'changed' },
+    });
+    session.change({ kind: 'remove-row', path: path('rows'), key: 'b' });
+    assert.equal(bindDocumentEditor(session, options).editingIdentity, initial.editingIdentity);
+    assert.equal(await session.requestDiscard('cancel', async () => false), 'cancelled');
+    assert.equal(bindDocumentEditor(session, options).editingIdentity, initial.editingIdentity);
+    assert.equal(await session.requestDiscard('reset', async () => true), 'allowed');
+    const reset = bindDocumentEditor(session, options);
+    assert.notEqual(reset.editingIdentity, initial.editingIdentity);
+    const submission = session.submit(options.plan).submission;
+    assert(submission);
+    assert(session.resolve(submission, { kind: 'accepted', document: submission.document }));
+    assert.notEqual(bindDocumentEditor(session, options).editingIdentity, reset.editingIdentity);
+});
 
 test('document bindings project only effective business action catalogues for current keyed rows', () => {
     const { session, options } = fixture();

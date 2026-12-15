@@ -1,7 +1,7 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Injector } from '@angular/core';
+import { ElementRef, Injector, runInInjectionContext, signal } from '@angular/core';
 import {
     AurFormActionsPresentation,
     ThemeRegistry,
@@ -10,6 +10,11 @@ import {
     provideThemeRuntime,
     THEME_ARTIFACTS,
     EDITOR_KEYS,
+    DocumentSession,
+    createDocumentState,
+    bindDocumentEditor,
+    FormComposition,
+    provideAurI18n,
 } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import { FormActionsGate } from '../out-tsc/tests/projects/ui-runtime/src/form/form-actions-gate.js';
 import { DEFAULT_THEME, FieldProbe } from '../out-tsc/tests/tests/fixtures/theme-components.js';
@@ -83,6 +88,87 @@ test('form actions registration validates and freezes an independent non-project
     }
 });
 const action = (id, enabled = true, label = id) => ({ id, label, enabled });
+
+test('action-only form root, tab and section reject callbacks from a replaced document', () => {
+    const definition = {
+        id: 'record',
+        label: 'Record',
+        fields: [],
+        actions: [action('root'), action('tab'), action('section')],
+    };
+    const options = {
+        definition,
+        fields: {},
+        collections: {},
+        plan: { kind: 'object', properties: {} },
+    };
+    const newSession = () =>
+        new DocumentSession(createDocumentState({ kind: 'object', properties: {} }));
+    const session = newSession();
+    const injector = Injector.create({
+        providers: [
+            provideAurI18n(),
+            { provide: ElementRef, useValue: { nativeElement: {} } },
+            { provide: ThemeService, useValue: { current: () => ({ cssClass: 'default' }) } },
+        ],
+    });
+    try {
+        const form = runInInjectionContext(injector, () => new FormComposition());
+        form.definition = signal(definition);
+        form.contexts = signal({});
+        form.slotTemplates = () => new Map();
+        form.layout = signal({
+            actions: [{ id: 'root' }],
+            tabs: [
+                {
+                    id: 'tab',
+                    actions: [{ id: 'tab' }],
+                    sections: [
+                        {
+                            id: 'section',
+                            collapsible: false,
+                            initiallyCollapsed: false,
+                            groups: [],
+                            actions: [{ id: 'section' }],
+                        },
+                    ],
+                },
+            ],
+        });
+        form.editingIdentity = signal(bindDocumentEditor(session, options).editingIdentity);
+        const emitted = [];
+        const implementation = {};
+        const scopes = [['root'], ['tab', 'tab'], ['section', 'tab', 'section']];
+        const hosts = scopes.map((scope) => {
+            const gate = new FormActionsGate(
+                (id) => emitted.push(id),
+                () => update(),
+            );
+            const update = () => gate.update(form.actionSource(scope), implementation);
+            return { update, initial: update().context };
+        });
+        hosts.forEach(({ initial }, i) => {
+            assert.equal(initial.request(scopes[i][0]), true);
+            assert.equal('bindingIdentities' in initial, false);
+        });
+        const submission = session.submit(options.plan).submission;
+        assert(submission);
+        assert(session.resolve(submission, { kind: 'accepted', document: submission.document }));
+        // Retirement must be effective even before the next projection.
+        hosts.forEach(({ initial }, i) => assert.equal(initial.request(scopes[i][0]), false));
+        form.editingIdentity.set(bindDocumentEditor(session, options).editingIdentity);
+        const reset = hosts.map(({ update }) => update().context);
+        form.editingIdentity.set(bindDocumentEditor(newSession(), options).editingIdentity);
+        reset.forEach((previous, i) => assert.equal(previous.request(scopes[i][0]), false));
+        hosts.forEach(({ update }, i) =>
+            assert.equal(update().context.request(scopes[i][0]), true),
+        );
+        assert.deepEqual(emitted, ['root', 'tab', 'section', 'root', 'tab', 'section']);
+    } finally {
+        injector.destroy();
+    }
+});
+
 function probe() {
     let state = {
         id: 'root',

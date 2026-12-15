@@ -29,6 +29,7 @@ import {
 } from '../state/document-state.js';
 import { DocumentSession } from '../state/document-session.js';
 import { documentEditorIdentity } from './document-editor-lifetime.js';
+import type { EditorBindingIdentity } from './editor-identity.js';
 import {
     resolveDocumentMoneyProfile,
     type ObjectValidationPlan,
@@ -102,6 +103,8 @@ export interface DocumentBindingOptions {
     >;
 }
 export interface DocumentEditorSnapshot {
+    /** Supplied by bindDocumentEditor; independent of the visible fields and rows. */
+    readonly editingIdentity?: EditorBindingIdentity;
     readonly contexts: FormFieldContexts;
     readonly collectionContexts: FormCollectionContexts;
     readonly validation: DocumentValidationResult;
@@ -334,6 +337,7 @@ export function bindDocumentEditor(
         });
     }
     return Object.freeze({
+        editingIdentity: documentEditorIdentity(session, []),
         contexts: Object.freeze(contexts),
         collectionContexts: Object.freeze(collectionContexts),
         validation,

@@ -13,7 +13,8 @@ const retired = new WeakSet<EditorBindingIdentity>();
 export function documentEditorIdentity(owner: object, path: ValuePath): EditorBindingIdentity {
     let entries = owners.get(owner);
     if (!entries) owners.set(owner, (entries = new Map()));
-    const key = formPathKey(path);
+    // The empty path denotes the document itself, not a field.
+    const key = path.length ? formPathKey(path) : '[]';
     let entry = entries.get(key);
     if (!entry) {
         entry = {
@@ -30,7 +31,7 @@ export function retireDocumentEditors(owner: object, prefix?: ValuePath): void {
     if (!entries) return;
     for (const [key, entry] of entries) {
         if (
-            prefix &&
+            prefix?.length &&
             (entry.path.length < prefix.length ||
                 formPathKey(entry.path.slice(0, prefix.length)) !== formPathKey(prefix))
         )
