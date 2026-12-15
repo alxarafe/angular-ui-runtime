@@ -5,6 +5,8 @@
 **Objetivo de publicación:** siete paquetes `0.9.0-beta.1`, sujeto a aceptación.
 **Repositorio propietario:** `alxarafe/angular-ui-runtime`. Consumidor de referencia: `alxarafe/aur-showcase`.
 
+**Decisión posterior (2026-12-15):** la [política de entrega centrada en el contrato](aur-pre-beta-contract-first.md) sustituye el orden candidato de ejecución de este informe. Se conservan los 39 hallazgos y su evidencia histórica; no se consideran automáticamente bloqueantes de la beta ni cerrados. B01 queda sujeto a reclasificación. La validación se realizará con aplicaciones consumidoras reales y ARP sigue siendo el objetivo arquitectónico.
+
 ## 1. Alcance, procedencia y reglas
 
 Este documento consolida los siete bloques revisados en la conversación de AUR-PRE-BETA-AUDIT-001A. Es el punto de partida para las correcciones y la planificación de la beta, no una certificación de la arquitectura completa ni una autorización de cambios. Las denominaciones de tareas de este informe son propuestas de seguimiento y no sustituyen los identificadores históricos.
