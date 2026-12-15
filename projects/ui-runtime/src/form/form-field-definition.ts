@@ -10,8 +10,31 @@ export function snapshotFormField(field: FormFieldDefinition): FormFieldDefiniti
     validateFormFieldRenderer(field);
     if (field.excluded !== undefined && typeof field.excluded !== 'boolean')
         throw new Error('Invalid field exclusion');
-    return Object.freeze({
-        ...field,
-        path: Object.freeze(field.path.map((segment) => Object.freeze({ ...segment }))),
-    });
+    const path = Object.freeze(
+        field.path.map((segment) =>
+            Object.freeze(
+                segment.kind === 'property'
+                    ? { kind: 'property' as const, name: segment.name }
+                    : { kind: 'row' as const, key: segment.key },
+            ),
+        ),
+    );
+    const exclusion = field.excluded === undefined ? {} : { excluded: field.excluded };
+    return field.kind === 'control'
+        ? Object.freeze({
+              ...field,
+              id: field.id,
+              path,
+              kind: field.kind,
+              controlId: field.controlId,
+              ...exclusion,
+          })
+        : Object.freeze({
+              ...field,
+              id: field.id,
+              path,
+              artifact: field.artifact,
+              ...(field.kind !== undefined ? { kind: field.kind } : {}),
+              ...exclusion,
+          });
 }

@@ -73,7 +73,15 @@ export function composeForm(
         if (collections.has(key)) throw new Error('Duplicate collection path');
         if (collection.excluded !== undefined && typeof collection.excluded !== 'boolean')
             throw new Error('Invalid collection exclusion');
-        collections.set(key, Object.freeze({ ...collection, path }));
+        collections.set(
+            key,
+            Object.freeze({
+                ...collection,
+                id: collection.id,
+                path,
+                ...(collection.excluded !== undefined ? { excluded: collection.excluded } : {}),
+            }),
+        );
     }
     const placedCollections = new Set<string>();
     assertActionCatalogueData(definition.actions ?? []);
@@ -92,7 +100,16 @@ export function composeForm(
             if (typeof action.enabled !== 'boolean') throw new Error('Invalid action state');
             const { parameters, ...presentation } = action;
             if (parameters !== undefined) snapshotActionParameters(parameters);
-            return [action.id, Object.freeze(presentation)] as const;
+            return [
+                action.id,
+                Object.freeze({
+                    ...presentation,
+                    id: action.id,
+                    label: action.label,
+                    enabled: action.enabled,
+                    ...(action.icon !== undefined ? { icon: action.icon } : {}),
+                }),
+            ] as const;
         }),
     );
     const placed = new Set<string>(),
@@ -178,11 +195,17 @@ export function composeForm(
             distinct(section.groups);
             return Object.freeze({
                 ...section,
+                id: section.id,
+                ...(section.label !== undefined ? { label: section.label } : {}),
+                collapsible: section.collapsible,
+                initiallyCollapsed: section.initiallyCollapsed,
                 actions: placeActions(section.actions),
                 groups: Object.freeze(
                     section.groups.map((group) =>
                         Object.freeze({
                             ...group,
+                            id: group.id,
+                            ...(group.label !== undefined ? { label: group.label } : {}),
                             slots: Object.freeze(
                                 (group.slots ?? []).flatMap((ref) => {
                                     identity(ref?.id);
@@ -206,7 +229,13 @@ export function composeForm(
                 ),
             });
         });
-        return Object.freeze({ ...tab, actions: tabActions, sections: Object.freeze(sections) });
+        return Object.freeze({
+            ...tab,
+            id: tab.id,
+            ...(tab.label !== undefined ? { label: tab.label } : {}),
+            actions: tabActions,
+            sections: Object.freeze(sections),
+        });
     });
     rootActions.push(...[...actions.values()].filter((action) => !usedActions.has(action.id)));
     return Object.freeze({
