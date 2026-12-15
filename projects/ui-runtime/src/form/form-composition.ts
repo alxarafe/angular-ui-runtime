@@ -19,6 +19,7 @@ import {
 import { FormSlot, FormSlotOutlet } from './form-slot.js';
 import { FormActionsOutlet, type FormActionScope } from './form-actions-outlet.js';
 import type { FormActionsState } from './form-actions-gate.js';
+import type { EditorBindingIdentity } from '../editor/editor-identity.js';
 import { formActionParameterKeys } from './action-parameters.js';
 import {
     formCollectionBusinessContext,
@@ -493,6 +494,8 @@ export class FormComposition {
     });
     readonly definition = input.required<FormDefinition>();
     readonly contexts = input.required<FormFieldContexts>();
+    /** Logical document lifetime for root, tab and section action admission. */
+    readonly editingIdentity = input<EditorBindingIdentity>();
     readonly layout = input<FormLayout>();
     readonly readOnly = input(false);
     /** When supplied, the application updates this value in response to viewStateChange. */
@@ -667,6 +670,7 @@ export class FormComposition {
             label,
             active,
             actions,
+            bindingIdentities: [this.editingIdentity()],
             parameterKeys: formActionParameterKeys(this.definition(), actions),
         };
     };

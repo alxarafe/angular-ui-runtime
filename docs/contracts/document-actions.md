@@ -133,6 +133,17 @@ continues to resolve the current document snapshot synchronously on the admitted
 ID, using the existing resolver; it must not dispatch a blocked result. No second
 event, transport or save lifecycle is introduced.
 
+For document-backed forms, bind `[editingIdentity]="snapshot.editingIdentity"`
+on `FormComposition`, alongside the existing contexts and collection contexts.
+The adapter supplies a document-level token even for action-only forms.
+This token retires root, tab and section callbacks on accepted document replacement,
+confirmed dirty discard or a different session with the same form ID. Ordinary
+edits, catalogue refreshes and row operations do not change the document lifetime.
+Manual owners can use `createEditorBindingIdentity()` and replace their token
+when changing logical documents. Omitting the optional input retains the existing
+form-ID-based admission; it cannot detect an otherwise indistinguishable replacement.
+The token is not emitted or exposed to the presentation and is not authorization.
+
 ## Detail-grid action origin and parameters (AUR-ACTION-CONTRACT-001D1)
 
 `DetailGridContext.actions` describes collection-origin business actions;
