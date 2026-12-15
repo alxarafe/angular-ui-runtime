@@ -9,7 +9,7 @@ import {
 import { createEditorBindingIdentity } from '../out-tsc/tests/projects/ui-runtime/src/editor/editor-identity.js';
 import { EditorPresentationGate } from '../out-tsc/tests/projects/ui-runtime/src/editor/editor-presentation-gate.js';
 
-const policy = { required: true, nullable: false };
+const policy = { required: true, nullable: false, allowExponent: false };
 const profile = (currency, options = {}) => createAurMoneyProfile({ currency, ...options }, policy);
 
 test('money editor derives a separate localized unit and effective scale', () => {
