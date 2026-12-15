@@ -94,7 +94,7 @@ test('optional resolution prefers active alternatives before default requested a
     try {
         const resolver = injector.get(ThemeResolver),
             service = injector.get(ThemeService);
-        assert.equal(THEME_ARTIFACTS.length, 14);
+        assert.equal(THEME_ARTIFACTS.length, 15);
         assert.deepEqual(resolver.resolveControl('rating'), {
             component: FieldProbe,
             control: 'rating',

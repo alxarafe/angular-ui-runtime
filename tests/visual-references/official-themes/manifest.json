@@ -1,29 +1,27 @@
 {
   "schemaVersion": 1,
-  "id": "official-themes-high-contrast-001",
+  "id": "official-themes-common-control-geometry-001",
   "provenance": {
-    "captureSourceCommit": "fb52210abc56662b814bb7585a5ce22c6fe410ff",
-    "captureSourceStatus": " M docs/README.md\n A docs/architecture/manual-page-composition.md\n A docs/contracts/document-actions.md\n M docs/contracts/form-composition.md\n A projects/ui-runtime/src/editor/document-actions.ts\n M projects/ui-runtime/src/editor/document-bindings.ts\n A projects/ui-runtime/src/form/action-parameters.ts\n M projects/ui-runtime/src/form/compose-form.ts\n M projects/ui-runtime/src/form/form-actions-gate.ts\n M projects/ui-runtime/src/form/form-actions-outlet.ts\n M projects/ui-runtime/src/form/form-composition.ts\n M projects/ui-runtime/src/form/form-definition.ts\n A projects/ui-runtime/src/grid/detail-business-actions.ts\n M projects/ui-runtime/src/grid/grid-definition.ts\n M projects/ui-runtime/src/grid/grid.ts\n A projects/ui-runtime/src/grid/list-business-actions.ts\n M projects/ui-runtime/src/public-api.ts\n A projects/ui-runtime/src/theme/icon-names.ts\n M projects/ui-runtime/src/theme/icons.ts\n A tests/detail-business-actions.test.mjs\n A tests/document-actions.test.mjs\n M tests/editor-bindings.test.mjs\n A tests/form-action-parameters.test.mjs\n A tests/list-business-actions.test.mjs\n",
-    "captureSourceTreeSha256": "ed435d5c5859c9720359161c5333e847a3c504895655648d621e3a29a121cc0b",
-    "preservedFrom": "20261213T094016Z-check-QmAlTJ; browser-captures 10 passed; full check failed at historical High Contrast pixel comparison (630 passed, 1 failed, 1 skipped)",
+    "captureSourceCommit": "142a2e9f9c2c6c3c1da74cda6bfa69a227cce5dd",
+    "captureSourceStatus": " M AGENTS.md\n A apps/testbed/src/action-family.ts\n M apps/testbed/src/artifact-conformance.ts\n A apps/testbed/src/common-actions.ts\n A apps/testbed/src/common-feedback.ts\n A apps/testbed/src/common-grids.ts\n A apps/testbed/src/common-surfaces.ts\n A apps/testbed/src/common-tabs.ts\n M apps/testbed/src/default-main.ts\n M apps/testbed/src/default-theme.ts\n A apps/testbed/src/feedback-family.ts\n A apps/testbed/src/field-family.ts\n M apps/testbed/src/fixtures.ts\n A apps/testbed/src/local-field-frames.ts\n A apps/testbed/src/manual-field.ts\n A apps/testbed/src/navigation-family.ts\n A apps/testbed/src/password-field.ts\n M docs/README.md\n A docs/action-presentation-specialization.md\n M docs/api-overview.md\n M docs/architecture/manual-page-composition.md\n M docs/architecture/theme-presentation.md\n A docs/contracts/common-presentation-roles.md\n M docs/contracts/editor-presentations.md\n M docs/contracts/form-composition.md\n M docs/contracts/internationalization.md\n A docs/contracts/password-field.md\n A docs/contracts/presentation-family-specialization.md\n M docs/contracts/theme-composition-v1.md\n M docs/contracts/theme-package-v1.md\n M docs/es/inicio-rapido.md\n A docs/feedback-presentation-specialization.md\n A docs/manual-page-composition-guide.md\n A docs/navigation-presentation-specialization.md\n A docs/presentation-specialization-guide.md\n A docs/qa/action-family-audit.md\n A docs/qa/presentation-family-audit.md\n M packages/themes/cyberpunk/src/menu-tree.html\n M packages/themes/cyberpunk/src/menu.ts\n M packages/themes/cyberpunk/src/navigation-tree.html\n M packages/themes/cyberpunk/src/navigation.ts\n M packages/themes/cyberpunk/theme.css\n M packages/themes/default/README.md\n M packages/themes/default/src/fields.ts\n A packages/themes/default/src/password.ts\n M packages/themes/default/src/public-api.ts\n M packages/themes/default/src/structure.ts\n M packages/themes/default/tests/default.test.mjs\n M packages/themes/default/theme-package.json\n M packages/themes/default/theme.css\n M packages/themes/vintage/src/menu-overflow.ts\n M packages/themes/vintage/src/menu.ts\n M packages/themes/vintage/src/navigation-tree.html\n M packages/themes/vintage/src/navigation.ts\n M packages/themes/vintage/theme.css\n M projects/ui-runtime/src/editor/document-control.ts\n M projects/ui-runtime/src/editor/document-input.ts\n M projects/ui-runtime/src/editor/editor-presentation-outlet.ts\n M projects/ui-runtime/src/editor/editor-presentation.ts\n M projects/ui-runtime/src/editor/editor-value-presentation.ts\n M projects/ui-runtime/src/editor/presence-presentation.ts\n M projects/ui-runtime/src/editor/scalar-editor.ts\n M projects/ui-runtime/src/feedback/feedback-messages-presentation.ts\n M projects/ui-runtime/src/feedback/feedback-summary-presentation.ts\n M projects/ui-runtime/src/form/compose-form.ts\n M projects/ui-runtime/src/form/default-form-presentation.ts\n M projects/ui-runtime/src/form/form-actions-presentation.ts\n M projects/ui-runtime/src/form/form-composition.ts\n M projects/ui-runtime/src/form/form-container-presentation.ts\n M projects/ui-runtime/src/form/form-contexts.ts\n A projects/ui-runtime/src/form/form-field-definition.ts\n M projects/ui-runtime/src/form/form-field-renderer.ts\n M projects/ui-runtime/src/form/form-outlets.ts\n M projects/ui-runtime/src/form/form-tabs-presentation.ts\n M projects/ui-runtime/src/form/form-text-presentation.ts\n A projects/ui-runtime/src/form/password-field.ts\n A projects/ui-runtime/src/form/password-presentation.ts\n A projects/ui-runtime/src/form/semantic-field.ts\n M projects/ui-runtime/src/grid/detail-actions-presentation.ts\n M projects/ui-runtime/src/grid/detail-grid-body.ts\n M projects/ui-runtime/src/grid/list-grid-body.ts\n M projects/ui-runtime/src/grid/list-pagination-presentation.ts\n M projects/ui-runtime/src/grid/list-query-presentation.ts\n M projects/ui-runtime/src/menu/menu-overflow-presentation.ts\n M projects/ui-runtime/src/menu/menu-presentation.ts\n M projects/ui-runtime/src/public-api.ts\n M projects/ui-runtime/src/selector/choice-selector.ts\n A projects/ui-runtime/src/structure/retained-field-frame-outlet.ts\n A projects/ui-runtime/src/structure/retained-presentation-frame.ts\n M projects/ui-runtime/src/structure/theme-outlets.ts\n A projects/ui-runtime/src/structure/theme-scope.ts\n A projects/ui-runtime/src/theme/action-face.ts\n A projects/ui-runtime/src/theme/presentation-family.ts\n M projects/ui-runtime/src/theme/theme-definition.ts\n M projects/ui-runtime/src/theme/theme-runtime.ts\n M projects/ui-runtime/src/theme/visual-styles.ts\n M scripts/consumer.mjs\n M scripts/package-compatibility.mjs\n M scripts/theme-package.mjs\n A tests/action-family-boundary.test.mjs\n A tests/browser/specs/action-family.spec.mjs\n M tests/browser/specs/artifact-conformance.spec.mjs\n A tests/browser/specs/common-actions.spec.mjs\n A tests/browser/specs/common-feedback.spec.mjs\n A tests/browser/specs/common-grids.spec.mjs\n A tests/browser/specs/common-surfaces.spec.mjs\n A tests/browser/specs/common-tabs.spec.mjs\n M tests/browser/specs/default-control-geometry.spec.mjs\n M tests/browser/specs/default-theme.spec.mjs\n A tests/browser/specs/feedback-family.spec.mjs\n A tests/browser/specs/field-family.spec.mjs\n M tests/browser/specs/integrated.spec.mjs\n A tests/browser/specs/manual-field.spec.mjs\n A tests/browser/specs/navigation-family.spec.mjs\n M tests/browser/specs/optional-themes.spec.mjs\n A tests/browser/specs/password-field.spec.mjs\n M tests/browser/specs/smoke.spec.mjs\n M tests/browser/specs/theme-base.spec.mjs\n A tests/browser/specs/theme-scope.spec.mjs\n M tests/browser/specs/tokens.spec.mjs\n M tests/browser/specs/whole-theme-conformance.spec.mjs\n M tests/browser/specs/whole-theme-fallback.spec.mjs\n M tests/consumer/src/main.ts\n M tests/detail-actions-presentation.test.mjs\n M tests/editor-presentation.test.mjs\n A tests/feedback-family-boundary.test.mjs\n M tests/feedback-messages-presentation.test.mjs\n M tests/fixtures/design-contracts.type-test.ts\n M tests/fixtures/theme-components.ts\n M tests/form-actions-presentation.test.mjs\n M tests/form.test.mjs\n M tests/grid.test.mjs\n M tests/list-grid-body-presentation.test.mjs\n M tests/list-pagination-presentation.test.mjs\n M tests/list-query-presentation.test.mjs\n A tests/local-field-frame.test.mjs\n M tests/menu-presentation.test.mjs\n A tests/navigation-family-boundary.test.mjs\n M tests/optional-controls.test.mjs\n A tests/password-field.test.mjs\n M tests/presence-presentation.test.mjs\n A tests/presentation-family.test.mjs\n A tests/presentation-inheritance.test.mjs\n A tests/semantic-field.test.mjs\n M tests/structure.test.mjs\n M tests/theme.test.mjs\n",
+    "captureSourceTreeSha256": "868d5abcb1688b44ba0c91eae120e3a4a441faeb007db132fcc57008d5460975",
+    "preservedFrom": "AUR-001G4B-fix02-visual.tar.gz; SHA-256 d2016f95ba6b5cebe44e91f541c51f17942616e525b9963069b6da929529ecda; optional-theme captures 10 passed; focused functional browser tests 44 passed; historical comparison 16/20 accepted (four full-page dimension mismatches).",
     "previousReference": {
-      "id": "official-themes-alternative-002",
-      "manifestSha256": "e496c0f1966008b02054a2ccdd6c00a3ddd90c920c20557d32d7d69872723932",
-      "captureSourceCommit": "3db1e863582dd864c1a6fe4df370456c8d80bde2"
+      "id": "official-themes-high-contrast-001",
+      "manifestSha256": "30ad89541aa9eaf640b9c965b98d4cede68c69953111281fb694f18226e12d45",
+      "captureSourceCommit": "fb52210abc56662b814bb7585a5ce22c6fe410ff"
     },
     "updatedFiles": [
-      "desktop/high-contrast/date-control.png",
-      "desktop/high-contrast/evidence.json",
-      "desktop/high-contrast/full-page.png",
-      "desktop/high-contrast/time-control.png",
-      "desktop/high-contrast/viewport.png",
-      "mobile/high-contrast/date-control.png",
-      "mobile/high-contrast/evidence.json",
-      "mobile/high-contrast/full-page.png",
-      "mobile/high-contrast/time-control.png",
-      "mobile/high-contrast/viewport.png"
+      "desktop/alternative/evidence.json",
+      "desktop/alternative/full-page.png",
+      "desktop/default/evidence.json",
+      "desktop/default/full-page.png",
+      "mobile/alternative/evidence.json",
+      "mobile/alternative/full-page.png",
+      "mobile/default/evidence.json",
+      "mobile/default/full-page.png"
     ],
-    "note": "Candidate regression baseline for the High Contrast accessible Default variant (47a50aab8ab780a8fb5bb7ad2973d4553b9966fc). Eight PNGs and two original evidence JSON files are retained unchanged from the successful capture stage; all other 28 files remain byte-for-byte unchanged. All 20 non-High Contrast PNGs match the preceding bundle byte-for-byte. The action-contract worktree was the actual capture source; no independent clean-base capture is claimed. No tolerance changes. Versioned-reference acceptance and formal visual approval remain pending."
+    "note": "Candidate regression baseline for shared single-line field geometry after AUR-FIELD-PRESENTATION-COMMON-001G4B-fix02. Only four full-page captures and their original evidence JSON files are replaced: desktop Default 2547 -> 2545 px, desktop Alternative 2510 -> 2507 px, mobile Default 3691 -> 3688 px, mobile Alternative 3615 -> 3613 px. All four corresponding viewport PNGs are byte-identical to the prior references; all other 30 inventory files remain byte-for-byte unchanged. Row alignment found zero differing pixels in the two desktop pages and 126 remaining pixels in each mobile TIME region. Integrated Default/Alternative captures also show small geometry/position changes; these are not part of this reference bundle. No change to comparison thresholds or Cyberpunk rasterization policy. The capture source is the recorded worktree, not a clean-base or release capture. Formal human visual approval remains pending."
   },
   "environment": {
     "image": "mcr.microsoft.com/playwright:v1.58.2-noble@sha256:65cefd09a5e943921ecd3a6e5414c603db2eb161e9eb48f2e2ccc63486dc7dc0",
@@ -35,13 +33,13 @@
   "files": [
     {
       "path": "desktop/alternative/evidence.json",
-      "bytes": 22324,
-      "sha256": "34d41ee0f17cce5ddeaa41f046288efd47164e13104215dae1f2ed1e4d1f91cc"
+      "bytes": 51887,
+      "sha256": "0528132530dfa2104f5ed38cefb5bf13341f8931e792cd2ef105faf31a1c18db"
     },
     {
       "path": "desktop/alternative/full-page.png",
-      "bytes": 308402,
-      "sha256": "972c70d6a4686a53d10ba97687caf99adc1b82eeb6f2a65dc468df796c43ab1e"
+      "bytes": 308372,
+      "sha256": "4c9a20348cdf9d294eb92d63015b59ca714f5ce9f0a217472f0a87af35642c97"
     },
     {
       "path": "desktop/alternative/viewport.png",
@@ -75,13 +73,13 @@
     },
     {
       "path": "desktop/default/evidence.json",
-      "bytes": 37269,
-      "sha256": "a164a5e04fed845fb0fe05b52297c949836bd9148ad26bd056122367f96e2e6c"
+      "bytes": 51872,
+      "sha256": "6030e696017def01a5829db531821288c7beb2ea07c58bfde99d9ef9a862fbde"
     },
     {
       "path": "desktop/default/full-page.png",
-      "bytes": 314755,
-      "sha256": "2ba45895cf12d07f0cfbae801ec3138dc541af459b4c3e74a89ae9d2b45a29c7"
+      "bytes": 314747,
+      "sha256": "a5bb755612b469b71de46f98b5c9b40428f38838fc7c4ee3321f5aa4baddc55a"
     },
     {
       "path": "desktop/default/viewport.png",
@@ -130,13 +128,13 @@
     },
     {
       "path": "mobile/alternative/evidence.json",
-      "bytes": 22323,
-      "sha256": "6093e5635bb924549502056717b06703d0fd0d4bea9334e81c1c890bbc9d5ed8"
+      "bytes": 51886,
+      "sha256": "867dd58a4d61f65927916878067358ca9a3261a43219856c018a0b57784b5280"
     },
     {
       "path": "mobile/alternative/full-page.png",
-      "bytes": 297510,
-      "sha256": "6d8519d98b4e4005ada0ac4dab3b3f711da4a2ecf52c57b730cf31af5d04ee90"
+      "bytes": 297488,
+      "sha256": "2deb12a86e119efd47809504027d448a3d6e72db199820454209d8556b23d7fc"
     },
     {
       "path": "mobile/alternative/viewport.png",
@@ -170,13 +168,13 @@
     },
     {
       "path": "mobile/default/evidence.json",
-      "bytes": 37268,
-      "sha256": "b1107c8b1746d4aa9c9dc879d4ae68fbe26516f9568eed4d672e4e714857a2dc"
+      "bytes": 51871,
+      "sha256": "91b9ba75797dbcb967ab3004ef36d08bf219eb5f9d8d254af61d0da3ba35fe50"
     },
     {
       "path": "mobile/default/full-page.png",
-      "bytes": 306126,
-      "sha256": "2c22ce30916c4354636e2ae041a0f0ebc2551f4a00004429e51ee685287c6246"
+      "bytes": 306079,
+      "sha256": "d510963faa26ea9284a4b49e1a7753904b90cd90cbf1c2920d128d9c1a3d8918"
     },
     {
       "path": "mobile/default/viewport.png",

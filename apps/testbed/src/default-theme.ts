@@ -7,6 +7,7 @@ import {
     ThemeResolver,
     ThemeArtifact,
     THEME_ARTIFACTS,
+    isFieldArtifact,
     type FieldValue,
     type ThemeDefinition,
     type ThemeNavigationItem,
@@ -173,8 +174,10 @@ export class DefaultThemeTestbed {
         return {
             id: selected.id,
             registered: this.registry.all.map((theme) => theme.id),
-            overrides: Object.keys(selected.overrides),
-            artifacts: THEME_ARTIFACTS.map((key) => ({
+            overrides: Object.keys(selected.overrides).filter(
+                (key) => key !== ThemeArtifact.FieldPassword,
+            ),
+            artifacts: this.artifacts.map((key) => ({
                 key,
                 selector: reflectComponentType(this.resolver.resolve(key))!.selector,
                 directFallback:
@@ -186,10 +189,10 @@ export class DefaultThemeTestbed {
     activate(id: string): void {
         this.activation.set(this.themes.activate(id));
     }
-    readonly artifacts = THEME_ARTIFACTS;
-    readonly fieldArtifacts = THEME_ARTIFACTS.filter(
-        (key): key is Extract<typeof key, `field.${string}`> => key.startsWith('field.'),
-    );
+    // This historical gallery exercises the ordinary field and structural fixtures.
+    // PASSWORD has its own installed-package scenario; do not silently rebaseline the gallery.
+    readonly artifacts = THEME_ARTIFACTS.filter((key) => key !== ThemeArtifact.FieldPassword);
+    readonly fieldArtifacts = THEME_ARTIFACTS.filter(isFieldArtifact);
     readonly timeArtifact = ThemeArtifact.FieldTime;
     readonly values = signal<Record<string, FieldValue>>({ ...initial });
     readonly preciseTime = signal<FieldValue>('12:34:56.1234567');

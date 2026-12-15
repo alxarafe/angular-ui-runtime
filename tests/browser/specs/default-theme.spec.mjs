@@ -41,7 +41,7 @@ const integerSamples = [
 ];
 const result = (page, id) => page.locator(`[data-field="${id}"] [data-testid="field-result"]`);
 
-test('installed default package covers every mapping, projection, state and accessible controls', async ({
+test('installed default package covers every ordinary gallery mapping, projection, state and accessible controls', async ({
     page,
     browser,
 }, info) => {

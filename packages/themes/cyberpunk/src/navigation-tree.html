@@ -16,7 +16,7 @@
                 />
             </svg>
             } @if (item.disabled) {
-            <span aria-disabled="true"
+            <span [class.aur-cyberpunk-rail-control]="top()" aria-disabled="true"
                 >@if (top()) {
                 <aur-icon
                     class="aur-cyberpunk-rail-icon"
@@ -26,6 +26,7 @@
             >
             } @else if (item.href) {
             <a
+                [class.aur-cyberpunk-rail-control]="top()"
                 [href]="item.href"
                 [attr.target]="item.target ?? null"
                 [attr.download]="item.download ?? null"
@@ -36,10 +37,16 @@
                     class="aur-cyberpunk-rail-icon"
                     [name]="item.download !== undefined ? 'download' : item.children?.length ? 'folder' : 'forward'"
                 />
-                } <span class="aur-cyberpunk-rail-label">{{ item.label }}</span></a
+                }
+                <span class="aur-cyberpunk-rail-label"
+                    ><ng-container
+                        *aurActionFace="['navigation-activation', undefined, item.id]; navigation: true"
+                        >{{ item.label }}</ng-container
+                    ></span
+                ></a
             >
             } @else if (item.children?.length) {
-            <span
+            <span [class.aur-cyberpunk-rail-control]="top()"
                 >@if (top()) {
                 <aur-icon
                     class="aur-cyberpunk-rail-icon"
@@ -49,6 +56,7 @@
             >
             } @else {
             <button
+                [class.aur-cyberpunk-rail-control]="top()"
                 type="button"
                 [attr.aria-current]="item.current ? 'page' : null"
                 (click)="selected.emit({ itemId: item.id })"
@@ -58,7 +66,13 @@
                     class="aur-cyberpunk-rail-icon"
                     [name]="item.download !== undefined ? 'download' : item.children?.length ? 'folder' : 'forward'"
                 />
-                } <span class="aur-cyberpunk-rail-label">{{ item.label }}</span>
+                }
+                <span class="aur-cyberpunk-rail-label"
+                    ><ng-container
+                        *aurActionFace="['navigation-activation', undefined, item.id]; navigation: true"
+                        >{{ item.label }}</ng-container
+                    ></span
+                >
             </button>
             }
         </div>

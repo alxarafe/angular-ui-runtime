@@ -71,7 +71,7 @@ type OldThemeStillAccepted = Assert<Extends<ThemeDefinition, ProposedThemeDefini
 type NewThemeStillAssignable = Assert<Extends<ProposedThemeDefinition, ThemeDefinition>>;
 type RendererCompatibility = Assert<Extends<EditingRenderer, FieldRenderer>>;
 type LegacyArtifactsUnchanged = Assert<
-    Equal<keyof ThemeArtifacts, FieldArtifact | 'shell' | 'navigation' | 'panel'>
+    Equal<keyof ThemeArtifacts, FieldArtifact | 'field.PASSWORD' | 'shell' | 'navigation' | 'panel'>
 >;
 type NoCapabilityObligation = Assert<
     Equal<Required<ProposedThemeDefinition>['components'], Partial<ThemeComponents>>
@@ -295,3 +295,8 @@ function assignments(): void {
     ];
 }
 void assignments;
+
+// A sensitive presentation is an artifact but never an ordinary document field.
+// @ts-expect-error PASSWORD uses its own ephemeral value contract.
+const ordinaryPassword: FieldArtifact = 'field.PASSWORD';
+void ordinaryPassword;

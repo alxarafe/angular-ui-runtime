@@ -13,6 +13,7 @@ import {
     DestroyRef,
 } from '@angular/core';
 import {
+    AurActionFace,
     ThemeNavigationOutlet,
     ThemeService,
     ThemePanelOutlet,
@@ -26,7 +27,7 @@ import {
 
 @Component({
     selector: 'aur-default-navigation-tree',
-    imports: [NavigationTree],
+    imports: [AurActionFace, NavigationTree],
     template: ` <ul>
         @for (item of items(); track item.id) {
             <li>
@@ -39,13 +40,25 @@ import {
                         [attr.download]="item.download ?? null"
                         (click)="activateLink(item, $event, linkActivation())"
                         [attr.aria-current]="item.current ? 'page' : null"
-                        >{{ item.label }}</a
+                        ><ng-container
+                            *aurActionFace="
+                                ['navigation-activation', undefined, item.id];
+                                navigation: true
+                            "
+                            >{{ item.label }}</ng-container
+                        ></a
                     >
                 } @else if (item.children?.length) {
                     <span>{{ item.label }}</span>
                 } @else {
                     <button type="button" (click)="selected.emit({ itemId: item.id })">
-                        {{ item.label }}
+                        <ng-container
+                            *aurActionFace="
+                                ['navigation-activation', undefined, item.id];
+                                navigation: true
+                            "
+                            >{{ item.label }}</ng-container
+                        >
                     </button>
                 }
                 @if (!item.disabled && item.children?.length) {
@@ -86,7 +99,7 @@ export class DefaultNavigation implements ThemeNavigationComponent {
 
 @Component({
     selector: 'aur-default-panel',
-    template: '<div class="aur-default-panel"><ng-content /></div>',
+    template: '<div class="aur-default-panel aur-surface-raised"><ng-content /></div>',
 })
 export class DefaultPanel {}
 

@@ -1,6 +1,11 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import { AurActionFace } from '../theme/action-face.js';
 import { Component, ElementRef, input, viewChild, type InputSignal } from '@angular/core';
-import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+import {
+    visualScopeStyles,
+    visualControlStyles,
+    visualActionLayoutStyles,
+} from '../theme/visual-styles.js';
 
 export interface FormGroupPresentationContext {
     readonly id: string;
@@ -30,7 +35,7 @@ export interface FormSectionPresentation {
     selector: 'aur-form-group-presentation',
     standalone: true,
     template:
-        '<fieldset><legend>{{ context().label }}</legend><div class="fields"><ng-content /></div></fieldset>',
+        '<fieldset class="aur-surface-inset"><legend>{{ context().label }}</legend><div class="fields"><ng-content /></div></fieldset>',
     styles: [
         ':host{display:block;min-width:0}fieldset{min-width:0;margin:var(--aur-group-gap,var(--aur-space-3,.75rem)) 0;padding:.75rem;border:var(--aur-border-width,var(--_aur-theme-border-width,1px)) solid var(--aur-border,var(--theme-border,currentColor));border-radius:var(--aur-radius,.35rem)}legend{overflow-wrap:anywhere;padding-inline:.35rem}.fields{display:flex;flex-flow:row wrap;align-items:flex-start;column-gap:var(--aur-field-gap,var(--aur-space-3,.75rem));min-width:0}',
         visualScopeStyles,
@@ -43,8 +48,9 @@ export class AurFormGroupPresentation implements FormGroupPresentation {
 @Component({
     selector: 'aur-form-section-presentation',
     standalone: true,
+    imports: [AurActionFace],
     template: `<section [attr.aria-labelledby]="context().headingId">
-        <h3 [id]="context().headingId">
+        <h3 class="aur-section-heading" [id]="context().headingId">
             @if (context().collapsible) {
                 <button
                     type="button"
@@ -54,7 +60,9 @@ export class AurFormGroupPresentation implements FormGroupPresentation {
                     [attr.aria-controls]="context().contentId"
                     (click)="context().request(!context().collapsed)"
                 >
-                    {{ context().label }}
+                    <ng-container *aurActionFace="['section', context().id, 'toggle']">
+                        {{ context().label }}
+                    </ng-container>
                 </button>
             } @else {
                 {{ context().label }}
@@ -63,7 +71,8 @@ export class AurFormGroupPresentation implements FormGroupPresentation {
         <ng-content />
     </section>`,
     styles: [
-        ':host{display:block;min-width:0}h3{overflow-wrap:anywhere;font-size:1.05em;margin:.75rem 0}button{min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,auto));max-width:100%;white-space:normal;overflow-wrap:anywhere;padding:var(--aur-control-padding,.5rem);margin:.25rem;font:inherit;cursor:pointer}',
+        visualActionLayoutStyles,
+        ':host{display:block;min-width:0}h3{overflow-wrap:anywhere;font-size:1.05em;margin:.75rem 0}button{min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,auto));margin:.25rem;cursor:pointer}',
         visualScopeStyles,
         visualControlStyles,
     ],

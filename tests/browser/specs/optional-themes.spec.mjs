@@ -2,6 +2,7 @@ import { openDefaultNavigation } from './default-navigation.mjs';
 import { test, expect } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
+// Historical ordinary-field/structure gallery. PASSWORD is covered in password-field.spec.mjs.
 const THEMES = {
     default: {
         keys: [

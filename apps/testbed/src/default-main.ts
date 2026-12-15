@@ -30,6 +30,17 @@ import {
     OPTIONAL_EDITOR_CONTROLS,
 } from './optional-editor';
 import { ScalarEditorTestbed } from './scalar-editor';
+import { CommonActionsTestbed } from './common-actions';
+import { ActionFamilyTestbed, ACTION_FAMILY_THEME } from './action-family';
+import { NavigationFamilyTestbed, NAVIGATION_FAMILY_THEMES } from './navigation-family';
+import { CommonSurfacesTestbed } from './common-surfaces';
+import { CommonGridsTestbed } from './common-grids';
+import { CommonTabsTestbed } from './common-tabs';
+import { CommonFeedbackTestbed } from './common-feedback';
+import { FeedbackFamilyTestbed, FEEDBACK_FAMILY_THEME, TEXT_FAMILY_THEME } from './feedback-family';
+import { ManualFieldTestbed } from './manual-field';
+import { PasswordFieldTestbed, PASSWORD_EXTERNAL_THEME } from './password-field';
+import { FieldFamilyTestbed, FIELD_FAMILY_THEMES } from './field-family';
 import { IntegratedTestbed } from './integrated';
 import { NestedEditorTestbed } from './nested-editor';
 import { ListPortsTestbed } from './list-ports';
@@ -104,6 +115,28 @@ const editorConformance =
     new URLSearchParams(location.search).get('scenario') === 'editor-conformance';
 const artifactConformance =
     new URLSearchParams(location.search).get('scenario') === 'artifact-conformance';
+const defaultTestbed =
+    new URLSearchParams(location.search).get('scenario') === 'manual-field'
+        ? ManualFieldTestbed
+        : new URLSearchParams(location.search).get('scenario') === 'password-field'
+          ? PasswordFieldTestbed
+          : new URLSearchParams(location.search).get('scenario') === 'common-actions'
+            ? CommonActionsTestbed
+            : new URLSearchParams(location.search).get('scenario') === 'common-surfaces'
+              ? CommonSurfacesTestbed
+              : new URLSearchParams(location.search).get('scenario') === 'common-grids'
+                ? CommonGridsTestbed
+                : new URLSearchParams(location.search).get('scenario') === 'common-tabs'
+                  ? CommonTabsTestbed
+                  : new URLSearchParams(location.search).get('scenario') === 'common-feedback'
+                    ? CommonFeedbackTestbed
+                    : new URLSearchParams(location.search).get('scenario') === 'action-family'
+                      ? ActionFamilyTestbed
+                      : new URLSearchParams(location.search).get('scenario') === 'navigation-family'
+                        ? NavigationFamilyTestbed
+                        : new URLSearchParams(location.search).get('scenario') === 'feedback-family'
+                          ? FeedbackFamilyTestbed
+                          : DefaultThemeTestbed;
 bootstrapApplication(
     wholeConformance
         ? WholeThemeConformanceTestbed
@@ -170,7 +203,11 @@ bootstrapApplication(
                                                         ? ArtifactConformanceTestbed
                                                         : editorConformance
                                                           ? EditorConformanceTestbed
-                                                          : DefaultThemeTestbed,
+                                                          : new URLSearchParams(
+                                                                  location.search,
+                                                              ).get('scenario') === 'field-family'
+                                                            ? FieldFamilyTestbed
+                                                            : defaultTestbed,
     {
         providers: composePresentation(
             wholeConformance
@@ -244,7 +281,23 @@ bootstrapApplication(
                                           EDITOR_CONFORMANCE_THEME,
                                           EDITOR_ARTIFACT_THEME,
                                       ]
-                                    : DEFAULT_PACKAGE_THEMES,
+                                    : defaultTestbed === ActionFamilyTestbed
+                                      ? [...DEFAULT_PACKAGE_THEMES, ACTION_FAMILY_THEME]
+                                      : defaultTestbed === NavigationFamilyTestbed
+                                        ? [...DEFAULT_PACKAGE_THEMES, ...NAVIGATION_FAMILY_THEMES]
+                                        : defaultTestbed === FeedbackFamilyTestbed
+                                          ? [
+                                                ...DEFAULT_PACKAGE_THEMES,
+                                                TEXT_FAMILY_THEME,
+                                                FEEDBACK_FAMILY_THEME,
+                                            ]
+                                          : defaultTestbed === PasswordFieldTestbed
+                                            ? [...DEFAULT_PACKAGE_THEMES, PASSWORD_EXTERNAL_THEME]
+                                            : new URLSearchParams(location.search).get(
+                                                    'scenario',
+                                                ) === 'field-family'
+                                              ? [...DEFAULT_PACKAGE_THEMES, ...FIELD_FAMILY_THEMES]
+                                              : DEFAULT_PACKAGE_THEMES,
             wholeConformance
                 ? [...EDITOR_CONFORMANCE_CONTROLS, ...FORM_CONTROLS]
                 : editorConformance || componentConformance

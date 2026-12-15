@@ -10,9 +10,12 @@ import {
     ThemeService,
     ThemeResolver,
     THEME_ARTIFACTS,
+    isFieldArtifact,
+    PasswordField,
     activateThemeLink,
     type FieldArtifact,
     type FieldRenderer,
+    type PasswordPresentationContext,
     type FieldRendererContext,
     type FieldValue,
     type FormDefinition,
@@ -243,6 +246,16 @@ class ConformanceEnum extends ConformanceField {
 })
 class ConformanceBinary extends ConformanceField {}
 
+@Component({
+    selector: 'qa-conformance-password',
+    standalone: true,
+    template:
+        '<label [for]="context().inputId">{{ context().label }}</label><div><ng-content /></div>',
+})
+export class ConformancePassword {
+    readonly context = input.required<PasswordPresentationContext>();
+}
+
 export const CONFORMANCE_ARTIFACTS = {
     shell: ConformanceShell,
     navigation: ConformanceNavigation,
@@ -258,6 +271,7 @@ export const CONFORMANCE_ARTIFACTS = {
     'field.DATETIME': ConformanceText,
     'field.ENUM': ConformanceEnum,
     'field.BINARY': ConformanceBinary,
+    'field.PASSWORD': ConformancePassword,
 } satisfies ThemeArtifacts;
 
 export const ARTIFACT_CONFORMANCE_THEME: ThemeDefinition = {
@@ -279,12 +293,12 @@ const initial: Readonly<Record<string, FieldValue>> = {
     ENUM: null,
     BINARY: 'AAEC/w==',
 };
-const fields = THEME_ARTIFACTS.filter((key): key is FieldArtifact => key.startsWith('field.'));
+const fields = THEME_ARTIFACTS.filter(isFieldArtifact);
 const fieldId = (artifact: FieldArtifact) => artifact.slice('field.'.length);
 
 @Component({
     selector: 'qa-testbed',
-    imports: [ThemeShellOutlet, FormComposition],
+    imports: [ThemeShellOutlet, FormComposition, PasswordField],
     template: `<div class="toolbar">
             <button type="button" (click)="mode.set('edit')">Allow edits</button>
             <button type="button" (click)="mode.set('disabled')">Disable artifacts</button>
@@ -305,6 +319,7 @@ const fieldId = (artifact: FieldArtifact) => artifact.slice('field.'.length);
         />
         <ng-template #heading><h1>External artifact consumer</h1></ng-template>
         <ng-template #content>
+            <aur-password-field inputId="external-password" label="PASSWORD" />
             <aur-form
                 [definition]="definition"
                 [contexts]="contexts()"

@@ -15,6 +15,7 @@ import {
     FIELD_RENDERER_BINDINGS,
 } from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import {
+    PasswordOverrideProbe,
     StructureProbe,
     OverrideProbe,
     NonStandaloneProbe,
@@ -214,9 +215,14 @@ test('minimal definitions normalize omitted collections exactly like explicit em
 });
 
 test('each artifact override is independent, including Navigation without a replacement Shell', () => {
-    assert.equal(THEME_ARTIFACTS.length, 14);
+    assert.equal(THEME_ARTIFACTS.length, 15);
     for (const chosen of THEME_ARTIFACTS) {
-        const replacement = chosen.startsWith('field.') ? OptionalAlternativeProbe : OverrideProbe;
+        const replacement =
+            chosen === 'field.PASSWORD'
+                ? PasswordOverrideProbe
+                : chosen.startsWith('field.')
+                  ? OptionalAlternativeProbe
+                  : OverrideProbe;
         const injector = Injector.create({
             providers: provideThemeRuntime([
                 DEFAULT_THEME,

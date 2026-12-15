@@ -9,6 +9,7 @@ import {
     input,
 } from '@angular/core';
 import {
+    AurActionFace,
     AurIcon,
     AurMenuPresentation,
     type MenuFocusTarget,
@@ -24,10 +25,11 @@ function containsCurrent(item: MenuPresentationItem): boolean {
 
 @Component({
     selector: 'aur-cyberpunk-menu-activation',
-    imports: [AurIcon],
+    imports: [AurActionFace, AurIcon],
     template: `@if (item().activation; as activation) {
         @if (activation.kind === 'link' && !item().disabled) {
             <a
+                [class.aur-cyberpunk-rail-control]="top()"
                 [href]="activation.href"
                 [attr.target]="activation.target ?? null"
                 [attr.download]="activation.download ?? null"
@@ -46,10 +48,19 @@ function containsCurrent(item: MenuPresentationItem): boolean {
                         "
                     />
                 }
-                <span class="aur-cyberpunk-rail-label">{{ item().label }}</span></a
+                <span class="aur-cyberpunk-rail-label"
+                    ><ng-container
+                        *aurActionFace="
+                            ['menu-activation', context().id, item().id];
+                            navigation: true
+                        "
+                        >{{ item().label }}</ng-container
+                    ></span
+                ></a
             >
         } @else {
             <button
+                [class.aur-cyberpunk-rail-control]="top()"
                 type="button"
                 [disabled]="item().disabled"
                 [attr.aria-current]="item().current ? 'page' : null"
@@ -67,7 +78,15 @@ function containsCurrent(item: MenuPresentationItem): boolean {
                         "
                     />
                 }
-                <span class="aur-cyberpunk-rail-label">{{ item().label }}</span>
+                <span class="aur-cyberpunk-rail-label"
+                    ><ng-container
+                        *aurActionFace="
+                            ['menu-activation', context().id, item().id];
+                            navigation: true
+                        "
+                        >{{ item().label }}</ng-container
+                    ></span
+                >
             </button>
         }
     }`,
@@ -84,7 +103,7 @@ class CyberpunkMenuActivation {
 
 @Component({
     selector: 'aur-cyberpunk-menu-tree',
-    imports: [CyberpunkMenuTree, CyberpunkMenuActivation, AurIcon],
+    imports: [AurActionFace, CyberpunkMenuTree, CyberpunkMenuActivation, AurIcon],
     templateUrl: './menu-tree.html',
 })
 class CyberpunkMenuTree {
@@ -105,7 +124,7 @@ class CyberpunkMenuTree {
 /** A primary rail is a rotated view of the canonical input, not a local router. */
 @Component({
     selector: 'aur-cyberpunk-menu',
-    imports: [AurMenuPresentation, CyberpunkMenuTree, AurIcon],
+    imports: [AurActionFace, AurMenuPresentation, CyberpunkMenuTree, AurIcon],
     template: `@if (context().kind === 'primary') {
             <nav [attr.aria-label]="context().label" [attr.data-aur-menu]="context().id">
                 <details
@@ -115,7 +134,15 @@ class CyberpunkMenuTree {
                     (keydown.escape)="closePrimary($event)"
                 >
                     <summary class="aur-cyberpunk-primary-toggle">
-                        <aur-icon name="menu" /><span>{{ context().label }}</span>
+                        <aur-icon name="menu" /><span
+                            ><ng-container
+                                *aurActionFace="
+                                    ['menu-compact', context().id, 'toggle'];
+                                    navigation: true
+                                "
+                                >{{ context().label }}</ng-container
+                            ></span
+                        >
                     </summary>
                     <h2>{{ context().label }}</h2>
                     <aur-cyberpunk-menu-tree

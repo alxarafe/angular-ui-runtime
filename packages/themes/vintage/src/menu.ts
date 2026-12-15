@@ -1,5 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0; adapted from AUR neutral menu presentation. */
 import { Component, ElementRef, inject, input } from '@angular/core';
+import { AurActionFace } from '@alxarafe/ui-runtime';
 import type {
     MenuFocusTarget,
     MenuPresentation,
@@ -49,6 +50,7 @@ const menuTreeStyles = `
 
 @Component({
     selector: 'aur-vintage-menu-activation',
+    imports: [AurActionFace],
     host: {
         '[attr.data-menu-kind]': 'context().kind',
         '[attr.data-menu-branch]': 'branch() ? "" : null',
@@ -63,7 +65,10 @@ const menuTreeStyles = `
                 [attr.data-aur-menu-focus]="item().id"
                 data-aur-menu-role="activation"
                 (click)="link($event)"
-                >{{ item().label }}</a
+                ><ng-container
+                    *aurActionFace="['menu-activation', context().id, item().id]; navigation: true"
+                    >{{ item().label }}</ng-container
+                ></a
             >
         } @else {
             <button
@@ -74,7 +79,10 @@ const menuTreeStyles = `
                 data-aur-menu-role="activation"
                 (click)="context().request({ kind: 'select', itemId: item().id })"
             >
-                {{ item().label }}
+                <ng-container
+                    *aurActionFace="['menu-activation', context().id, item().id]; navigation: true"
+                    >{{ item().label }}</ng-container
+                >
             </button>
         }
     }`,
@@ -96,7 +104,7 @@ class VintageMenuActivation {
         '[attr.data-menu-kind]': 'context().kind',
         '[attr.data-menu-branch]': '!top() ? "" : null',
     },
-    imports: [VintageMenuItems, VintageMenuActivation],
+    imports: [AurActionFace, VintageMenuItems, VintageMenuActivation],
     template: `<ul [class.aur-vintage-typed-bar]="top()" [class.aur-vintage-typed-branch]="!top()">
         @for (item of items(); track item.id) {
             <li [attr.data-aur-menu-item]="item.id">
@@ -114,7 +122,13 @@ class VintageMenuActivation {
                             data-aur-menu-role="disclosure"
                             (click)="expand(item, $event)"
                         >
-                            {{ item.label }}
+                            <ng-container
+                                *aurActionFace="
+                                    ['menu-disclosure', context().id, item.id];
+                                    navigation: true
+                                "
+                                >{{ item.label }}</ng-container
+                            >
                         </summary>
                         <div class="aur-vintage-typed-popup">
                             @if (item.activation) {

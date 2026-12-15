@@ -47,6 +47,18 @@ document governs their architectural evolution; it does not silently revise them
 Future tasks must explicitly identify any contract changes and obtain their own
 scope and acceptance. A roadmap identifier is not implementation authorization.
 
+## Common presentation inheritance
+
+The AUR-FIELD-PRESENTATION-COMMON-001 candidate introduces a shallow, public
+[common presentation role contract](../contracts/common-presentation-roles.md).
+It replaces enumerations of existing control-bearing components with common roles,
+and makes password presentation inherit the ordinary input appearance. It does
+not change artifact resolution, functional editor contracts or the theme package
+ownership boundary. Acceptance of the candidate requires the installed-package
+and visual regression checks. Further presentation families are explicitly
+pending; this is not a claim that every private presentation dependency has been
+removed.
+
 ## Implemented foundation
 
 ### Registration and independent resolution
@@ -60,8 +72,10 @@ duplicate theme IDs and invalid component contracts are rejected explicitly.
 
 [`ThemeRegistry`, `ThemeService` and `ThemeResolver`](../../projects/ui-runtime/src/theme/theme-runtime.ts)
 validate registration, expose reactive theme selection and resolve artifacts.
-Default must supply all fourteen base artifacts: shell, navigation, panel and the
-eleven field types. Each omitted artifact resolves directly to Default, independently
+Default must supply all fifteen base artifacts: shell, navigation, panel, the
+eleven ordinary field types and the dedicated `field.PASSWORD` presentation.
+The latter projects a retained native input with no credential in its context;
+see [password field](../contracts/password-field.md). Each omitted artifact resolves directly to Default, independently
 of other overrides. There is no arbitrary theme-parent chain. Unknown activation
 returns `false` and selects Default; `require` and invalid resolution requests
 throw. This existing activation policy is distinct from malformed registration.

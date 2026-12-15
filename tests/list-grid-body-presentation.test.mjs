@@ -52,7 +52,7 @@ test('list body resolves independently through active, Default and neutral', () 
             neutral.get(ThemeResolver).resolveComponent('listGridBody'),
             AurListGridBodyPresentation,
         );
-        assert.equal(THEME_ARTIFACTS.length, 14);
+        assert.equal(THEME_ARTIFACTS.length, 15);
         assert.equal(EDITOR_KEYS.length, 13);
     } finally {
         injector.destroy();

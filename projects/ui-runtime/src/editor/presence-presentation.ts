@@ -1,4 +1,5 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import { AurActionFace, AurPassiveFace } from '../theme/action-face.js';
 import { Component, ElementRef, forwardRef, inject, input, type InputSignal } from '@angular/core';
 import { AurIcon } from '../theme/aur-icon.js';
 import { AurActionHint } from '../theme/action-hint.js';
@@ -37,8 +38,9 @@ export interface PresencePresentation {
 /** Neutral display-only representation; functional hosts own presence semantics. */
 @Component({
     selector: 'aur-presence-presentation',
+    host: { class: 'aur-control-group' },
     standalone: true,
-    imports: [forwardRef(() => AurIcon), AurActionHint],
+    imports: [AurActionFace, AurPassiveFace, forwardRef(() => AurIcon), AurActionHint],
     template: `@if (context().compact) {
             @for (action of context().actions; track action.id) {
                 <button
@@ -53,14 +55,16 @@ export interface PresencePresentation {
                     [aurActionHint]="action.label"
                     (click)="context().request(action.id)"
                 >
-                    @if (hasIcons) {
-                        <aur-icon #graphic name="clear" />
-                        @if (graphic.status() === 'unavailable') {
+                    <ng-container *aurActionFace="['presence', context().access.id, action.id]">
+                        @if (hasIcons) {
+                            <aur-icon #graphic name="clear" />
+                            @if (graphic.status() === 'unavailable') {
+                                <span aria-hidden="true">×</span>
+                            }
+                        } @else {
                             <span aria-hidden="true">×</span>
                         }
-                    } @else {
-                        <span aria-hidden="true">×</span>
-                    }
+                    </ng-container>
                 </button>
             }
         } @else {
@@ -69,7 +73,15 @@ export interface PresencePresentation {
                     [attr.aria-label]="context().access.label + ': ' + context().stateLabel"
                     [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
                 >
-                    {{ context().stateLabel }}
+                    <ng-container
+                        *aurPassiveFace="[
+                            ['feedbackFace', 'textFace'],
+                            'presence-' + context().state,
+                            context().access.id,
+                        ]"
+                    >
+                        {{ context().stateLabel }}
+                    </ng-container>
                 </summary>
                 <div class="actions">
                     @for (action of context().actions; track action.id) {
@@ -85,7 +97,11 @@ export interface PresencePresentation {
                             [attr.aria-describedby]="context().access.describedBy.join(' ') || null"
                             (click)="context().request(action.id)"
                         >
-                            {{ action.label }}
+                            <ng-container
+                                *aurActionFace="['presence', context().access.id, action.id]"
+                            >
+                                {{ action.label }}
+                            </ng-container>
                         </button>
                     }
                 </div>

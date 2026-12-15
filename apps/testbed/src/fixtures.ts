@@ -2,8 +2,8 @@
 import { Component, Directive, input, output } from '@angular/core';
 import {
     ThemeArtifact,
-    THEME_ARTIFACTS,
     type FieldRenderer,
+    type PasswordPresentationContext,
     type FieldRendererContext,
     type FieldValue,
     type ThemeArtifacts,
@@ -68,15 +68,36 @@ export class QaField extends QaFieldBase {}
 })
 export class QaAlternativeField extends QaFieldBase {}
 
+@Component({
+    selector: 'qa-password-probe',
+    standalone: true,
+    template:
+        '<label [for]="context().inputId">{{ context().label }}</label><div><ng-content /></div>',
+    host: { '[attr.data-context-keys]': 'contextKeys()' },
+})
+export class QaPassword {
+    readonly context = input.required<PasswordPresentationContext>();
+    readonly contextKeys = () => Object.keys(this.context()).sort().join(',');
+}
+
 // All keys are registered, but the generic probes do not implement 11 semantic widgets.
-const defaults = {
-    ...Object.fromEntries(
-        THEME_ARTIFACTS.filter((key) => key.startsWith('field.')).map((key) => [key, QaField]),
-    ),
+const defaults: ThemeArtifacts = {
+    [ThemeArtifact.FieldBoolean]: QaField,
+    [ThemeArtifact.FieldString]: QaField,
+    [ThemeArtifact.FieldText]: QaField,
+    [ThemeArtifact.FieldInteger]: QaField,
+    [ThemeArtifact.FieldDecimal]: QaField,
+    [ThemeArtifact.FieldUuid]: QaField,
+    [ThemeArtifact.FieldDate]: QaField,
+    [ThemeArtifact.FieldTime]: QaField,
+    [ThemeArtifact.FieldDatetime]: QaField,
+    [ThemeArtifact.FieldEnum]: QaField,
+    [ThemeArtifact.FieldBinary]: QaField,
+    [ThemeArtifact.FieldPassword]: QaPassword,
     [ThemeArtifact.Shell]: QaShell,
     [ThemeArtifact.Navigation]: QaNavigation,
     [ThemeArtifact.Panel]: QaPanel,
-} as ThemeArtifacts;
+};
 export const QA_THEMES: readonly ThemeDefinition[] = [
     { id: 'default', cssClass: 'qa-default', overrides: defaults },
     {

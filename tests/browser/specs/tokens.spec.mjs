@@ -951,3 +951,65 @@ test('HAL NR/1 classic chrome retains scoped token overrides and native focus', 
     await expect(field).not.toHaveCSS('border-radius', '0px');
     await expect(field).toHaveCSS('box-shadow', 'none');
 });
+
+test('independent official scopes inherit the same base typography as complete shells', async ({
+    page,
+}) => {
+    await page.goto(route);
+    const owner = page.locator('qa-i18n-controls');
+    const scope = page.locator('#token-scope');
+    await expect(scope).toBeVisible();
+    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+        await owner.evaluate((el, id) => el.runtimeOwner.theme.activate(id), id);
+        const shell = scope.locator(
+            ['cyberpunk', 'vintage'].includes(id) ? `.aur-${id}-shell` : '.aur-default-shell',
+        );
+        await expect(shell).toBeVisible();
+        const result = await shell.evaluate((root, id) => {
+            const scope = root.closest('#token-scope');
+            const independent = document.createElement('div');
+            independent.className = `theme-${id}`;
+            const inside = document.createElement('span');
+            const outside = document.createElement('span');
+            const nested = document.createElement('div');
+            const nestedText = document.createElement('span');
+            nested.className = independent.className;
+            independent.append(outside, nested);
+            nested.append(nestedText);
+            root.append(inside);
+            scope.append(independent);
+            const typography = (node) => {
+                const style = getComputedStyle(node);
+                return {
+                    fontFamily: style.fontFamily,
+                    fontSize: style.fontSize,
+                    lineHeight: style.lineHeight,
+                };
+            };
+            try {
+                const base = { shell: typography(inside), independent: typography(outside) };
+                independent.style.fontFamily = 'monospace';
+                const inherited = typography(nestedText).fontFamily;
+                independent.style.removeProperty('font-family');
+                scope.style.setProperty('--aur-font-family', 'monospace');
+                scope.style.setProperty('--aur-font-size', '19px');
+                scope.style.setProperty('--aur-line-height', '31px');
+                const override = { shell: typography(inside), independent: typography(outside) };
+                return { base, inherited, override };
+            } finally {
+                inside.remove();
+                independent.remove();
+                for (const name of ['--aur-font-family', '--aur-font-size', '--aur-line-height'])
+                    scope.style.removeProperty(name);
+            }
+        }, id);
+        expect(result.base.independent, id).toEqual(result.base.shell);
+        expect(result.inherited, id).toBe('monospace');
+        expect(result.override.independent, id).toEqual(result.override.shell);
+        expect(result.override.independent).toEqual({
+            fontFamily: 'monospace',
+            fontSize: '19px',
+            lineHeight: '31px',
+        });
+    }
+});

@@ -15,7 +15,7 @@
                 data-aur-menu-role="disclosure"
                 (click)="expand(item, $event)"
             >
-                <span class="aur-cyberpunk-nav-face">
+                <span class="aur-cyberpunk-nav-face" [class.aur-cyberpunk-rail-control]="top()">
                     @if (top()) {
                     <svg
                         class="aur-cyberpunk-tab-shape"
@@ -29,7 +29,12 @@
                         />
                     </svg>
                     } @if (top()) { <aur-icon class="aur-cyberpunk-rail-icon" name="folder" /> }
-                    <span class="aur-cyberpunk-rail-label">{{ item.label }}</span>
+                    <span class="aur-cyberpunk-rail-label"
+                        ><ng-container
+                            *aurActionFace="['menu-disclosure', context().id, item.id]; navigation: true"
+                            >{{ item.label }}</ng-container
+                        ></span
+                    >
                 </span>
             </summary>
             <aur-cyberpunk-menu-activation [context]="context()" [item]="item" />

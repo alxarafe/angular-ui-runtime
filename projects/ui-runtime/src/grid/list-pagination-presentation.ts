@@ -1,7 +1,12 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import { AurActionFace } from '../theme/action-face.js';
 import { Component, ElementRef, input, viewChild, type InputSignal } from '@angular/core';
 import type { ChoicePageDirection } from '../selector/choice-options.js';
-import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+import {
+    visualScopeStyles,
+    visualControlStyles,
+    visualActionLayoutStyles,
+} from '../theme/visual-styles.js';
 
 /** Effective, localized pagination chrome. The grid alone computes page offsets. */
 export interface ListPaginationPresentationContext {
@@ -25,28 +30,37 @@ export interface ListPaginationPresentation {
 
 @Component({
     selector: 'aur-list-pagination-presentation',
+    host: { class: 'aur-control-group' },
     standalone: true,
+    imports: [AurActionFace],
     template: `<nav [attr.aria-label]="context().label">
         <button
+            class="aur-action-button"
             #previous
             type="button"
             [disabled]="!context().previousEnabled"
             (click)="context().request('previous')"
         >
-            {{ context().previousLabel }}
+            <ng-container *aurActionFace="['pagination', context().id, 'previous']">
+                {{ context().previousLabel }}
+            </ng-container>
         </button>
         <span>{{ context().summary }}</span>
         <button
+            class="aur-action-button"
             #next
             type="button"
             [disabled]="!context().nextEnabled"
             (click)="context().request('next')"
         >
-            {{ context().nextLabel }}
+            <ng-container *aurActionFace="['pagination', context().id, 'next']">
+                {{ context().nextLabel }}
+            </ng-container>
         </button>
     </nav>`,
     styles: [
-        ':host{display:block;min-width:0;max-width:100%}nav{display:flex;flex-wrap:wrap;align-items:center}button{min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,auto));font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:anywhere}span{min-width:0;overflow-wrap:anywhere}',
+        visualActionLayoutStyles,
+        ':host{display:block;min-width:0;max-width:100%}nav{display:flex;flex-wrap:wrap;align-items:center}button{min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,auto));margin:.25rem}span{min-width:0;overflow-wrap:anywhere}',
         visualScopeStyles,
         visualControlStyles,
     ],

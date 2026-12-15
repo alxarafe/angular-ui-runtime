@@ -10,6 +10,7 @@ import {
     output,
 } from '@angular/core';
 import {
+    AurActionFace,
     AurIcon,
     AurI18n,
     activateThemeLink,
@@ -37,7 +38,7 @@ export function currentNavigationPath(items: readonly ThemeNavigationItem[]): st
 
 @Component({
     selector: 'aur-cyberpunk-navigation-tree',
-    imports: [CyberpunkNavigationTree, AurIcon],
+    imports: [AurActionFace, CyberpunkNavigationTree, AurIcon],
     templateUrl: './navigation-tree.html',
 })
 class CyberpunkNavigationTree {

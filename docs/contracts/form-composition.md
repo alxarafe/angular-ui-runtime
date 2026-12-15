@@ -348,3 +348,47 @@ AUR-THEME-FEEDBACK-001 delegates the contents of field and selector feedback to
 [the passive presentation port](feedback-messages-presentation.md). Functional
 hosts retain visibility, IDs, description references and live-region policy;
 replacing the presentation does not replace the editor or alter field intents.
+
+## Independent semantic fields (AUR-MANUAL-COMPOSITION-001B)
+
+Import the standalone `SemanticField` component (`aur-field`) from
+`@alxarafe/ui-runtime` (also reexported by `@alxarafe/aur`). It uses the same
+internal field host, definition admission and renderer-context admission as the
+composed form, without creating a form catalogue, layout, native form or document
+session. The application owns placement, labels, state, authorization and any
+submission. For example, with `SemanticField` in the consumer's imports:
+
+```ts
+import { SemanticField, type FormFieldDefinition, type FieldRendererContext } from '@alxarafe/ui-runtime';
+
+const field: FormFieldDefinition = {
+    id: 'search',
+    path: [{ kind: 'property', name: 'search' }],
+    artifact: 'field.STRING',
+};
+const context: FieldRendererContext = {
+    id: 'manual-search', label: 'Search', value: '',
+};
+```
+
+```html
+<aur-field [field]="field" [context]="context"
+    (fieldChange)="applyFieldIntent($event)" />
+```
+
+`field` and `context` are required inputs, and `readOnly` is an additional lock
+(default false). An excluded definition mounts no editor or help/feedback content.
+For a mounted field, the consumer supplies a nonempty label, unique DOM ID and
+valid exact value. Unlike a form catalogue, independently mounted components
+cannot detect duplicate IDs or paths across the application: the consumer must
+ensure uniqueness where appropriate. Supply new immutable input references.
+
+The existing `fieldChange`, `fieldEdit`, `fieldPage` and `fieldTouched` event
+contracts are preserved. In particular, supplying `context.documentInput` opts
+into lossless editing instead of scalar changes. The consumer updates the
+corresponding context in response; the field does not own document or application
+state. `focus()` delegates to the current editor and returns false when excluded
+or without an available focus target. The internal `FormFieldOutlet` and its
+list-query-only mode are not public API. Optional-control, selector, feedback,
+accessibility and live configuration acceptance are tracked separately in the
+[manual composition register](../architecture/manual-page-composition.md).

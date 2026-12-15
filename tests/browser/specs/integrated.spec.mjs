@@ -325,6 +325,18 @@ test('integrated shell/list: typed and legacy menus preserve a dirty editor and 
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
             true,
         );
+        if (theme === 'cyberpunk') {
+            const tables = list(page).locator('aur-list-grid table');
+            for (const table of await tables.all()) {
+                const header = table.locator('thead th').first();
+                await expect(header).toHaveCSS('background-color', 'rgb(18, 72, 96)');
+                await expect(header).toHaveCSS('background-image', 'none');
+            }
+            await expect(grid.locator('tbody tr[aria-selected="true"]')).toHaveCSS(
+                'background-color',
+                'rgb(18, 72, 96)',
+            );
+        }
         await capture(page, info, 'list-' + theme);
         const start = await listEvents(page);
         await button(grid, 'Previous page').click();

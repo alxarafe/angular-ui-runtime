@@ -21,6 +21,7 @@ import {
     type StructureArtifact,
     type FieldArtifact,
     type FieldRenderer,
+    type PasswordPresentationContext,
     type FieldRendererContext,
     type FieldValue,
 } from '@alxarafe/ui-runtime';
@@ -96,10 +97,24 @@ class Consumer {
             throw new Error('Invalid public bindings');
     }
 }
+@Component({
+    selector: 'qa-password-probe',
+    standalone: true,
+    template:
+        '<label [for]="context().inputId">{{ context().label }}</label><div><ng-content /></div>',
+})
+export class PasswordProbe {
+    readonly context = input.required<PasswordPresentationContext>();
+}
+
 const defaults: ThemeArtifacts = Object.fromEntries(
     THEME_ARTIFACTS.map((artifact) => [
         artifact,
-        artifact.startsWith('field.') ? FieldProbe : Consumer,
+        artifact === 'field.PASSWORD'
+            ? PasswordProbe
+            : artifact.startsWith('field.')
+              ? FieldProbe
+              : Consumer,
     ]),
 ) as ThemeArtifacts;
 const themes: readonly ThemeDefinition[] = [

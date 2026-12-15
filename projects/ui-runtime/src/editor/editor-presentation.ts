@@ -171,6 +171,19 @@ export interface EditorResolution {
 export function isEditorKey(value: unknown): value is EditorKey {
     return typeof value === 'string' && (EDITOR_KEYS as readonly string[]).includes(value);
 }
+/** Shared admission for the typed editor map and the sparse editor family. */
+export function validateEditorPresentation(value: unknown): Type<EditorPresentation> {
+    const component = value as Type<EditorPresentation>;
+    const mirror = typeof component === 'function' ? reflectComponentType(component) : null;
+    if (
+        !mirror?.isStandalone ||
+        !mirror.inputs.some((input) => input.templateName === 'context') ||
+        typeof component.prototype.focus !== 'function' ||
+        typeof component.prototype.reconcile !== 'function'
+    )
+        throw new Error('Invalid editor presentation contract');
+    return component;
+}
 export function snapshotEditorPresentations(
     value: EditorPresentations | undefined,
 ): EditorPresentations {
@@ -186,15 +199,7 @@ export function snapshotEditorPresentations(
         const descriptor = Object.getOwnPropertyDescriptor(value, key)!;
         if (!isEditorKey(key) || !('value' in descriptor) || !descriptor.enumerable)
             throw new Error('Unknown or invalid editor key');
-        const component = descriptor.value;
-        const mirror = typeof component === 'function' ? reflectComponentType(component) : null;
-        if (
-            !mirror?.isStandalone ||
-            !mirror.inputs.some((input) => input.templateName === 'context') ||
-            typeof component.prototype.focus !== 'function' ||
-            typeof component.prototype.reconcile !== 'function'
-        )
-            throw new Error('Invalid editor presentation contract');
+        const component = validateEditorPresentation(descriptor.value);
         snapshot[key] = component;
     }
     return Object.freeze(snapshot);

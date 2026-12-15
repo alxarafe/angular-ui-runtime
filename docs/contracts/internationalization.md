@@ -220,9 +220,10 @@ Key, plural-branch and named-parameter parity are checked automatically. See the
 The runtime catalogs include shared `aur.value.*` states and `aur.menu.*`,
 `aur.form.*`, `aur.grid.*`, `aur.editor.*`, `aur.feedback.*` presentation messages.
 Theme-only meanings use `aur.theme.default.*` and `aur.theme.cyberpunk.*`. The
-Alternative is a CSS-only theme and inherits Default's translated presentations,
-including the standard document presence labels. Vintage and High Contrast also
-have no linguistic literals of their own and inherit translated default artifacts. Keeping these messages in the runtime's default catalogs avoids a new
+Alternative and High Contrast remain CSS-only and inherit Default's translated
+presentations. Vintage inherits translated Default artifacts where it has no
+override. All password presentations receive the consumer-translated label in
+their value-free context. Keeping these messages in the runtime's default catalogs avoids a new
 provider requirement or a registration side effect when a theme is selected.
 Themes inject `AurI18n` exclusively from the runtime's public APF entry point.
 

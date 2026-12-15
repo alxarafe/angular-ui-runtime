@@ -20,14 +20,16 @@ do not imply that every internal visual composition can be replaced.
 | `provideAur()` | Normal facade setup with packaged Default; independent injector configuration |
 | `provideThemeRuntime()` | Register a complete default theme and any optional themes in Angular providers |
 | `ThemeRegistry` | Immutable, validated theme catalog |
+| `providePresentationFamilies()` | Optional local specialization using the same theme resolver |
+| `ThemeScope` | Independent active theme scope with retained application content |
 | `ThemeService` | Read/activate the effective theme through an Angular signal |
 | `ThemeResolver` | Resolve artifacts, optional controls, frames, semantic icons and controlled editor presentations |
 | `ThemeShellOutlet`, `ThemeNavigationOutlet`, `ThemePanelOutlet` | Compose theme-specific structural components around application-owned views |
-| `ThemeDefinition`, `THEME_ARTIFACTS`, `ThemeArtifact` | Theme authoring contract and the 14 required structural/field artifact identifiers |
+| `ThemeDefinition`, `THEME_ARTIFACTS`, `ThemeArtifact` | Theme authoring contract and the 15 required structural/field artifact identifiers |
 
-Eleven field identifiers are supported: `BOOLEAN`, `STRING`, `TEXT`, `INTEGER`, `DECIMAL`, `UUID`, `DATE`, `TIME`, `DATETIME`, `ENUM`, and `BINARY`. Alongside `shell`, `navigation`, and `panel`, these form the 14 mandatory default-theme artifacts. Application-provided complete defaults are supported; the separate default visual theme is optional for runtime installation but mandatory if the application has no other complete default.
+Eleven field identifiers are supported: `BOOLEAN`, `STRING`, `TEXT`, `INTEGER`, `DECIMAL`, `UUID`, `DATE`, `TIME`, `DATETIME`, `ENUM`, and `BINARY`. Alongside `shell`, `navigation`, and `panel`, these and the dedicated `field.PASSWORD` projection form the 15 mandatory default-theme artifacts. `PASSWORD` is not a document value or an ordinary `FieldArtifact`; see [password field](contracts/password-field.md). Application-provided complete defaults are supported; the separate default visual theme is optional for runtime installation but mandatory if the application has no other complete default.
 
-`ThemeDefinition` exposes `id`, `cssClass` and optional `overrides`, `components`, `controls`, `icons` and `editors` maps. The 14 mandatory artifacts, three projecting frames, 13 controlled editor keys and 53 official semantic icon names are separate inventories, not interchangeable ports. A partial theme overrides selected artifacts; other artifacts resolve directly from `default`. CSS-only themes are supported. Theme registration is static at application bootstrap; AUR does not download arbitrary new packages or replace compiled code dynamically in a running application.
+`ThemeDefinition` exposes `id`, `cssClass` and optional `overrides`, `components`, `controls`, `icons`, `editors` and `presentationFamilies` maps. The optional `fieldFrame` shorthand resolves through the same family map. See the [specialization guide](presentation-specialization-guide.md) for implemented projecting and typed slots and remaining structural work. The 15 mandatory artifacts, three projecting frames, 13 controlled editor keys and 53 official semantic icon names are separate inventories, not interchangeable ports. A partial theme overrides selected artifacts; other artifacts resolve directly from `default`. CSS-only themes are supported. Theme registration is static at application bootstrap; AUR does not download arbitrary new packages or replace compiled code dynamically in a running application.
 
 Optional per-instance controls are declarative and preserve semantic/domain compatibility; they are not a general-purpose widget marketplace. `ThemeService.activate(id)` selects a known theme and returns `true`; an unknown theme returns `false` and selects `default`.
 
@@ -37,8 +39,11 @@ Optional per-instance controls are declarative and preserve semantic/domain comp
 `AurEditorPresentationOutlet`, `AurEditorValuePresentation` and
 `AurEditorRendererOutlet` provide a controlled value-presentation boundary.
 The 13 keys cover eleven field types, `choice-selector` and `optional-control`.
-The packaged Default exports a complete `DEFAULT_EDITORS` catalog; omitted
-entries resolve from Default, then the neutral runtime presentation. Functional
+The packaged Default exports a complete `DEFAULT_EDITORS` catalog generated
+from the shared editor and `EDITOR_KEYS`. Use `presentationFamilies.editor`
+for optional common, type or exact owner specialization, including a local
+provider. The legacy `editors` map remains an explicit type specialization
+within its theme. The neutral runtime presentation remains the last fallback. Functional
 hosts retain admission, exact drafts, renderer selection, permissions and one
 outward intent channel. Existing document hosts and scalar form routes use this
 port; ListGrid `presentationOnly` queries retain the scalar artifact route.
@@ -79,6 +84,8 @@ for admission, keyboard behavior, native links, diagnostics and integration limi
 | `composeForm()` | Derive deterministic field/action placement from a definition/layout |
 | `FormComposition` | Render composed forms and surface application-owned field/action events |
 | `FormSlot` | Retain application-owned content within declared layout placement |
+| `SemanticField` | Independently compose an ordinary semantic field |
+| `PasswordField`, `PasswordPresentation` | Ephemeral native password entry with independently replaceable themed presentation; see [password field](contracts/password-field.md) |
 | `FeedbackSummary` | Compose semantic feedback and request reveal/focus |
 | `ListGrid` | Present read-only collections |
 | `DetailGrid` | Present editable detail collections and emit keyed change intents |
@@ -138,8 +145,8 @@ Document validation collects field issues, definition/structure diagnostics and 
 
 - Save operations require application-managed transport, authoritative readback, UI-key reconciliation and server error mapping; no automatic retry, background edit merging or persistence is supplied.
 - DocumentSession provides confirmed discard, a framework-independent leave boundary and explicit unload integration; applications own Router/history adapters and dialogs.
-- Typed menu placement and overflow are implemented, but internal typed menu rendering and overflow are not replaceable theme ports. Legacy navigation artifacts do not replace them.
-- Controlled editor and independent presence presentations are implemented; external presence acceptance remains pending. Form presentation boundaries are documented in [form composition](contracts/form-composition.md). Six independent grid interior ports are implemented; their [acceptance scope](qa/grid-presentation-acceptance.md) does not certify arbitrary external themes. Independent feedback presentation and a shared cross-host action presentation port remain separate work.
+- Typed menu presentation and overflow have independent `components.menu` and `components.menuOverflow` ports. Legacy navigation artifacts do not replace them; a shared structural face for navigation/menu/tab families is not established.
+- Controlled editor and independent presence presentations are implemented; external presence acceptance remains pending. Form presentation boundaries are documented in [form composition](contracts/form-composition.md). Six independent grid interior ports are implemented; their [acceptance scope](qa/grid-presentation-acceptance.md) does not certify arbitrary external themes. Independent feedback message and summary ports are implemented. A shared cross-host structural action presentation and other common typed family overrides remain pending (see the [transversal audit](qa/presentation-family-audit.md)).
 - The independent Showcase APP-001B consumer exercises public contracts on its pinned AUR distribution. That evidence does not establish acceptance of newer source/APF bytes or full external presentation conformance.
 - Some field renderers are intentionally simple; `BINARY` in the supplied default presentation is output-only, not a file upload control.
 - No runtime package manager for unknown themes; installation and application bundling are external.

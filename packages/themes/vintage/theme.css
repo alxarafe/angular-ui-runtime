@@ -14,7 +14,6 @@
     --theme-focus: #000080;
     --_aur-theme-font: Tahoma, 'MS Sans Serif', Arial, sans-serif;
     color: var(--aur-text, var(--theme-text, #161616));
-    font-family: var(--aur-font-family, var(--_aur-theme-font));
     color-scheme: light;
 }
 
@@ -33,27 +32,52 @@
     --_aur-theme-selected-surface: initial;
 }
 
+/* Preserve the classic font on the root, including the outlet host. */
+.aur-vintage-shell,
+.theme-vintage:not(:where(.theme-vintage .theme-vintage)) {
+    font-family: var(--aur-font-family, var(--_aur-theme-font, Tahoma, Arial, sans-serif));
+}
+.aur-vintage-shell,
+.theme-vintage:not(:where(aur-theme-shell, .theme-vintage .theme-vintage)) {
+    font-size: var(--aur-font-size, inherit);
+    line-height: var(--aur-line-height, 1.45);
+}
+
+/* Common surface families, including independently mounted Vintage panels.
+   Placement, content and specialized backgrounds remain with their owners. */
+@scope (.theme-vintage, .aur-vintage-panel) to (aur-theme-shell:not(.theme-vintage), .theme-default, .theme-alternative, .theme-cyberpunk, .theme-high-contrast) {
+    :scope .aur-surface-raised {
+        border-radius: var(--aur-radius, 0);
+        box-shadow: var(--aur-surface-shadow, inset 1px 1px #fff, inset -1px -1px #808080);
+    }
+    :scope :is(.aur-surface-frame, .aur-surface-inset) {
+        background: var(--aur-surface, var(--theme-code, #c0c0c0));
+    }
+    :scope .aur-surface-inset {
+        box-shadow:
+            inset 1px 1px #808080,
+            inset -1px -1px #fff;
+    }
+    @media (forced-colors: active) {
+        :scope :is(.aur-surface-raised, .aur-surface-inset) {
+            box-shadow: none;
+        }
+    }
+}
+
 /* HAL NR/1 chrome. Keep semantic tokens at consumption and retain the real
    control border: the bevel is decoration, not the accessible boundary. */
 @scope (.theme-vintage) to (aur-theme-shell:not(.theme-vintage), .theme-default, .theme-alternative, .theme-cyberpunk, .theme-high-contrast) {
     :scope :is(.aur-default-heading, .aur-default-navigation-frame, .aur-default-navigation) {
         background: var(--aur-surface, var(--theme-code, #c0c0c0));
     }
-    :scope :is(.aur-default-panel, .aur-form-surface) {
-        border-radius: var(--aur-radius, 0);
-        box-shadow: var(--aur-surface-shadow, inset 1px 1px #fff, inset -1px -1px #808080);
-    }
-    :scope
-        :is(.aur-default-field, aur-document-input, aur-document-control)
-        :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
+    :scope .aur-field-controls :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
         border-radius: var(--aur-radius, 0);
         box-shadow:
             inset 1px 1px #808080,
             inset -1px -1px #dfdfdf;
     }
-    :scope
-        :is(.aur-default-field, aur-document-input, aur-document-control)
-        :is(input[readonly], textarea[readonly]) {
+    :scope .aur-field-controls :is(input[readonly], textarea[readonly]) {
         background: var(
             --aur-read-only-surface,
             var(--aur-control-surface, var(--aur-surface, var(--theme-code, #c0c0c0)))
@@ -71,10 +95,7 @@
         background: var(--aur-hover-surface, var(--theme-surface, #fff));
     }
     @media (forced-colors: active) {
-        :scope :is(.aur-default-panel, .aur-form-surface),
-        :scope
-            :is(.aur-default-field, aur-document-input, aur-document-control)
-            :is(input, textarea, select) {
+        :scope .aur-field-controls :is(input, textarea, select) {
             box-shadow: none;
         }
         :scope aur-default-navigation a[aria-current='page']:not(:focus-visible) {
@@ -97,9 +118,6 @@ aur-vintage-panel {
     padding: var(--aur-space-3, 0.75rem);
     background: var(--aur-background, var(--theme-background, #7ab8b8));
     color: var(--aur-text, var(--theme-text, #161616));
-    font-family: var(--aur-font-family, var(--_aur-theme-font, Tahoma, Arial, sans-serif));
-    font-size: var(--aur-font-size, inherit);
-    line-height: var(--aur-line-height, 1.45);
 }
 .aur-vintage-window,
 .aur-vintage-panel {
@@ -282,8 +300,11 @@ aur-vintage-panel {
     }
 }
 
-/* Classic controls: bevels are decorative; native input semantics remain intact. */
-@scope (.theme-vintage) to (aur-theme-shell:not(.theme-vintage), .theme-default, .theme-alternative, .theme-cyberpunk, .theme-high-contrast) {
+/* Classic controls: bevels are decorative; native input semantics remain intact.
+   Owned standalone panels also establish a Vintage presentation boundary. */
+@scope (.theme-vintage, .aur-vintage-panel) to (aur-theme-shell:not(.theme-vintage), .theme-default, .theme-alternative, .theme-cyberpunk, .theme-high-contrast) {
+    /* Explicit selectors preserve specificity and avoid unsupported nesting in
+       Angular's critical CSS extraction. All states use the same family filter. */
     :scope
         button:not(
             .aur-vintage-menu-face,
@@ -354,22 +375,6 @@ aur-vintage-panel {
         cursor: default;
         box-shadow: none;
     }
-    :scope
-        :is(aur-document-input, aur-document-control, aur-editor-value-presentation)
-        :is(input:not([type='checkbox'], [type='radio']), textarea, select) {
-        border-radius: var(--aur-radius, 0);
-        box-shadow:
-            inset 1px 1px #808080,
-            inset -1px -1px #dfdfdf;
-    }
-    :scope
-        :is(aur-document-input, aur-document-control, aur-editor-value-presentation)
-        :is(input[readonly], textarea[readonly]) {
-        background: var(
-            --aur-read-only-surface,
-            var(--aur-control-surface, var(--aur-surface, var(--theme-code, #c0c0c0)))
-        );
-    }
     @media (forced-colors: active) {
         :scope
             button:not(
@@ -386,40 +391,41 @@ aur-vintage-panel {
                 [aria-pressed],
                 [aria-selected],
                 [aria-current]
-            ):enabled:not([aria-disabled='true']):active,
-        :scope
-            :is(aur-document-input, aur-document-control, aur-editor-value-presentation)
-            :is(input, textarea, select) {
+            ):enabled:not([aria-disabled='true']):active {
             box-shadow: none;
         }
     }
+    /* Contextual actions retain the semantic color of their surrounding message. */
+    :scope button.aur-action-context-color:enabled:not([aria-disabled='true']) {
+        color: var(--aur-control-text, inherit);
+    }
 }
 
-/* Classic tables and tabs: only neutral presentations, never application-owned tables. */
+/* Classic tables and tabs: native table roles are explicit opt-in. */
 @scope (.theme-vintage) to (aur-theme-shell:not(.theme-vintage), .theme-default, .theme-alternative, .theme-cyberpunk, .theme-high-contrast) {
-    :scope aur-form-group-presentation fieldset {
+    :scope fieldset.aur-surface-inset {
         border-radius: var(--aur-radius, 0);
     }
-    :scope :is(aur-list-grid-body, aur-detail-grid-body-presentation) table {
+    :scope table.aur-grid-table {
         background: var(--aur-surface, var(--theme-surface, #fff));
         color: var(--aur-text, var(--theme-text, #161616));
         border: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, #484848));
     }
-    :scope :is(aur-list-grid-body, aur-detail-grid-body-presentation) table :is(th, td) {
+    :scope table.aur-grid-table > :is(thead, tbody, tfoot) > tr > :is(th, td) {
         border-inline-end: var(--aur-border-width, 1px) solid
             var(--aur-border, var(--theme-border, #484848));
     }
-    :scope :is(aur-list-grid-body, aur-detail-grid-body-presentation) table thead th {
+    :scope table.aur-grid-table > thead > tr > th {
         background: var(--aur-surface-secondary, var(--theme-code, #c0c0c0));
         box-shadow:
             inset 1px 1px #fff,
             inset -1px -1px #808080;
     }
-    :scope aur-list-grid-body table tbody tr[aria-selected='true'][data-row-key] {
+    :scope table.aur-grid-table > tbody > tr[aria-selected='true'] {
         background: var(--aur-selected-surface, var(--aur-accent, var(--theme-accent, #000080)));
         color: var(--aur-selected-text, var(--theme-on-accent, #fff));
     }
-    :scope aur-form-tabs-presentation [role='tablist'] > button[role='tab'] {
+    :scope .aur-tabs > [role='tablist'] > button[role='tab'] {
         border: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, #484848));
         border-radius: var(--aur-radius, 0);
         background: var(--aur-control-surface, var(--aur-surface, var(--theme-code, #c0c0c0)));
@@ -428,13 +434,10 @@ aur-vintage-panel {
             inset 1px 1px #fff,
             inset -1px -1px #808080;
     }
-    :scope
-        aur-form-tabs-presentation
-        [role='tablist']
-        > button[role='tab']:hover:not([aria-selected='true']) {
+    :scope .aur-tabs > [role='tablist'] > button[role='tab']:hover:not([aria-selected='true']) {
         background: var(--aur-hover-surface, var(--theme-surface, #fff));
     }
-    :scope aur-form-tabs-presentation [role='tablist'] > button[role='tab'][aria-selected='true'] {
+    :scope .aur-tabs > [role='tablist'] > button[role='tab'][aria-selected='true'] {
         background: var(--aur-selected-surface, var(--aur-accent, var(--theme-accent, #000080)));
         color: var(--aur-selected-text, var(--theme-on-accent, #fff));
         box-shadow:
@@ -442,20 +445,17 @@ aur-vintage-panel {
             inset -1px -1px #808080;
     }
     @media (forced-colors: active) {
-        :scope :is(aur-list-grid-body, aur-detail-grid-body-presentation) table thead th,
-        :scope aur-form-tabs-presentation [role='tablist'] > button[role='tab'],
-        :scope
-            aur-form-tabs-presentation
-            [role='tablist']
-            > button[role='tab'][aria-selected='true'] {
+        :scope table.aur-grid-table > thead > tr > th,
+        :scope .aur-tabs > [role='tablist'] > button[role='tab'],
+        :scope .aur-tabs > [role='tablist'] > button[role='tab'][aria-selected='true'] {
             box-shadow: none;
         }
-        :scope aur-list-grid-body table tbody tr[aria-selected='true'][data-row-key] > td {
+        :scope table.aur-grid-table > tbody > tr[aria-selected='true'] > td {
             border-bottom-color: Highlight;
         }
         :scope
-            aur-form-tabs-presentation
-            [role='tablist']
+            .aur-tabs
+            > [role='tablist']
             > button[role='tab'][aria-selected='true']:not(:focus-visible) {
             outline: 1px solid Highlight;
             outline-offset: -1px;
@@ -540,48 +540,21 @@ aur-vintage-panel {
 
 /* Classic dialog faces and inset editors. Do not change public token values. */
 @scope (.theme-vintage) to (aur-theme-shell:not(.theme-vintage), .theme-default, .theme-alternative, .theme-cyberpunk, .theme-high-contrast) {
-    :scope aur-default-form-presentation .aur-form-surface {
-        background: var(--aur-surface, var(--theme-code, #c0c0c0));
-        box-shadow: var(--aur-surface-shadow, inset 1px 1px #fff, inset -1px -1px #808080);
-    }
-    :scope aur-form-group-presentation fieldset {
-        background: var(--aur-surface, var(--theme-code, #c0c0c0));
-        box-shadow:
-            inset 1px 1px #808080,
-            inset -1px -1px #fff;
-    }
     :scope
-        :is(
-            .aur-default-field,
-            aur-document-input,
-            aur-document-control,
-            aur-editor-value-presentation
-        )
+        .aur-field-controls
         :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), textarea, select) {
         box-shadow:
             inset 2px 2px #808080,
             inset -1px -1px #fff;
     }
-    :scope
-        :is(
-            .aur-default-field,
-            aur-document-input,
-            aur-document-control,
-            aur-editor-value-presentation
-        )
-        :is(input[readonly], textarea[readonly]) {
+    :scope .aur-field-controls :is(input[readonly], textarea[readonly]) {
         background: var(
             --aur-read-only-surface,
             var(--aur-control-surface, var(--aur-surface, var(--theme-code, #c0c0c0)))
         );
     }
     :scope
-        :is(
-            .aur-default-field,
-            aur-document-input,
-            aur-document-control,
-            aur-editor-value-presentation
-        )
+        .aur-field-controls
         :is(
             input:not([type='checkbox'], [type='radio'], [type='hidden']),
             textarea,
@@ -593,23 +566,11 @@ aur-vintage-panel {
             inset -1px -1px #fff;
     }
     @media (forced-colors: active) {
-        :scope aur-default-form-presentation .aur-form-surface,
-        :scope aur-form-group-presentation fieldset,
         :scope
-            :is(
-                .aur-default-field,
-                aur-document-input,
-                aur-document-control,
-                aur-editor-value-presentation
-            )
+            .aur-field-controls
             :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), textarea, select),
         :scope
-            :is(
-                .aur-default-field,
-                aur-document-input,
-                aur-document-control,
-                aur-editor-value-presentation
-            )
+            .aur-field-controls
             :is(
                 input:not([type='checkbox'], [type='radio'], [type='hidden']),
                 textarea,
@@ -623,19 +584,16 @@ aur-vintage-panel {
 /* Classic notebook tabs and compact window chrome. Keep runtime-owned panels
    in place, and preserve the public size, color and focus tokens. */
 @scope (.theme-vintage) to (aur-theme-shell:not(.theme-vintage), .theme-default, .theme-alternative, .theme-cyberpunk, .theme-high-contrast) {
-    :scope aur-form-tabs-presentation [role='tablist'] {
+    :scope .aur-tabs > [role='tablist'] {
         align-items: stretch;
         gap: var(--aur-action-gap, var(--aur-space-1, 0.25rem));
         margin-block-end: 0;
         padding-inline: var(--aur-space-1, 0.25rem);
     }
-    :scope
-        aur-form-tabs-presentation
-        [role='tablist']
-        > button[role='tab']:not([aria-selected='true']) {
+    :scope .aur-tabs > [role='tablist'] > button[role='tab']:not([aria-selected='true']) {
         margin-block-start: 0.1875rem;
     }
-    :scope aur-form-tabs-presentation [role='tablist'] > button[role='tab'][aria-selected='true'] {
+    :scope .aur-tabs > [role='tablist'] > button[role='tab'][aria-selected='true'] {
         border-bottom-color: var(
             --aur-selected-surface,
             var(--aur-accent, var(--theme-accent, #000080))
@@ -644,7 +602,7 @@ aur-vintage-panel {
             inset 1px 1px #fff,
             inset -1px 0 #484848;
     }
-    :scope aur-form-tabs-presentation [data-aur-form-panels] > [role='tabpanel']:not([hidden]) {
+    :scope .aur-tabs > .aur-tab-panels > [role='tabpanel']:not([hidden]) {
         box-sizing: border-box;
         min-width: 0;
         border: var(--aur-border-width, 1px) solid var(--aur-border, var(--theme-border, #484848));
@@ -670,18 +628,12 @@ aur-vintage-panel {
             inset 0 -1px #fff;
     }
     @media (forced-colors: active) {
-        :scope
-            aur-form-tabs-presentation
-            [role='tablist']
-            > button[role='tab'][aria-selected='true'],
-        :scope aur-form-tabs-presentation [data-aur-form-panels] > [role='tabpanel']:not([hidden]),
+        :scope .aur-tabs > [role='tablist'] > button[role='tab'][aria-selected='true'],
+        :scope .aur-tabs > .aur-tab-panels > [role='tabpanel']:not([hidden]),
         :scope .aur-vintage-navigation {
             box-shadow: none;
         }
-        :scope
-            aur-form-tabs-presentation
-            [role='tablist']
-            > button[role='tab'][aria-selected='true'] {
+        :scope .aur-tabs > [role='tablist'] > button[role='tab'][aria-selected='true'] {
             border-bottom-color: Highlight;
         }
     }
@@ -691,14 +643,7 @@ aur-vintage-panel {
    still own interaction; forced colors and touch scrollbars stay native. */
 @scope (.theme-vintage) to (aur-theme-shell:not(.theme-vintage), .theme-default, .theme-alternative, .theme-cyberpunk, .theme-high-contrast) {
     @media (forced-colors: none) {
-        :scope
-            :is(
-                aur-default-enum,
-                aur-editor-value-presentation,
-                aur-document-input,
-                aur-document-control
-            )
-            select:not([multiple]):is(:not([size]), [size='1']) {
+        :scope .aur-field-controls select:not([multiple]):is(:not([size]), [size='1']) {
             appearance: none;
             min-height: var(--aur-control-min-height, 1.75em);
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' shape-rendering='crispEdges'%3E%3Cpath fill='%23484848' d='M0 0h18v18H0z'/%3E%3Cpath fill='%23c0c0c0' d='M1 1h16v16H1z'/%3E%3Cpath fill='%23fff' d='M1 1h16v1H2v15H1z'/%3E%3Cpath fill='%23808080' d='M16 2h1v15H2v-1h14z'/%3E%3Cpath fill='%23161616' d='M5 7h8v2H5zm2 2h4v2H7zm1 2h2v1H8z'/%3E%3C/svg%3E");
@@ -707,44 +652,27 @@ aur-vintage-panel {
             background-position: right 0.1875em center;
             padding: var(--aur-control-padding, 0.35em 1.8em 0.35em 0.45em);
         }
-        :scope
-            :is(
-                aur-default-enum,
-                aur-editor-value-presentation,
-                aur-document-input,
-                aur-document-control
-            )
-            select:not([multiple]):is(:not([size]), [size='1']):dir(rtl) {
+        :scope .aur-field-controls select:not([multiple]):is(:not([size]), [size='1']):dir(rtl) {
             background-position: left 0.1875em center;
             padding: var(--aur-control-padding, 0.35em 0.45em 0.35em 1.8em);
         }
         @media (pointer: fine) {
-            :scope
-                :is(aur-list-grid-body, aur-detail-grid-body-presentation, aur-list-grid)
-                .scroll {
+            :scope .aur-grid-scroll {
                 scrollbar-color: #808080 #dfdfdf;
             }
             @supports selector(::-webkit-scrollbar) {
-                :scope
-                    :is(aur-list-grid-body, aur-detail-grid-body-presentation, aur-list-grid)
-                    .scroll {
+                :scope .aur-grid-scroll {
                     scrollbar-color: auto;
                 }
-                :scope
-                    :is(aur-list-grid-body, aur-detail-grid-body-presentation, aur-list-grid)
-                    .scroll::-webkit-scrollbar {
+                :scope .aur-grid-scroll::-webkit-scrollbar {
                     width: 1rem;
                     height: 1rem;
                 }
-                :scope
-                    :is(aur-list-grid-body, aur-detail-grid-body-presentation, aur-list-grid)
-                    .scroll::-webkit-scrollbar-track {
+                :scope .aur-grid-scroll::-webkit-scrollbar-track {
                     background: #dfdfdf;
                     box-shadow: inset 1px 1px #808080;
                 }
-                :scope
-                    :is(aur-list-grid-body, aur-detail-grid-body-presentation, aur-list-grid)
-                    .scroll::-webkit-scrollbar-thumb {
+                :scope .aur-grid-scroll::-webkit-scrollbar-thumb {
                     background: #c0c0c0;
                     border: 1px solid #484848;
                     border-radius: 0;
@@ -752,9 +680,7 @@ aur-vintage-panel {
                         inset 1px 1px #fff,
                         inset -1px -1px #808080;
                 }
-                :scope
-                    :is(aur-list-grid-body, aur-detail-grid-body-presentation, aur-list-grid)
-                    .scroll::-webkit-scrollbar-thumb:active {
+                :scope .aur-grid-scroll::-webkit-scrollbar-thumb:active {
                     background: #b0b0b0;
                     box-shadow:
                         inset 1px 1px #808080,
@@ -792,38 +718,36 @@ aur-vintage-panel {
 /* HAL NR/1 feedback. The functional host retains all live regions, message
    references and reveal actions; no severity is inferred from message origin. */
 @scope (.theme-vintage, .aur-vintage-panel) to (aur-theme-shell:not(.theme-vintage), .theme-default, .theme-alternative, .theme-cyberpunk, .theme-high-contrast) {
-    :scope aur-feedback-summary-presentation {
+    :scope {
+        --_aur-vintage-pending-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' d='M3 1h10M3 15h10M4 2v4l8 4v4M12 2v4l-8 4v4M6 13h4'/%3E%3C/svg%3E");
+    }
+    :scope .aur-feedback-summary {
         font-family: var(
             --aur-font-family,
             var(--_aur-theme-font, Tahoma, 'MS Sans Serif', Arial, sans-serif)
         );
         background: var(--aur-surface, var(--theme-code, #c0c0c0));
-        border-radius: var(--aur-radius, 0);
-        box-shadow: var(--aur-surface-shadow, inset 1px 1px #fff, inset -1px -1px #808080);
     }
-    :scope aur-feedback-summary-presentation > h2 {
+    :scope .aur-surface-title,
+    :scope dialog > :is(h1, h2, h3):first-child {
         margin: 0 0 var(--aur-space-2, 0.5rem);
         padding: var(--aur-space-1, 0.25rem) var(--aur-space-2, 0.5rem);
         background: var(--aur-accent, var(--theme-accent, #000080));
         color: var(--theme-on-accent, #fff);
         font-size: 1em;
     }
-    :scope aur-feedback-summary-presentation > section {
+    :scope .aur-feedback-group {
         margin-block-start: var(--aur-space-2, 0.5rem);
         padding: var(--aur-space-2, 0.5rem);
         border: var(--aur-border-width, 1px) solid var(--aur-border, #484848);
-        box-shadow:
-            inset 1px 1px #808080,
-            inset -1px -1px #fff;
-        background: var(--aur-surface, var(--theme-code, #c0c0c0));
     }
-    :scope aur-feedback-summary-presentation > section:first-of-type {
+    :scope .aur-feedback-group[data-aur-feedback-kind='errors'] {
         color: var(--aur-error-color, #800000);
     }
-    :scope aur-feedback-summary-presentation > section:nth-of-type(2) {
+    :scope .aur-feedback-group[data-aur-feedback-kind='deferred'] {
         color: var(--aur-info-color, #000080);
     }
-    :scope aur-feedback-summary-presentation > section > h3 {
+    :scope .aur-feedback-group > h3 {
         margin: 0 0 var(--aur-space-2, 0.5rem);
         font-size: 1em;
         display: flex;
@@ -832,7 +756,7 @@ aur-vintage-panel {
     }
     /* Empty generated content is decorative; the headings retain their localized text. */
     @media (forced-colors: none) {
-        :scope aur-feedback-summary-presentation > section > h3::before {
+        :scope .aur-feedback-group > h3::before {
             content: '';
             display: inline-block;
             flex: none;
@@ -842,72 +766,27 @@ aur-vintage-panel {
             mask-repeat: no-repeat;
             mask-size: contain;
         }
-        :scope aur-feedback-summary-presentation > section:first-of-type > h3::before {
+        :scope .aur-feedback-group[data-aur-feedback-kind='errors'] > h3::before {
             mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' d='M5 1h6l4 4v6l-4 4H5l-4-4V5zM5 5l6 6m0-6-6 6'/%3E%3C/svg%3E");
         }
-        :scope aur-feedback-summary-presentation > section:nth-of-type(2) > h3::before {
-            mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' d='M3 1h10M3 15h10M4 2v4l8 4v4M12 2v4l-8 4v4M6 13h4'/%3E%3C/svg%3E");
+        :scope .aur-feedback-group[data-aur-feedback-kind='deferred'] > h3::before {
+            mask-image: var(--_aur-vintage-pending-mask);
         }
     }
-    :scope aur-feedback-summary-presentation button[data-aur-summary-action] {
-        font: inherit;
-        border: var(--aur-border-width, 1px) solid
-            var(--aur-control-border, var(--aur-border, var(--theme-border, #484848)));
-        border-radius: var(--aur-radius, 0);
-        background: var(--aur-control-surface, var(--aur-surface, var(--theme-code, #c0c0c0)));
-        box-shadow:
-            inset 1px 1px #fff,
-            inset -1px -1px #808080;
-    }
-    :scope
-        aur-feedback-summary-presentation
-        button[data-aur-summary-action]:enabled:not([aria-disabled='true']) {
-        color: var(--aur-control-text, inherit);
-    }
-    :scope
-        aur-feedback-summary-presentation
-        button[data-aur-summary-action]:enabled:not([aria-disabled='true']):hover {
-        background: var(
-            --aur-hover-surface,
-            var(--aur-control-surface, var(--aur-surface, #dfdfdf))
-        );
-    }
-    :scope
-        aur-feedback-summary-presentation
-        button[data-aur-summary-action]:enabled:not([aria-disabled='true']):active {
-        background: var(
-            --aur-active-surface,
-            var(--aur-control-surface, var(--aur-surface, var(--theme-code, #c0c0c0)))
-        );
-        box-shadow:
-            inset 1px 1px #808080,
-            inset -1px -1px #fff;
-    }
-    :scope
-        aur-feedback-summary-presentation
-        button[data-aur-summary-action]:is(:disabled, [aria-disabled='true']) {
-        box-shadow: none;
-    }
     /* Style only nonempty neutral feedback, without changing its text or visibility. */
-    :scope aur-feedback-messages-presentation > p:not(:empty) {
+    :scope .aur-feedback-messages > p:not(:empty) {
         margin-block: var(--aur-space-1, 0.25rem);
         padding: var(--aur-space-1, 0.25rem) var(--aur-space-2, 0.5rem);
         border: var(--aur-border-width, 1px) solid var(--aur-border, #484848);
         border-radius: var(--aur-radius, 0);
         background: var(--aur-surface, #dfdfdf);
         color: var(--aur-text, var(--theme-text, #161616));
-        box-shadow:
-            inset 1px 1px #808080,
-            inset -1px -1px #fff;
         overflow-wrap: anywhere;
     }
-    /* The loading status is the final direct status sibling when the list is busy.
-       Keep its real localized announcement; the hourglass is purely decorative. */
+    /* The host supplies the operational scope; decoration never creates an announcement. */
     @media (forced-colors: none) {
-        :is(:scope, :scope aur-list-grid):is(aur-list-grid[aria-busy='true'])
-            [role='status']:has(> aur-feedback-messages-outlet):not(:has(~ [role='status']))
-            > aur-feedback-messages-outlet
-            aur-feedback-messages-presentation
+        :scope
+            .aur-feedback-messages[data-aur-feedback-scope='list-loading']
             > p:not(:empty)::before {
             content: '';
             display: inline-block;
@@ -916,8 +795,7 @@ aur-vintage-panel {
             margin-inline-end: var(--aur-space-1, 0.25rem);
             vertical-align: middle;
             background-color: currentColor;
-            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' d='M3 1h10M3 15h10M4 2v4l8 4v4M12 2v4l-8 4v4M6 13h4'/%3E%3C/svg%3E")
-                center / contain no-repeat;
+            mask: var(--_aur-vintage-pending-mask) center / contain no-repeat;
         }
     }
     /* Dialogs remain application-owned. Only dialogs within the theme are styled;
@@ -938,25 +816,11 @@ aur-vintage-panel {
     :scope dialog::backdrop {
         background: rgb(0 0 0 / 40%);
     }
-    :scope dialog > :is(h1, h2, h3):first-child {
-        margin: 0 0 var(--aur-space-2, 0.5rem);
-        padding: var(--aur-space-1, 0.25rem) var(--aur-space-2, 0.5rem);
-        background: var(--aur-accent, var(--theme-accent, #000080));
-        color: var(--theme-on-accent, #fff);
-        font-size: 1em;
-    }
     @media (forced-colors: active) {
-        :scope aur-feedback-summary-presentation,
-        :scope aur-feedback-summary-presentation > section,
-        :scope aur-feedback-summary-presentation button[data-aur-summary-action],
-        :scope
-            aur-feedback-summary-presentation
-            button[data-aur-summary-action]:enabled:not([aria-disabled='true']):active,
-        :scope aur-feedback-messages-presentation > p:not(:empty),
         :scope dialog {
             box-shadow: none;
         }
-        :scope aur-feedback-summary-presentation > h2,
+        :scope .aur-surface-title,
         :scope dialog > :is(h1, h2, h3):first-child {
             background: Highlight;
             color: HighlightText;

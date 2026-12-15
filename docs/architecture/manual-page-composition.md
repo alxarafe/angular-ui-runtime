@@ -20,9 +20,63 @@ The neutral URP protocol and its ARP adapter remain separate integration work.
 | --- | --- |
 | Declarative forms and lists without an ARP dependency | Public `FormComposition`, `composeForm`, `ListGrid`, document contracts and consumer-owned inputs/outputs. Implemented primitives; generated ARP/URP integration is separate. |
 | Mixed declarative and application-authored content | Public `FormSlot` with retained local templates; see [form composition](../contracts/form-composition.md). Implemented form extension mechanism. |
-| Manually composed pages | Public `ThemeShellOutlet`, `ThemeNavigationOutlet`, `ThemePanelOutlet`, editor/presence outlets, icon and formatting APIs exist. The form-owned `FormFieldOutlet` is not a public export; the lower-level editor/presence ports do not establish an equivalent standalone semantic field with its complete lifecycle, validation and feedback. That public composition gap and its acceptance remain pending; audit before adding APIs. |
+| Manually composed pages | Public `SemanticField`, `ThemeScope`, shell/navigation/panel outlets and editor/presence APIs. Standalone scalar and lossless fields and retained frames have selective installed evidence. The internal `FormFieldOutlet` remains private. Combined manual/mixed/automatic consumer acceptance, optional controls and live configuration continuity remain pending. |
 | Theme, language and locale continuity | Reactive configuration is implemented; see [internationalization](../contracts/internationalization.md) and [regional formatting](../contracts/regional-formatting.md). Combined automatic/mixed/manual page acceptance across navigation and live configuration changes remains pending. |
-| Password entry | A secure password profile is anticipated in the [URP plan](../proposals/urp/07-plan-de-implementacion.md). The inspected runtime public entry point contains no dedicated password control export; safe manual password entry remains pending. Verify before implementation; do not treat secrets as ordinary persisted document values or expose them in diagnostics. |
+| Password entry | Public `PasswordField` uses an ephemeral native input and separate value-free theme artifact. Selective installed tests cover masking, retention and explicit consumption. Production authentication and the proposed URP secret profile remain separate. Never treat secrets as ordinary persisted document values or expose them in diagnostics. |
+
+## Standalone field source audit (historical 001A baseline)
+
+The following records the original gap before `SemanticField`, `PasswordField`
+and `ThemeScope` were introduced. Use the current capability table and the
+[manual page guide](../manual-page-composition-guide.md) for implemented APIs.
+
+The existing field host is `FormFieldOutlet` (`form/form-outlets.ts`, selector
+`aur-form-field`). It is shared by form composition, detail-grid cells and the
+list-query presentation. It has no dependency on a parent `FormComposition`
+instance, but is not exported by `public-api.ts`. Its public-looking inputs are
+not yet a standalone consumer contract. In particular, `presentationOnly` is an
+internal list-query mode, and catalogue exclusion is handled upstream.
+
+The host already routes scalar, lossless, paged selector and optional-control
+editing through `ScalarEditor`, `DocumentInput`, `ChoiceSelector` and
+`DocumentControl`. It owns event admission, editing lifetime, focus restoration,
+touch observation, help and feedback projection. The existing public
+`FieldRendererContext`, `FormFieldDefinition`, typed paths, field event types and
+`createEditorBindingIdentity` provide building blocks for controlled manual use.
+Validation, data ownership and persistence remain outside the field host.
+
+`composeForm` validates catalogue identities, typed paths, renderer selection and
+exclusion; `validateFormContexts` validates renderer identity, label, exact scalar
+value, permission flags, help and uniqueness. A standalone public boundary must
+retain applicable per-field admission without requiring a whole form or inventing
+a second editor engine. Cross-field identity uniqueness and application layout
+remain the responsibility of the manual owner. Excluded fields must not become
+editable merely by bypassing composition. The list-query mode and private
+renderer attachment/lifecycle mechanisms should not become consumer APIs by
+accident.
+
+The preferred implementation direction, subject to review, is a thin public
+semantic field boundary over the existing shared host, reusing existing contracts
+and checks. Do not copy the host's dispatch, focus, feedback or observation code.
+Direct fields must support ordinary controlled values without a document session,
+and explicitly opted-in lossless values without conflating the scalar and edit
+channels. Applications own their values, interaction state, typed identity and
+business validation; AUR owns admission and semantic presentation.
+
+At the 001A audit baseline, password entry was a separate pending boundary. Neither `ThemeArtifact` nor
+`EDITOR_KEYS` includes a password entry, and the proposed URP secret profile is
+not an implemented contract. Masking alone is insufficient: do not route secrets
+through ordinary document state, generic field edit diagnostics or persistence.
+Define the local ephemeral value and submission boundary before implementation;
+manual login does not authorize implementation of the URP protocol or production
+authentication.
+
+Acceptance must exercise the installed public package without `FormComposition`
+or ARP, including controlled scalar and lossless values, optional controls,
+selector paging, permissions, identity retirement, focus and feedback across live
+theme/language/locale changes. Existing form/grid/list-query and editor suites
+remain mandatory. The source audit does not establish standalone browser or
+package acceptance, and does not close any pending work below.
 
 ## Pending work (tracked together)
 
@@ -50,3 +104,74 @@ blocks; it does not claim that every standalone field is usable or that Showcase
 already provides the complete scenario. Showcase source and installed package
 acceptance must be checked separately. Do not remove pending entries solely because
 an API name or a design proposal exists.
+
+### 001B candidate implementation
+
+`SemanticField` (`aur-field`) exposes independent semantic field composition with
+shared field definition/context admission and the existing internal field host.
+The public inputs, channels, ownership and limits are documented in
+[form composition](../contracts/form-composition.md#independent-semantic-fields-aur-manual-composition-001b).
+Unit and installed-package browser probes accompany the change. Acceptance is
+pending execution; the remaining optional-control, password, combined live
+configuration and independent consumer acceptance work is not closed by this
+candidate.
+
+### 001C candidate implementation
+
+`PasswordField` (`aur-password-field`) introduces an independent, native password
+surface. The [password field contract](../contracts/password-field.md) defines
+explicit ephemeral consumption, clearing, accessibility, theme-token styling and
+security limits. No password value enters the ordinary field/editor/document
+contracts. 001C-fix01 adds a dedicated `field.PASSWORD` artifact with a value-free
+presentation context and retained native input. 001C-fix02 preserves the official
+CSS-only package boundary for Alternative and High Contrast; both use Default
+for PASSWORD without duplicating its component. The first
+AUR-FIELD-PRESENTATION-COMMON-001 candidate also removes Cyberpunk and Vintage's
+unnecessary password overrides and applies their existing visual characteristics
+through the [common presentation roles](../contracts/common-presentation-roles.md).
+The independent override capability is retained. The original ordinary-field visual
+gallery remains a fixed regression fixture; separate installed-package password
+probes produce new empty-field captures for human review. Installed-package
+acceptance is pending execution. Production authentication and the URP secret
+profile remain separate work.
+
+### 001G1B candidate manual theme boundary
+
+`ThemeScope` is an optional public component for application-authored content
+that requires the active palette but not a full page shell. For example:
+
+```html
+<aur-theme-scope>
+    <aur-field [field]="field" [context]="context" />
+    <aur-password-field inputId="secret" label="Password" />
+</aur-theme-scope>
+```
+
+Import the corresponding public components and use the application's existing
+AUR provider configuration. The scope shares the injected theme selection and
+retains projected views; it neither provides a new theme service nor supplies
+application-specific layout or authentication. See the [common presentation
+roles](../contracts/common-presentation-roles.md#independent-theme-boundary-001g1b-candidate)
+for palette precedence and the limits of this candidate. Installed APF
+acceptance and the actual consumer manual pages remain required.
+
+### Optional field frame specialization (001G2B candidate)
+
+Import `provideFieldFrame` from `@alxarafe/aur` (or `@alxarafe/ui-runtime` for
+an advanced consumer). A component may optionally declare:
+
+```ts
+providers: [provideFieldFrame({ instances: { customer_name: CustomerNameFrame } })];
+```
+
+The frame is a standalone component with one catch-all content projection. The
+field itself uses its existing identity, value contract and event channels. No
+new theme or field registration is needed. When no local provider or theme
+specialization is declared, there is no additional frame element. For common
+and type specialization and exact identity precedence, see the
+[family specialization contract](../contracts/presentation-family-specialization.md).
+This increment concerns the retained outer frame only. Subsequent independent
+slots and the controlled editor family are described in the current family
+contract. Selective installed browser evidence through 001G4A covers manual
+fields, password, direct selectors, retained frames and typed editor selection.
+The combined application acceptance and final complete check remain open.

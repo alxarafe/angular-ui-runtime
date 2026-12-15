@@ -64,7 +64,7 @@ test('passive feedback resolves independently through active, Default and neutra
             neutral.get(ThemeResolver).resolveComponent('feedbackMessages'),
             AurFeedbackMessagesPresentation,
         );
-        assert.equal(THEME_ARTIFACTS.length, 14);
+        assert.equal(THEME_ARTIFACTS.length, 15);
         assert.equal(EDITOR_KEYS.length, 13);
         const mirror = reflectComponentType(AurFeedbackMessagesPresentation);
         assert.equal(mirror.isStandalone, true);

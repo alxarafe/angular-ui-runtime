@@ -38,38 +38,41 @@ const metadata = {
 
 test('visual references: the reviewed bundle has real images, pinned provenance and unchanged design approval status', () => {
     const result = verifyVisualReferences(visualReferencePath, receipt.environment.image);
-    assert.equal(result.id, 'official-themes-high-contrast-001');
-    assert.equal(result.provenance.captureSourceCommit, 'fb52210abc56662b814bb7585a5ce22c6fe410ff');
+    assert.equal(result.id, 'official-themes-common-control-geometry-001');
+    assert.equal(result.provenance.captureSourceCommit, '142a2e9f9c2c6c3c1da74cda6bfa69a227cce5dd');
     assert.equal(
         result.provenance.captureSourceTreeSha256,
-        'ed435d5c5859c9720359161c5333e847a3c504895655648d621e3a29a121cc0b',
+        '868d5abcb1688b44ba0c91eae120e3a4a441faeb007db132fcc57008d5460975',
     );
-    assert.match(
-        result.provenance.captureSourceStatus,
-        / A projects\/ui-runtime\/src\/theme\/icon-names\.ts/,
-    );
-    assert.equal(result.provenance.previousReference.id, 'official-themes-alternative-002');
+    assert.match(result.provenance.captureSourceStatus, / M packages\/themes\/default\/theme\.css/);
+    assert.equal(result.provenance.previousReference.id, 'official-themes-high-contrast-001');
     assert.equal(
         result.provenance.previousReference.manifestSha256,
-        'e496c0f1966008b02054a2ccdd6c00a3ddd90c920c20557d32d7d69872723932',
+        '30ad89541aa9eaf640b9c965b98d4cede68c69953111281fb694f18226e12d45',
     );
     assert.equal(
         result.provenance.previousReference.captureSourceCommit,
-        '3db1e863582dd864c1a6fe4df370456c8d80bde2',
+        'fb52210abc56662b814bb7585a5ce22c6fe410ff',
     );
-    assert.match(result.provenance.preservedFrom, /20261213T094016Z-check-QmAlTJ/);
+    assert.match(result.provenance.preservedFrom, /AUR-001G4B-fix02-visual\.tar\.gz/);
     assert.deepEqual(result.provenance.updatedFiles, [
-        'desktop/high-contrast/date-control.png',
-        'desktop/high-contrast/evidence.json',
-        'desktop/high-contrast/full-page.png',
-        'desktop/high-contrast/time-control.png',
-        'desktop/high-contrast/viewport.png',
-        'mobile/high-contrast/date-control.png',
-        'mobile/high-contrast/evidence.json',
-        'mobile/high-contrast/full-page.png',
-        'mobile/high-contrast/time-control.png',
-        'mobile/high-contrast/viewport.png',
+        'desktop/alternative/evidence.json',
+        'desktop/alternative/full-page.png',
+        'desktop/default/evidence.json',
+        'desktop/default/full-page.png',
+        'mobile/alternative/evidence.json',
+        'mobile/alternative/full-page.png',
+        'mobile/default/evidence.json',
+        'mobile/default/full-page.png',
     ]);
+    for (const [path, height] of [
+        ['desktop/default/full-page.png', 2545],
+        ['desktop/alternative/full-page.png', 2507],
+        ['mobile/default/full-page.png', 3688],
+        ['mobile/alternative/full-page.png', 3613],
+    ]) {
+        assert.equal(readFileSync(join(visualReferencePath, path)).readUInt32BE(20), height, path);
+    }
     assert.equal(result.visualApproval, 'pending human review');
     assert.equal(receipt.files.length, 38);
     assert.equal(receipt.comparedImages, 20);

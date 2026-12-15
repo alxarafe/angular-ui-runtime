@@ -1,6 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { OFFICIAL_ICON_NAMES } from '../theme/icons.js';
-import { validateFormFieldRenderer } from './form-field-renderer.js';
+import { snapshotFormField } from './form-field-definition.js';
 import { snapshotGridPath, type FormCollection } from '../grid/grid-definition.js';
 import { formPathKey } from './value-path.js';
 import { snapshotActionParameters } from './action-parameters.js';
@@ -81,16 +81,7 @@ export function composeForm(
     for (const field of definition.fields) {
         const key = formPathKey(field.path);
         if (fields.has(key)) throw new Error('Duplicate field path');
-        validateFormFieldRenderer(field);
-        if (field.excluded !== undefined && typeof field.excluded !== 'boolean')
-            throw new Error('Invalid field exclusion');
-        fields.set(
-            key,
-            Object.freeze({
-                ...field,
-                path: Object.freeze(field.path.map((segment) => Object.freeze({ ...segment }))),
-            }),
-        );
+        fields.set(key, snapshotFormField(field));
     }
     const actions = new Map(
         (definition.actions ?? []).map((action) => {

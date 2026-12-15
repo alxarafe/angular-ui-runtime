@@ -21,10 +21,9 @@ import {
     AurDetailGridBodyPresentation,
     AurFeedbackMessagesPresentation,
     AurFeedbackSummaryPresentation,
+    EDITOR_KEYS,
     type EditorKey,
-    type EditorPresentation,
 } from '@alxarafe/ui-runtime';
-import type { Type } from '@angular/core';
 export { AurEditorValuePresentation as DefaultEditorPresentation } from '@alxarafe/ui-runtime';
 export { AurPresencePresentation as DefaultPresencePresentation } from '@alxarafe/ui-runtime';
 export { AurMenuPresentation as DefaultMenuPresentation } from '@alxarafe/ui-runtime';
@@ -44,21 +43,13 @@ export { AurDetailActionsPresentation as DefaultDetailActionsPresentation } from
 export { AurDetailGridBodyPresentation as DefaultDetailGridBodyPresentation } from '@alxarafe/ui-runtime';
 export { AurFeedbackMessagesPresentation as DefaultFeedbackMessagesPresentation } from '@alxarafe/ui-runtime';
 export { AurFeedbackSummaryPresentation as DefaultFeedbackSummaryPresentation } from '@alxarafe/ui-runtime';
-export const DEFAULT_EDITORS = Object.freeze({
-    'field.BOOLEAN': AurEditorValuePresentation,
-    'field.STRING': AurEditorValuePresentation,
-    'field.TEXT': AurEditorValuePresentation,
-    'field.INTEGER': AurEditorValuePresentation,
-    'field.DECIMAL': AurEditorValuePresentation,
-    'field.UUID': AurEditorValuePresentation,
-    'field.DATE': AurEditorValuePresentation,
-    'field.TIME': AurEditorValuePresentation,
-    'field.DATETIME': AurEditorValuePresentation,
-    'field.ENUM': AurEditorValuePresentation,
-    'field.BINARY': AurEditorValuePresentation,
-    'choice-selector': AurEditorValuePresentation,
-    'optional-control': AurEditorValuePresentation,
-} satisfies Record<EditorKey, Type<EditorPresentation>>);
+/** Complete legacy catalogue derived from one shared controlled-editor definition. */
+export const DEFAULT_EDITORS = Object.freeze(
+    Object.fromEntries(EDITOR_KEYS.map((key) => [key, AurEditorValuePresentation])) as Record<
+        EditorKey,
+        typeof AurEditorValuePresentation
+    >,
+);
 import { DefaultShell, DefaultNavigation, DefaultPanel } from './structure.js';
 import { DEFAULT_ICONS } from './icons.js';
 export { DEFAULT_ICONS, DefaultIcon } from './icons.js';
@@ -85,6 +76,9 @@ export {
     DefaultBinaryRenderer,
 };
 
+import { DefaultPasswordPresentation } from './password.js';
+export { DefaultPasswordPresentation };
+
 export const DEFAULT_ARTIFACTS = Object.freeze({
     [ThemeArtifact.Shell]: DefaultShell,
     [ThemeArtifact.Navigation]: DefaultNavigation,
@@ -100,6 +94,7 @@ export const DEFAULT_ARTIFACTS = Object.freeze({
     [ThemeArtifact.FieldDatetime]: DefaultStringRenderer,
     [ThemeArtifact.FieldEnum]: DefaultEnumRenderer,
     [ThemeArtifact.FieldBinary]: DefaultBinaryRenderer,
+    [ThemeArtifact.FieldPassword]: DefaultPasswordPresentation,
 } satisfies ThemeArtifacts);
 
 export const DEFAULT_THEME: ThemeDefinition = Object.freeze({

@@ -68,7 +68,13 @@ async function catalog(page) {
     const result = await read(page, 'whole-resolution');
     expect(result.theme).toBe(theme);
     expect(result.artifacts.map((item) => item.key).sort()).toEqual(
-        ['shell', 'navigation', 'panel', ...fields.map((key) => 'field.' + key)].sort(),
+        [
+            'shell',
+            'navigation',
+            'panel',
+            'field.PASSWORD',
+            ...fields.map((key) => 'field.' + key),
+        ].sort(),
     );
     expect(result.editors.map((item) => item.key).sort()).toEqual([...editorKeys].sort());
     expect(result.components.map((item) => item.key).sort()).toEqual([...ports].sort());

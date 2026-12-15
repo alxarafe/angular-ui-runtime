@@ -13,9 +13,12 @@ export { AurFormattedValue } from './i18n/value-formatter.js';
 
 export * from './theme/theme-definition.js';
 export * from './theme/theme-runtime.js';
+export { provideFieldFrame, providePresentationFamilies } from './theme/presentation-family.js';
 export * from './theme/icons.js';
 export { AurIcon } from './theme/aur-icon.js';
 export { AurActionHint } from './theme/action-hint.js';
+export { AurActionFace, AurPassiveFace, actionFaceId } from './theme/action-face.js';
+export type { ActionFaceIdentity, PassiveFaceIdentity } from './theme/action-face.js';
 export * from './field-types/renderer-context.js';
 export { EDITOR_KEYS, createEditorSurfaceIdentity } from './editor/editor-presentation.js';
 export type {
@@ -58,6 +61,7 @@ export {
     ThemePanelOutlet,
 } from './structure/theme-outlets.js';
 
+export { ThemeScope } from './structure/theme-scope.js';
 export * from './structure/link-activation.js';
 
 export type {
@@ -100,6 +104,12 @@ export type {
     FormComposition as FormCompositionResult,
 } from './form/compose-form.js';
 export { FormComposition } from './form/form-composition.js';
+export { SemanticField } from './form/semantic-field.js';
+export { PasswordField } from './form/password-field.js';
+export type {
+    PasswordPresentation,
+    PasswordPresentationContext,
+} from './form/password-presentation.js';
 export { resolveDocumentAction, resolveDetailGridAction } from './editor/document-actions.js';
 export type {
     DocumentActionRequest,

@@ -1,9 +1,14 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import { AurActionFace } from '../theme/action-face.js';
 import { forwardRef, Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
 import { AurIcon } from '../theme/aur-icon.js';
 import { AurActionHint } from '../theme/action-hint.js';
 import { ThemeRegistry } from '../theme/theme-runtime.js';
-import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+import {
+    visualScopeStyles,
+    visualControlStyles,
+    visualActionLayoutStyles,
+} from '../theme/visual-styles.js';
 
 export type DetailActionId = 'add' | 'remove' | 'move-up' | 'move-down';
 export interface DetailAction {
@@ -30,11 +35,13 @@ export interface DetailActionsPresentation {
 
 @Component({
     selector: 'aur-detail-actions-presentation',
+    host: { class: 'aur-control-group' },
     standalone: true,
-    imports: [forwardRef(() => AurIcon), AurActionHint],
+    imports: [AurActionFace, forwardRef(() => AurIcon), AurActionHint],
     template: `<div role="group" [attr.aria-label]="context().label">
         @for (action of context().actions; track action.id) {
             <button
+                class="aur-action-button"
                 type="button"
                 [attr.data-aur-detail-action]="action.id"
                 [attr.aria-label]="action.label"
@@ -42,19 +49,22 @@ export interface DetailActionsPresentation {
                 [aurActionHint]="action.caption"
                 (click)="context().request(action.id)"
             >
-                @if (hasIcons) {
-                    <aur-icon #graphic [name]="action.id" />
-                    @if (action.id === 'add' || graphic.status() === 'unavailable') {
+                <ng-container *aurActionFace="['detail', context().id, action.id]">
+                    @if (hasIcons) {
+                        <aur-icon #graphic [name]="action.id" />
+                        @if (action.id === 'add' || graphic.status() === 'unavailable') {
+                            {{ action.caption }}
+                        }
+                    } @else {
                         {{ action.caption }}
                     }
-                } @else {
-                    {{ action.caption }}
-                }
+                </ng-container>
             </button>
         }
     </div>`,
     styles: [
-        ':host{display:block;min-width:0}button{min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,auto));font:inherit;padding:var(--aur-control-padding,.5rem);margin:.25rem;max-width:100%;white-space:normal;overflow-wrap:break-word}',
+        visualActionLayoutStyles,
+        ':host{display:block;min-width:0}button{overflow-wrap:break-word}',
         `
             [role='group'] {
                 display: flex;
@@ -67,10 +77,6 @@ export interface DetailActionsPresentation {
                 align-items: center;
                 justify-content: center;
                 gap: 0.35rem;
-                min-height: var(
-                    --aur-control-min-height,
-                    var(--_aur-theme-control-min-height, 2.25rem)
-                );
                 min-width: 24px;
                 margin: 0;
             }
