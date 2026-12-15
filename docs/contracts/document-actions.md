@@ -91,6 +91,11 @@ an indication of backend success.
   arrays of own data entries, without extra members or custom iteration. Binding
   and path segment records must contain data properties, not accessors. Callers
   must supply an admitted `DocumentState`.
+- Form, detail-grid and list-grid business action catalogues must contain dense
+  ordinary arrays of plain data records, with own `id`, `label` and `enabled`
+  members. Accessors, custom iterators and unexpected array members are rejected
+  before reading identities or permissions. Compute effective permissions in the
+  application and supply their data snapshots, not executable metadata.
 - Resolution does not advance the document revision, change draft/original,
   mark submitted, acquire a save lock or emit any event. The existing action
   gate remains responsible for UI admission, including scope and visibility.

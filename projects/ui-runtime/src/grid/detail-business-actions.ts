@@ -4,7 +4,11 @@ import type {
     FormActionDefinition,
     ValuePath,
 } from '../form/form-definition.js';
-import { formActionParameterKeys, snapshotActionParameters } from '../form/action-parameters.js';
+import {
+    assertActionCatalogueData,
+    formActionParameterKeys,
+    snapshotActionParameters,
+} from '../form/action-parameters.js';
 import type { FormActionsState } from '../form/form-actions-gate.js';
 import type { ComposedSection, FormComposition as ComposedForm } from '../form/compose-form.js';
 import { formPathKey } from '../form/value-path.js';
@@ -30,8 +34,7 @@ export function snapshotDetailBusinessActions(
     rowPath?: ValuePath,
 ): readonly FormActionDefinition[] {
     if (actions === undefined) return Object.freeze([]);
-    if (!Array.isArray(actions) || Object.keys(actions).length !== actions.length)
-        throw new Error('Invalid grid business actions');
+    assertActionCatalogueData(actions);
     const ids = new Set<string>();
     return Object.freeze(
         Array.from(actions, (action: DetailGridRowActionDefinition, index) => {

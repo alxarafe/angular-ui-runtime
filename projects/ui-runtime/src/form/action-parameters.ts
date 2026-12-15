@@ -38,6 +38,20 @@ function dataRecord(value: unknown): boolean {
     );
 }
 
+/** Admit effective action metadata before reading identities or permissions. */
+export function assertActionCatalogueData(actions: unknown): void {
+    if (
+        !Array.isArray(actions) ||
+        !denseDataArray(actions) ||
+        !actions.every(
+            (action) =>
+                dataRecord(action) &&
+                ['id', 'label', 'enabled'].every((key) => Object.hasOwn(action, key)),
+        )
+    )
+        throw new Error('Invalid action catalogue data');
+}
+
 /** Validate and detach JSON-shaped metadata without exposing it to visual ports. */
 export function snapshotActionParameters(
     parameters: readonly ActionParameterBinding[],
@@ -107,6 +121,7 @@ export function formActionParameterKeys(
     definition: FormDefinition,
     actions: readonly ContextAction[],
 ): ReadonlyMap<string, string> {
+    assertActionCatalogueData(definition.actions ?? []);
     const catalogue = new Map((definition.actions ?? []).map((action) => [action.id, action]));
     const keys = new Map<string, string>();
     for (const action of actions) {

@@ -101,6 +101,37 @@ test('malformed columns, paths, duplicate keys and missing/extraneous cell targe
     ])
         assert.throws(() => validateGrid(invalid, true));
 });
+test('grid business catalogues reject executable metadata in every action scope', () => {
+    const base = context();
+    const action = { id: 'lookup', label: 'Lookup', enabled: false };
+    let reads = 0;
+    const accessor = Object.defineProperty({ ...action }, 'enabled', {
+        get() {
+            reads++;
+            return true;
+        },
+    });
+    const iterator = [action];
+    iterator[Symbol.iterator] = function* () {
+        reads++;
+        yield { ...action, enabled: true };
+    };
+    for (const actions of [[accessor], iterator, Object.assign(new Array(1), { extra: action })]) {
+        for (const detail of [false, true]) {
+            assert.throws(() => validateGrid({ ...base, actions }, detail));
+            assert.throws(
+                () => validateGrid({ ...base, rows: [{ ...base.rows[0], actions }] }, detail),
+                /Invalid action catalogue data/,
+            );
+        }
+        assert.throws(
+            () => validateGrid({ ...base, selectionActions: actions }),
+            /Invalid action catalogue data/,
+        );
+    }
+    assert.equal(reads, 0);
+    for (const detail of [false, true]) validateGrid({ ...base, actions: [action] }, detail);
+});
 test('duplicate labels use non-sensitive positional names without colliding with unique labels', () => {
     const rows = [
         { ...row('private-key-a'), label: 'Repeated' },
