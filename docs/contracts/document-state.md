@@ -45,8 +45,13 @@ into independent, deeply frozen `original` and `current` documents. The original
 may contain absent/value slots but not raw drafts. Structural admission does not
 certify numeric syntax or semantic validity. Accepted values remain the caller's
 responsibility. All metadata, property maps, rows, arrays and inputs are copied.
-Plain objects only, cycles, malformed nodes/flags/keys and unknown model members
-are rejected. Nesting is bounded to 128 edges. Empty objects/collections are valid.
+STATE accepts plain data records and ordinary dense arrays, not accessor-backed
+members, array subclasses, sparse arrays or arrays with extra own members. Admitted
+own equality metadata is retained even when non-enumerable. Both initial snapshots
+are derived from one admitted copy of the input. Cycles, malformed nodes/flags/keys
+and unknown model members are rejected. Nesting is bounded to 128 edges. Empty
+objects/collections are valid. Proxies and modification of built-in prototypes are
+outside the plain-data contract.
 
 `DocumentState` exposes only `original`, `current`, `revision` and `dirty`. State
 instances are opaque at runtime: operations require a state returned by this core,
