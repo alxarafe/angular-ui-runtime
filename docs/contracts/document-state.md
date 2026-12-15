@@ -234,9 +234,11 @@ Constructing a session requires an actual state admitted by the existing STATE c
 not a spread/JSON reconstruction. A new session denotes a new lifetime.
 
 `submit(plan): DocumentSubmitResult` validates the exact current snapshot internally,
-using the current plan and the existing aggregation API. It never trusts an old or
-caller-constructed validation result. `blocked` returns its frozen validation evidence
-for invalid values/definitions, with no attempt, lock, edit or revision change.
+using `session.validate(plan)` and the existing aggregation API. It never trusts an old or
+caller-constructed validation result. An optional [application evaluator](application-validation.md)
+is configured once when constructing the session, not on individual submit calls.
+`blocked` returns its frozen validation evidence for invalid values, definitions or
+application issues, with no attempt, lock, edit or revision change.
 `ready` exposes a frozen `DocumentSubmission` with `id`, submitted local `revision`,
 complete parsed `document` and the full immutable `validation` result. Parsed slots
 replace valid raw slots only in the submission; the editing draft remains untouched.

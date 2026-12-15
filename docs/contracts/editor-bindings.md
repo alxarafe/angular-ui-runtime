@@ -104,7 +104,8 @@ deferred work. This task does not expose those ports or certify arbitrary extern
 components.
 
 `bindDocumentEditor(session, options): DocumentEditorSnapshot` reads only the current
-session snapshot and runs the existing `validateDocument({document: current, plan})`.
+session snapshot and runs `session.validate(options.plan)`, including any configured
+[application evaluator](application-validation.md). Submission uses the same boundary.
 `DocumentBindingOptions` contains the existing form definition and validation plan,
 header presentation options (`fields`, keyed by form field ID), and collection
 presentation options (`collections`, keyed by collection ID, with label and columns).
@@ -239,11 +240,12 @@ definition, authorization policy or metadata is inferred; applications supply on
 help appropriate for the effective field catalogue. Legacy contexts need no change.
 
 `EditorFeedback` keeps typed paths, messages and sources separate: `local`,
-`definition`, `deferred`, `server`. Local evidence comes exclusively from the current
-validator; rejected path/root feedback comes from the existing session save state.
+`application`, `definition`, `deferred`, `server`. Local evidence comes exclusively
+from the current validator; application issues come from the configured session evaluator;
+rejected path/root feedback comes from the existing session save state.
 Pending checks stay pending after normalization or adapter acceptance when the plan
 still requires them. Local validity is never a backend acceptance or save-success flag.
-Root/row business validation and backend message interpretation remain external.
+Business rules and backend message interpretation remain application-owned.
 An explicit session edit clears old save rejection feedback under the existing policy.
 
 `FieldRendererContext.feedback` supplies plain text messages; `invalid` supplies

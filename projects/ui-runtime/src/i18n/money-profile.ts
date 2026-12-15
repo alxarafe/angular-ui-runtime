@@ -61,7 +61,9 @@ export function createAurMoneyProfile(
     // Validate the unmodified constraint object before deriving scale. Spreading
     // null, an array or other malformed metadata could otherwise erase the error.
     const definition = {
-        ...Object.fromEntries(Reflect.ownKeys(policy).map((key) => [key, Reflect.get(policy, key)])),
+        ...Object.fromEntries(
+            Reflect.ownKeys(policy).map((key) => [key, Reflect.get(policy, key)]),
+        ),
         type: 'DECIMAL',
     } as DecimalFieldDefinition;
     if (validateFieldDefinition(definition, [])) throw new RangeError('Invalid decimal policy');

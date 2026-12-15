@@ -56,7 +56,7 @@ export interface DocumentFieldValidation {
 export interface DocumentValidationResult {
     readonly state: DocumentValidationState;
     readonly fields: readonly DocumentFieldValidation[];
-    readonly issues: readonly ValidationIssue[];
+    readonly issues: readonly DocumentValidationIssue[];
     readonly diagnostics: readonly DocumentDiagnostic[];
     readonly patternDiagnostics: readonly PatternDiagnostic[];
     readonly checks: readonly DeferredCheck[];
@@ -247,17 +247,19 @@ Clean documents may be valid, pending or invalid; dirty documents may be valid,
 pending or invalid. Restoring original values changes dirty state independently of
 validity, and validation never advances revision.
 
-The result path model is ready for future application-owned extensions: an empty path
-can later represent a root error, a path ending in a row segment a row error, and a
-path ending in a property segment a field error. **This increment does not implement
-root/row business rules, an application issue plugin engine or transport-specific
-backend error mapping.**
+The standalone validator remains local and does not execute business rules.
+[Application validation](application-validation.md) extends the session-level
+aggregate through an optional application-owned synchronous evaluator. Its issues
+may target the document root, an object, a collection, a keyed row or a field, and
+block the same submission path. No business-rule engine or backend mapping is
+introduced; `validateDocument` alone is not the complete configured session result.
 
 The validator itself does not submit or block operations. AUR-STATE-SAVE-001 now
 composes it through [DocumentSession](document-state.md#operational-save-lifecycle-aur-state-save-001):
 submission validates the current immutable snapshot, blocks invalid/definition-error
 results and retains pending checks until explicit authoritative adapter confirmation.
-Validation results are unchanged; no cache or save state is added to validation.
+Local results are unchanged; configured sessions add application issues to their aggregate.
+No cache or save state is added to validation.
 
 ## Semantic messages (AUR-I18N-004)
 

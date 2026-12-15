@@ -90,7 +90,10 @@ test('money derivation preserves non-enumerable own restrictions admitted by val
     const constraints = Object.defineProperty({}, 'minimum', { value: { value: '100' } });
     const restricted = Object.defineProperty({ ...policy }, 'constraints', { value: constraints });
     const profile = createAurMoneyProfile({ currency: 'EUR' }, restricted);
-    assert.deepEqual(check(profile, '99').issues.map((issue) => issue.code), ['minimum']);
+    assert.deepEqual(
+        check(profile, '99').issues.map((issue) => issue.code),
+        ['minimum'],
+    );
     assert.equal(check(profile, '100').state, 'valid');
     assert.equal(profile.definition.constraints.scale, 2);
 });
