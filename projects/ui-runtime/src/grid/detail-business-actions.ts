@@ -138,6 +138,8 @@ export type DetailBusinessOwnerScope =
 
 export interface DetailBusinessActionOwner {
     readonly scope: DetailBusinessOwnerScope;
+    /** Live parent restriction for structural operations, not business actions. */
+    readonly readOnly?: () => boolean;
     readonly source: (
         scope: DetailBusinessOwnerScope,
         collectionId: string,

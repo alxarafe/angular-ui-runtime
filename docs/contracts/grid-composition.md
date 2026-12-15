@@ -110,6 +110,15 @@ Every eligible collection requires a matching identity and path. Excluded entrie
 need no context. `collectionChange` forwards neutral grid intents to the same
 parent boundary as `fieldChange`. Form read-only also suppresses collection edits.
 
+Structural add, remove and move admission consults the current form placement,
+including the selected tab, section expansion, exclusions and live parent
+read-only state. If the parent's effective collection snapshot no longer matches
+the child's bound snapshot by reference, structural requests are blocked until
+the child receives the current snapshot. An observed obsolete admission does not
+revive when the placement becomes available again. Independent business actions
+retain their own admission policy. Standalone grids continue to use their own
+controlled context. Outward intent payloads are unchanged.
+
 `composeForm` adds `ComposedGroup.collections` and `unplacedCollections` to its frozen
 result. First valid placement wins, preserving catalogue/traversal order. Eligible
 unplaced collections appear once after field fallback, outside tabs. Excluded

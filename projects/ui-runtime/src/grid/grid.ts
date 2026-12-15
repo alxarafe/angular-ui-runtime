@@ -904,6 +904,13 @@ export class DetailGrid {
         const owner = this.businessActionOwner();
         return owner ? owner.source(owner.scope, context.id, context.path) : context;
     }
+    /** Never reinterpret a displayed structural operation on a newer parent snapshot. */
+    private structuralOwnerCurrent(): boolean {
+        return this.currentBusinessContext() === this.grid();
+    }
+    private structuralBlocked(): boolean {
+        return this.blocked() || this.businessActionOwner()?.readOnly?.() === true;
+    }
     /** Reuse the form action admission port, but retain grid-origin event identity. */
     protected readonly businessActionState = (
         scope: FormActionScope,
@@ -947,12 +954,13 @@ export class DetailGrid {
     protected readonly detailActionsState = (
         key: string | undefined,
     ): DetailActionsState | undefined => {
+        if (!this.structuralOwnerCurrent()) return undefined;
         const grid = this.grid();
         const index = key === undefined ? -1 : (this.actionRowIndexes().get(key) ?? -1);
         if (key !== undefined && index < 0) return undefined;
         const label = key === undefined ? grid.label : this.rowLabel(grid.rows[index]!);
         const actions: DetailAction[] = [];
-        const blocked = this.blocked();
+        const blocked = this.structuralBlocked();
         if (key === undefined) {
             if (grid.allowAdd)
                 actions.push({
@@ -996,8 +1004,10 @@ export class DetailGrid {
             }
         }
         if (!actions.length) return undefined;
+        const owner = this.businessActionOwner();
+        const id = [grid.id, formPathKey(grid.path), key ?? null];
         return {
-            id: JSON.stringify([grid.id, formPathKey(grid.path), key ?? null]),
+            id: JSON.stringify(owner ? [owner.scope, id] : id),
             label,
             viewKey: this.actionViewKey(),
             bindingIdentities: [grid.editingIdentity, grid.rows[index]?.editingIdentity],
@@ -1179,12 +1189,14 @@ export class DetailGrid {
             });
     }
     add(): void {
-        if (!this.blocked() && this.grid().allowAdd) this.emit({ kind: 'add-row' });
+        if (this.structuralOwnerCurrent() && !this.structuralBlocked() && this.grid().allowAdd)
+            this.emit({ kind: 'add-row' });
     }
     messageId(key: string): string {
         return 'aur-row-message-' + encodeURIComponent(JSON.stringify([this.grid().id, key]));
     }
     step(key: string, direction: -1 | 1): void {
+        if (!this.structuralOwnerCurrent()) return;
         const rows = this.grid().rows,
             index = rows.findIndex((row) => row.key === key);
         if (index < 0) throw new Error('Unknown grid row');
@@ -1192,17 +1204,25 @@ export class DetailGrid {
         this.move(key, direction === -1 ? rows[index - 1]!.key : (rows[index + 2]?.key ?? null));
     }
     remove(key: string): void {
+        if (!this.structuralOwnerCurrent()) return;
         if (!this.grid().rows.some((row) => row.key === key)) throw new Error('Unknown grid row');
-        if (!this.blocked() && this.grid().allowRemove) this.emit({ kind: 'remove-row', key });
+        if (!this.structuralBlocked() && this.grid().allowRemove)
+            this.emit({ kind: 'remove-row', key });
     }
     move(key: string, before: string | null): void {
+        if (!this.structuralOwnerCurrent()) return;
         const rows = this.grid().rows;
         if (
             !rows.some((row) => row.key === key) ||
             (before !== null && !rows.some((row) => row.key === before))
         )
             throw new Error('Unknown move target');
-        if (!this.blocked() && this.grid().ordered && this.grid().allowReorder && before !== key)
+        if (
+            !this.structuralBlocked() &&
+            this.grid().ordered &&
+            this.grid().allowReorder &&
+            before !== key
+        )
             this.emit({ kind: 'move-row', key, before });
     }
 }

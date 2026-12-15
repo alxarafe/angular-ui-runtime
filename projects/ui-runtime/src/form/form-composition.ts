@@ -257,6 +257,8 @@ import {
                                                                                     group.id,
                                                                                 ],
                                                                                 source: collectionBusinessSource,
+                                                                                readOnly:
+                                                                                    collectionReadOnlySource,
                                                                             }"
                                                                             (actionSelected)="
                                                                                 collectionActionSelected.emit(
@@ -369,6 +371,7 @@ import {
                                 [businessActionOwner]="{
                                     scope: [definition().id],
                                     source: collectionBusinessSource,
+                                    readOnly: collectionReadOnlySource,
                                 }"
                                 (actionSelected)="collectionActionSelected.emit($event)"
                                 (gridChange)="collectionChange.emit($event)"
@@ -622,6 +625,7 @@ export class FormComposition {
         )
             this.expand(tab, section, collapsed);
     }
+    protected readonly collectionReadOnlySource = (): boolean => this.readOnly();
     protected readonly collectionBusinessSource: DetailBusinessActionOwner['source'] = (
         scope,
         collectionId,
