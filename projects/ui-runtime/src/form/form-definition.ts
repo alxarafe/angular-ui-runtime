@@ -6,7 +6,7 @@ import type { FieldArtifact } from '../theme/theme-definition.js';
 import type { FieldRendererContext, FieldValue } from '../field-types/renderer-context.js';
 import type { FormCollection } from '../grid/grid-definition.js';
 import type { PresencePresentation } from '../editor/presence-presentation.js';
-import type { MenuPresentation } from '../menu/menu-presentation.js';
+import type { MenuPresentationType } from '../menu/menu-presentation.js';
 import type { MenuOverflowPresentation } from '../menu/menu-overflow-presentation.js';
 import type { FormActionsPresentation } from './form-actions-presentation.js';
 import type {
@@ -168,7 +168,7 @@ export interface ThemeComponents {
     /** Controlled presence presentation, not a projecting frame. */
     readonly presence?: Type<PresencePresentation>;
     /** Controlled typed-menu presentation, independent of shell placement. */
-    readonly menu?: Type<MenuPresentation>;
+    readonly menu?: MenuPresentationType;
     /** Controlled overflow frame with retained menu content. */
     readonly menuOverflow?: Type<MenuOverflowPresentation>;
     /** Controlled contextual action group. */

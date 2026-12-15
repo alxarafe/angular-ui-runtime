@@ -74,7 +74,12 @@ export class AurMenuPresentationOutlet {
         const implementation = this.resolver.resolveComponent('menu');
         return {
             implementation,
-            ...this.gate.update(source.menu, implementation, source.linkActivation),
+            ...this.gate.update(
+                source.menu,
+                implementation,
+                source.linkActivation,
+                implementation.exclusiveExpansion?.includes(source.menu.kind) ?? false,
+            ),
         };
     });
     private component?: ComponentRef<MenuPresentation>;

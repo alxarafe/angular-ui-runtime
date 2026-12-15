@@ -24,7 +24,7 @@ import {
 } from '../editor/editor-presentation.js';
 import { AurEditorValuePresentation } from '../editor/editor-value-presentation.js';
 import { AurPresencePresentation } from '../editor/presence-presentation.js';
-import { AurMenuPresentation } from '../menu/menu-presentation.js';
+import { AurMenuPresentation, type MenuPresentationType } from '../menu/menu-presentation.js';
 import { AurMenuOverflowPresentation } from '../menu/menu-overflow-presentation.js';
 import { AurFormActionsPresentation } from '../form/form-actions-presentation.js';
 import {
@@ -448,6 +448,17 @@ export class ThemeRegistry {
                     continue;
                 }
                 if (key === 'menu') {
+                    const exclusive = (component as MenuPresentationType | undefined)
+                        ?.exclusiveExpansion;
+                    if (
+                        exclusive !== undefined &&
+                        (!Array.isArray(exclusive) ||
+                            exclusive.some(
+                                (kind) => !['primary', 'secondary', 'account'].includes(kind),
+                            ) ||
+                            new Set(exclusive).size !== exclusive.length)
+                    )
+                        throw new Error('Invalid menu expansion policy');
                     if (
                         !mirror?.isStandalone ||
                         !mirror.inputs.some((input) => input.templateName === 'context') ||

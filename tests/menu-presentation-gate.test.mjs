@@ -32,13 +32,14 @@ function probe(source = menu()) {
     let changed = 0;
     let reconciled = 0;
     let implementation = {};
+    let exclusive = false;
     let handler = (event) => links.push(event);
     const update = () => {
         if (!source) {
             gate.retire();
             return undefined;
         }
-        return gate.update(source, implementation, handler);
+        return gate.update(source, implementation, handler, exclusive);
     };
     const gate = new MenuPresentationGate(
         (value) => selections.push(value),
@@ -56,6 +57,9 @@ function probe(source = menu()) {
         },
         replace: () => {
             implementation = {};
+        },
+        setExclusive: (value) => {
+            exclusive = value;
         },
         setHandler: (value) => {
             handler = value;
@@ -275,4 +279,86 @@ test('an authoritative removal retires the whole binding before view destruction
     assert.equal(original.context.request(expand(true)), false);
     assert.equal(replacement.context.request(select('child')), true);
     assert.equal(h.selections.length, 1);
+});
+
+test('exclusive presentation closes only siblings atomically and preserves independent nested state', () => {
+    const group = (id, children) => ({ id, label: id, children });
+    const leaf = (id) => ({ id, label: id, action: id });
+    const source = {
+        id: 'ops',
+        kind: 'primary',
+        label: 'Operations',
+        items: [
+            group('a', [group('a1', [leaf('a-leaf')]), group('a2', [leaf('a-leaf2')])]),
+            group('b', [leaf('b-leaf')]),
+        ],
+    };
+    const h = probe(source);
+    h.setExclusive(true);
+    const p = h.update();
+    const set = (itemId, expanded = true) =>
+        p.context.request({ kind: 'expand', itemId, expanded });
+    const open = () => {
+        const result = [];
+        const visit = (items) => {
+            for (const item of items) {
+                if (item.expanded) result.push(item.id);
+                visit(item.children);
+            }
+        };
+        visit(h.update().context.items);
+        return result;
+    };
+    assert.equal(set('a'), true);
+    assert.equal(set('a1'), true);
+    assert.deepEqual(open(), ['a', 'a1']);
+    assert.equal(set('a2'), true);
+    assert.deepEqual(open(), ['a', 'a2']);
+    const before = h.changes();
+    assert.equal(set('b'), true);
+    assert.equal(h.changes(), before + 1);
+    assert.deepEqual(open(), ['a2', 'b']);
+    assert.equal(set('a'), true);
+    assert.deepEqual(open(), ['a', 'a2']);
+    assert.deepEqual(h.selections, []);
+});
+
+test('switching from multiple to exclusive keeps the last opened sibling, not the first in tree order', () => {
+    const source = menu();
+    source.items.push({
+        id: 'later',
+        label: 'Later',
+        children: [{ id: 'later-child', label: 'Later child', action: 'later' }],
+    });
+    const h = probe(source);
+    const first = h.update();
+    first.context.request({ kind: 'expand', itemId: 'later', expanded: true });
+    h.update();
+    first.context.request(expand(true));
+    h.update();
+    assert.deepEqual(
+        h
+            .update()
+            .context.items.filter((item) => item.expanded)
+            .map((item) => item.id),
+        ['group', 'later'],
+    );
+    h.replace();
+    h.setExclusive(true);
+    const next = h.update();
+    assert.deepEqual(
+        next.context.items.filter((item) => item.expanded).map((item) => item.id),
+        ['group'],
+    );
+    assert.equal(first.context.request(expand(false)), false);
+    assert.deepEqual(h.selections, []);
+    h.replace();
+    h.setExclusive(false);
+    assert.deepEqual(
+        h
+            .update()
+            .context.items.filter((item) => item.expanded)
+            .map((item) => item.id),
+        ['group'],
+    );
 });

@@ -248,7 +248,7 @@ export type {
 export type { DiscardRequest, ConfirmDiscard, DiscardResult } from './state/document-session.js';
 export { NavigationProtection, protectBeforeUnload } from './state/navigation-protection.js';
 export type { BeforeUnloadTarget } from './state/navigation-protection.js';
-export { AurMenuPresentation } from './menu/menu-presentation.js';
+export { AurMenuPresentation, closeMenuBranch } from './menu/menu-presentation.js';
 export { AurMenuPresentationOutlet } from './menu/menu-presentation-outlet.js';
 export { AurFormActionsPresentation } from './form/form-actions-presentation.js';
 export { AurFormTextPresentation } from './form/form-text-presentation.js';
@@ -290,6 +290,7 @@ export type {
 } from './menu/menu-overflow-presentation.js';
 export type {
     MenuPresentation,
+    MenuPresentationType,
     MenuPresentationContext,
     MenuPresentationItem,
     MenuPresentationActivation,

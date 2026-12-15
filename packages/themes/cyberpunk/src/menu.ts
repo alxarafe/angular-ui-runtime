@@ -12,6 +12,7 @@ import {
     AurActionFace,
     AurIcon,
     AurMenuPresentation,
+    closeMenuBranch,
     type MenuFocusTarget,
     type MenuPresentation,
     type MenuPresentationContext,
@@ -111,6 +112,9 @@ class CyberpunkMenuTree {
     readonly items = input.required<readonly MenuPresentationItem[]>();
     readonly top = input(false);
     protected readonly containsCurrent = containsCurrent;
+    protected closeBranch(item: MenuPresentationItem, event: Event): void {
+        closeMenuBranch(this.context(), item, event);
+    }
     protected expand(item: MenuPresentationItem, event: MouseEvent): void {
         event.preventDefault();
         this.context().request({ kind: 'expand', itemId: item.id, expanded: !item.expanded });
@@ -157,6 +161,7 @@ class CyberpunkMenuTree {
         }`,
 })
 export class CyberpunkMenuPresentation implements MenuPresentation {
+    static readonly exclusiveExpansion = Object.freeze(['primary'] as const);
     readonly context = input.required<MenuPresentationContext>();
     protected readonly ordered = computed(() => {
         const items = this.context().items;

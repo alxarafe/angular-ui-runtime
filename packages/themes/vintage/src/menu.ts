@@ -1,6 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0; adapted from AUR neutral menu presentation. */
 import { Component, ElementRef, inject, input } from '@angular/core';
-import { AurActionFace } from '@alxarafe/ui-runtime';
+import { AurActionFace, closeMenuBranch } from '@alxarafe/ui-runtime';
 import type {
     MenuFocusTarget,
     MenuPresentation,
@@ -158,13 +158,7 @@ class VintageMenuItems {
     readonly items = input.required<readonly MenuPresentationItem[]>();
     readonly top = input(false);
     closeBranch(item: MenuPresentationItem, event: Event): void {
-        const details = event.currentTarget as HTMLDetailsElement;
-        if (!item.expanded || event.defaultPrevented) return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (this.context().request({ kind: 'expand', itemId: item.id, expanded: false })) {
-            details.querySelector('summary')?.focus();
-        }
+        closeMenuBranch(this.context(), item, event);
     }
     expand(item: MenuPresentationItem, event: MouseEvent): void {
         // Native summary keyboard activation also dispatches click. Disabled groups
@@ -188,6 +182,11 @@ class VintageMenuItems {
     styles: [classicMenuStyles],
 })
 export class VintageMenuPresentation implements MenuPresentation {
+    static readonly exclusiveExpansion = Object.freeze([
+        'primary',
+        'secondary',
+        'account',
+    ] as const);
     readonly context = input.required<MenuPresentationContext>();
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
     focus(target: MenuFocusTarget): boolean {

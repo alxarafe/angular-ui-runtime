@@ -47,3 +47,47 @@ test('installed standalone fields keep scalar and lossless channels separate', a
     await expect(counts).toHaveText('[1,1,0]');
     expect(errors).toEqual([]);
 });
+
+test('standalone settings use one scalar channel and retain unrelated drafts across themes', async ({
+    page,
+}) => {
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/default-theme/?scenario=manual-field&facade');
+    const toggle = page.getByRole('button', { name: 'Settings', exact: true });
+    const panel = page.getByRole('region', { name: 'Settings', exact: true });
+    const theme = panel.getByRole('combobox', { name: 'Visual theme', exact: true });
+    const debug = panel.getByRole('checkbox', { name: 'Debug mode', exact: true });
+    const document = page.getByRole('textbox', { name: 'Document value', exact: true });
+    const count = page.getByTestId('settings-count');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(panel).toBeHidden();
+    await document.fill('  exact unsaved draft  ');
+    await toggle.focus();
+    await toggle.press('Enter');
+    await expect(panel).toBeVisible();
+    await expect(theme).toHaveValue('default');
+    await expect(theme.locator('option:not(:disabled)')).toHaveCount(5);
+    await expect(panel.getByRole('button')).toHaveCount(0);
+    await expect(count).toHaveText('0');
+    await debug.check();
+    await expect(count).toHaveText('1');
+    let changes = 1;
+    for (const id of ['alternative', 'cyberpunk', 'vintage', 'high-contrast', 'default']) {
+        await theme.focus();
+        await theme.selectOption(id);
+        await expect(theme).toHaveValue(id);
+        await expect(theme).toBeFocused();
+        await expect(debug).toBeChecked();
+        await expect(count).toHaveText(String(++changes));
+        await expect(document).toHaveValue('  exact unsaved draft  ');
+        await expect(page.getByTestId('manual-counts')).toHaveText('[0,1,0]');
+    }
+    await toggle.click();
+    await expect(panel).toBeHidden();
+    await toggle.click();
+    await expect(theme).toHaveValue('default');
+    await expect(debug).toBeChecked();
+    await expect(count).toHaveText(String(changes));
+    expect(errors).toEqual([]);
+});

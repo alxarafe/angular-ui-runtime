@@ -1,0 +1,139 @@
+import { test, expect } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+
+const themes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
+const choose = (page, id) => page.getByRole('button', { name: id, exact: true });
+const start = async (page, id) => {
+    await page.goto('/default-theme/?scenario=menus&popupReview=1');
+    if (id !== 'default') await choose(page, id).click();
+    await expect(page.locator('aur-theme-shell')).toHaveClass(`theme-${id}`);
+};
+const branch = (menu, id) => menu.locator(`details[data-aur-menu-disclosure="${id}"]`);
+const summary = (menu, id) => branch(menu, id).locator(':scope > summary');
+const revealPrimary = async (page, id) => {
+    const toggle = page.locator(
+        id === 'cyberpunk' ? '.aur-cyberpunk-primary-toggle' : '.aur-default-navigation-toggle',
+    );
+    if (await toggle.isVisible()) {
+        if (!(await toggle.locator('..').evaluate((node) => node.open))) await toggle.click();
+    }
+};
+for (const id of themes) {
+    test(`${id}: expansion policy belongs to the presentation, with independent nested siblings`, async ({
+        page,
+    }, info) => {
+        await start(page, id);
+        const menu = page.locator('[data-aur-menu="popup-primary"]');
+        await revealPrimary(page, id);
+        const exclusive = id === 'cyberpunk' || id === 'vintage';
+        await summary(menu, 'first').click();
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', true);
+        await summary(menu, 'nested-a').click();
+        await summary(menu, 'nested-b').click();
+        await expect(branch(menu, 'nested-a')).toHaveJSProperty('open', !exclusive);
+        await expect(branch(menu, 'nested-b')).toHaveJSProperty('open', true);
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', true);
+        await summary(menu, 'second').click();
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', !exclusive);
+        await expect(branch(menu, 'second')).toHaveJSProperty('open', true);
+        await expect(page.getByTestId('menu-intent')).toHaveText('');
+        const directory = `/artifacts/testbed/menu-popup-review/${info.project.name}`;
+        mkdirSync(directory, { recursive: true });
+        await page.screenshot({ path: `${directory}/${id}-primary.png` });
+        if (exclusive) {
+            await summary(menu, 'second').press('Escape');
+            await expect(branch(menu, 'second')).toHaveJSProperty('open', false);
+            await expect(summary(menu, 'second')).toBeFocused();
+        }
+        await expect(page.getByLabel('Owned draft')).toHaveValue('Unsaved');
+    });
+}
+
+test('switching a multiple tree to a dropdown keeps its most recently opened sibling', async ({
+    page,
+}) => {
+    await start(page, 'default');
+    const menu = page.locator('[data-aur-menu="popup-primary"]');
+    await revealPrimary(page, 'default');
+    await summary(menu, 'second').click();
+    await summary(menu, 'first').click();
+    await expect(branch(menu, 'second')).toHaveJSProperty('open', true);
+    await choose(page, 'cyberpunk').click();
+    await expect(page.locator('aur-theme-shell')).toHaveClass('theme-cyberpunk');
+    await expect(branch(menu, 'first')).toHaveJSProperty('open', true);
+    await expect(branch(menu, 'second')).toHaveJSProperty('open', false);
+    await expect(page.getByTestId('menu-intent')).toHaveText('');
+});
+
+for (const id of ['default', 'alternative', 'cyberpunk', 'high-contrast']) {
+    test(`${id}: compact account popup uses inherited colors and fits at either end of the workspace`, async ({
+        page,
+    }, info) => {
+        await start(page, id);
+        const account = page.locator('[data-aur-menu="popup-account"]');
+        const trigger = summary(account, 'account');
+        const popup = branch(account, 'account').locator(':scope > aur-menu-presentation-items');
+        const action = account.getByRole('button', { name: 'Account profile and preferences' });
+        await trigger.click();
+        await expect(popup).toHaveAttribute('popover', 'manual');
+        await expect.poll(() => popup.evaluate((el) => el.matches(':popover-open'))).toBe(true);
+        await expect(action).toBeVisible();
+        const contained = () =>
+            popup.evaluate((el) => {
+                const rect = el.getBoundingClientRect();
+                const root = document.documentElement;
+                return (
+                    rect.width > 0 &&
+                    rect.height > 0 &&
+                    rect.left >= 0 &&
+                    rect.top >= 0 &&
+                    rect.right <= root.clientWidth + 0.5 &&
+                    rect.bottom <= root.clientHeight + 0.5
+                );
+            });
+        await expect.poll(contained).toBe(true);
+        const palette = await popup.evaluate((el) => {
+            const probe = document.createElement('span');
+            probe.style.backgroundColor = 'var(--aur-surface, var(--theme-surface, Canvas))';
+            el.append(probe);
+            const expected = getComputedStyle(probe).backgroundColor;
+            const actual = getComputedStyle(el).backgroundColor;
+            probe.remove();
+            return { actual, expected };
+        });
+        expect(palette.actual).toBe(palette.expected);
+        if (id === 'cyberpunk') expect(palette.actual).toBe('rgb(7, 21, 40)');
+        const dir = `/artifacts/testbed/menu-popup-review/${info.project.name}`;
+        mkdirSync(dir, { recursive: true });
+        await page.screenshot({ path: `${dir}/${id}.png` });
+        await action.focus();
+        await action.press('Escape');
+        await expect(branch(account, 'account')).toHaveJSProperty('open', false);
+        await expect(trigger).toBeFocused();
+        await expect(popup).not.toHaveAttribute('popover', 'manual');
+        await trigger.click();
+        await expect(action).toBeVisible();
+        await expect(
+            account.getByRole('button', { name: 'Unavailable account operation' }),
+        ).toBeDisabled();
+        await page.mouse.click(1, 1);
+        await expect(branch(account, 'account')).toHaveJSProperty('open', false);
+        await trigger.click();
+        await expect(action).toBeVisible();
+        await action.click();
+        await expect(page.getByTestId('menu-intent')).toHaveText('popup-account/profile');
+        await page.mouse.click(1, 1);
+        await expect(branch(account, 'account')).toHaveJSProperty('open', false);
+        await page.getByLabel('Owned draft').click();
+        await expect(page.getByLabel('Owned draft')).toBeFocused();
+        await expect
+            .poll(() =>
+                page.evaluate(
+                    () =>
+                        document.documentElement.scrollWidth <=
+                        document.documentElement.clientWidth,
+                ),
+            )
+            .toBe(true);
+    });
+}

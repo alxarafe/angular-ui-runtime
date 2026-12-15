@@ -403,8 +403,14 @@ aur-vintage-panel {
 
 /* Classic tables and tabs: native table roles are explicit opt-in. */
 @scope (.theme-vintage) to (aur-theme-shell:not(.theme-vintage), .theme-default, .theme-alternative, .theme-cyberpunk, .theme-high-contrast) {
+    /* A native fieldset interrupts its border at the legend. An inset shadow
+       paints across that interruption, so use the native bevel here instead. */
     :scope fieldset.aur-surface-inset {
         border-radius: var(--aur-radius, 0);
+        border-width: var(--aur-border-width, 2px);
+        border-style: groove;
+        border-color: var(--aur-border, #c0c0c0);
+        box-shadow: none;
     }
     :scope table.aur-grid-table {
         background: var(--aur-surface, var(--theme-surface, #fff));
@@ -445,6 +451,9 @@ aur-vintage-panel {
             inset -1px -1px #808080;
     }
     @media (forced-colors: active) {
+        :scope fieldset.aur-surface-inset {
+            border-style: solid;
+        }
         :scope table.aur-grid-table > thead > tr > th,
         :scope .aur-tabs > [role='tablist'] > button[role='tab'],
         :scope .aur-tabs > [role='tablist'] > button[role='tab'][aria-selected='true'] {

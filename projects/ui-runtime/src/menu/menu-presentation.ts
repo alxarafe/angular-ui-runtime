@@ -1,5 +1,15 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import { Component, ElementRef, computed, inject, input, type InputSignal } from '@angular/core';
+import {
+    Component,
+    DestroyRef,
+    ElementRef,
+    afterEveryRender,
+    computed,
+    inject,
+    input,
+    type InputSignal,
+    type Type,
+} from '@angular/core';
 import { AurActionFace } from '../theme/action-face.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import type { MenuKind } from './menu-definition.js';
@@ -46,6 +56,24 @@ export interface MenuPresentation {
     reconcile(): void;
 }
 
+/** Optional presentation policy; expansion remains owned by the controlled outlet. */
+export type MenuPresentationType = Type<MenuPresentation> & {
+    readonly exclusiveExpansion?: readonly MenuKind[];
+};
+
+/** Close a controlled branch and return focus only after admission. */
+export function closeMenuBranch(
+    context: MenuPresentationContext,
+    item: MenuPresentationItem,
+    event: Event,
+): void {
+    if (!item.expanded || event.defaultPrevented) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (context.request({ kind: 'expand', itemId: item.id, expanded: false }))
+        (event.currentTarget as HTMLDetailsElement).querySelector('summary')?.focus();
+}
+
 const styles = `:host{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere}ul{list-style:none;margin:0;padding:.25rem}li{min-width:0}ul ul{padding-inline-start:1rem}a,button,summary{box-sizing:border-box;max-width:100%;white-space:normal;overflow-wrap:anywhere;font:inherit;min-height:var(--aur-control-min-height,var(--_aur-theme-control-min-height,2.75rem));padding:var(--aur-control-padding,.5rem);color:var(--aur-control-text,inherit)}button{cursor:pointer}:host(:not([data-menu-kind=primary])) button{color:var(--aur-control-text,var(--aur-text,var(--theme-text,ButtonText)))}a{display:inline-block}a:focus-visible,button:focus-visible,summary:focus-visible{outline:var(--aur-focus-width,var(--_aur-theme-focus-width,3px)) solid var(--aur-focus-color,currentColor);outline-offset:var(--aur-focus-offset,var(--_aur-theme-focus-offset,2px))}h2{font:inherit;font-size:var(--aur-secondary-size,var(--_aur-theme-secondary-size,.85em));font-weight:bold;overflow-wrap:anywhere;margin:.35rem 0}details{min-width:0}:host([data-menu-kind=primary]) button,:host([data-menu-kind=primary]) a{display:block;width:100%;text-align:start;border:0;background:transparent}:host([data-menu-kind=primary]) button[aria-current=page],:host([data-menu-kind=primary]) a[aria-current=page]{background:var(--aur-selected-surface,var(--_aur-theme-selected-surface,var(--theme-code,ButtonFace)));color:var(--aur-selected-text,var(--aur-accent,var(--theme-accent,inherit)));box-shadow:inset 3px 0 currentColor;font-weight:var(--aur-strong-weight,700)}:host([data-menu-kind=primary]) button:enabled:hover,:host([data-menu-kind=primary]) a:hover{background:var(--aur-hover-surface,var(--_aur-theme-hover-surface,var(--theme-code,ButtonFace)))}:host([data-menu-kind=secondary]) > ul{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem}`;
 
 // Only a single, non-activating account disclosure is compacted in the top bar.
@@ -63,19 +91,23 @@ const compactAccountStyles = `
         box-sizing: border-box; display: list-item; cursor: pointer;
         min-height: 2.75rem; white-space: nowrap;
         padding: .55rem .65rem;
-        border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid var(--aur-control-border, ButtonBorder);
+        border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid var(--aur-control-border, var(--aur-border, var(--theme-border, ButtonBorder)));
         border-radius: var(--aur-radius, .3rem);
-        background: var(--aur-control-surface, var(--aur-surface, ButtonFace));
-        color: var(--aur-control-text, var(--aur-text, ButtonText));
+        background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, ButtonFace)));
+        color: var(--aur-control-text, var(--aur-text, var(--theme-text, ButtonText)));
     }
     :host-context([data-aur-menu-topbar]) ul.compact-account-root > li > details > aur-menu-presentation-items {
-        position: absolute; z-index: 30; inset-inline-end: 0; inset-block-start: calc(100% + .25rem);
-        width: max-content; min-width: 100%; max-width: calc(100vw - 1.5rem);
+        box-sizing: border-box; width: max-content; max-width: 100%;
+        overflow-wrap: anywhere;
         padding: .3rem;
-        border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid var(--aur-control-border, ButtonBorder);
+        border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid var(--aur-control-border, var(--aur-border, var(--theme-border, ButtonBorder)));
         border-radius: var(--aur-radius, .3rem);
-        background: var(--aur-surface, Canvas); color: var(--aur-text, CanvasText);
+        background: var(--aur-surface, var(--theme-surface, Canvas)); color: var(--aur-text, var(--theme-text, CanvasText));
         box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15);
+    }
+    :host-context([data-aur-menu-topbar]) ul.compact-account-root > li > details > aur-menu-presentation-items[popover] {
+        position: fixed; inset: auto; margin: 0;
+        max-width: calc(100vw - 16px); overflow: auto; overscroll-behavior: contain;
     }
     :host-context([data-aur-menu-topbar]) ul.compact-account-root > li > details:not([open]) > aur-menu-presentation-items {
         display: none;
@@ -186,11 +218,7 @@ class MenuPresentationItemsView {
             !details.closest('[data-aur-menu-topbar]')
         )
             return;
-        event.preventDefault();
-        event.stopPropagation();
-        if (this.context().request({ kind: 'expand', itemId: item.id, expanded: false })) {
-            details.querySelector('summary')?.focus();
-        }
+        closeMenuBranch(this.context(), item, event);
     }
     expand(item: MenuPresentationItem, event: MouseEvent): void {
         // Native summary keyboard activation also dispatches click. Disabled groups
@@ -232,6 +260,121 @@ export class AurMenuPresentation implements MenuPresentation {
         );
     });
     private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
+    private readonly window = this.root.nativeElement.ownerDocument.defaultView;
+    private popup?: HTMLElement;
+    private trigger?: HTMLElement;
+    private observer?: ResizeObserver;
+    private readonly reposition = (): void => {
+        const { popup, trigger, window } = this;
+        if (!popup || !trigger || !window || !popup.matches(':popover-open')) return;
+        const anchor = trigger.getBoundingClientRect();
+        const width = window.document.documentElement.clientWidth;
+        const height = window.document.documentElement.clientHeight;
+        const margin = 8;
+        const gap = 4;
+        popup.style.maxWidth = `${Math.max(0, width - 2 * margin)}px`;
+        popup.style.minWidth = `${Math.max(0, Math.min(anchor.width, width - 2 * margin))}px`;
+        const size = popup.getBoundingClientRect();
+        const naturalHeight = popup.scrollHeight + size.height - popup.clientHeight;
+        const below = Math.max(0, height - anchor.bottom - gap - margin);
+        const above = Math.max(0, anchor.top - gap - margin);
+        const upwards = naturalHeight > below && above > below;
+        popup.style.maxHeight = `${Math.max(0, Math.min(height - 2 * margin, upwards ? above : below))}px`;
+        const actual = popup.getBoundingClientRect();
+        const preferred = anchor.right - actual.width;
+        const left = preferred < margin ? anchor.left : preferred;
+        popup.style.left = `${Math.max(margin, Math.min(left, width - actual.width - margin))}px`;
+        const top = upwards ? anchor.top - actual.height - gap : anchor.bottom + gap;
+        popup.style.top = `${Math.max(margin, Math.min(top, height - actual.height - margin))}px`;
+    };
+    private readonly viewportChanged = (): void => {
+        if (!this.trigger || !this.window) return;
+        const anchor = this.trigger.getBoundingClientRect();
+        const root = this.window.document.documentElement;
+        if (
+            anchor.bottom <= 0 ||
+            anchor.top >= root.clientHeight ||
+            anchor.right <= 0 ||
+            anchor.left >= root.clientWidth
+        ) {
+            this.closePopup();
+            return;
+        }
+        this.reposition();
+    };
+    private readonly outside = (event: PointerEvent): void => {
+        const trigger = this.trigger;
+        const popup = this.popup;
+        if (
+            !trigger ||
+            !popup ||
+            event.composedPath().includes(trigger) ||
+            event.composedPath().includes(popup)
+        )
+            return;
+        this.closePopup();
+    };
+    private closePopup(): void {
+        const item = this.context().items[0];
+        if (item?.expanded)
+            this.context().request({ kind: 'expand', itemId: item.id, expanded: false });
+    }
+    constructor() {
+        afterEveryRender(() => this.syncPopup());
+        inject(DestroyRef).onDestroy(() => this.releasePopup());
+    }
+    private syncPopup(): void {
+        const root = this.root.nativeElement;
+        const details =
+            this.compactAccount() && root.closest('[data-aur-menu-topbar]')
+                ? root.querySelector<HTMLDetailsElement>('ul.compact-account-root > li > details')
+                : null;
+        const trigger = details?.querySelector<HTMLElement>(':scope > summary');
+        const popup = details?.querySelector<HTMLElement>(':scope > aur-menu-presentation-items');
+        if (!details?.open || !trigger || !popup || typeof popup.showPopover !== 'function') {
+            this.releasePopup();
+            return;
+        }
+        if (this.popup !== popup || !popup.matches(':popover-open')) {
+            this.releasePopup();
+            popup.setAttribute('popover', 'manual');
+            try {
+                popup.showPopover();
+            } catch {
+                popup.removeAttribute('popover');
+                return; // A usable in-flow disclosure remains available.
+            }
+            this.popup = popup;
+            this.trigger = trigger;
+            this.window?.addEventListener('resize', this.viewportChanged);
+            this.window?.addEventListener('scroll', this.viewportChanged, true);
+            root.ownerDocument.addEventListener('pointerdown', this.outside, true);
+            if (typeof ResizeObserver !== 'undefined') {
+                this.observer = new ResizeObserver(this.reposition);
+                this.observer.observe(trigger);
+                this.observer.observe(popup);
+            }
+        }
+        this.reposition();
+    }
+    private releasePopup(): void {
+        const popup = this.popup;
+        if (!popup) return;
+        this.popup = this.trigger = undefined;
+        this.observer?.disconnect();
+        this.observer = undefined;
+        this.window?.removeEventListener('resize', this.viewportChanged);
+        this.window?.removeEventListener('scroll', this.viewportChanged, true);
+        this.root.nativeElement.ownerDocument.removeEventListener(
+            'pointerdown',
+            this.outside,
+            true,
+        );
+        if (popup.matches(':popover-open')) popup.hidePopover();
+        popup.removeAttribute('popover');
+        for (const property of ['left', 'top', 'min-width', 'max-width', 'max-height'])
+            popup.style.removeProperty(property);
+    }
     focus(target: MenuFocusTarget): boolean {
         const node = [
             ...this.root.nativeElement.querySelectorAll<HTMLElement>('[data-aur-menu-focus]'),
