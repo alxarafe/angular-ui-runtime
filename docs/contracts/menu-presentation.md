@@ -60,7 +60,8 @@ still owns placement and overflow.
 
 Menu ID and kind identify the local binding. A different binding or presentation
 component replaces the mount. A surviving group retains its expansion across label,
-permission, action and theme changes. Removal, reparenting or loss of group status
+permission, action and theme changes, except for sibling conflicts when a new
+presentation opts into exclusive expansion. Removal, reparenting or loss of group status
 retires its disclosure epoch. Activation epochs additionally track the effective
 blocked state, action reference, href, target and download. Label, order and current
 state changes do not retire an otherwise unchanged activation. Expansion of disabled
@@ -89,6 +90,37 @@ behavior still require browser evidence in Units C/E.
 Unit B adds Node tests for snapshots, expansion, permission transitions, removal,
 reparenting, mount retirement, link admission/cancellation and the compiled outlet.
 The link test seam does not substitute for real browser events.
+
+## Dropdown expansion and compact account menus
+
+A menu presentation may declare its default expansion policy through the optional
+`MenuPresentationType.exclusiveExpansion` static readonly list of menu kinds.
+Omission means multiple siblings may remain open. A dropdown presentation can
+opt in with `static readonly exclusiveExpansion = ['primary'] as const`.
+The existing controlled gate performs the sibling transition atomically; it does
+not depend on theme IDs, placement coordinates, captions or DOM selection.
+Nested groups in different parents keep their independent expansion, and opening
+a nested sibling does not close its ancestors. When switching from a multiple
+presentation, the most recently opened surviving sibling wins at each level.
+No activation, navigation or application event is synthesized by this transition.
+Cyberpunk opts in for its primary rail; HAL NR/1 for its classic dropdowns.
+The neutral lateral representation continues allowing multiple open siblings.
+`closeMenuBranch` implements admitted Escape closure with logical focus restoration.
+
+A neutral single-group account menu in the `topbar-actions` logical region may
+be physically placed anywhere by the active shell. When open it reuses its
+existing child DOM in the native manual popover top layer, clamps its horizontal
+position and selects the available vertical side; long contents scroll within the
+viewport. It inherits the scope's ordinary surface, border and text tokens. Native
+Escape and outside pointer closure go through the existing expansion request.
+If the popover API is unavailable, the disclosure remains in ordinary flow rather
+than becoming clipped. This does not change the menu's semantic owner, exact
+activation, href or permission contract.
+
+Outside-pointer and terminal-activation dismissal for the other dropdown
+presentations remain a separate interaction review: native link modifiers, download
+and logical focus must not be changed inadvertently. See the Showcase review
+record for pending validation and follow-up documentation.
 
 ## Unit C: retained shell integration
 

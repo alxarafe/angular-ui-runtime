@@ -113,6 +113,56 @@ export const QA_MENUS: readonly MenuDefinition[] = ['primary', 'secondary', 'acc
             ],
         })),
 );
+const POPUP_REVIEW_MENUS: readonly MenuDefinition[] = [
+    {
+        id: 'popup-primary',
+        kind: 'primary',
+        label: 'Popup review navigation',
+        items: [
+            {
+                id: 'first',
+                label: 'First group',
+                children: [
+                    {
+                        id: 'nested-a',
+                        label: 'Nested A',
+                        children: [{ id: 'a', label: 'Action A', action: 'a' }],
+                    },
+                    {
+                        id: 'nested-b',
+                        label: 'Nested B',
+                        children: [{ id: 'b', label: 'Action B', action: 'b' }],
+                    },
+                ],
+            },
+            {
+                id: 'second',
+                label: 'Second group',
+                children: [{ id: 'c', label: 'Action C', action: 'c' }],
+            },
+        ],
+    },
+    {
+        id: 'popup-account',
+        kind: 'account',
+        label: 'Popup review account',
+        items: [
+            {
+                id: 'account',
+                label: 'Account',
+                children: [
+                    { id: 'profile', label: 'Account profile and preferences', action: 'profile' },
+                    {
+                        id: 'blocked-profile',
+                        label: 'Unavailable account operation',
+                        action: 'blocked',
+                        disabled: true,
+                    },
+                ],
+            },
+        ],
+    },
+];
 @Component({
     selector: 'qa-testbed',
     imports: [ThemeShellOutlet],
@@ -167,23 +217,29 @@ export class MenusTestbed {
         'overflow-external',
         'menus-external-both',
     ];
-    readonly all = QA_MENUS;
-    readonly menus = signal<readonly MenuDefinition[]>(QA_MENUS);
+    private readonly popupReview = new URLSearchParams(location.search).get('popupReview') === '1';
+    readonly all = this.popupReview ? POPUP_REVIEW_MENUS : QA_MENUS;
+    readonly menus = signal<readonly MenuDefinition[]>(this.all);
     readonly legacy: readonly ThemeNavigationItem[] = [
         { id: 'legacy', label: 'Legacy should be suppressed' },
     ];
-    readonly placements: readonly MenuPlacement[] = [
-        {
-            menuId: 'primary0',
-            region:
-                new URLSearchParams(location.search).get('placedMenus') === '1'
-                    ? 'navigation-before'
-                    : 'tools',
-        },
-        { menuId: 'primary1', region: 'unknown' },
-        { menuId: 'account0', region: 'tools' },
-        { menuId: 'account0', region: 'tools' },
-    ];
+    readonly placements: readonly MenuPlacement[] = this.popupReview
+        ? [
+              { menuId: 'popup-primary', region: 'navigation-before' },
+              { menuId: 'popup-account', region: 'topbar-actions' },
+          ]
+        : [
+              {
+                  menuId: 'primary0',
+                  region:
+                      new URLSearchParams(location.search).get('placedMenus') === '1'
+                          ? 'navigation-before'
+                          : 'tools',
+              },
+              { menuId: 'primary1', region: 'unknown' },
+              { menuId: 'account0', region: 'tools' },
+              { menuId: 'account0', region: 'tools' },
+          ];
     readonly intent = signal('');
     readonly diagnostics = signal('');
     readonly links = signal(0);

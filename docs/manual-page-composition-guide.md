@@ -65,6 +65,52 @@ through a new local editor engine. `readOnly`, disabled, exclusion and feedback
 use the existing field contracts. The application remains responsible for
 business validation, persistence and access policy.
 
+## Immediate application settings
+
+A disclosure can remain entirely application-owned while its controls use AUR.
+Keep its open state in the application and project `SemanticField` instances
+into `ThemePanelOutlet`. For a fixed list with distinct labels and values, use
+`field.ENUM` and the existing selector context with `previous: false`,
+`next: false` and `clearAction: 'none'`. Supply the current allowed value and
+handle `fieldChange` once. For example:
+
+```ts
+const field: FormFieldDefinition = {
+    id: 'theme',
+    path: [{ kind: 'property', name: 'theme' }],
+    artifact: 'field.ENUM',
+};
+const context: FieldRendererContext = {
+    id: 'settings-theme',
+    label: 'Visual theme',
+    value: 'default',
+    selector: {
+        options: [
+            { value: 'default', label: 'Default' },
+            { value: 'vintage', label: 'HAL NR/1' },
+        ],
+        previous: false,
+        next: false,
+    },
+    clearAction: 'none',
+};
+```
+
+This is an illustrative context snapshot. Derive a fresh snapshot from
+`ThemeService.current()` and the application's allowed themes after each
+change. Check the allowed ID before activation; the library does not own the
+application's policy. `field.BOOLEAN` uses the ordinary scalar channel for
+an immediate flag. Do not opt into a document session merely to edit a
+preference. Language and locale remain separate application choices.
+
+Use the existing panel/surface specialization for visual changes, not a second
+settings presentation registry. The application may arrange the public field
+hosts with an ordinary responsive layout; never style the private editor DOM.
+The selector may show a disabled placeholder; it is not an allowed choice.
+The standalone settings browser probe is a candidate until it has run against
+the installed packages. Actual Showcase composition and visual review remain
+separate consumer acceptance.
+
 ## Password entry on an application-owned page
 
 `PasswordField` is separate from ordinary document fields. Import it from the

@@ -19,6 +19,7 @@ interface ItemEpoch {
     readonly item: MenuItem;
     readonly disabled: boolean;
     readonly path: string;
+    readonly parent: string;
     readonly activationKey: string;
     readonly activation: object;
     readonly disclosure?: object;
@@ -28,6 +29,7 @@ interface MenuProjection {
     readonly mount: object;
     readonly items: ReadonlyMap<string, ItemEpoch>;
     readonly context: MenuPresentationContext;
+    readonly exclusive: boolean;
 }
 
 /** Logical focus is independent of the mounted presentation and its private DOM. */
@@ -63,6 +65,7 @@ export class MenuPresentationGate {
         source: MenuDefinition,
         implementation: unknown,
         link?: MenuLinkActivationHandler,
+        exclusive = false,
     ): MenuProjection {
         if (this.destroyed) throw new Error('Destroyed menu presentation');
         if (this.source !== source) {
@@ -76,41 +79,64 @@ export class MenuPresentationGate {
         const mount =
             sameBinding && this.implementation === implementation ? previous.mount : token();
         const items = new Map<string, ItemEpoch>();
-        const expanded = new Set<object>();
-        const project = (
+        const collect = (
             children: readonly MenuItem[],
             ancestors: readonly string[],
             blocked: boolean,
-        ): readonly MenuPresentationItem[] =>
+        ): void => {
+            for (const item of children) {
+                const path = JSON.stringify([...ancestors, item.id]);
+                const disabled = blocked || !!item.disabled;
+                const old = sameBinding ? previous.items.get(item.id) : undefined;
+                const samePath = old?.path === path;
+                const disclosure = item.children?.length
+                    ? samePath
+                        ? (old.disclosure ?? token())
+                        : token()
+                    : undefined;
+                const activationKey = JSON.stringify([
+                    disabled,
+                    item.action,
+                    item.href,
+                    item.target,
+                    item.download,
+                ]);
+                const activation =
+                    samePath && old.activationKey === activationKey ? old.activation : token();
+                items.set(item.id, {
+                    item,
+                    disabled,
+                    path,
+                    parent: JSON.stringify(ancestors),
+                    activationKey,
+                    activation,
+                    disclosure,
+                });
+                collect(item.children ?? [], [...ancestors, item.id], disabled);
+            }
+        };
+        collect(menu.items, [], false);
+        const live = new Map(
+            [...items.values()]
+                .filter((item) => item.disclosure)
+                .map((item) => [item.disclosure!, item] as const),
+        );
+        // The Set retains opening order. A presentation switch keeps the most
+        // recently opened surviving sibling, independently of menu order.
+        const expanded = new Set([...this.expanded].filter((id) => live.has(id)));
+        if (exclusive) {
+            const latest = new Map<string, object>();
+            for (const id of expanded) {
+                const parent = live.get(id)!.parent;
+                const previous = latest.get(parent);
+                if (previous) expanded.delete(previous);
+                latest.set(parent, id);
+            }
+        }
+        const project = (children: readonly MenuItem[]): readonly MenuPresentationItem[] =>
             Object.freeze(
                 children.map((item) => {
-                    const path = JSON.stringify([...ancestors, item.id]);
-                    const disabled = blocked || !!item.disabled;
-                    const old = sameBinding ? previous.items.get(item.id) : undefined;
-                    const samePath = old?.path === path;
-                    const disclosure = item.children?.length
-                        ? samePath
-                            ? (old.disclosure ?? token())
-                            : token()
-                        : undefined;
-                    const activationKey = JSON.stringify([
-                        disabled,
-                        item.action,
-                        item.href,
-                        item.target,
-                        item.download,
-                    ]);
-                    const activation =
-                        samePath && old.activationKey === activationKey ? old.activation : token();
-                    if (disclosure && this.expanded.has(disclosure)) expanded.add(disclosure);
-                    items.set(item.id, {
-                        item,
-                        disabled,
-                        path,
-                        activationKey,
-                        activation,
-                        disclosure,
-                    });
+                    const { disabled, disclosure } = items.get(item.id)!;
                     return Object.freeze({
                         id: item.id,
                         label: item.label,
@@ -129,11 +155,11 @@ export class MenuPresentationGate {
                                     }),
                                 }
                               : {}),
-                        children: project(item.children ?? [], [...ancestors, item.id], disabled),
+                        children: project(item.children ?? []),
                     });
                 }),
             );
-        const tree = project(menu.items, [], false);
+        const tree = project(menu.items);
         this.expanded = expanded;
         const context: MenuPresentationContext = Object.freeze({
             id: menu.id,
@@ -142,7 +168,7 @@ export class MenuPresentationGate {
             items: tree,
             request: (intent: MenuPresentationIntent) => this.request(origin, intent),
         });
-        const origin: MenuProjection = { binding, mount, items, context };
+        const origin: MenuProjection = { binding, mount, items, context, exclusive };
         this.implementation = implementation;
         this.current = origin;
         this.link = link;
@@ -167,9 +193,20 @@ export class MenuPresentationGate {
                     typeof intent.expanded !== 'boolean'
                 )
                     return false;
-                const changed = this.expanded.has(now.disclosure) !== intent.expanded;
-                if (intent.expanded) this.expanded.add(now.disclosure);
-                else this.expanded.delete(now.disclosure);
+                let changed = this.expanded.has(now.disclosure) !== intent.expanded;
+                if (intent.expanded) {
+                    if (current.exclusive) {
+                        for (const sibling of current.items.values()) {
+                            if (
+                                sibling !== now &&
+                                sibling.parent === now.parent &&
+                                sibling.disclosure
+                            )
+                                changed = this.expanded.delete(sibling.disclosure) || changed;
+                        }
+                    }
+                    this.expanded.add(now.disclosure);
+                } else this.expanded.delete(now.disclosure);
                 if (changed) this.changed();
                 admitted = true;
                 return true;

@@ -109,3 +109,35 @@ test('menu registration snapshots optional entries and rejects malformed contrac
         /Invalid form presentation contract/,
     );
 });
+
+test('optional menu expansion policy admits only unique declared menu kinds', () => {
+    try {
+        for (const invalid of ['primary', ['unknown'], ['primary', 'primary'], null]) {
+            Object.defineProperty(MenuProbe, 'exclusiveExpansion', {
+                value: invalid,
+                configurable: true,
+            });
+            assert.throws(
+                () =>
+                    new ThemeRegistry([
+                        DEFAULT_THEME,
+                        { ...EXTERNAL, components: { menu: MenuProbe } },
+                    ]),
+                /Invalid menu expansion policy/,
+            );
+        }
+        Object.defineProperty(MenuProbe, 'exclusiveExpansion', {
+            value: Object.freeze(['primary']),
+            configurable: true,
+        });
+        const registry = new ThemeRegistry([
+            DEFAULT_THEME,
+            { ...EXTERNAL, components: { menu: MenuProbe } },
+        ]);
+        assert.deepEqual(registry.require('external').components.menu.exclusiveExpansion, [
+            'primary',
+        ]);
+    } finally {
+        delete MenuProbe.exclusiveExpansion;
+    }
+});

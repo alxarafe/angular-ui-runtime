@@ -102,7 +102,24 @@ const initial: Readonly<Record<string, FieldValue>> = {
             }"
             (navigationSelected)="intent.set($event.itemId)"
         />
-        <ng-template #heading><h1>Independent default theme</h1></ng-template>
+        <ng-template #heading>
+            <h1>Independent default theme</h1>
+            @if (headingReview) {
+                <div data-testid="heading-settings" style="display: grid; gap: .5rem; min-width: 0">
+                    <label for="heading-language">Application language</label>
+                    <select id="heading-language" style="max-width: 100%; min-width: 0">
+                        <option value="es">Español</option>
+                        <option value="en">English</option>
+                    </select>
+                    <label for="heading-draft">Application heading draft</label>
+                    <input
+                        id="heading-draft"
+                        value="Retained draft"
+                        style="max-width: 100%; min-width: 0"
+                    />
+                </div>
+            }
+        </ng-template>
         <ng-template #content>
             <h2>Exact editing values</h2>
             <p>No 1.0 semantic validator is implemented.</p>
@@ -167,6 +184,7 @@ export class DefaultThemeTestbed {
     readonly registry = inject(ThemeRegistry);
     readonly resolver = inject(ThemeResolver);
     readonly packagedThemes = PACKAGED_THEMES;
+    readonly headingReview = new URLSearchParams(location.search).get('headingReview') === '1';
     readonly activation = signal(true);
     readonly resolution = computed(() => {
         const selected = this.themes.current(),

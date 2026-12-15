@@ -125,6 +125,12 @@ aur-cyberpunk-shell {
     background: var(--aur-surface, var(--theme-surface, #071528));
     border-radius: var(--aur-radius, 1rem);
 }
+/* The heading projection can contain a complete application toolbar, not just
+   a title. Share available space with adjacent regions and wrap when needed. */
+.aur-cyberpunk-heading > [aur-shell-heading] {
+    flex: 1 1 18rem;
+    max-inline-size: 100%;
+}
 .aur-cyberpunk-heading h1 {
     display: inline-block;
     margin: 0;
@@ -952,11 +958,6 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-branch [aria-current='page'] {
         padding: 0.1em 0.2em;
         font-size: clamp(1.45rem, 2.8vw, 2.75rem);
         line-height: var(--aur-line-height, 1.12);
-    }
-    @media (min-width: 1000px) {
-        .aur-cyberpunk-heading > [aur-shell-heading] {
-            max-inline-size: 54%;
-        }
     }
     @media (max-width: 600px) {
         .aur-cyberpunk-heading h1 {
