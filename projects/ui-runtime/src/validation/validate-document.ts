@@ -202,7 +202,12 @@ function documentProblemMessage(
 function moneyPlanOptions(plan: FieldValidationPlan) {
     if (plan.definition?.type !== 'DECIMAL' || !isPlainRecord(plan.money))
         throw new Error('Money requires a DECIMAL plan and options');
-    const { type: _type, ...policy } = plan.definition;
+    // Check the original definition before projecting monetary policy; a spread
+    // must not drop admitted restrictions or turn invalid members into valid ones.
+    if (validateFieldDefinition(plan.definition, []))
+        throw new Error('Invalid monetary DECIMAL definition');
+    const { required, nullable, allowExponent, constraints } = plan.definition;
+    const policy = { required, nullable, allowExponent, constraints };
     const { currency, ...format } = plan.money;
     if (typeof currency !== 'string') {
         if (!isPlainRecord(currency) || !exactKeys(currency, ['path']))
