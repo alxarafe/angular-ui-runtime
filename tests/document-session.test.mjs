@@ -465,3 +465,84 @@ test('malformed adapter feedback and unsupported outcomes cannot unlock or alter
     assert.throws(() => s.resolve(attempt, { kind: 'unknown' }));
     assert.equal(s.save, saving);
 });
+
+test('only boolean true confirms deferred checks through resolve or recover', () => {
+    const pending = clone(plan);
+    pending.properties.title.definition.constraints = {
+        pattern: { dialect: 'server', source: '^SERVER$' },
+    };
+    for (const confirmation of [false, undefined, null, 'false', 'true', 1, {}, []]) {
+        const s = session();
+        edit(s);
+        const before = s.state;
+        const attempt = submit(s, pending);
+        assert.equal(attempt.validation.state, 'pending');
+        assert.equal(
+            s.resolve(attempt, {
+                kind: 'accepted',
+                document: attempt.document,
+                checksConfirmed: confirmation,
+            }),
+            true,
+        );
+        assert.equal(s.save.reason, 'unconfirmed-checks');
+        assert.equal(s.state, before);
+        assert.equal(s.recover(attempt, attempt.document, confirmation), true);
+        assert.equal(s.save.kind, 'recovery');
+        assert.equal(s.save.reason, 'unconfirmed-checks');
+        assert.equal(s.state, before);
+        assert(s.locked);
+        assert.throws(() => s.submit(pending));
+        assert.equal(s.recover(attempt, attempt.document, true), true);
+        assert.equal(s.save.kind, 'idle');
+        assert.equal(s.state.revision, before.revision + 1);
+        assert.equal(s.state.dirty, false);
+    }
+});
+
+test('rejection feedback requires ordinary dense arrays of own data entries', () => {
+    const s = session();
+    edit(s);
+    const attempt = submit(s);
+    const before = s.state;
+    const saving = s.save;
+    const valid = { path: path('title'), code: 'adapter-code', message: 'Cannot save' };
+    let reads = 0;
+    const accessorArray = Object.defineProperty([valid], '0', {
+        get() {
+            reads++;
+            return valid;
+        },
+    });
+    const accessorPath = Object.defineProperty(path('title'), '0', {
+        get() {
+            reads++;
+            return property('title');
+        },
+    });
+    class DerivedArray extends Array {}
+    for (const issues of [
+        null,
+        Object.assign(new Array(1), { extra: valid }),
+        [{ ...valid, path: Object.assign(new Array(1), { extra: property('title') }) }],
+        Object.assign([valid], { extra: true }),
+        [{ ...valid, path: Object.assign(path('title'), { extra: true }) }],
+        accessorArray,
+        [{ ...valid, path: accessorPath }],
+        DerivedArray.of(valid),
+        [{ ...valid, path: DerivedArray.of(property('title')) }],
+    ]) {
+        assert.throws(() => s.resolve(attempt, { kind: 'rejected', reason: 'validation', issues }));
+        assert.equal(s.save, saving);
+        assert.equal(s.state, before);
+        assert(s.locked);
+    }
+    assert.equal(reads, 0);
+    assert.equal(
+        s.resolve(attempt, { kind: 'rejected', reason: 'validation', issues: [valid] }),
+        true,
+    );
+    assert.equal(s.save.kind, 'idle');
+    assert.deepEqual(s.save.rejection.issues, [valid]);
+    assert.equal(s.state, before);
+});

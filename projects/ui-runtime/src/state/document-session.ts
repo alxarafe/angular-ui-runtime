@@ -161,21 +161,16 @@ function snapshotMessageDescriptor(descriptor: AurMessageDescriptor): AurMessage
     });
 }
 function snapshotIssues(issues: readonly DocumentSaveIssue[]): readonly DocumentSaveIssue[] {
-    if (!Array.isArray(issues) || Object.keys(issues).length !== issues.length)
-        throw new Error('Invalid save feedback');
+    assertFeedbackArray(issues);
     return Object.freeze(
         issues.map((issue) => {
-            if (
-                !issue ||
-                typeof issue.code !== 'string' ||
-                typeof issue.message !== 'string' ||
-                !Array.isArray(issue.path) ||
-                issue.path.length > 128 ||
-                Object.keys(issue.path).length !== issue.path.length
-            )
+            if (!issue || typeof issue.code !== 'string' || typeof issue.message !== 'string')
                 throw new Error('Invalid save feedback');
+            const suppliedPath = issue.path;
+            assertFeedbackArray(suppliedPath);
+            if (suppliedPath.length > 128) throw new Error('Invalid save feedback path');
             const path = Object.freeze(
-                issue.path.map((segment: ValuePath[number]) => {
+                suppliedPath.map((segment: ValuePath[number]) => {
                     if (
                         segment?.kind === 'property' &&
                         typeof segment.name === 'string' &&
@@ -204,13 +199,17 @@ function snapshotIssues(issues: readonly DocumentSaveIssue[]): readonly Document
 }
 
 /** Reject sparse arrays and ambiguous members instead of silently dropping errors. */
-function assertApplicationArray(value: unknown): asserts value is readonly unknown[] {
-    if (!Array.isArray(value) || Reflect.ownKeys(value).length !== value.length + 1)
-        throw new Error('Invalid application validation array');
+function assertFeedbackArray(value: unknown): asserts value is readonly unknown[] {
+    if (
+        !Array.isArray(value) ||
+        Object.getPrototypeOf(value) !== Array.prototype ||
+        Reflect.ownKeys(value).length !== value.length + 1
+    )
+        throw new Error('Invalid document feedback array');
     for (let index = 0; index < value.length; index++) {
         const property = Object.getOwnPropertyDescriptor(value, String(index));
         if (!property || !Object.hasOwn(property, 'value'))
-            throw new Error('Invalid application validation array entry');
+            throw new Error('Invalid document feedback array entry');
     }
 }
 
@@ -219,7 +218,7 @@ function snapshotApplicationIssues(
     document: DocumentObject,
     issues: readonly ApplicationValidationIssue[],
 ): readonly ApplicationValidationIssue[] {
-    assertApplicationArray(issues);
+    assertFeedbackArray(issues);
     const result: ApplicationValidationIssue[] = [];
     for (let index = 0; index < issues.length; index++) {
         const issue = issues[index]!;
@@ -233,7 +232,7 @@ function snapshotApplicationIssues(
             !issue.message.trim()
         )
             throw new Error('Invalid application validation issue');
-        assertApplicationArray(issue.path);
+        assertFeedbackArray(issue.path);
         if (issue.path.length > 128) throw new Error('Invalid application validation path');
         for (const segment of issue.path) {
             if (
@@ -458,9 +457,10 @@ export class DocumentSession {
                     reason: 'reconciliation-failed',
                 });
             } else {
+                const issues = outcome.issues;
                 const rejection = Object.freeze({
                     reason: outcome.reason,
-                    issues: snapshotIssues(outcome.issues ?? []),
+                    issues: snapshotIssues(issues === undefined ? [] : issues),
                 });
                 this.#save = Object.freeze({ kind: 'idle', rejection });
             }
@@ -484,7 +484,7 @@ export class DocumentSession {
         document: DocumentObject,
         checksConfirmed: boolean,
     ): boolean {
-        if (submission.validation.checks.length && !checksConfirmed) {
+        if (submission.validation.checks.length && checksConfirmed !== true) {
             this.#save = Object.freeze({
                 kind: 'recovery',
                 submission,
