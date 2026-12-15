@@ -255,6 +255,45 @@ test('malformed declarative metadata rejects instead of silently binding a diffe
     assert.equal(inputs.__proto__, 'ABC');
 });
 
+test('parameter arrays cannot silently omit bindings or rewrite typed paths', () => {
+    const { state, plan, def } = simple();
+    const skipped = [binding('code')];
+    Object.defineProperty(skipped, Symbol.iterator, { value: function* () {} });
+    const rewritten = path('code');
+    Object.defineProperty(rewritten, 'map', { value: () => [] });
+    const sparse = new Array(1);
+    sparse.extra = binding('code');
+    for (const parameters of [skipped, [binding('code', rewritten)], sparse]) {
+        def.actions[0].parameters = parameters;
+        assert.throws(() => resolve(state, plan, def), /Invalid action parameter/);
+    }
+});
+
+test('parameter admission rejects accessors before reading bindings or paths', () => {
+    const { state, plan, def } = simple();
+    let reads = 0;
+    const getter = () => {
+        reads++;
+        return true;
+    };
+    const policy = Object.defineProperty(binding('code'), 'allowDeferred', { get: getter });
+    const segment = Object.defineProperty(property('code'), 'name', { get: getter });
+    const entry = Object.defineProperty([binding('code')], '0', { get: getter });
+    const pathEntry = Object.defineProperty(path('code'), '0', { get: getter });
+    for (const parameters of [
+        [policy],
+        [binding('code', [segment])],
+        entry,
+        [binding('code', pathEntry)],
+    ]) {
+        def.actions[0].parameters = parameters;
+        assert.throws(() => resolve(state, plan, def), /Invalid action parameter/);
+    }
+    assert.equal(reads, 0);
+    def.actions[0].parameters = [binding('code')];
+    assert.equal(ready(resolve(state, plan, def)).inputs.code, 'ABC');
+});
+
 function actionHost(initial, onAction) {
     let current = initial;
     const implementation = {};

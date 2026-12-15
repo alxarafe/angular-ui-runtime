@@ -87,7 +87,10 @@ an indication of backend success.
   an actual local validation error.
 - Unknown, disabled or nonparameterized actions return blocked results. Invalid
   parameter metadata (including duplicates and malformed paths) rejects as a
-  definition/programming error. Callers must supply an admitted `DocumentState`.
+  definition/programming error. Parameter and path arrays must be ordinary dense
+  arrays of own data entries, without extra members or custom iteration. Binding
+  and path segment records must contain data properties, not accessors. Callers
+  must supply an admitted `DocumentState`.
 - Resolution does not advance the document revision, change draft/original,
   mark submitted, acquire a save lock or emit any event. The existing action
   gate remains responsible for UI admission, including scope and visibility.
