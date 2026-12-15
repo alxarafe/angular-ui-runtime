@@ -11,8 +11,8 @@ themes and the consumer boundary.
 | 02 | Compact account disclosure and popup miss inherited palette fallbacks | Runtime | Selective installed browser PASS (001A); release acceptance pending |
 | 03 | Horizontal dropdowns allow multiple open siblings | Runtime and opting-in presentations | Selective installed browser PASS (001A); release acceptance pending |
 | 04 | Settings panel layout and declarative composition | Showcase | Runtime probe PASS (001B); Showcase integration pending |
-| 05 | Cyberpunk heading decoration interferes with settings readability | Cyberpunk | Candidate 001C; installed browser and visual review pending |
-| 06 | HAL NR/1 group legend is crossed by the bevel | HAL NR/1 | Candidate 001C; installed browser and visual review pending |
+| 05 | Cyberpunk heading decoration interferes with settings readability | Cyberpunk | 001C selective PASS; historical visual gate rejected; 001C1 refinement pending |
+| 06 | HAL NR/1 group legend is crossed by the bevel | HAL NR/1 | 001C selective PASS; release acceptance pending |
 
 See [the menu presentation contract](../contracts/menu-presentation.md) for
 the new expansion policy and compact account behavior. The remaining dismissal
@@ -47,3 +47,24 @@ The candidate changes no public APIs or reference images. Review the new
 captures and any differences against the historical visual references before
 approving a deliberate baseline revision. The remaining horizontal-menu
 dismissal policy stays explicitly pending.
+
+## 001C1 — preserve the compact title presentation
+
+001C selective review passed 70 browser cases. Full check
+`20261215T123507Z-check-U8WfRl` reported 730 passing, one skipped and one
+failed case in the historical icon visual gate. Its first rejected capture
+was desktop Cyberpunk viewport: 55,930 changed pixels, maximum channel delta
+150, and 44,031 changed pixels outside the frozen rasterization map. The
+001C selective captures independently show changes confined to the Cyberpunk
+heading in both viewport sizes and both capture types. The other sixteen
+historical gallery images are pixel-identical in those selective captures.
+
+The flex-growing projected wrapper extends its decorative translucent
+background beyond the title. Keep intrinsic flex sizing for projections
+containing only a single semantic HTML heading; composite content continues
+using the available space. This is a theme-owned structural distinction,
+not a consumer ID, override or public API. Neither case has the old fixed
+54% width cap. Preserve the existing title artwork, composite settings probe,
+forced-colors checks and historical comparison. No reference images or
+rasterization allowances are changed. Installed APF regression and final
+release acceptance are pending.

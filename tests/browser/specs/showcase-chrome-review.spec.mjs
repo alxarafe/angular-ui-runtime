@@ -7,6 +7,28 @@ const capture = async (locator, info, name) => {
     await locator.screenshot({ path: `${directory}/${name}.png`, animations: 'disabled' });
 };
 
+test('Cyberpunk title-only headings retain intrinsic geometry without a width cap', async ({
+    page,
+}, info) => {
+    await page.goto('/default-theme/');
+    await page.locator('[data-package-theme="cyberpunk"]').click();
+    const heading = page.locator('.aur-cyberpunk-heading > [aur-shell-heading]');
+    await expect(heading.locator(':scope > h1:only-child')).toBeVisible();
+    await expect(heading).toHaveCSS('flex-grow', '0');
+    await expect(heading).toHaveCSS('flex-basis', 'auto');
+    await expect(heading).toHaveCSS('max-inline-size', '100%');
+    const geometry = await heading.evaluate((node) => {
+        const box = node.getBoundingClientRect();
+        const parent = node.parentElement.getBoundingClientRect();
+        return {
+            contained: box.left >= parent.left && box.right <= parent.right + 1,
+            ratio: box.width / parent.width,
+        };
+    });
+    expect(geometry.contained).toBe(true);
+    if (info.project.name === 'desktop') expect(geometry.ratio).toBeLessThan(0.65);
+});
+
 test('Cyberpunk projected settings use the available heading and retain application state', async ({
     page,
 }, info) => {
@@ -18,6 +40,7 @@ test('Cyberpunk projected settings use the available heading and retain applicat
     const language = settings.getByRole('combobox', { name: 'Application language' });
     const draft = settings.getByRole('textbox', { name: 'Application heading draft' });
     await expect(settings).toBeVisible();
+    await expect(projection).toHaveCSS('flex-grow', '1');
     const geometry = () =>
         projection.evaluate((node) => {
             const parent = node.parentElement;

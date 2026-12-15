@@ -125,11 +125,15 @@ aur-cyberpunk-shell {
     background: var(--aur-surface, var(--theme-surface, #071528));
     border-radius: var(--aur-radius, 1rem);
 }
-/* The heading projection can contain a complete application toolbar, not just
-   a title. Share available space with adjacent regions and wrap when needed. */
+/* Composite headings can use the available row and wrap. A heading consisting
+   of one semantic title retains its intrinsic decorated surface; do not extend
+   that surface across the artwork. Neither case imposes a percentage cap. */
 .aur-cyberpunk-heading > [aur-shell-heading] {
     flex: 1 1 18rem;
     max-inline-size: 100%;
+}
+.aur-cyberpunk-heading > [aur-shell-heading]:has(> :is(h1, h2, h3, h4, h5, h6):only-child) {
+    flex: 0 1 auto;
 }
 .aur-cyberpunk-heading h1 {
     display: inline-block;
