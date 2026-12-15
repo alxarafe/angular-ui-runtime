@@ -11,7 +11,7 @@ import type {
     FormFieldDefinition,
     ValuePath,
 } from '../form/form-definition.js';
-import { formPathKey } from '../form/value-path.js';
+import { snapshotFormPath } from '../form/value-path.js';
 import { validateFormFieldRenderer } from '../form/form-field-renderer.js';
 import {
     snapshotDetailBusinessActions,
@@ -141,23 +141,16 @@ export function exactGridValue(value: unknown): asserts value is FieldValue {
         throw new Error('Invalid exact grid value');
 }
 export function snapshotGridPath(path: ValuePath): ValuePath {
-    formPathKey(path);
+    const snapshot = snapshotFormPath(path);
     if (
-        path[0]?.kind !== 'property' ||
-        path.at(-1)?.kind !== 'property' ||
-        path.some((part, index) => part.kind === 'row' && path[index - 1]?.kind !== 'property')
+        snapshot[0]?.kind !== 'property' ||
+        snapshot.at(-1)?.kind !== 'property' ||
+        snapshot.some(
+            (part, index) => part.kind === 'row' && snapshot[index - 1]?.kind !== 'property',
+        )
     )
         throw new Error('Invalid collection path');
-    for (const segment of path) {
-        const keys = Object.keys(segment);
-        if (
-            keys.length !== 2 ||
-            !keys.includes('kind') ||
-            !keys.includes(segment.kind === 'property' ? 'name' : 'key')
-        )
-            throw new Error('Malformed collection path segment');
-    }
-    return Object.freeze(path.map((part) => Object.freeze({ ...part })));
+    return snapshot;
 }
 /** Binding admission only; malformed data never becomes a guessed cell target. */
 export function validateGrid(context: ListGridContext, detail = false): void {

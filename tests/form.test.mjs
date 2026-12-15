@@ -556,6 +556,129 @@ test('programmatic diagnostics retain protected reference identity and frozen pa
     assert(Object.isFrozen(result.diagnostics[1].path[0]));
 });
 
+test('field and collection diagnostics retain canonical admitted path identities', () => {
+    const hidden = (segments) =>
+        segments.map((segment) => {
+            const result = { ...segment };
+            for (const key of Object.keys(result))
+                Object.defineProperty(result, key, { enumerable: false });
+            return result;
+        });
+    const exact = [...path('orders'), { kind: 'row', key: 'r /?#' }, ...path('exact')];
+    const excluded = path('secret');
+    const missing = path('missing');
+    const lines = [...exact.slice(0, 2), ...path('lines')];
+    const secretLines = path('secret-lines');
+    const missingLines = path('missing-lines');
+    const result = composeForm(
+        {
+            ...definition,
+            fields: [
+                { ...field('exact'), path: hidden(exact) },
+                { ...field('secret', true), path: hidden(excluded) },
+            ],
+            collections: [
+                { id: 'lines', path: hidden(lines) },
+                { id: 'secret-lines', path: hidden(secretLines), excluded: true },
+            ],
+        },
+        {
+            actions: [],
+            tabs: [
+                tab('t', [
+                    section('s', [
+                        {
+                            ...group('g', [exact, exact, excluded, missing].map(hidden)),
+                            collections: [lines, lines, secretLines, missingLines].map(hidden),
+                        },
+                    ]),
+                ]),
+            ],
+        },
+    );
+    const placed = result.tabs[0].sections[0].groups[0];
+    assert.deepEqual(
+        placed.fields.map((entry) => entry.path),
+        [exact],
+    );
+    assert.deepEqual(
+        placed.collections.map((entry) => entry.path),
+        [lines],
+    );
+    assert.deepEqual(result.unplaced, []);
+    assert.deepEqual(result.unplacedCollections, []);
+    assert.deepEqual(
+        result.diagnostics.map(({ code, path }) => [code, path]),
+        [
+            ['duplicate-field', exact],
+            ['excluded-field', excluded],
+            ['unknown-field', missing],
+            ['duplicate-collection', lines],
+            ['excluded-collection', secretLines],
+            ['unknown-collection', missingLines],
+        ],
+    );
+    for (const item of result.diagnostics) {
+        assert(Object.isFrozen(item.path));
+        assert(item.path.every(Object.isFrozen));
+        assert.doesNotThrow(() => formPathKey(item.path));
+    }
+});
+
+test('path identity rejects executable or malformed path metadata before reading it', () => {
+    let reads = 0;
+    const withIterator = path('exact');
+    withIterator[Symbol.iterator] = function* () {
+        reads++;
+        yield* path('exact');
+    };
+    const withMap = path('exact');
+    withMap.map = () => {
+        reads++;
+        return path('secret');
+    };
+    const accessor = [
+        {
+            kind: 'property',
+            get name() {
+                reads++;
+                return 'exact';
+            },
+        },
+    ];
+    const entryAccessor = path('exact');
+    Object.defineProperty(entryAccessor, '0', {
+        get() {
+            reads++;
+            return path('exact')[0];
+        },
+    });
+    const inherited = [Object.create({ kind: 'property', name: 'exact' })];
+    for (const invalid of [
+        withIterator,
+        withMap,
+        accessor,
+        entryAccessor,
+        inherited,
+        new Array(1),
+        [{ kind: 'property', name: 'exact', key: 'extra' }],
+    ]) {
+        assert.throws(() => formPathKey(invalid));
+        assert.throws(() =>
+            composeForm({ ...definition, fields: [{ ...field('exact'), path: invalid }] }),
+        );
+        assert.throws(() =>
+            composeForm({ ...definition, collections: [{ id: 'lines', path: invalid }] }),
+        );
+        const layout = (group) => ({ actions: [], tabs: [tab('t', [section('s', [group])])] });
+        assert.throws(() => composeForm(definition, layout(group('g', [invalid]))));
+        assert.throws(() =>
+            composeForm(definition, layout({ ...group('g', []), collections: [invalid] })),
+        );
+    }
+    assert.equal(reads, 0);
+});
+
 test('each partial presentation resolves independently of artifacts and other presentation slots', () => {
     for (const chosen of ['form', 'listGrid', 'detailGrid']) {
         const source = { [chosen]: AlternateFrame };

@@ -2,7 +2,7 @@
 import { OFFICIAL_ICON_NAMES } from '../theme/icons.js';
 import { snapshotFormField } from './form-field-definition.js';
 import { snapshotGridPath, type FormCollection } from '../grid/grid-definition.js';
-import { formPathKey } from './value-path.js';
+import { formPathKey, snapshotFormPath } from './value-path.js';
 import { assertActionCatalogueData, snapshotActionParameters } from './action-parameters.js';
 export { formPathKey } from './value-path.js';
 import type {
@@ -88,9 +88,10 @@ export function composeForm(
     distinct(definition.actions ?? []);
     const fields = new Map<string, FormFieldDefinition>();
     for (const field of definition.fields) {
-        const key = formPathKey(field.path);
+        const snapshot = snapshotFormField(field);
+        const key = formPathKey(snapshot.path);
         if (fields.has(key)) throw new Error('Duplicate field path');
-        fields.set(key, snapshotFormField(field));
+        fields.set(key, snapshot);
     }
     const actions = new Map(
         (definition.actions ?? []).map((action) => {
@@ -118,7 +119,8 @@ export function composeForm(
     const placeCollections = (paths: readonly ValuePath[]): readonly FormCollection[] =>
         Object.freeze(
             paths.flatMap((path) => {
-                const key = formPathKey(snapshotGridPath(path)),
+                const snapshot = snapshotGridPath(path);
+                const key = formPathKey(snapshot),
                     collection = collections.get(key);
                 const code = !collection
                     ? 'unknown-collection'
@@ -128,7 +130,7 @@ export function composeForm(
                         ? 'duplicate-collection'
                         : undefined;
                 if (code) {
-                    diagnostics.push(Object.freeze({ code, path: snapshotGridPath(path) }));
+                    diagnostics.push(Object.freeze({ code, path: snapshot }));
                     return [];
                 }
                 placedCollections.add(key);
@@ -138,7 +140,8 @@ export function composeForm(
     const placeFields = (paths: readonly ValuePath[]): readonly FormFieldDefinition[] =>
         Object.freeze(
             paths.flatMap((path) => {
-                const key = formPathKey(path),
+                const snapshot = snapshotFormPath(path);
+                const key = formPathKey(snapshot),
                     field = fields.get(key);
                 const code = !field
                     ? 'unknown-field'
@@ -148,14 +151,7 @@ export function composeForm(
                         ? 'duplicate-field'
                         : undefined;
                 if (code) {
-                    diagnostics.push(
-                        Object.freeze({
-                            code,
-                            path: Object.freeze(
-                                path.map((segment) => Object.freeze({ ...segment })),
-                            ),
-                        }),
-                    );
+                    diagnostics.push(Object.freeze({ code, path: snapshot }));
                     return [];
                 }
                 placed.add(key);

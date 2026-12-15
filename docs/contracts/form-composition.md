@@ -116,6 +116,13 @@ Admitted named metadata (including exclusion flags, action state, renderer ident
 and container state) survives composition even when a supplied own property is not
 enumerable. An excluded field or collection cannot return through snapshot copying.
 
+Paths are ordinary dense arrays of own data entries. Each segment contains exactly
+its own `kind` and `name` or `key` data properties; accessors, custom array
+iteration and extra segment members reject. Non-enumerable own data properties
+retain their exact identity. Field and collection diagnostics carry the same
+frozen typed path used for placement. Collection paths additionally retain their
+property/row ordering restrictions.
+
 ## Accessible visual state and integration boundary
 
 Tabs use labelled tablist/tab/tabpanel relationships, roving tabindex, automatic
