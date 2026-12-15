@@ -178,6 +178,9 @@ export type { NumericSemantics } from './state/exact-numeric.js';
 export { validateField } from './validation/validate-field.js';
 export { validateDocument } from './validation/validate-document.js';
 export type {
+    ApplicationDocumentValidator,
+    ApplicationValidationIssue,
+    DocumentValidationIssue,
     ValidationFieldDefinition,
     FieldValidationPlan,
     ObjectValidationPlan,

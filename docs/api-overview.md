@@ -136,10 +136,13 @@ is introduced. A clean dirty comparison alone does not establish save completion
 | --- | --- |
 | `validateField()` | Apply the supported semantic constraints to one field/input |
 | `validateDocument()` | Traverse an immutable document against a separate declarative validation plan |
+| `DocumentSession.validate()` | Aggregate local validation and optional session-owned application evaluation over the current draft |
 
 Validation supports required/nullability, exact INTEGER/DECIMAL ranges and divisibility, Unicode text length, strict BOOLEAN/ENUM/BINARY/UUID checks, date/time/datetime profiles, and supported bounded pattern matching. Unsupported server-only pattern checks are deferred; they are not silently accepted.
 
 Document validation collects field issues, definition/structure diagnostics and deferred checks across nested objects and collections. Results use `definition-error > invalid > pending > valid` precedence. Validation does not modify document state, perform network requests, or submit a document.
+
+[Application validation](contracts/application-validation.md) adds consumer-owned blocking issues for fields, rows, collections and the document root to both editor binding and submission admission. Business rules remain external; the session reevaluates them on its current immutable draft. `validateDocument()` alone remains the local validator.
 
 ## Current limitations (not yet a 1.0 claim)
 
@@ -167,7 +170,8 @@ catalogs cover runtime component presentation and the five supplied themes.
 Validation, diagnostic and feedback-binding messages carry optional semantic
 descriptors and resolve reactively at presentation. Legacy and external strings
 remain literal unless their producer explicitly supplies a descriptor. Both
-catalogs contain 190 keys; see the [feedback audit](qa/internationalization-feedback.md).
+catalogs contain 192 keys, including the two application-validation feedback keys;
+see the historical [feedback audit](qa/internationalization-feedback.md).
 
 AUR-I18N-005 adds exact regional presentation through `formatAurValue`,
 `AurFormatter`, `AurValueFormat` and `AurFormattedValue`. Grid columns can explicitly

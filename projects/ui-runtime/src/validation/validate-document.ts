@@ -85,14 +85,30 @@ export interface DocumentStructureDiagnostic {
 
 export type DocumentDiagnostic = DefinitionDiagnostic | DocumentStructureDiagnostic;
 
+/** An application-owned blocking rule result, associated with a current document path. */
+export interface ApplicationValidationIssue {
+    readonly source: 'application';
+    readonly code: `application:${string}`;
+    readonly path: ValuePath;
+    readonly message: string;
+    readonly messageDescriptor?: AurMessageDescriptor;
+}
+export type DocumentValidationIssue = ValidationIssue | ApplicationValidationIssue;
+
 export interface DocumentValidationResult {
     readonly state: DocumentValidationState;
     readonly fields: readonly DocumentFieldValidation[];
-    readonly issues: readonly ValidationIssue[];
+    readonly issues: readonly DocumentValidationIssue[];
     readonly diagnostics: readonly DocumentDiagnostic[];
     readonly patternDiagnostics: readonly PatternDiagnostic[];
     readonly checks: readonly DeferredCheck[];
 }
+
+/** Synchronous, application-owned evaluation of the same immutable draft and local evidence. */
+export type ApplicationDocumentValidator = (
+    document: DocumentObject,
+    local: DocumentValidationResult,
+) => readonly ApplicationValidationIssue[];
 
 interface Context {
     document?: DocumentObject;

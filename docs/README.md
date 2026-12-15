@@ -4,6 +4,7 @@
 
 - [Installation and configuration](getting-started.md) · [Guía rápida en español](es/inicio-rapido.md)
 - [Public API and feature status](api-overview.md)
+- [Application validation and submission](contracts/application-validation.md)
 - [Internationalization guide](internationalization-guide.md)
 - [Action presentation specialization](action-presentation-specialization.md)
 - [Presentation specialization guide](presentation-specialization-guide.md)

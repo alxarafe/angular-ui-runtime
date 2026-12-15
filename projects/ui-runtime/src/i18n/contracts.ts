@@ -15,7 +15,7 @@ export interface AurMessageDescriptor {
 export interface AurFeedbackMessage {
     readonly message: string;
     readonly messageDescriptor?: AurMessageDescriptor;
-    readonly source?: 'local' | 'server' | 'deferred' | 'definition';
+    readonly source?: 'local' | 'application' | 'server' | 'deferred' | 'definition';
 }
 export interface AurCatalog {
     /** Stable owner identity; update replaces this registration atomically. */

@@ -174,7 +174,9 @@ test('monetary document validation and submit retain declared own restrictions',
     for (const currency of ['EUR', { path: [prop('currency')] }]) {
         const { session, plan } = fixture();
         const constraints = Object.defineProperty({}, 'minimum', { value: { value: '100' } });
-        const definition = Object.defineProperty({ ...decimal }, 'constraints', { value: constraints });
+        const definition = Object.defineProperty({ ...decimal }, 'constraints', {
+            value: constraints,
+        });
         const restricted = {
             ...plan,
             properties: { ...plan.properties, total: { ...money(currency), definition } },

@@ -30,7 +30,6 @@ import {
 import { DocumentSession } from '../state/document-session.js';
 import { documentEditorIdentity } from './document-editor-lifetime.js';
 import {
-    validateDocument,
     resolveDocumentMoneyProfile,
     type ObjectValidationPlan,
     type ValidationPlanNode,
@@ -40,7 +39,7 @@ import {
 import { resolveFieldClearAction } from './field-clear-policy.js';
 
 export interface EditorFeedback {
-    readonly source: 'local' | 'deferred' | 'server' | 'definition';
+    readonly source: 'local' | 'application' | 'deferred' | 'server' | 'definition';
     readonly path: ValuePath;
     readonly message: string;
     readonly code?: string;
@@ -137,11 +136,11 @@ export function bindDocumentEditor(
     options: DocumentBindingOptions,
 ): DocumentEditorSnapshot {
     const root = session.state.current;
-    const validation = validateDocument({ document: root, plan: options.plan });
+    const validation = session.validate(options.plan);
     const feedback: readonly EditorFeedback[] = Object.freeze([
         ...validation.issues.map((issue) =>
             Object.freeze({
-                source: 'local' as const,
+                source: issue.source,
                 path: issue.path,
                 message: issue.message,
                 ...('code' in issue ? { code: issue.code } : {}),

@@ -211,9 +211,10 @@ languages must ensure deployment environments include the corresponding Intl dat
 
 ## Component and theme coverage (AUR-I18N-003)
 
-Both built-in catalogs now contain 190 keys: 89 original component/theme presentation keys,
+Both built-in catalogs now contain 192 keys: 89 original component/theme presentation keys,
 two infrastructure examples, 93 validation/diagnostic/binding keys and one opt-in
-regional selection summary key, plus two unplaced-field group legends, one field clear label and two compact list summary keys.
+regional selection summary key, plus two unplaced-field group legends, one field clear label,
+two compact list summary keys and two application-validation feedback keys.
 Key, plural-branch and named-parameter parity are checked automatically. See the
 [coverage audit and exceptions](../qa/internationalization-components.md).
 
@@ -290,8 +291,8 @@ formatted. Existing messages deliberately do not expose bounds or field values.
 optional `messageDescriptor` and optional `source`. `AurI18n.feedback(item)` resolves
 the descriptor once (or retains the literal message), then formats an optional
 source using the existing source and wrapper catalogs. The body is a parameter,
-never recursively translated. Internal source tokens remain `local`, `server`,
-`deferred`, `definition`; only their displayed captions change language.
+never recursively translated. Internal source tokens are `local`, `application`,
+`server`, `deferred`, `definition`; only their displayed captions change language.
 
 Bindings preserve each descriptor and code in `EditorFeedback`. Field contexts,
 grid rows and detail collections add optional `feedbackMessages` arrays, preserving
