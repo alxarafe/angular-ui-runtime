@@ -82,7 +82,14 @@ const contexts: FormFieldContexts = {
 
 `fieldChange` emits `{ id, path, value }`. The application updates its own contexts;
 the host never silently stores a second value. Disabled/read-only contexts suppress
-forwarding even if a renderer emits. `actionSelected` emits an opaque string ID,
+forwarding even if a renderer emits. Scalar and lossless edits, selector paging,
+and touched intents also consult the live parent binding. Automatic fields must
+remain in an active placement (selected tab and expanded section, or unplaced
+fallback); their field and context snapshots must still match by reference.
+Standalone `SemanticField` likewise checks its current field and context snapshots
+and live parent read-only state. Intents from a stale child binding are suppressed
+until the current binding is delivered. These checks do not replace application
+authorization or document validation. `actionSelected` emits an opaque string ID,
 never HTTP, routing, authentication or an executable business callback. Buttons are
 `type="button"`; native form submission is prevented and has no save meaning.
 

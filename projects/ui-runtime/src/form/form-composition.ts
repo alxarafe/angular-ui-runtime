@@ -59,7 +59,7 @@ import type {
     ValuePath,
 } from './form-definition.js';
 
-import { FormFrame, FormFieldOutlet } from './form-outlets.js';
+import { FormFrame, FormFieldOutlet, type FieldOwnerAdmission } from './form-outlets.js';
 import { DetailGrid } from '../grid/grid.js';
 import {
     validateGrid,
@@ -216,6 +216,9 @@ import {
                                                                                 ]!
                                                                             "
                                                                             [readOnly]="readOnly()"
+                                                                            [ownerAdmission]="
+                                                                                fieldOwnerAdmission
+                                                                            "
                                                                             (fieldChange)="
                                                                                 fieldChange.emit(
                                                                                     $event
@@ -352,6 +355,7 @@ import {
                                             [field]="field"
                                             [context]="boundContexts()[field.id]!"
                                             [readOnly]="readOnly()"
+                                            [ownerAdmission]="fieldOwnerAdmission"
                                             (fieldChange)="fieldChange.emit($event)"
                                             (fieldEdit)="fieldEdit.emit($event)"
                                             (fieldPage)="fieldPage.emit($event)"
@@ -625,6 +629,22 @@ export class FormComposition {
         )
             this.expand(tab, section, collapsed);
     }
+    /** Admit field intents only against the parent's current placement and snapshot. */
+    protected readonly fieldOwnerAdmission: FieldOwnerAdmission = (field, context) => {
+        if (this.readOnly()) return false;
+        const contexts = this.boundContexts();
+        if (!Object.hasOwn(contexts, field.id) || contexts[field.id] !== context) return false;
+        const composition = this.composition();
+        if (composition.unplaced.includes(field)) return true;
+        const tab = composition.tabs.find((entry) => entry.id === this.selectedTab());
+        return (
+            tab?.sections.some(
+                (section) =>
+                    !this.collapsed(tab.id, section) &&
+                    section.groups.some((group) => group.fields.includes(field)),
+            ) ?? false
+        );
+    };
     protected readonly collectionReadOnlySource = (): boolean => this.readOnly();
     protected readonly collectionBusinessSource: DetailBusinessActionOwner['source'] = (
         scope,
