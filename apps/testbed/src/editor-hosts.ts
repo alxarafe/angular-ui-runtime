@@ -4,16 +4,21 @@ import {
     DestroyRef,
     ElementRef,
     computed,
+    effect,
     inject,
     input,
     output,
     signal,
+    untracked,
     viewChild,
+    ViewContainerRef,
+    type ComponentRef,
 } from '@angular/core';
 import {
     AurEditorValuePresentation,
     AurI18n,
     FormComposition,
+    SemanticField,
     ThemeService,
     createEditorBindingIdentity,
     type EditorPresentation,
@@ -25,6 +30,7 @@ import {
     type PresencePresentationContext,
     type EditingInput,
     type FormDefinition,
+    type FormFieldDefinition,
     type FormFieldEdit,
     type FieldRendererContext,
     type FieldValue,
@@ -58,7 +64,12 @@ let capturedPage: (() => unknown) | undefined;
 let delegated: { emit(): void; alive(): boolean } | undefined;
 @Component({
     template: `<label [for]="context().id">{{ context().label }}</label>
-        <select [id]="context().id" [value]="context().value ?? ''" (change)="choose($event)">
+        <select
+            [id]="context().id"
+            [value]="context().value ?? ''"
+            [disabled]="context().disabled || context().readOnly"
+            (change)="choose($event)"
+        >
             <option value="" disabled>Choose</option>
             @for (choice of context().choices ?? []; track choice) {
                 <option [value]="choice">{{ choice }}</option>
@@ -84,6 +95,7 @@ class HostScalarRenderer {
     }
 }
 let replay: (() => unknown) | undefined;
+let capturedDraftAlive: (() => boolean) | undefined;
 @Component({
     imports: [AurEditorValuePresentation],
     template: `<section
@@ -96,6 +108,7 @@ let replay: (() => unknown) | undefined;
     </section>`,
 })
 class HostPresentation implements EditorPresentation {
+    private readonly owner = inject(DestroyRef);
     readonly context = input.required<EditorPresentationContext>();
     private readonly display = viewChild.required(AurEditorValuePresentation);
     focus(role: EditorRole): boolean {
@@ -110,6 +123,7 @@ class HostPresentation implements EditorPresentation {
     capture(): void {
         const context = this.context(),
             surface = context.surfaces.find((s) => s.kind === 'text')!;
+        capturedDraftAlive = () => !this.owner.destroyed;
         capturedPage = () => context.observe({ kind: 'page', direction: 'next' });
         replay = () =>
             context.observe({
@@ -197,43 +211,180 @@ export const EDITOR_HOST_THEMES = [
         components: { presence: HostPresence },
     },
 ];
+// Exercise the parent input boundary directly using Angular's public ComponentRef API.
+// A captured renderer is deliberately replayed in the same turn as a parent input
+// change, before Angular delivers the new inputs to its existing child view.
+@Component({
+    selector: 'qa-owner-admission-probe',
+    template: `<button type="button" (click)="replayCaptured()">Replay current field</button>
+        <button type="button" (click)="replaceContext(false)">Replace context and replay</button>
+        <button type="button" (click)="replaceContext(true)">Replace record and replay</button>
+        <button type="button" (click)="lockAndReplay()">Lock parent and replay</button>
+        <button type="button" (click)="unlock()">Unlock parent</button>
+        <button type="button">Focus outside</button>
+        <section aria-label="Owner probe field"><ng-container #probeTarget /></section>
+        <output data-testid="probe-value">{{ encode(value()) }}</output>
+        <output data-testid="probe-counts">{{ encode([changes(), edits(), pages()]) }}</output>
+        <output data-testid="probe-touched">{{ touches() }}</output>
+        <output data-testid="probe-replays">{{ replays() }}</output>
+        <output data-testid="probe-alive">{{ aliveAtReplay() }}</output>`,
+})
+class OwnerAdmissionProbe {
+    private readonly theme = inject(ThemeService);
+    private readonly target = viewChild('probeTarget', { read: ViewContainerRef });
+    private readonly manual = new URLSearchParams(location.search).has('manual');
+    private readonly trackTouch = new URLSearchParams(location.search).has('touch');
+    private ref?: ComponentRef<SemanticField> | ComponentRef<FormComposition>;
+    private identity = createEditorBindingIdentity();
+    private readonly field: FormFieldDefinition = {
+        id: 'probe',
+        path: [{ kind: 'property', name: 'probe' }],
+        artifact: 'field.ENUM',
+    };
+    private readonly definition: FormDefinition = {
+        id: 'probe-form',
+        label: 'Owner probe form',
+        fields: [this.field],
+    };
+    readonly value = signal<EditingInput>(
+        scalarMode ? { kind: 'value', value: '01' } : { kind: 'raw', text: 'initial draft' },
+    );
+    readonly changes = signal(0);
+    readonly edits = signal(0);
+    readonly pages = signal(0);
+    readonly touches = signal(0);
+    readonly replays = signal(0);
+    readonly aliveAtReplay = signal(false);
+    readonly encode = JSON.stringify;
+    private readonly increment = (value: number) => value + 1;
+    constructor() {
+        if (!scalarMode) this.theme.activate('host-external');
+        effect(() => {
+            const target = this.target();
+            if (!target) return;
+            untracked(() => {
+                const ref = this.manual
+                    ? target.createComponent(SemanticField)
+                    : target.createComponent(FormComposition);
+                this.ref = ref;
+                if (this.manual) ref.setInput('field', this.field);
+                else ref.setInput('definition', this.definition);
+                ref.instance.fieldChange.subscribe((event) => {
+                    this.changes.update(this.increment);
+                    this.value.set({ kind: 'value', value: event.value });
+                    this.bindContext();
+                });
+                ref.instance.fieldEdit.subscribe((event) => {
+                    this.edits.update(this.increment);
+                    this.value.set(event.input);
+                    this.bindContext();
+                });
+                ref.instance.fieldPage.subscribe(() => this.pages.update(this.increment));
+                ref.instance.fieldTouched.subscribe(() => this.touches.update(this.increment));
+                this.bindContext();
+            });
+        });
+    }
+    private bindContext(): void {
+        const value = this.value();
+        const context: FieldRendererContext = {
+            id: 'owner-probe-value',
+            label: 'Probe value',
+            value: scalarMode && value.kind === 'value' ? value.value : null,
+            editingIdentity: this.identity,
+            choices: ['01', '02'],
+            ...(scalarMode
+                ? {}
+                : {
+                      documentInput: value,
+                      selector: {
+                          options: [
+                              { value: '01', label: 'First option' },
+                              { value: '02', label: 'Second option' },
+                          ],
+                          previous: false,
+                          next: true,
+                      },
+                  }),
+            ...(this.trackTouch ? { interaction: { touched: false, submitted: false } } : {}),
+        };
+        if (this.manual) this.ref?.setInput('context', context);
+        else {
+            this.ref?.setInput('contexts', { probe: context });
+            this.ref?.setInput('editingIdentity', this.identity);
+        }
+    }
+    replayCaptured(): void {
+        this.replays.update(this.increment);
+        this.aliveAtReplay.set(
+            scalarMode ? (delegated?.alive() ?? false) : (capturedDraftAlive?.() ?? false),
+        );
+        if (scalarMode) delegated?.emit();
+        else {
+            capturedPage?.();
+            replay?.();
+        }
+    }
+    replaceContext(record: boolean): void {
+        if (record) this.identity = createEditorBindingIdentity();
+        this.value.set(
+            scalarMode
+                ? { kind: 'value', value: '01' }
+                : { kind: 'raw', text: 'replacement draft' },
+        );
+        this.bindContext();
+        this.replayCaptured();
+    }
+    lockAndReplay(): void {
+        this.ref?.setInput('readOnly', true);
+        this.replayCaptured();
+    }
+    unlock(): void {
+        this.ref?.setInput('readOnly', false);
+    }
+}
 @Component({
     selector: 'qa-testbed',
-    imports: [FormComposition],
-    template: `<button (click)="theme.activate('host-external')">Replace host presentation</button>
-        <button (click)="theme.activate('default')">Restore host Default</button>
-        <button (click)="theme.activate('alternative')">Use host Alternative</button>
-        <button (click)="theme.activate('host-presence')">Replace host presence</button>
-        <button (click)="replayPresence()">Replay host presence</button>
-        <button (click)="replaceAndReplayPresence()">Replace presence and replay</button>
-        <button (click)="i18n.setLanguage('es')">Host Spanish</button>
-        <output data-testid="presence-admitted">{{ presenceAdmitted() }}</output>
-        <output data-testid="presence-alive-at-replay">{{ presenceAliveAtReplay() }}</output>
-        <button (click)="readonly.update(toggle)">Host readonly</button>
-        <button (click)="identity.set(createIdentity())">Replace host owner</button>
-        <button (click)="replay()">Replay host draft</button>
-        <button (click)="form.revealPath(path)">Reveal host field</button>
-        <button (click)="mode.set('enum')">Use ENUM host</button>
-        <button (click)="mode.set('optional')">Use optional host</button>
-        <button (click)="retarget.update(toggle)">Replace host path</button>
-        <button (click)="replaceAndReplay()">Replace presentation and replay delegate</button>
-        <output data-testid="delegate-alive-at-replay">{{ aliveAtReplay() }}</output>
-        <button (click)="optionsChanged.update(toggle)">Change host options</button>
-        <button (click)="replayPage()">Replay host page</button>
-        <output data-testid="host-pages">{{ pages() }}</output>
-        <aur-form
-            #form
-            [definition]="definition()"
-            [contexts]="contexts()"
-            (fieldEdit)="edit($event)"
-            (fieldChange)="change($event)"
-            (fieldPage)="pages.update(increment)"
-        />
-        <output data-testid="host-input">{{ encode(value()) }}</output>
-        <output data-testid="host-events">{{ events() }}</output>
-        <output data-testid="host-scalar">{{ scalar() }}</output>`,
+    imports: [FormComposition, OwnerAdmissionProbe],
+    template: `@if (ownerProbe) {
+            <qa-owner-admission-probe />
+        } @else {
+            <button (click)="theme.activate('host-external')">Replace host presentation</button>
+            <button (click)="theme.activate('default')">Restore host Default</button>
+            <button (click)="theme.activate('alternative')">Use host Alternative</button>
+            <button (click)="theme.activate('host-presence')">Replace host presence</button>
+            <button (click)="replayPresence()">Replay host presence</button>
+            <button (click)="replaceAndReplayPresence()">Replace presence and replay</button>
+            <button (click)="i18n.setLanguage('es')">Host Spanish</button>
+            <output data-testid="presence-admitted">{{ presenceAdmitted() }}</output>
+            <output data-testid="presence-alive-at-replay">{{ presenceAliveAtReplay() }}</output>
+            <button (click)="readonly.update(toggle)">Host readonly</button>
+            <button (click)="identity.set(createIdentity())">Replace host owner</button>
+            <button (click)="replay()">Replay host draft</button>
+            <button (click)="form.revealPath(path)">Reveal host field</button>
+            <button (click)="mode.set('enum')">Use ENUM host</button>
+            <button (click)="mode.set('optional')">Use optional host</button>
+            <button (click)="retarget.update(toggle)">Replace host path</button>
+            <button (click)="replaceAndReplay()">Replace presentation and replay delegate</button>
+            <output data-testid="delegate-alive-at-replay">{{ aliveAtReplay() }}</output>
+            <button (click)="optionsChanged.update(toggle)">Change host options</button>
+            <button (click)="replayPage()">Replay host page</button>
+            <output data-testid="host-pages">{{ pages() }}</output>
+            <aur-form
+                #form
+                [definition]="definition()"
+                [contexts]="contexts()"
+                (fieldEdit)="edit($event)"
+                (fieldChange)="change($event)"
+                (fieldPage)="pages.update(increment)"
+            />
+            <output data-testid="host-input">{{ encode(value()) }}</output>
+            <output data-testid="host-events">{{ events() }}</output>
+            <output data-testid="host-scalar">{{ scalar() }}</output>
+        }`,
 })
 export class EditorHostsTestbed {
+    readonly ownerProbe = new URLSearchParams(location.search).has('owner-probe');
     readonly theme = inject(ThemeService);
     readonly i18n = inject(AurI18n);
     readonly presenceAdmitted = signal<boolean | null>(null);
