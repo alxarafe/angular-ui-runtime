@@ -39,6 +39,32 @@ perform that build. A single build copied twice is not a reproducibility check.
 Historical QA documents retain the commands/results actually used at the time;
 their old `test/check/pack` sequences do not override this current policy.
 
+## Pre-beta incremental acceptance
+
+Decision agreed on 2026-12-16, before the first beta publication. The unit of
+incremental acceptance is the scoped correction; the unit of release acceptance
+is the exact integrated release state.
+
+- Before merging, review the complete diff, relevant focused Docker checks,
+  execution evidence and its correspondence to the candidate source. Apply the
+  documentation-only review rule where applicable. Explain any retained evidence
+  after a rebase or other change; equal diff statistics alone do not prove equality.
+- Full CI may remain pending at an incremental merge, subject to repository
+  protection rules and separate explicit merge authorization. Do not disable CI,
+  weaken its assertions or interpret pending or failed CI as acceptance.
+- Inspect failed checks promptly. Correct related defects before accepting the
+  affected change. For an unrelated failure, record and resolve it separately;
+  independent work may continue. Investigate uncertain attribution before
+  accepting affected work. Stop work that depends on a known integrity defect.
+- Avoid duplicate local full checks when CI covers the same state and inputs.
+  Keep failed and successful evidence traceable to their actual revisions.
+- Before publication, require one successful complete check of the actual release
+  state with all required package, consumer and browser evidence. Earlier focused
+  checks and incremental merges cannot substitute for this gate.
+
+This policy changes the timing of incremental merges, not the acceptance
+criteria, publication authorization or evidence integrity requirements.
+
 ## Scoped Cyberpunk viewport rasterization exception
 
 The numerical comparison continues to examine every RGBA pixel in all twenty

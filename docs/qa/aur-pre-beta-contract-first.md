@@ -121,6 +121,58 @@ establishes the stable compatibility commitment. Deferred architectural issues
 can then be tackled against the stable public contract and regression suite;
 urgent integrity fixes are never postponed until 1.0.
 
+## CTR-07 and CTR-08 integrity checkpoint (2026-12-16)
+
+Reviewed integration base: `cf115b27882f27993dc42b44b8de582c8aba2885`
+(PR #119). The following identified corrections are merged. The recorded focused
+run manifests report success and exit code zero; their retained log hashes and
+counts were checked. They are not complete acceptance manifests.
+
+| Correction | PR | Scope | Focused execution | Passed |
+| --- | --- | --- | --- | ---: |
+| CTR-07-INTEGRITY-001 | #110 | Data-only action catalogue admission | `20261215T194348Z-test-j0E04F` | 122 |
+| CTR-07-INTEGRITY-002 | #112 | Detail action document and row lifetimes | `20261215T200553Z-test-ieeidm` | 130 |
+| CTR-07-INTEGRITY-003 | #113 | Form action document lifetime | `20261215T202134Z-test-P5pWM7` | 95 |
+| CTR-07-INTEGRITY-004 | #114 | Current parent ownership for structural grid actions | `20261215T204744Z-test-lK5SiR` | 84 |
+| CTR-07-INTEGRITY-005 | #117 | Current parent ownership for cell intents | `20261216T081910Z-test-mraxa4` | 80 |
+| CTR-07-INTEGRITY-006 | #119 | Current parent ownership for automatic and manual field intents | `20261216T084224Z-test-BJprti` | 84 |
+| CTR-08-INTEGRITY-001 | #115 | Preservation of admitted declarative metadata | `20261215T210039Z-test-AdnRlZ` | 76 |
+| CTR-08-INTEGRITY-002 | #116 | Canonical typed path admission and diagnostics | `20261215T211406Z-test-Txi3pk` | 146 |
+
+Total: 817 passing focused test executions across these eight runs, with
+potentially overlapping coverage, not 817 distinct tests. CI-only corrections
+#111 and #118 are separate. The main-branch CI run 49753688220 failed on the
+Cyberpunk mobile navigation focus test; #118 addresses the test's responsive
+transition synchronization. The reviewer reported ten passing focused browser
+repetitions after that correction. Integrated acceptance of the later state
+is still pending at this checkpoint (run 49761920493).
+
+The listed implementation corrections are complete as scoped increments. This
+checkpoint does not establish exhaustive CTR-07/08 contract coverage or close
+the original audit findings indiscriminately. Carry forward:
+
+- CTR-09 and combined installed-package/independent consumer acceptance: exercise
+  automatic, mixed and manual composition, actual scalar/lossless/paging/touched
+  output admission, current parent restrictions, placement changes, replaced
+  documents and rows, focus, retained drafts and live configuration. Preserve
+  legitimate interactions; the new owner checks need integrated coverage, not
+  only direct tests of the parent admission callbacks.
+- Consumer manual and Showcase: document and demonstrate binding the current
+  `DocumentEditorSnapshot.editingIdentity` to `FormComposition.editingIdentity`
+  where using the document adapter. Verify lifetime retirement through the public
+  contract. Do not imply that manually supplied identities arise automatically.
+- Reconcile `MANUAL-COMPOSITION`, `SHOWCASE-MANUAL-PAGES` and `MANUAL-ACCEPTANCE`
+  in the [manual composition register](../architecture/manual-page-composition.md),
+  along with the remaining original findings and existing issues. Do not mark
+  capabilities implemented or documented merely because their pending work is
+  listed here. Preserve independent consumer and final release gates.
+
+Continue with CTR-09 while tracking integrated CI and addressing any newly
+identified integrity defect immediately. The agreed [incremental acceptance
+policy](verification-policy.md#pre-beta-incremental-acceptance) permits scoped
+merges without waiting for every full CI run, but does not permit publication
+without full acceptance of the release state.
+
 ## Execution order and acceptance
 
 1. Establish the initial beta contract and classify the original findings.
