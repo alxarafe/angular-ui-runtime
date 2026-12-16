@@ -38,9 +38,12 @@ the tested source, not complete structural or human visual approval.
 - **G3-INNER-REGIONS:** verify cumulative inheritance and exact identity on
   independent compatible regions, including field types and future members.
   Do not merge arbitrary compiled templates or bypass existing ownership.
-- **G3-MANUAL:** [manual page guide](../manual-page-composition-guide.md) added;
-  documentation and installed combined manual/mixed-page acceptance remain
-  open for the outstanding capabilities. See [manual composition](../architecture/manual-page-composition.md).
+- **G3-MANUAL:** focused installed and independent consumer acceptance is recorded
+  in [CTR-09](ctr-09-composition-acceptance.md); the [form quickstart](../form-quickstart.md),
+  [field configuration guide](../field-configuration-guide.md) and manual page guide
+  document the verified public path. Actual Showcase composition, broader visual
+  and accessibility review and final release verification remain open; see
+  [manual composition](../architecture/manual-page-composition.md).
 - **G3-REGRESSION:** cumulative automated verification passed in
   `20261215T093641Z-check-gVC9mN`. The shared single-line geometry correction
   includes PASSWORD and future native fields. Four Default/Alternative

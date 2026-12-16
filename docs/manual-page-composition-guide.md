@@ -3,7 +3,9 @@
 Use the existing AUR bootstrap providers and installed theme styles described in
 [Getting started](getting-started.md). All examples use the public facade;
 advanced consumers can import the same runtime APIs from `@alxarafe/ui-runtime`.
-No ARP service, new theme or duplicate runtime is required.
+No ARP service, new theme or duplicate runtime is required. Start with the
+[form quickstart](form-quickstart.md) and [field configuration guide](field-configuration-guide.md)
+for a complete runnable consumer example.
 
 ## Manual page with a controlled semantic field
 
@@ -160,9 +162,9 @@ Use the existing panel/surface specialization for visual changes, not a second
 settings presentation registry. The application may arrange the public field
 hosts with an ordinary responsive layout; never style the private editor DOM.
 The selector may show a disabled placeholder; it is not an allowed choice.
-The standalone settings browser probe is a candidate until it has run against
-the installed packages. Actual Showcase composition and visual review remain
-separate consumer acceptance.
+The installed settings probe and combined independent consumer have passed
+focused Chromium checks. Actual Showcase composition and visual review remain
+separate consumer acceptance. See the [acceptance report](qa/ctr-09-composition-acceptance.md).
 
 ## Password entry on an application-owned page
 
@@ -288,9 +290,13 @@ application state and the separate password contract.
 
 ## Acceptance status
 
-Installed standalone semantic fields, password and retained field frames have
-selective browser evidence. This guide describes their actual public contracts;
-it is not evidence that the combined automatic/mixed/manual Showcase pages,
-all optional controls or live locale/navigation combinations have passed. Those
-consumer checks and the cumulative verification remain in the
+Focused installed-package and independent consumer checks have now verified
+representative automatic, mixed and manual composition, live theme/language/locale
+changes, optional controls, current ownership and ephemeral password handling.
+The [acceptance report](qa/ctr-09-composition-acceptance.md) identifies precisely
+which scenarios were executed. Use the [verified independent example](form-quickstart.md#run-the-verified-independent-example)
+to reproduce its historical acceptance. It is not a claim that every optional
+control, complete accessibility, actual Showcase pages or the final release
+have been accepted. Those remaining obligations are tracked in the
+[manual composition register](architecture/manual-page-composition.md) and
 [transversal audit](qa/presentation-family-audit.md).
