@@ -1,0 +1,9 @@
+# Independent AUR consumer — prerelease acceptance
+
+This disposable Angular application follows the public facade, getting-started and manual composition guides. It uses no source aliases, QA components, runtime internals, ARP or Showcase. The compatible Angular/Playwright dependency lock graphs are derived from the verified repository toolchain; application sources and browser tests are independent. The four additional official themes are registered unchanged; Default is registered by `provideAur`. The optional priority renderer is a distinct application-owned extension on a separate route; it is not a packaged rating widget and does not modify official themes. The synthetic password is never persisted or logged by the application.
+
+## Run with Docker
+
+Extract outside the AUR repository. From the clean runtime checkout at `65120233950c04f35ce20d4aedcadde49473032e`, run `python3 /path/to/aur-independent-consumer/check.py`. The runner builds the seven APF archives, verifies provenance and hashes, copies the independent project, installs exact local archives in an isolated container using strict peers and the locked toolchain, builds with strict Angular templates and executes four browser scenarios at two viewports. No host Node/npm or persistent container is required. Evidence is written under `artifacts/diagnostics/AUR-CTR-09-ACCEPTANCE-004-*`.
+
+The application exercises automatic scalar composition, document-backed mixed composition with an application slot, standalone lossless editing, live theme/language/locale changes, a manual password field and an optional control owned by the application. The save adapter is synthetic, not a server. Manual visual/accessibility assessment, real registry installation, full release validation and fresh autonomous Showcase startup remain separate. The package archives are not published and their declared versions are unchanged.

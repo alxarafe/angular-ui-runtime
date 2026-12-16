@@ -1,8 +1,10 @@
-# Automatic, mixed and manual application pages — capability and pending acceptance
+# Automatic, mixed and manual application pages — capability and acceptance
 
 This record preserves the architectural requirement independently of the action
-contract work. It records capability status and future acceptance work, not an
-authorization to expand the current release scope.
+contract work. It records capability status, scoped acceptance and remaining work, not an
+authorization to expand the current release scope. The current disposition is
+recorded in [CTR-09 focused acceptance](../qa/ctr-09-composition-acceptance.md);
+the original audit and contract review below are retained as historical baselines.
 
 ## Existing architectural requirement
 
@@ -18,11 +20,11 @@ The neutral URP protocol and its ARP adapter remain separate integration work.
 
 | Capability | Current evidence and remaining work |
 | --- | --- |
-| Declarative forms and lists without an ARP dependency | Public `FormComposition`, `composeForm`, `ListGrid`, document contracts and consumer-owned inputs/outputs. Implemented primitives; generated ARP/URP integration is separate. |
-| Mixed declarative and application-authored content | Public `FormSlot` with retained local templates; see [form composition](../contracts/form-composition.md). Implemented form extension mechanism. |
-| Manually composed pages | Public `SemanticField`, `ThemeScope`, shell/navigation/panel outlets and editor/presence APIs. Standalone scalar and lossless fields and retained frames have selective installed evidence. The internal `FormFieldOutlet` remains private. Combined manual/mixed/automatic consumer acceptance, optional controls and live configuration continuity remain pending. |
-| Theme, language and locale continuity | Reactive configuration is implemented; see [internationalization](../contracts/internationalization.md) and [regional formatting](../contracts/regional-formatting.md). Combined automatic/mixed/manual page acceptance across navigation and live configuration changes remains pending. |
-| Password entry | Public `PasswordField` uses an ephemeral native input and separate value-free theme artifact. Selective installed tests cover masking, retention and explicit consumption. Production authentication and the proposed URP secret profile remain separate. Never treat secrets as ordinary persisted document values or expose them in diagnostics. |
+| Declarative forms and lists without an ARP dependency | Public `FormComposition`, `composeForm`, `ListGrid`, document contracts and consumer-owned inputs/outputs. Automatic scalar and document-backed form composition have focused installed and independent consumer evidence; generated ARP/URP integration and broader list acceptance are separate. |
+| Mixed declarative and application-authored content | Public `FormSlot` with retained local templates; see [form composition](../contracts/form-composition.md). Retained slot content, permission propagation and absence of nested native forms have focused installed and independent consumer evidence. |
+| Manually composed pages | Public `SemanticField`, `ThemeScope`, shell/navigation/panel outlets and editor/presence APIs. Standalone scalar/lossless fields, optional controls, current ownership and combined page composition have focused installed and independent consumer evidence. The internal `FormFieldOutlet` remains private. Actual Showcase scenarios and broader acceptance remain separate. |
+| Theme, language and locale continuity | Reactive configuration is implemented; see [internationalization](../contracts/internationalization.md) and [regional formatting](../contracts/regional-formatting.md). Combined automatic/mixed/manual pages retain drafts across all five official themes and independent language/locale changes in focused installed and external consumer tests. Actual Showcase scenarios and visual acceptance remain open. |
+| Password entry | Public `PasswordField` uses an ephemeral native input and separate value-free theme artifact. Selective installed and independent consumer tests cover masking, retention, explicit consumption and clearing. Production authentication and the proposed URP secret profile remain separate. Never treat secrets as ordinary persisted document values or expose them in diagnostics. |
 
 ## Standalone field source audit (historical 001A baseline)
 
@@ -78,7 +80,9 @@ theme/language/locale changes. Existing form/grid/list-query and editor suites
 remain mandatory. The source audit does not establish standalone browser or
 package acceptance, and does not close any pending work below.
 
-## Pending work (tracked together)
+## Original pending work (tracked together)
+
+Historical scope; see the current dispositions immediately below the contract review.
 
 - **MANUAL-COMPOSITION:** verify and document the public consumer composition path
   for manual and mixed pages, including independently usable semantic controls,
@@ -136,6 +140,27 @@ for these checks. If a capability is missing or incomplete, retain its pending
 entry and manual obligation; classify the concrete gap before choosing an
 implementation or issue. Do not close `MANUAL-COMPOSITION`,
 `SHOWCASE-MANUAL-PAGES` or `MANUAL-ACCEPTANCE` on the basis of this source review.
+
+## CTR-09 focused acceptance (2026-12-16)
+
+See the [acceptance report](../qa/ctr-09-composition-acceptance.md) for the exact
+bases, evidence hashes, completed scenarios and outstanding limits. The tested
+[disposable consumer source](../examples/independent-consumer/src/main.ts) and
+[reproduction guide](../form-quickstart.md#run-the-verified-independent-example)
+are retained as documentation, not as a permanent runtime demo or a production
+application. The documented [field configuration guide](../field-configuration-guide.md)
+explains the public catalogue, renderer context, channels and permission boundary.
+
+| Tracked item | Current disposition |
+| --- | --- |
+| MANUAL-COMPOSITION | Public form composition scope accepted with the documented and executable example. Retain the limits of optional-control resolution, manual permissions, password separation and application-owned state. No new runtime capability is implied. |
+| MANUAL-ACCEPTANCE | Focused installed-APF and independent consumer checks passed. Broader visual/accessibility review, fresh registry install and complete release verification remain open. |
+| SHOWCASE-MANUAL-PAGES | Open. Verify the actual separate Showcase consumer (login, simulated logout, About, coexistence of page kinds and settings), document-backed root identity, and autonomous startup when published packages are available. Do not copy the disposable example into Showcase as a substitute for its own scenarios. |
+
+`PasswordField` is intentionally outside ordinary declarative document fields;
+no show/hide control is provided by its current contract. This is a documented
+limit, not approval of a new feature or a replacement for authentication policy.
+Any future extension requires a separately agreed secret-handling contract.
 
 ### 001B candidate implementation
 

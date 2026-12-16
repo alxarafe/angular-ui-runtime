@@ -1,0 +1,10 @@
+@import '@alxarafe/aur/theme.css';
+@import '@alxarafe/ui-theme-alternative/theme.css';
+@import '@alxarafe/ui-theme-cyberpunk/theme.css';
+@import '@alxarafe/ui-theme-vintage/theme.css';
+@import '@alxarafe/ui-theme-high-contrast/theme.css';
+body { margin: 0; }
+.consumer-page { box-sizing: border-box; padding: 1rem; min-width: 0; max-width: 100%; }
+.consumer-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .5rem; }
+.consumer-page [hidden] { display: none !important; }
+.consumer-status { display: block; overflow-wrap: anywhere; white-space: pre-wrap; }

@@ -173,6 +173,22 @@ policy](verification-policy.md#pre-beta-incremental-acceptance) permits scoped
 merges without waiting for every full CI run, but does not permit publication
 without full acceptance of the release state.
 
+## CTR-09 composition checkpoint (2026-12-16)
+
+The [focused composition acceptance report](ctr-09-composition-acceptance.md)
+records PRs #122–125 and the external consumer execution on the merged #125
+base. Representative automatic, mixed and manual forms, permission and identity
+admission, optional controls, ephemeral password entry and live configuration
+have installed browser evidence. The [form quickstart](../form-quickstart.md),
+[field configuration guide](../field-configuration-guide.md) and exact disposable
+consumer source close the scoped documentation obligations. The historical
+CTR-07/08 checkpoint above is retained, not reclassified as exhaustive acceptance.
+
+Carry forward actual Showcase adoption, broader manual visual/accessibility
+review, release documentation and distribution, and complete verification of
+the exact beta release. Keep all unaddressed audit findings and issue obligations
+open. Do not repeat valid focused tests merely to close documentation.
+
 ## Execution order and acceptance
 
 1. Establish the initial beta contract and classify the original findings.
