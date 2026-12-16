@@ -65,6 +65,15 @@ through a new local editor engine. `readOnly`, disabled, exclusion and feedback
 use the existing field contracts. The application remains responsible for
 business validation, persistence and access policy.
 
+If a manually controlled field is reused for a different logical record with the
+same field ID and path, supply `context.editingIdentity` using the public
+`createEditorBindingIdentity()` helper. Retain the token during ordinary edits
+and theme/language/locale changes; replace it when the record is replaced.
+For a document-backed manual field, use the field context derived by
+`bindDocumentEditor` and retain its identity instead of inventing a second one.
+Do not infer editing permission from a token. The parent still controls the
+field definition, context and effective read-only state.
+
 ## Immediate application settings
 
 A disclosure can remain entirely application-owned while its controls use AUR.
@@ -177,6 +186,52 @@ its own router and navigation policy. Theme/language/locale changes use the
 existing services; application labels must be translated by their owner and
 passed as updated contexts. Layout, validation and navigation rules are not
 implied by a theme.
+
+### Document-backed automatic and mixed pages
+
+The document adapter is optional. For controlled scalar forms, provide the
+catalogue and contexts directly and consume `fieldChange`. For a document-backed
+form, derive a current `DocumentEditorSnapshot` with `bindDocumentEditor` and
+bind its root editing identity as well as its contexts. The following is the
+binding portion of an application-owned component; `editor()` is its reactive
+snapshot and the handlers are supplied by the application:
+
+```html
+<aur-form
+    [definition]="definition"
+    [layout]="layout"
+    [contexts]="editor().contexts"
+    [collectionContexts]="editor().collectionContexts"
+    [editingIdentity]="editor().editingIdentity"
+    (fieldChange)="onFieldIntent($event)"
+    (fieldEdit)="onFieldIntent($event)"
+    (collectionChange)="onCollectionIntent($event)"
+    (collectionEdit)="onCollectionIntent($event)"
+    (actionSelected)="onAction($event)"
+/>
+```
+
+Import `FormComposition` and, for document editing, `bindDocumentEditor`,
+`applyDocumentFieldIntent` and `applyDocumentCollectionIntent` from the public
+package. The adapters apply the corresponding field or collection edit to the
+current `DocumentSession`; an add-row intent requires an application-prepared
+row. The handlers must not coerce lossless inputs into scalar values or process
+an edit twice. The application owns the query and interaction state for
+`fieldPage`, `collectionPage`, `fieldTouched` and `collectionTouched` when used.
+Refresh the binding after session or presentation changes. The same root identity
+is retained by `presentDocumentEditor` if the application uses the opt-in feedback
+projection.
+
+For mixed pages, insert the `FormSlot` template described above inside this form.
+Slot content must honor the supplied `readOnly` context and the application's
+current permissions; arbitrary Angular content is not automatically a document
+editor. The application owns its state and event handlers. For independently
+composed manual fields, bind the corresponding field lifetime, not a replacement
+for the document root token. See [editor bindings](contracts/editor-bindings.md)
+for the complete channel and lifetime rules, and the
+[document state contract](contracts/document-state.md) for validation, submission
+and authoritative outcomes. Root action admission is not document submission;
+use the session's submit protocol for saves and validate again on the server.
 
 ## Optional specialization
 

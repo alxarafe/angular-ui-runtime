@@ -67,6 +67,19 @@ an unrelated row does not retire them. Manual grid owners may provide these
 optional identities and must replace them when the logical target is replaced.
 No token is included in outward intents or projected to theme components.
 
+`bindDocumentEditor` also supplies `DocumentEditorSnapshot.editingIdentity`, the
+logical root document lifetime, even for an action-only form. Bind it to
+`FormComposition.editingIdentity` together with the field and collection contexts.
+Root, tab and section action admission uses this token to retire callbacks from
+an earlier document. `presentDocumentEditor` preserves the token. Ordinary edits
+and presentation changes do not require a new token. The optional form input
+preserves compatibility with controlled forms that do not use the adapter;
+omitting it cannot distinguish a replacement document with identical action IDs.
+Manual owners can use `createEditorBindingIdentity()` for the form lifetime and
+for independently controlled field contexts, replacing the applicable tokens
+when their logical targets change. The root token is not a substitute for the
+field, collection or row tokens, nor does it reset application view state.
+
 Manual controlled contexts remain valid without the member: their effective life
 is the mounted field/path. Owners that replace an otherwise indistinguishable
 document may use `createEditorBindingIdentity()` and replace that token. Do not
@@ -126,8 +139,8 @@ restrictions remain authoritative. Choices are supplied by the consumer, not inf
 from validation plans or metadata.
 It does not infer definitions, authorization, defaults or business rules.
 
-The result contains `contexts`, `collectionContexts`, `validation` and ordered
-`feedback`. Contexts derive values, effective inherited readOnly/disabled flags,
+The result contains `editingIdentity`, `contexts`, `collectionContexts`,
+`validation` and ordered `feedback`. Contexts derive values, effective inherited readOnly/disabled flags,
 collection capabilities, stable row keys and keyed cell paths from the current
 session. The session lock disables header/cell edits and structural operations.
 Column fields still address immediate row properties; nested collections use their
@@ -149,7 +162,8 @@ The existing state core validates paths, permissions and all actual mutations.
 const unsubscribe = session.subscribe(() => refreshApplicationSignal());
 // Derive again after edits, save outcomes, recovery or discard:
 const editor = bindDocumentEditor(session, options);
-// Bind editor.contexts and editor.collectionContexts to the existing aur-form.
+// Bind editor.editingIdentity, editor.contexts and editor.collectionContexts
+// to the corresponding inputs of the existing aur-form.
 // Forward fieldEdit and collectionEdit, as well as legacy scalar/structural events:
 applyDocumentFieldIntent(session, fieldIntent);
 applyDocumentCollectionIntent(session, collectionIntent, preparedRowIfAdding);
@@ -310,7 +324,8 @@ onSubmit() {
 
 ```html
 <aur-form [definition]="options.definition" [contexts]="editor().contexts"
-  [collectionContexts]="editor().collectionContexts" [viewState]="view()"
+  [collectionContexts]="editor().collectionContexts"
+  [editingIdentity]="editor().editingIdentity" [viewState]="view()"
   (viewStateChange)="view.set($event)" (fieldTouched)="onTouched($event.path)"
   (collectionTouched)="onTouched($event.path)" />
 <aur-feedback-summary [feedback]="editor().feedback" [reveal]="reveal" />

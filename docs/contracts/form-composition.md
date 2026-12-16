@@ -153,6 +153,16 @@ to the first tab; unknown collapse references have no effect. Changing the logic
 form/document identity is an application lifecycle decision: remount or explicitly
 reset controlled visual state as appropriate.
 
+The optional `editingIdentity` input carries the opaque logical document lifetime
+for root, tab and section action admission. With `bindDocumentEditor`, supply
+`[editingIdentity]="editor().editingIdentity"` along with the current contexts
+from that same snapshot. The application still owns view-state reset and session
+replacement. A manually controlled form can supply a token created by
+`createEditorBindingIdentity()` and replace it when its logical document changes.
+Do not create a new token for each edit or render, serialize it, or use it as an
+application permission. Field and grid binding lifetimes remain separate; see
+[editor bindings](editor-bindings.md#editing-identity-and-lifecycle-aur-theme-editor-001c2a).
+
 `revealField(path): boolean` is a neutral integration boundary: it selects the
 containing tab, expands its section and focuses the eligible input after rendering.
 Its DOM lookup is explicitly scoped to form-owned field outlets; nested detail
