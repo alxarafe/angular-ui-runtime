@@ -11,6 +11,7 @@ import {
     type FormFieldChange,
     type FormFieldEdit,
 } from '@alxarafe/aur';
+import { ratingRequest } from './rating-configuration';
 
 @Component({
     selector: 'qa-testbed',
@@ -35,6 +36,34 @@ import {
             (fieldEdit)="edit($event)"
             (fieldChange)="unexpected.update(increment)"
         />
+        @if (optionalControls) {
+            <section aria-label="Manual optional controls">
+                @for (id of optionalThemes; track id) {
+                    <button type="button" (click)="theme.activate(id)">{{ id }}</button>
+                }
+                <button type="button" (click)="optionalDisabled.update(toggle)">
+                    Toggle optional disabled
+                </button>
+                <aur-field
+                    [field]="ratingField()"
+                    [context]="ratingContext()"
+                    [readOnly]="locked()"
+                    (fieldChange)="changeRating($event)"
+                    (fieldEdit)="unexpected.update(increment)"
+                />
+                <aur-field
+                    [field]="exactRatingField()"
+                    [context]="exactRatingContext()"
+                    [readOnly]="locked()"
+                    (fieldEdit)="editRating($event)"
+                    (fieldChange)="unexpected.update(increment)"
+                />
+                <output data-testid="manual-rating-events">{{ encode(ratingEvents()) }}</output>
+                <output data-testid="manual-exact-rating-events">{{
+                    encode(exactRatingEvents())
+                }}</output>
+            </section>
+        }
         <button
             type="button"
             [attr.aria-expanded]="settingsOpen()"
@@ -68,6 +97,68 @@ import {
 })
 export class ManualFieldTestbed {
     readonly theme = inject(ThemeService);
+    readonly optionalControls = new URLSearchParams(location.search).has('optional-controls');
+    readonly optionalThemes = ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast'];
+    readonly optionalDisabled = signal(false);
+    readonly encode = JSON.stringify;
+    readonly ratingValue = signal<FieldValue>('3');
+    readonly exactRating = signal<EditingInput>({ kind: 'value', value: '9223372036854775808' });
+    readonly ratingEvents = signal<readonly FormFieldChange[]>([]);
+    readonly exactRatingEvents = signal<readonly FormFieldEdit[]>([]);
+    readonly ratingField = computed<FormFieldDefinition>(() => ({
+        id: 'rating',
+        path: [{ kind: 'property', name: 'rating' }],
+        kind: 'control',
+        controlId: 'rating',
+        excluded: this.excluded(),
+    }));
+    readonly exactRatingField = computed<FormFieldDefinition>(() => ({
+        id: 'exact-rating',
+        path: [{ kind: 'property', name: 'exact-rating' }],
+        kind: 'control',
+        controlId: 'rating',
+        excluded: this.excluded(),
+    }));
+    private readonly ratingRequest = ratingRequest({
+        minimum: '0',
+        maximum: '5',
+        step: '1',
+        stars: 5,
+        nullable: true,
+    });
+    private readonly exactRequest = ratingRequest({
+        minimum: '9223372036854775807',
+        maximum: '9223372036854775817',
+        step: '1',
+        stars: 5,
+        nullable: true,
+    });
+    readonly ratingContext = computed<FieldRendererContext>(() => ({
+        id: 'manual-rating',
+        label: 'Manual rating',
+        value: this.ratingValue(),
+        control: this.ratingRequest,
+        disabled: this.optionalDisabled(),
+    }));
+    readonly exactRatingContext = computed<FieldRendererContext>(() => {
+        const input = this.exactRating();
+        return {
+            id: 'manual-exact-rating',
+            label: 'Manual exact rating',
+            value: input.kind === 'value' ? input.value : input.kind === 'raw' ? input.text : '',
+            documentInput: input,
+            control: this.exactRequest,
+            disabled: this.optionalDisabled(),
+        };
+    });
+    changeRating(event: FormFieldChange): void {
+        this.ratingValue.set(event.value);
+        this.ratingEvents.update((events) => [...events, event]);
+    }
+    editRating(event: FormFieldEdit): void {
+        this.exactRating.set(event.input);
+        this.exactRatingEvents.update((events) => [...events, event]);
+    }
     readonly settingsOpen = signal(false);
     readonly settingsCount = signal(0);
     readonly debug = signal(false);

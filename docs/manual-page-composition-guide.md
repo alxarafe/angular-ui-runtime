@@ -74,6 +74,50 @@ For a document-backed manual field, use the field context derived by
 Do not infer editing permission from a token. The parent still controls the
 field definition, context and effective read-only state.
 
+## Optional controls on manual pages
+
+Use the same `SemanticField` and registry as an automatic form. An optional
+control is an application/theme extension, not a built-in rating widget. Register
+its semantic definition and ordered alternatives once using the existing
+`provideThemeRuntime(themes, definitions)` configuration. The theme definitions
+must provide compatible standalone renderers with `context` and `valueChange`;
+see [optional controls](contracts/optional-controls.md) for registration,
+capabilities and fallback. Never modify a packaged official theme from a consumer.
+Use an application-owned theme definition or a separately supplied extension.
+
+For example, assuming the application has registered its own `rating` control
+with the semantic token `customer-rating`, use the following controlled snapshots:
+
+```ts
+const field: FormFieldDefinition = {
+    id: 'rating',
+    path: [{ kind: 'property', name: 'rating' }],
+    kind: 'control',
+    controlId: 'rating',
+};
+const context: FieldRendererContext = {
+    id: 'manual-rating',
+    label: 'Rating',
+    value: '3',
+    control: {
+        domain: { semantic: 'customer-rating', values: [null, '0', '1', '2', '3'] },
+    },
+};
+```
+
+```html
+<aur-field [field]="field" [context]="context" (fieldChange)="change($event)" />
+```
+
+Echo the emitted exact value into a new context snapshot; do not convert it to
+Number or treat null as zero. To use the lossless channel, supply `documentInput`
+and handle `fieldEdit` instead, echoing the exact `EditingInput`. Raw or absent
+inputs use the neutral lossless fallback and remain editable even when a scalar
+representation cannot express them. A domain describes representable values, not
+business validation or authorization. See the
+[lossless optional-control contract](contracts/editor-bindings.md#lossless-optional-controls-aur-editor-optional-001).
+The rating renderers in the private testbed are QA fixtures, not package exports.
+
 ## Immediate application settings
 
 A disclosure can remain entirely application-owned while its controls use AUR.
