@@ -476,6 +476,83 @@ test('structural actions consult live parent readonly without disabling business
     }
 });
 
+test('form-owned cell intents require current placement, snapshot and parent edit permission', () => {
+    const { context: original } = fixture();
+    const context = {
+        ...original,
+        rows: original.rows.map((row) => ({
+            ...row,
+            contexts: { code: { selector: { options: [], previous: false, next: true } } },
+        })),
+    };
+    const injector = Injector.create({
+        providers: [provideAurI18n(), provideThemeRuntime([DEFAULT_THEME])],
+    });
+    try {
+        const grid = runInInjectionContext(injector, () => new DetailGrid());
+        grid.context = signal(context);
+        grid.readOnly = signal(false);
+        const current = signal(context);
+        const parentReadOnly = signal(false);
+        grid.businessActionOwner = signal({
+            scope: ['form'],
+            source: () => current(),
+            readOnly: parentReadOnly,
+        });
+        const events = [];
+        grid.gridChange.subscribe((event) => events.push(['change', event]));
+        grid.gridEdit.subscribe((event) => events.push(['edit', event]));
+        grid.gridPage.subscribe((event) => events.push(['page', event]));
+        grid.gridTouched.subscribe((event) => events.push(['touch', event]));
+        const request = () => {
+            grid.edit('b', 'code', 'new');
+            grid.editInput('b', 'code', { kind: 'value', value: 'new' });
+            grid.page('b', 'code', 'next');
+            grid.touch('b', 'code');
+        };
+
+        // The child remains bound to the old rows after the parent has removed one.
+        current.set({ ...context, rows: context.rows.filter((row) => row.key !== 'b') });
+        request();
+        current.set(undefined);
+        request();
+        current.set(context);
+        parentReadOnly.set(true);
+        request();
+        assert.deepEqual(events, []);
+
+        // A newer per-cell permission must not be bypassed before input propagation.
+        parentReadOnly.set(false);
+        const restricted = {
+            ...context,
+            rows: context.rows.map((row) =>
+                row.key === 'b'
+                    ? { ...row, contexts: { code: { ...row.contexts.code, readOnly: true } } }
+                    : row,
+            ),
+        };
+        current.set(restricted);
+        request();
+        grid.context.set(restricted);
+        request();
+        assert.deepEqual(events, []);
+
+        current.set(context);
+        grid.context.set(context);
+        request();
+        assert.deepEqual(
+            events.map(([kind]) => kind),
+            ['change', 'edit', 'page', 'touch'],
+        );
+        for (const [, event] of events) {
+            assert.equal(event.collectionId, 'lines');
+            assert.deepEqual(event.path, cell('b', 'code'));
+        }
+    } finally {
+        injector.destroy();
+    }
+});
+
 test('grid host refreshes authoritative owner before admitting captured business actions', () => {
     const { context } = fixture();
     const injector = Injector.create({

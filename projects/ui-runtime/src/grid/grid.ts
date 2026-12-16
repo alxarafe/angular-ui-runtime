@@ -1081,6 +1081,7 @@ export class DetailGrid {
         ]);
     }
     touch(key: string, field: string): void {
+        if (!this.structuralOwnerCurrent()) return;
         const row = this.grid().rows.find((item) => item.key === key);
         const column = this.grid().columns.find((item) => item.field === field);
         if (!row || !column) return;
@@ -1102,6 +1103,7 @@ export class DetailGrid {
         field: string,
         input: import('../state/document-state.js').EditingInput,
     ): void {
+        if (!this.structuralOwnerCurrent()) return;
         const row = this.grid().rows.find((row) => row.key === key);
         const column = this.grid().columns.find((column) => column.field === field);
         if (!row || !column) throw new Error('Unknown grid cell');
@@ -1130,7 +1132,7 @@ export class DetailGrid {
                 parameters: { column: column.label, row: this.rowLabel(row) },
             }),
             value: row.values[column.field]!,
-            readOnly: column.displayOnly === true || this.blocked() || options?.readOnly,
+            readOnly: column.displayOnly === true || this.structuralBlocked() || options?.readOnly,
             disabled: this.grid().disabled || options?.disabled,
             describedBy: [
                 ...(options?.describedBy ?? []),
@@ -1139,6 +1141,7 @@ export class DetailGrid {
         };
     }
     page(key: string, field: string, direction: ChoicePageDirection): void {
+        if (!this.structuralOwnerCurrent()) return;
         const row = this.grid().rows.find((row) => row.key === key);
         const column = this.grid().columns.find((column) => column.field === field);
         if (!row || !column) throw new Error('Unknown grid cell');
@@ -1174,6 +1177,7 @@ export class DetailGrid {
         );
     }
     edit(key: string, property: string, value: FieldValue): void {
+        if (!this.structuralOwnerCurrent()) return;
         const row = this.grid().rows.find((row) => row.key === key),
             column = this.grid().columns.find((column) => column.field === property);
         if (!row || !column) throw new Error('Unknown grid cell');

@@ -119,6 +119,12 @@ revive when the placement becomes available again. Independent business actions
 retain their own admission policy. Standalone grids continue to use their own
 controlled context. Outward intent payloads are unchanged.
 
+Cell scalar edits, lossless edits, selector page requests and touch intents also
+require the current form placement and the same effective collection snapshot.
+Live parent read-only state suppresses these intents before child input propagation.
+Current cell-level capabilities continue to apply. Standalone grids retain their
+existing context-based admission; intent payloads are unchanged.
+
 `composeForm` adds `ComposedGroup.collections` and `unplacedCollections` to its frozen
 result. First valid placement wins, preserving catalogue/traversal order. Eligible
 unplaced collections appear once after field fallback, outside tabs. Excluded
