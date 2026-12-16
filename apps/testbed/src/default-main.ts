@@ -137,6 +137,9 @@ const defaultTestbed =
                         : new URLSearchParams(location.search).get('scenario') === 'feedback-family'
                           ? FeedbackFamilyTestbed
                           : DefaultThemeTestbed;
+const manualOptional =
+    defaultTestbed === ManualFieldTestbed &&
+    new URLSearchParams(location.search).has('optional-controls');
 bootstrapApplication(
     wholeConformance
         ? WholeThemeConformanceTestbed
@@ -271,7 +274,7 @@ bootstrapApplication(
                                               : []),
                                       ]
                                     : GRID_THEMES
-                              : form
+                              : form || manualOptional
                                 ? FORM_THEMES
                                 : artifactConformance
                                   ? [...DEFAULT_PACKAGE_THEMES, ARTIFACT_CONFORMANCE_THEME]
@@ -311,6 +314,7 @@ bootstrapApplication(
                       : regional ||
                           grid ||
                           form ||
+                          manualOptional ||
                           state ||
                           validation ||
                           documentValidation ||
