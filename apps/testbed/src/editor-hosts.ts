@@ -16,6 +16,24 @@ import {
 } from '@angular/core';
 import {
     AurEditorValuePresentation,
+    AurFormActionsPresentation,
+    AurDetailActionsPresentation,
+    DocumentSession,
+    createDocumentState,
+    bindDocumentEditor,
+    applyDocumentFieldIntent,
+    applyDocumentCollectionIntent,
+    type FormActionsPresentation,
+    type FormActionsPresentationContext,
+    type DetailActionsPresentation,
+    type DetailActionsPresentationContext,
+    type DetailActionId,
+    type DocumentBindingOptions,
+    type DocumentField,
+    type DocumentObject,
+    type DocumentRow,
+    type FormLayout,
+    type ValuePath,
     AurI18n,
     FormComposition,
     SemanticField,
@@ -194,12 +212,315 @@ class HostPresence implements PresencePresentation {
         };
     }
 }
+// Capture public action requests at their origin, with an independent liveness probe.
+// This is QA-only presentation code; the application never calls an internal gate.
+const documentRequests = new Map<string, { alive: () => boolean; request: () => boolean }>();
+@Component({
+    imports: [AurFormActionsPresentation],
+    styles: [
+        ':host{display:block;min-width:0;max-width:100%}',
+        'button{max-width:100%;overflow-wrap:anywhere}',
+    ],
+    template: `<aur-form-actions-presentation [context]="context()" />
+        @for (action of context().actions; track action.id) {
+            <button type="button" (click)="capture(action.id, action.label)">
+                Capture {{ action.label }}
+            </button>
+        }`,
+})
+class DocumentActionProbe implements FormActionsPresentation {
+    readonly context = input.required<FormActionsPresentationContext>();
+    private readonly display = viewChild.required(AurFormActionsPresentation);
+    private readonly owner = inject(DestroyRef);
+    focus(id: string): boolean {
+        return this.display().focus(id);
+    }
+    activeAction(): string | undefined {
+        return this.display().activeAction();
+    }
+    capture(id: string, label: string): void {
+        const context = this.context();
+        documentRequests.set(label, {
+            alive: () => !this.owner.destroyed,
+            request: () => context.request(id),
+        });
+    }
+}
+@Component({
+    imports: [AurDetailActionsPresentation],
+    styles: [
+        ':host{display:block;min-width:0;max-width:100%}',
+        'button{max-width:100%;overflow-wrap:anywhere}',
+    ],
+    template: `<aur-detail-actions-presentation [context]="context()" />
+        @for (action of context().actions; track action.id) {
+            <button type="button" (click)="capture(action.id, action.label)">
+                Capture {{ action.label }}
+            </button>
+        }`,
+})
+class DocumentStructureProbe implements DetailActionsPresentation {
+    readonly context = input.required<DetailActionsPresentationContext>();
+    private readonly display = viewChild.required(AurDetailActionsPresentation);
+    private readonly owner = inject(DestroyRef);
+    focus(id: DetailActionId): boolean {
+        return this.display().focus(id);
+    }
+    activeAction(): DetailActionId | undefined {
+        return this.display().activeAction();
+    }
+    capture(id: DetailActionId, label: string): void {
+        const context = this.context();
+        documentRequests.set(label, {
+            alive: () => !this.owner.destroyed,
+            request: () => context.request(id),
+        });
+    }
+}
+const documentOwnerTheme = {
+    id: 'document-owner',
+    cssClass: 'theme-default',
+    editors: Object.fromEntries(EDITOR_KEYS.map((key) => [key, HostPresentation])),
+    components: {
+        formActions: DocumentActionProbe,
+        detailRowActions: DocumentStructureProbe,
+        detailCollectionActions: DocumentStructureProbe,
+    },
+};
+const ownerPath = (name: string): ValuePath => [{ kind: 'property', name }];
+const ownerText = (value: string): DocumentField => ({
+    kind: 'field',
+    equality: { type: 'exact' },
+    input: { kind: 'value', value },
+});
+const ownerRow = (key: string, value: string): DocumentRow => ({
+    key,
+    value: { kind: 'object', properties: { code: ownerText(value) } },
+});
+const ownerDocument = (title: string, code: string): DocumentObject => ({
+    kind: 'object',
+    properties: {
+        title: ownerText(title),
+        lines: {
+            kind: 'collection',
+            ordered: true,
+            allowAdd: true,
+            allowRemove: true,
+            allowReorder: true,
+            rows: [ownerRow('a', 'A'), ownerRow('b', code)],
+        },
+    },
+});
+const ownerAction = (id: string, label: string) => ({ id, label, enabled: true });
+const ownerDefinition: FormDefinition = {
+    id: 'document-owner-form',
+    label: 'Document owner form',
+    fields: [{ id: 'title', path: ownerPath('title'), artifact: 'field.STRING' }],
+    collections: [{ id: 'lines', path: ownerPath('lines') }],
+    actions: [
+        ownerAction('root', 'Root action'),
+        ownerAction('tab', 'Tab action'),
+        ownerAction('section', 'Section action'),
+    ],
+};
+const ownerLayout: FormLayout = {
+    actions: [{ id: 'root' }],
+    tabs: [
+        {
+            id: 'main',
+            label: 'Main',
+            actions: [{ id: 'tab' }],
+            sections: [
+                {
+                    id: 'main-section',
+                    label: 'Main section',
+                    collapsible: false,
+                    initiallyCollapsed: false,
+                    actions: [{ id: 'section' }],
+                    groups: [
+                        {
+                            id: 'main-group',
+                            fields: [ownerPath('title')],
+                            collections: [ownerPath('lines')],
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
+};
+const ownerFieldPlan = {
+    kind: 'field' as const,
+    definition: {
+        type: 'STRING' as const,
+        required: true,
+        nullable: false,
+    },
+};
+const ownerOptions: DocumentBindingOptions = {
+    definition: ownerDefinition,
+    plan: {
+        kind: 'object',
+        properties: {
+            title: ownerFieldPlan,
+            lines: {
+                kind: 'collection',
+                row: { kind: 'object', properties: { code: ownerFieldPlan } },
+            },
+        },
+    },
+    fields: { title: { id: 'document-owner-title', label: 'Owner title' } },
+    collections: {
+        lines: {
+            label: 'Owner lines',
+            columns: [{ id: 'code', field: 'code', label: 'Code', artifact: 'field.STRING' }],
+            actions: [ownerAction('collection', 'Collection action')],
+            rowActions: (row) => [ownerAction('row', 'Business row ' + row.key)],
+        },
+    },
+};
+
+@Component({
+    selector: 'qa-document-owner-probe',
+    styles: [
+        ':host{display:block;min-width:0;max-width:100%}',
+        'output{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}',
+        'button{max-width:100%;overflow-wrap:anywhere}',
+    ],
+    template: `<button type="button" (click)="acceptAndReplay()">Accept save and replay</button>
+        <button type="button" (click)="replaceAndReplay()">Replace session and replay</button>
+        <button type="button" (click)="removeAndReplay(false)">Remove row and replay</button>
+        <button type="button" (click)="removeAndReplay(true)">Replace row and replay</button>
+        <button type="button" (click)="replayCaptured()">Replay captured document intents</button>
+        <section aria-label="Document owner fields"><ng-container #documentTarget /></section>
+        <output data-testid="document-owner-snapshot">{{ encode(snapshot()) }}</output>
+        <output data-testid="document-owner-events">{{ encode(events()) }}</output>
+        <output data-testid="document-owner-requests">{{ encode(requests()) }}</output>
+        <output data-testid="document-owner-cell-alive">{{ cellAlive() }}</output>
+        <output data-testid="document-owner-transition">{{ transition() }}</output>`,
+})
+class DocumentOwnerProbe {
+    private readonly target = viewChild('documentTarget', { read: ViewContainerRef });
+    private ref?: ComponentRef<FormComposition>;
+    private session = new DocumentSession(createDocumentState(ownerDocument('Original', 'B')));
+    readonly snapshot = signal(this.session.state.current);
+    readonly events = signal<readonly (readonly unknown[])[]>([]);
+    readonly requests = signal<readonly (readonly [string, boolean, boolean])[]>([]);
+    readonly cellAlive = signal(false);
+    readonly transition = signal('initial');
+    readonly encode = JSON.stringify;
+    constructor() {
+        inject(ThemeService).activate('document-owner');
+        documentRequests.clear();
+        replay = undefined;
+        capturedDraftAlive = undefined;
+        effect(() => {
+            const target = this.target();
+            if (!target) return;
+            untracked(() => {
+                const ref = target.createComponent(FormComposition);
+                this.ref = ref;
+                ref.setInput('definition', ownerDefinition);
+                ref.setInput('layout', ownerLayout);
+                ref.instance.actionSelected.subscribe((id) => this.record(['form', id]));
+                ref.instance.collectionActionSelected.subscribe((intent) =>
+                    this.record([
+                        'business',
+                        intent.collectionId,
+                        intent.rowKey ?? null,
+                        intent.actionId,
+                    ]),
+                );
+                ref.instance.fieldEdit.subscribe((intent) => {
+                    this.record(['field', intent]);
+                    applyDocumentFieldIntent(this.session, intent);
+                    this.bind();
+                });
+                ref.instance.collectionEdit.subscribe((intent) => {
+                    this.record(['cell', intent]);
+                    applyDocumentCollectionIntent(this.session, intent);
+                    this.bind();
+                });
+                ref.instance.collectionChange.subscribe((intent) => {
+                    this.record(['structure', intent]);
+                    applyDocumentCollectionIntent(this.session, intent, ownerRow('c', 'C'));
+                    this.bind();
+                });
+                ref.instance.collectionPage.subscribe((intent) => this.record(['page', intent]));
+                ref.instance.collectionTouched.subscribe((intent) =>
+                    this.record(['touch', intent]),
+                );
+                this.bind();
+            });
+        });
+    }
+    private record(event: readonly unknown[]): void {
+        this.events.update((events) => [...events, event]);
+    }
+    private bind(): void {
+        const binding = bindDocumentEditor(this.session, ownerOptions);
+        this.ref?.setInput('contexts', binding.contexts);
+        this.ref?.setInput('collectionContexts', binding.collectionContexts);
+        this.ref?.setInput('editingIdentity', binding.editingIdentity);
+        this.snapshot.set(this.session.state.current);
+    }
+    replayCaptured(): void {
+        this.requests.set(
+            [...documentRequests].map(
+                ([label, captured]) => [label, captured.alive(), captured.request()] as const,
+            ),
+        );
+        this.cellAlive.set(capturedDraftAlive?.() ?? false);
+        replay?.();
+        this.snapshot.set(this.session.state.current);
+    }
+    acceptAndReplay(): void {
+        const result = this.session.submit(ownerOptions.plan);
+        if (
+            result.kind !== 'ready' ||
+            !this.session.resolve(result.submission, {
+                kind: 'accepted',
+                document: result.submission.document,
+            })
+        )
+            throw new Error('QA authoritative acceptance failed');
+        // The session has retired its identities; the parent has not been rebound yet.
+        this.replayCaptured();
+        this.bind();
+        this.transition.set('accepted');
+    }
+    replaceAndReplay(): void {
+        this.session = new DocumentSession(
+            createDocumentState(ownerDocument('Replacement', 'New B')),
+        );
+        this.bind();
+        this.replayCaptured();
+        this.transition.set('replaced');
+    }
+    removeAndReplay(reuseKey: boolean): void {
+        this.session.change({ kind: 'remove-row', path: ownerPath('lines'), key: 'b' });
+        if (reuseKey)
+            this.session.change({
+                kind: 'add-row',
+                path: ownerPath('lines'),
+                row: ownerRow('b', 'New B'),
+            });
+        // Set the current parent projection while the previous child is still mounted.
+        this.bind();
+        this.replayCaptured();
+        this.transition.set(reuseKey ? 'row-replaced' : 'row-removed');
+    }
+}
+
 export const EDITOR_HOST_THEMES = [
     {
         ...DEFAULT_THEME,
         overrides: { ...DEFAULT_THEME.overrides, 'field.ENUM': HostScalarRenderer },
     },
     ALTERNATIVE_THEME,
+    ...(new URLSearchParams(location.search).has('document-owner-probe')
+        ? [documentOwnerTheme]
+        : []),
     {
         id: 'host-external',
         cssClass: 'theme-default',
@@ -345,8 +666,10 @@ class OwnerAdmissionProbe {
 }
 @Component({
     selector: 'qa-testbed',
-    imports: [FormComposition, OwnerAdmissionProbe],
-    template: `@if (ownerProbe) {
+    imports: [FormComposition, OwnerAdmissionProbe, DocumentOwnerProbe],
+    template: `@if (documentOwnerProbe) {
+            <qa-document-owner-probe />
+        } @else if (ownerProbe) {
             <qa-owner-admission-probe />
         } @else {
             <button (click)="theme.activate('host-external')">Replace host presentation</button>
@@ -384,6 +707,7 @@ class OwnerAdmissionProbe {
         }`,
 })
 export class EditorHostsTestbed {
+    readonly documentOwnerProbe = new URLSearchParams(location.search).has('document-owner-probe');
     readonly ownerProbe = new URLSearchParams(location.search).has('owner-probe');
     readonly theme = inject(ThemeService);
     readonly i18n = inject(AurI18n);
