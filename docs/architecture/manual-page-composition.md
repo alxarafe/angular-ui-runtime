@@ -105,6 +105,38 @@ already provides the complete scenario. Showcase source and installed package
 acceptance must be checked separately. Do not remove pending entries solely because
 an API name or a design proposal exists.
 
+## CTR-09 contract review (2026-12-16)
+
+Source review base: `8a7669173ad773659bf094f6b0e7139821ce110b` (PR #120).
+The [integrity checkpoint](../qa/aur-pre-beta-contract-first.md#ctr-07-and-ctr-08-integrity-checkpoint-2026-12-16)
+records the preceding scoped corrections. The public composition building blocks
+are present. The root editing identity is supplied by the document adapter;
+consumer examples must bind it explicitly. The updated
+[manual page guide](../manual-page-composition-guide.md) and
+[editor bindings contract](../contracts/editor-bindings.md) document this wiring.
+This review is not an installed-package or independent consumer execution.
+
+Keep the following combined acceptance scenarios traceable to the three pending
+items above. Selective historical evidence is not a substitute for the combined
+scenario. All rows remain pending combined acceptance at this review:
+
+| Scenario | Required observable evidence | Pending manual or consumer work |
+| --- | --- | --- |
+| Automatic controlled form and document form | Exact scalar/lossless channels, current context and root identity, validation and submit admission | Runnable independent consumer form and field-configuration examples |
+| Mixed form with retained `FormSlot` content | One retained template, current read-only state, ordinary application content and public field bindings, no nested native form | Verify the documented slot example in the combined consumer |
+| Independent manual field and optional control | Exact values and lossless drafts, selector paging, optional-control resolution, disabled/read-only/exclusion, replacement identity, focus and feedback | Manual optional-control registration, request and event example; verify through public packages |
+| Manual password and settings | Separate ephemeral secret handling; ordinary settings channels; no secret in document state or diagnostics | Verify the manual examples; keep authentication policy outside AUR |
+| Cross-mode navigation and live configuration | All three page kinds in one consumer; all five official themes, independent language and locale, retained drafts for mounted views, current admission and focus | Combined consumer example and verification report; Showcase scenario review |
+| Current ownership regressions | Actual component-generated scalar/lossless/paging/touched intents, stale parent bindings, removed rows, document replacement, legitimate current interaction | Installed browser coverage beyond direct admission-callback tests; document verified limits |
+
+Use a disposable installed-package consumer and the existing QA infrastructure;
+keep Showcase separate and use only its public package dependencies. Do not copy
+private runtime code, change official themes from the consumer or implement ARP
+for these checks. If a capability is missing or incomplete, retain its pending
+entry and manual obligation; classify the concrete gap before choosing an
+implementation or issue. Do not close `MANUAL-COMPOSITION`,
+`SHOWCASE-MANUAL-PAGES` or `MANUAL-ACCEPTANCE` on the basis of this source review.
+
 ### 001B candidate implementation
 
 `SemanticField` (`aur-field`) exposes independent semantic field composition with
