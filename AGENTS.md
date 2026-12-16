@@ -6,6 +6,7 @@
 - Develop, install dependencies, build and run tests exclusively through ephemeral Docker containers. Do not require Node.js, npm or Angular CLI on the host.
 - During development, run focused Docker tests according to the affected functionality.
 - Have candidate diffs reviewed externally before full acceptance.
+- Before the first beta publication, independently scoped changes may be merged while full CI is pending, subject to repository protection rules and explicit merge authorization, after focused checks and evidence review (including source correspondence), or the applicable documentation-only review. Do not waive known related integrity failures. Track CI failures and stop affected dependent work; unrelated work may continue. Complete acceptance of the actual release state remains mandatory. See the [verification policy](docs/qa/verification-policy.md#pre-beta-incremental-acceptance).
 - Run full `./bin/check` only at explicitly authorized functional milestones or release acceptance. Full acceptance may be executed manually outside Codex. Do not require additional `./bin/test` or `./bin/pack` runs when `check` already supplies the needed coverage.
 - Require distribution, Angular compatibility and reproducibility checks when relevant to the change or release.
 - After corrections, rerun affected checks. Do not automatically restart full acceptance.
