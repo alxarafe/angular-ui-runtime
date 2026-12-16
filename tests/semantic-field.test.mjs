@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { reflectComponentType } from '@angular/core';
+import { Injector, reflectComponentType, runInInjectionContext, signal } from '@angular/core';
 import * as api from '../out-tsc/tests/projects/ui-runtime/src/public-api.js';
 import { snapshotFormField } from '../out-tsc/tests/projects/ui-runtime/src/form/form-field-definition.js';
 import { validateFieldContext } from '../out-tsc/tests/projects/ui-runtime/src/form/form-contexts.js';
@@ -54,6 +54,34 @@ test('manual and automatic fields share admission and detached typed paths', () 
     }
     assert.equal(snapshotFormField({ ...field, excluded: true }).excluded, true);
     assert.deepEqual(compose({ ...field, excluded: true }).unplaced, []);
+});
+
+test('manual field admits only the current parent binding', () => {
+    const injector = Injector.create({ providers: [] });
+    try {
+        const host = runInInjectionContext(injector, () => new api.SemanticField());
+        host.field = signal(field);
+        host.context = signal(context);
+        host.readOnly = signal(false);
+        const initial = host.boundField();
+        const admit = host.fieldOwnerAdmission;
+        assert(admit(initial, context));
+        host.readOnly.set(true);
+        assert(!admit(initial, context));
+        host.readOnly.set(false);
+        const updated = { ...context, readOnly: true };
+        host.context.set(updated);
+        assert(!admit(initial, context));
+        host.context.set(context);
+        host.field.set({ ...field, excluded: true });
+        assert(!admit(initial, context));
+        assert(!admit(host.boundField(), context));
+        host.field.set({ ...field });
+        assert(!admit(initial, context));
+        assert(admit(host.boundField(), context));
+    } finally {
+        injector.destroy();
+    }
 });
 
 test('manual renderer admission preserves exact values and rejects malformed contexts', () => {

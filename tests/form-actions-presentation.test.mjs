@@ -89,6 +89,83 @@ test('form actions registration validates and freezes an independent non-project
 });
 const action = (id, enabled = true, label = id) => ({ id, label, enabled });
 
+test('automatic fields admit only the current visible parent binding', () => {
+    const path = (name) => [{ kind: 'property', name }];
+    const entry = { id: 'value', path: path('value'), artifact: 'field.STRING' };
+    const fallback = { ...entry, id: 'fallback', path: path('fallback') };
+    const definition = { id: 'record', label: 'Record', fields: [entry, fallback] };
+    const context = { id: 'record-value', label: 'Value', value: 'original' };
+    const additional = { ...context, id: 'record-fallback' };
+    const layout = {
+        actions: [],
+        tabs: [
+            {
+                id: 'active',
+                actions: [],
+                sections: [
+                    {
+                        id: 'section',
+                        collapsible: true,
+                        initiallyCollapsed: false,
+                        actions: [],
+                        groups: [{ id: 'group', fields: [entry.path] }],
+                    },
+                ],
+            },
+            { id: 'other', actions: [], sections: [] },
+        ],
+    };
+    const injector = Injector.create({
+        providers: [
+            provideAurI18n(),
+            { provide: ElementRef, useValue: { nativeElement: {} } },
+            { provide: ThemeService, useValue: { current: () => ({ cssClass: 'default' }) } },
+        ],
+    });
+    try {
+        const form = runInInjectionContext(injector, () => new FormComposition());
+        form.definition = signal(definition);
+        form.contexts = signal({ value: context, fallback: additional });
+        form.slotTemplates = () => new Map();
+        form.layout = signal(layout);
+        form.readOnly = signal(false);
+        form.viewState = signal({ selectedTab: 'active' });
+        const placed = form.composition().tabs[0].sections[0].groups[0].fields[0];
+        const unplaced = form.composition().unplaced[0];
+        const admit = form.fieldOwnerAdmission;
+        assert(admit(placed, context));
+        assert(admit(unplaced, additional));
+        assert(!admit({ ...placed }, context));
+        form.readOnly.set(true);
+        assert(!admit(placed, context));
+        assert(!admit(unplaced, additional));
+        form.readOnly.set(false);
+        form.viewState.set({ selectedTab: 'other' });
+        assert(!admit(placed, context));
+        assert(admit(unplaced, additional));
+        form.viewState.set({
+            selectedTab: 'active',
+            sections: [{ tabId: 'active', sectionId: 'section', collapsed: true }],
+        });
+        assert(!admit(placed, context));
+        form.viewState.set({ selectedTab: 'active' });
+        const updated = { ...context, disabled: true };
+        form.contexts.set({ value: updated, fallback: additional });
+        assert(!admit(placed, context));
+        form.contexts.set({ value: context, fallback: additional });
+        assert(admit(placed, context));
+        form.layout.set(undefined);
+        assert(!admit(placed, context));
+        const relocated = form.composition().unplaced[0];
+        assert(admit(relocated, context));
+        form.definition.set({ ...definition, fields: [{ ...entry, excluded: true }, fallback] });
+        assert(!admit(relocated, context));
+        assert(admit(form.composition().unplaced[0], additional));
+    } finally {
+        injector.destroy();
+    }
+});
+
 test('action-only form root, tab and section reject callbacks from a replaced document', () => {
     const definition = {
         id: 'record',

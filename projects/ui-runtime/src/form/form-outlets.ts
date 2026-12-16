@@ -53,6 +53,12 @@ import type {
     FormPresentationContext,
 } from './form-definition.js';
 
+/** Internal live owner check for a field bound through a parent component. */
+export type FieldOwnerAdmission = (
+    field: FormFieldDefinition,
+    context: FieldRendererContext,
+) => boolean;
+
 @Component({
     selector: 'aur-form-frame',
     template:
@@ -181,12 +187,20 @@ export class FormFieldOutlet {
     readonly field = input.required<FormFieldDefinition>();
     readonly context = input.required<FieldRendererContext>();
     readonly readOnly = input(false);
+    readonly ownerAdmission = input<FieldOwnerAdmission>();
     readonly fieldChange = output<FormFieldChange>();
     readonly fieldEdit = output<FormFieldEdit>();
     readonly fieldPage = output<FormFieldPage>();
     readonly fieldTouched = output<FormFieldTouch>();
     private readonly owner = inject(DestroyRef);
     private readonly theme = inject(ThemeService);
+    private ownerAllowsEdit(): boolean {
+        return (
+            !this.field().excluded &&
+            !fieldEditsBlocked(this.context()) &&
+            (this.ownerAdmission()?.(this.field(), this.context()) ?? true)
+        );
+    }
     private readonly trackInteraction = computed(
         () =>
             !!this.context().interaction &&
@@ -283,6 +297,7 @@ export class FormFieldOutlet {
                                     this.owner.destroyed ||
                                     this.context().editingIdentity !== context.editingIdentity ||
                                     !this.trackInteraction() ||
+                                    !this.ownerAllowsEdit() ||
                                     this.root.nativeElement.contains(document.activeElement) ||
                                     this.context().interaction !== context.interaction ||
                                     this.field().id !== field.id ||
@@ -334,6 +349,7 @@ export class FormFieldOutlet {
             let synchronousEdits = false;
             const admitted = () =>
                 this.activeMount === mount &&
+                this.ownerAllowsEdit() &&
                 this.lifecycle.accepts(
                     identity,
                     this.observationIdentity(),

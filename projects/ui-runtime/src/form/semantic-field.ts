@@ -10,7 +10,7 @@ import type {
 } from './form-definition.js';
 import { validateFieldContext } from './form-contexts.js';
 import { snapshotFormField } from './form-field-definition.js';
-import { FormFieldOutlet } from './form-outlets.js';
+import { FormFieldOutlet, type FieldOwnerAdmission } from './form-outlets.js';
 
 /** One semantic field in application-owned Angular composition. */
 @Component({
@@ -21,6 +21,7 @@ import { FormFieldOutlet } from './form-outlets.js';
             [field]="boundField()"
             [context]="boundContext()"
             [readOnly]="readOnly()"
+            [ownerAdmission]="fieldOwnerAdmission"
             (fieldChange)="fieldChange.emit($event)"
             (fieldEdit)="fieldEdit.emit($event)"
             (fieldPage)="fieldPage.emit($event)"
@@ -43,6 +44,11 @@ export class SemanticField {
         validateFieldContext(context);
         return context;
     });
+    protected readonly fieldOwnerAdmission: FieldOwnerAdmission = (field, context) =>
+        !this.readOnly() &&
+        !this.boundField().excluded &&
+        this.boundField() === field &&
+        this.boundContext() === context;
     private readonly outlet = viewChild(FormFieldOutlet);
 
     /** Focus the current editor if it has an available focus target. */
