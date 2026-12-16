@@ -298,6 +298,7 @@ const descriptors = [
                 [layout]="layout()"
                 [contexts]="binding().contexts"
                 [collectionContexts]="binding().collectionContexts"
+                [editingIdentity]="binding().editingIdentity"
                 (fieldEdit)="edit($event)"
                 (fieldChange)="legacy()"
                 (collectionEdit)="cell($event)"
