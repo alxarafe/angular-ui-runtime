@@ -439,10 +439,16 @@ test('Cyberpunk circular navigation follows committed current state, retains foc
     await expect(page.getByTestId('navigation-count')).toHaveText('3');
     await expect.poll(order).toEqual(['two', 'three', 'four', 'action', 'one']);
     await page.setViewportSize({ width: 390, height: 844 });
-    await openDefaultNavigation(page);
-    await rail.getByRole('link', { name: 'Module two' }).focus();
-    await page.keyboard.press('Escape');
     const toggle = page.locator('.aur-cyberpunk-navigation-toggle');
+    // Wait for the responsive disclosure to settle before interacting with it.
+    await expect(toggle).toBeVisible();
+    await expect(rail).toBeHidden();
+    await toggle.click();
+    await expect(rail).toBeVisible();
+    const current = rail.getByRole('link', { name: 'Module two', exact: true });
+    await current.focus();
+    await expect(current).toBeFocused();
+    await page.keyboard.press('Escape');
     await expect(toggle).toBeFocused();
     await expect(rail).not.toBeVisible();
     await page.keyboard.press('Space');
