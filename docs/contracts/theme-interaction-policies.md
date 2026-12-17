@@ -125,3 +125,14 @@ the outlet does not inspect presentation selectors. Unknown items and unclassifi
 internal paths do not dismiss scopes. Presentations without this port retain
 whole-outlet behavior. The default presentation implements the port; specialized
 presentations, browser acceptance and legacy navigation classification remain pending.
+
+### Legacy navigation bridge (internal preparation)
+
+The internal legacy adapter maps `ThemeNavigationItem` trees to the existing
+validated menu model. Branches without links are disclosures, non-link leaves
+are opaque selection actions, and links retain native target/download metadata.
+The adapter preserves item identities, disabled and current states, and rejects
+cycles and duplicate identities through bounded conversion and menu admission.
+It does not yet replace legacy presentation bindings or change their behavior.
+Owner identity and semantic placement mode must be supplied by the host during
+integration; presentation adoption and compatibility acceptance remain pending.

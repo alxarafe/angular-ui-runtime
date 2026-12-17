@@ -511,3 +511,27 @@ test('pointer interaction in another scope dismisses only eligible scopes', () =
     assert.equal(update().context.items[0].expanded, true);
     assert.equal(update().context.items[2].expanded, false);
 });
+
+test('legacy navigation bridge preserves semantic identities and native link metadata', async () => {
+    const { legacyNavigationMenu } = await import('../out-tsc/tests/projects/ui-runtime/src/structure/legacy-navigation-menu.js');
+    const source = [{ id: 'group', label: 'Group', children: [
+        { id: 'leaf', label: 'Leaf' },
+        { id: 'link', label: 'Link', href: '#native', target: '_blank', download: '', current: true },
+        { id: 'disabled', label: 'Disabled', disabled: true },
+    ] }];
+    const result = legacyNavigationMenu('legacy', 'Navigation', source);
+    const group = result.items[0];
+    assert.equal(group.action, undefined);
+    assert.equal(group.children[0].action, 'leaf');
+    assert.equal(group.children[1].href, '#native');
+    assert.equal(group.children[1].target, '_blank');
+    assert.equal(group.children[1].download, '');
+    assert.equal(group.children[1].current, true);
+    assert.equal(group.children[1].action, undefined);
+    assert.equal(group.children[2].disabled, true);
+    assert(Object.isFrozen(group.children));
+    assert.throws(() => legacyNavigationMenu('legacy', 'Navigation', [source[0], source[0]]));
+    const cycle = { id: 'cycle', label: 'Cycle', children: [] };
+    cycle.children.push(cycle);
+    assert.throws(() => legacyNavigationMenu('legacy', 'Navigation', [cycle]));
+});
