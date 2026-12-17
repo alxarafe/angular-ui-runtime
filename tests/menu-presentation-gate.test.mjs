@@ -411,3 +411,20 @@ test('dismissal focus resolves the surviving disclosure without restoring a reti
     h.replace();
     assert.equal(menuDismissalFocus(before, h.update(), focus('child')), undefined);
 });
+
+
+test('outside dismissal distinguishes outlet descendants and live presentation-owned popup roots', async () => {
+    const { menuInteractionInside } = await import('../out-tsc/tests/projects/ui-runtime/src/menu/menu-presentation-outlet.js');
+    const root = new EventTarget();
+    const popup = new EventTarget();
+    const child = new EventTarget();
+    const unrelated = new EventTarget();
+    let roots = [popup];
+    const presentation = { interactionRoots: () => roots };
+    assert.equal(menuInteractionInside([child, root], root), true);
+    assert.equal(menuInteractionInside([child, popup], root, presentation), true);
+    assert.equal(menuInteractionInside([unrelated], root, presentation), false);
+    assert.equal(menuInteractionInside([popup], root), false);
+    roots = [];
+    assert.equal(menuInteractionInside([child, popup], root, presentation), false);
+});

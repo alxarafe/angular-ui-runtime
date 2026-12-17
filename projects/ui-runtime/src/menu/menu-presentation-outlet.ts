@@ -36,6 +36,16 @@ export const MENU_PRESENTATION_SOURCE = new InjectionToken<MenuPresentationSourc
     'AUR shell menu source',
 );
 
+/** A composed path includes top-layer descendants and explicitly owned popup roots. */
+export function menuInteractionInside(
+    path: readonly EventTarget[],
+    root: EventTarget,
+    presentation?: Pick<MenuPresentation, 'interactionRoots'>,
+): boolean {
+    return path.includes(root) ||
+        (presentation?.interactionRoots?.().some((owned) => path.includes(owned)) ?? false);
+}
+
 /** Controlled presentation of one menu. Placement and overflow stay outside this outlet. */
 @Component({
     selector: 'aur-menu-presentation-outlet',
@@ -96,9 +106,11 @@ export class AurMenuPresentationOutlet {
         const root = this.root.nativeElement;
         const document = root.ownerDocument;
         const outside = (event: PointerEvent): void => {
-            if (event.composedPath().includes(root)) return;
+            const path = event.composedPath();
+            if (path.includes(root)) return;
             const current = this.projection();
-            if (current && this.rendered?.mount === current.mount)
+            if (!current || this.rendered?.mount !== current.mount) return;
+            if (!menuInteractionInside(path, root, this.component?.instance))
                 this.gate.dismissOutside(current.mount);
         };
         document.addEventListener('pointerdown', outside, true);

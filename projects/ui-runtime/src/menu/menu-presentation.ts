@@ -56,6 +56,8 @@ export interface MenuPresentation {
     focus(target: MenuFocusTarget): boolean;
     activeTarget(): MenuFocusTarget | undefined;
     reconcile(): void;
+    /** Optional live ownership of popup roots outside the outlet DOM tree. */
+    interactionRoots?(): readonly EventTarget[];
 }
 
 /** Optional presentation policy; expansion remains owned by the controlled outlet. */

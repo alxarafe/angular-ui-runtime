@@ -20,6 +20,14 @@ implementation as `DefaultMenuPresentation`. The fourteen mandatory artifacts an
 editor keys remain unchanged. Runtime reflection checks the component shape; it does
 not prove correct behavior or accessibility of arbitrary external implementations.
 
+A presentation may optionally expose `interactionRoots()` for live popup roots
+owned by that menu but mounted outside its outlet. Return only currently owned
+roots, not shared document or overlay containers. The outlet checks the native
+composed event path against these roots and its own host, using only the current
+mount. Native top-layer descendants need no additional registration. This port
+classifies outside pointer interactions only; external logical focus and popup
+lifetime remain subject to separate acceptance.
+
 ## Controlled context and intent
 
 `MenuPresentationContext` provides the menu ID, kind, accessible label, ordered item
