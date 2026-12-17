@@ -109,3 +109,15 @@ region and presentation remain unchanged. Each typed menu has its own gate;
 dismissing one transient menu does not clear a separate permanent menu's
 expansion. This is isolation between typed menu owners, not yet support for
 mixed scopes inside one typed menu.
+
+### Independent root scopes within a typed menu
+
+A root `MenuItem` may declare `interactionMode` to establish an independent
+policy scope inherited by its descendants. Nested declarations are rejected.
+Undeclared roots retain the shared placement policy and existing sibling
+expansion semantics. Explicit roots do not compete for exclusive expansion
+with other scopes. Admitted terminal activation dismisses only its own scope;
+interaction outside the entire outlet dismisses only scopes whose resolved
+policy enables it. Interaction inside another scope of the same outlet is
+not yet treated as outside that scope. Browser acceptance and legacy
+navigation classification remain pending.

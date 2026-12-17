@@ -465,3 +465,28 @@ test('coexisting menu owners resolve dismissal independently', () => {
     assert.equal(transient.update().context.items[0].expanded, false);
     assert.equal(permanent.update().context.items[0].expanded, true);
 });
+
+
+test('explicit root scopes isolate terminal and outside dismissal within one menu', () => {
+    const source = menu({ interactionMode: 'permanent' });
+    source.items.push({ id: 'popup', label: 'Popup', interactionMode: 'transient',
+        children: [{ id: 'leaf', label: 'Leaf', action: 'open' }] });
+    const gate = new MenuPresentationGate(() => {}, () => {}, () => {});
+    const implementation = {};
+    const resolve = (mode) => ({ exclusiveExpansion: mode === 'transient',
+        closeOnOutsideInteraction: mode === 'transient', closeOnTerminalActivation: mode === 'transient' });
+    const update = () => gate.update(source, implementation, undefined, false, undefined, resolve);
+    const p = update();
+    p.context.request(expand(true));
+    p.context.request({ kind: 'expand', itemId: 'popup', expanded: true });
+    assert.equal(update().context.items[0].expanded, true);
+    assert.equal(update().context.items[2].expanded, true);
+    assert.equal(p.context.request(select('leaf')), true);
+    assert.equal(update().context.items[0].expanded, true);
+    assert.equal(update().context.items[2].expanded, false);
+    p.context.request({ kind: 'expand', itemId: 'popup', expanded: true });
+    assert.equal(gate.dismissOutside(p.mount), true);
+    assert.equal(update().context.items[0].expanded, true);
+    assert.equal(update().context.items[2].expanded, false);
+    assert.throws(() => gate.update(menu({}, { interactionMode: 'transient' }), implementation), /Invalid menu definition/);
+});

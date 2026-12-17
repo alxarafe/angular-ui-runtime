@@ -12,6 +12,8 @@ export interface MenuItem {
     readonly download?: string;
     readonly disabled?: boolean;
     readonly current?: boolean;
+    /** Optional independent interaction scope, on root items only. */
+    readonly interactionMode?: NavigationInteractionMode;
     readonly children?: readonly MenuItem[];
 }
 export interface MenuDefinition {
@@ -97,10 +99,13 @@ export function snapshotMenus(value: readonly MenuDefinition[]): readonly MenuDe
                             'disabled',
                             'current',
                             'children',
+                            'interactionMode',
                         ]);
                         if (!text(item['id']) || ids.has(item['id']) || !text(item['label']))
                             fail();
                         ids.add(item['id']);
+                        if (item['interactionMode'] !== undefined &&
+                            (depth !== 0 || !['permanent', 'transient'].includes(item['interactionMode'] as string))) fail();
                         for (const name of ['action', 'href', 'target'])
                             if (item[name] !== undefined && !text(item[name])) fail();
                         if (item['download'] !== undefined && typeof item['download'] !== 'string')

@@ -1,5 +1,5 @@
 /** SPDX-License-Identifier: Apache-2.0 */
-import type { NavigationInteractionPolicy } from '../theme/theme-definition.js';
+import type { NavigationInteractionMode, NavigationInteractionPolicy } from '../theme/theme-definition.js';
 import { activateThemeLink } from '../structure/link-activation.js';
 import {
     snapshotMenus,
@@ -19,6 +19,8 @@ const token = () => Object.freeze({});
 interface ItemEpoch {
     readonly item: MenuItem;
     readonly disabled: boolean;
+    readonly scope: string;
+    readonly policy?: NavigationInteractionPolicy;
     readonly path: string;
     readonly parent: string;
     readonly activationKey: string;
@@ -98,6 +100,7 @@ export class MenuPresentationGate {
         link?: MenuLinkActivationHandler,
         exclusive = false,
         policy?: NavigationInteractionPolicy,
+        resolveScope?: (mode: NavigationInteractionMode) => NavigationInteractionPolicy,
     ): MenuProjection {
         if (this.destroyed) throw new Error('Destroyed menu presentation');
         if (this.source !== source) {
@@ -115,8 +118,12 @@ export class MenuPresentationGate {
             children: readonly MenuItem[],
             ancestors: readonly string[],
             blocked: boolean,
+            scope = "",
+            scopePolicy = policy,
         ): void => {
             for (const item of children) {
+                const ownScope = item.interactionMode ? item.id : scope;
+                const ownPolicy = item.interactionMode ? resolveScope?.(item.interactionMode) ?? scopePolicy : scopePolicy;
                 const path = JSON.stringify([...ancestors, item.id]);
                 const disabled = blocked || !!item.disabled;
                 const old = sameBinding ? previous.items.get(item.id) : undefined;
@@ -138,13 +145,15 @@ export class MenuPresentationGate {
                 items.set(item.id, {
                     item,
                     disabled,
+                    scope: ownScope,
+                    policy: ownPolicy,
                     path,
                     parent: JSON.stringify(ancestors),
                     activationKey,
                     activation,
                     disclosure,
                 });
-                collect(item.children ?? [], [...ancestors, item.id], disabled);
+                collect(item.children ?? [], [...ancestors, item.id], disabled, ownScope, ownPolicy);
             }
         };
         collect(menu.items, [], false);
@@ -157,10 +166,12 @@ export class MenuPresentationGate {
         // recently opened surviving sibling, independently of menu order.
         const expanded = new Set([...this.expanded].filter((id) => live.has(id)));
         exclusive = policy?.exclusiveExpansion ?? exclusive;
-        if (exclusive) {
+        {
             const latest = new Map<string, object>();
             for (const id of expanded) {
-                const parent = live.get(id)!.parent;
+                const entry = live.get(id)!;
+                if (!(entry.policy?.exclusiveExpansion ?? exclusive)) continue;
+                const parent = JSON.stringify([entry.scope, entry.parent]);
                 const previous = latest.get(parent);
                 if (previous) expanded.delete(previous);
                 latest.set(parent, id);
@@ -199,7 +210,7 @@ export class MenuPresentationGate {
             kind: menu.kind,
             label: menu.label,
             items: tree,
-            controlledDismissal: policy !== undefined,
+            controlledDismissal: policy !== undefined || [...items.values()].some((item) => item.policy !== undefined),
             request: (intent: MenuPresentationIntent) => this.request(origin, intent),
         });
         const origin: MenuProjection = { binding, mount, items, context, exclusive, policy };
@@ -215,14 +226,17 @@ export class MenuPresentationGate {
         this.refresh();
         const current = this.current;
         return !!current && current.mount === mount &&
-            !!current.policy?.closeOnOutsideInteraction && this.dismiss(current);
+            this.dismiss(current, (item) => !!item.policy?.closeOnOutsideInteraction);
     }
 
-    private dismiss(origin: MenuProjection): boolean {
+    private dismiss(origin: MenuProjection, matches: (item: ItemEpoch) => boolean): boolean {
         if (this.destroyed || this.current?.mount !== origin.mount || !this.expanded.size)
             return false;
+        const closing = [...origin.items.values()].filter((item) => item.disclosure &&
+            this.expanded.has(item.disclosure) && matches(item));
+        if (!closing.length) return false;
         this.beforeDismiss();
-        this.expanded.clear();
+        for (const item of closing) this.expanded.delete(item.disclosure!);
         this.changed();
         return true;
     }
@@ -230,10 +244,10 @@ export class MenuPresentationGate {
     private dismissTerminal(origin: MenuProjection, item: ItemEpoch): void {
         this.refresh();
         const current = this.current;
-        if (current?.mount === origin.mount &&
-            current.items.get(item.item.id)?.activation === item.activation &&
-            !item.disclosure && current.policy?.closeOnTerminalActivation)
-            this.dismiss(current);
+        const live = current?.items.get(item.item.id);
+        if (current?.mount === origin.mount && live && live.activation === item.activation &&
+            !live.disclosure && live.policy?.closeOnTerminalActivation)
+            this.dismiss(current, (entry) => entry.scope === live.scope);
     }
 
     private request(origin: MenuProjection, intent: MenuPresentationIntent): boolean {
@@ -255,11 +269,11 @@ export class MenuPresentationGate {
                     return false;
                 let changed = this.expanded.has(now.disclosure) !== intent.expanded;
                 if (intent.expanded) {
-                    if (current.exclusive) {
+                    if (now.policy?.exclusiveExpansion ?? current.exclusive) {
                         for (const sibling of current.items.values()) {
                             if (
                                 sibling !== now &&
-                                sibling.parent === now.parent &&
+                                sibling.parent === now.parent && sibling.scope === now.scope &&
                                 sibling.disclosure
                             )
                                 changed = this.expanded.delete(sibling.disclosure) || changed;

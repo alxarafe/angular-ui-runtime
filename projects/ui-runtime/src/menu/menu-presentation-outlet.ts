@@ -107,6 +107,7 @@ export class AurMenuPresentationOutlet {
                 source.linkActivation,
                 implementation.exclusiveExpansion?.includes(source.menu.kind) ?? false,
                 policy,
+                (scope) => this.resolver.resolveNavigationPolicy(scope, this.interactionPolicy()),
             ),
         };
     });
