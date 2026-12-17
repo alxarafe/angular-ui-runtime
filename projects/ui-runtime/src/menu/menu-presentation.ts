@@ -46,6 +46,8 @@ export interface MenuPresentationContext {
     readonly kind: MenuKind;
     readonly label: string;
     readonly items: readonly MenuPresentationItem[];
+    /** Outside dismissal is owned by the outlet when a policy is resolved. */
+    readonly controlledDismissal?: boolean;
     /** Capture at origin. Link requests must be synchronous native anchor clicks. */
     readonly request: (intent: MenuPresentationIntent) => boolean;
 }
@@ -303,6 +305,7 @@ export class AurMenuPresentation implements MenuPresentation {
         this.reposition();
     };
     private readonly outside = (event: PointerEvent): void => {
+        if (this.context().controlledDismissal) return;
         const trigger = this.trigger;
         const popup = this.popup;
         if (

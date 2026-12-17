@@ -321,6 +321,9 @@ export class ThemeShellOutlet {
                 }
                 ref.setInput('menu', entry.menu);
                 ref.setInput('linkActivation', menuLink);
+                // The shell explicitly owns the topbar disclosure scope. Other
+                // placements retain their existing presentation compatibility.
+                ref.setInput('interactionMode', entry.region === 'topbar-actions' ? 'transient' : undefined);
                 const node = ref.location.nativeElement;
                 if (entry.region === 'topbar-actions') {
                     this.renderer.setAttribute(node, 'data-aur-menu-topbar', '');

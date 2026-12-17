@@ -170,6 +170,7 @@ export class MenuPresentationGate {
             kind: menu.kind,
             label: menu.label,
             items: tree,
+            controlledDismissal: policy !== undefined,
             request: (intent: MenuPresentationIntent) => this.request(origin, intent),
         });
         const origin: MenuProjection = { binding, mount, items, context, exclusive, policy };
