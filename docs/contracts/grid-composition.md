@@ -225,15 +225,15 @@ protected references, optional cells, five packaged themes and frame replacement
 focus, synthetic events and desktop/mobile scrolling. Captures are retained at
 `artifacts/testbed/grids/`; they are review candidates, not approved release baselines.
 
-GRID-001 and GRID-002 are partially met at the full 1.0 acceptance level: presentation
-and keyed editing intents are implemented; aggregate saving and cancel/discard
-require future STATE/application integration. GRID-003 remains partial: responsive
-scrolling and accessible feedback hooks exist, but field/row/aggregate validation,
-hidden-column error reveal and parent-save blocking remain pending. The [immutable editing core](document-state.md) implements tested portions of
-STATE-001/STATE-002; validation and STATE-003–STATE-006 remain pending. A future AUR-STATE-001 session may consume `fieldChange`
-and `collectionChange` together, apply effective updates and coordinate one parent
-save/discard boundary. No independent row save or backend-generated identity policy
-is defined here.
+GRID-001–003 retain their broader 1.0 acceptance obligations. The standalone grid
+hosts emit keyed intents and do not own document sessions. The opt-in
+[document editor bindings](editor-bindings.md) now connect field and collection
+intents to the [document state](document-state.md), [validation](document-validation.md)
+and [application evaluator](application-validation.md) contracts, including feedback
+and keyed reveal. Parent submission and discard belong to the document session;
+consumers own authoritative outcomes and persistence. Independent row persistence
+is not supplied by the grid host. See [CTR-09 focused acceptance](../qa/ctr-09-composition-acceptance.md)
+for representative installed evidence, not exhaustive 1.0 or release acceptance.
 
 ## Neutral list interaction ports (AUR-LIST-PORTS-001)
 
