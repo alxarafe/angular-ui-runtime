@@ -1,4 +1,5 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import type { NavigationInteractionPolicy } from '../theme/theme-definition.js';
 import { activateThemeLink } from '../structure/link-activation.js';
 import {
     snapshotMenus,
@@ -30,6 +31,7 @@ interface MenuProjection {
     readonly items: ReadonlyMap<string, ItemEpoch>;
     readonly context: MenuPresentationContext;
     readonly exclusive: boolean;
+    readonly policy?: NavigationInteractionPolicy;
 }
 
 /** Logical focus is independent of the mounted presentation and its private DOM. */
@@ -66,6 +68,7 @@ export class MenuPresentationGate {
         implementation: unknown,
         link?: MenuLinkActivationHandler,
         exclusive = false,
+        policy?: NavigationInteractionPolicy,
     ): MenuProjection {
         if (this.destroyed) throw new Error('Destroyed menu presentation');
         if (this.source !== source) {
@@ -124,6 +127,7 @@ export class MenuPresentationGate {
         // The Set retains opening order. A presentation switch keeps the most
         // recently opened surviving sibling, independently of menu order.
         const expanded = new Set([...this.expanded].filter((id) => live.has(id)));
+        exclusive = policy?.exclusiveExpansion ?? exclusive;
         if (exclusive) {
             const latest = new Map<string, object>();
             for (const id of expanded) {
@@ -168,13 +172,38 @@ export class MenuPresentationGate {
             items: tree,
             request: (intent: MenuPresentationIntent) => this.request(origin, intent),
         });
-        const origin: MenuProjection = { binding, mount, items, context, exclusive };
+        const origin: MenuProjection = { binding, mount, items, context, exclusive, policy };
         this.implementation = implementation;
         this.current = origin;
         this.link = link;
         return origin;
     }
     private link?: MenuLinkActivationHandler;
+
+    /** Dismiss only the current mount, never a replacement created by a callback. */
+    dismissOutside(mount: object): boolean {
+        this.refresh();
+        const current = this.current;
+        return !!current && current.mount === mount &&
+            !!current.policy?.closeOnOutsideInteraction && this.dismiss(current);
+    }
+
+    private dismiss(origin: MenuProjection): boolean {
+        if (this.destroyed || this.current?.mount !== origin.mount || !this.expanded.size)
+            return false;
+        this.expanded.clear();
+        this.changed();
+        return true;
+    }
+
+    private dismissTerminal(origin: MenuProjection, item: ItemEpoch): void {
+        this.refresh();
+        const current = this.current;
+        if (current?.mount === origin.mount &&
+            current.items.get(item.item.id)?.activation === item.activation &&
+            !item.disclosure && current.policy?.closeOnTerminalActivation)
+            this.dismiss(current);
+    }
 
     private request(origin: MenuProjection, intent: MenuPresentationIntent): boolean {
         let admitted = false;
@@ -214,6 +243,7 @@ export class MenuPresentationGate {
             if (now.disabled || now.activation !== before.activation) return false;
             if (intent.kind === 'select' && now.item.action) {
                 this.selected(Object.freeze({ menuId: current.context.id, itemId: now.item.id }));
+                this.dismissTerminal(current, now);
                 admitted = true;
                 return true;
             }
@@ -252,6 +282,12 @@ export class MenuPresentationGate {
                             }),
                         )),
             );
+            const target = anchor.getAttribute('target') ||
+                anchor.ownerDocument.querySelector('base[target]')?.getAttribute('target');
+            if (!event.defaultPrevented && event.button === 0 && !event.ctrlKey &&
+                !event.metaKey && !event.shiftKey && !event.altKey &&
+                !anchor.hasAttribute('download') && (!target || target.toLowerCase() === '_self'))
+                this.dismissTerminal(current, now);
             admitted = true;
             return true;
         } finally {

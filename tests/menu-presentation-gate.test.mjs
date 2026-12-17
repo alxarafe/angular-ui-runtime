@@ -33,13 +33,14 @@ function probe(source = menu()) {
     let reconciled = 0;
     let implementation = {};
     let exclusive = false;
+    let policy;
     let handler = (event) => links.push(event);
     const update = () => {
         if (!source) {
             gate.retire();
             return undefined;
         }
-        return gate.update(source, implementation, handler, exclusive);
+        return gate.update(source, implementation, handler, exclusive, policy);
     };
     const gate = new MenuPresentationGate(
         (value) => selections.push(value),
@@ -58,6 +59,7 @@ function probe(source = menu()) {
         replace: () => {
             implementation = {};
         },
+        setPolicy: (value) => { policy = value; },
         setExclusive: (value) => {
             exclusive = value;
         },
@@ -361,4 +363,34 @@ test('switching from multiple to exclusive keeps the last opened sibling, not th
             .map((item) => item.id),
         ['group'],
     );
+});
+
+
+test('policy dismissal is controlled, mount-scoped and terminal only', () => {
+    const h = probe();
+    h.setPolicy({ exclusiveExpansion: true, closeOnOutsideInteraction: true,
+        closeOnTerminalActivation: true });
+    let p = h.update();
+    assert.equal(p.context.request(expand(true)), true);
+    p = h.update();
+    assert.equal(p.context.request(select('group')), true);
+    assert.equal(h.update().context.items[0].expanded, true);
+    assert.equal(p.context.request(select('child')), true);
+    assert.equal(h.update().context.items[0].expanded, false);
+    p = h.update();
+    p.context.request(expand(true));
+    assert.equal(h.gate.dismissOutside({}), false);
+    assert.equal(h.gate.dismissOutside(p.mount), true);
+    assert.equal(h.update().context.items[0].expanded, false);
+});
+
+test('disabled policy preserves expansion and rejected leaf cannot dismiss', () => {
+    const h = probe(menu({}, { disabled: true }));
+    h.setPolicy({ exclusiveExpansion: false, closeOnOutsideInteraction: false,
+        closeOnTerminalActivation: true });
+    const p = h.update();
+    p.context.request(expand(true));
+    assert.equal(p.context.request(select('child')), false);
+    assert.equal(h.gate.dismissOutside(p.mount), false);
+    assert.equal(h.update().context.items[0].expanded, true);
 });
