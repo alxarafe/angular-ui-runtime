@@ -18,6 +18,7 @@ import {
     type ComponentRef,
 } from '@angular/core';
 import { retainedFocusWithin, revealFocusAncestors } from '../structure/retained-focus.js';
+import type { NavigationInteractionMode, NavigationInteractionPolicy } from '../theme/theme-definition.js';
 import { ThemeResolver } from '../theme/theme-runtime.js';
 import type {
     MenuDefinition,
@@ -46,6 +47,8 @@ export const MENU_PRESENTATION_SOURCE = new InjectionToken<MenuPresentationSourc
 export class AurMenuPresentationOutlet {
     readonly menu = input.required<MenuDefinition>();
     readonly linkActivation = input<MenuLinkActivationHandler>();
+    readonly interactionMode = input<NavigationInteractionMode>();
+    readonly interactionPolicy = input<Partial<NavigationInteractionPolicy>>();
     readonly selected = output<MenuSelection>();
     private readonly resolver = inject(ThemeResolver);
     private readonly source = inject(MENU_PRESENTATION_SOURCE, { optional: true, host: true });
@@ -72,6 +75,8 @@ export class AurMenuPresentationOutlet {
             return undefined;
         }
         const implementation = this.resolver.resolveComponent('menu');
+        const mode = this.interactionMode();
+        const policy = mode ? this.resolver.resolveNavigationPolicy(mode, this.interactionPolicy()) : undefined;
         return {
             implementation,
             ...this.gate.update(
@@ -79,6 +84,7 @@ export class AurMenuPresentationOutlet {
                 implementation,
                 source.linkActivation,
                 implementation.exclusiveExpansion?.includes(source.menu.kind) ?? false,
+                policy,
             ),
         };
     });
@@ -86,7 +92,19 @@ export class AurMenuPresentationOutlet {
     private rendered?: ReturnType<typeof this.projection>;
     private captured?: { node: Element; target: MenuFocusTarget };
     constructor() {
-        this.owner.onDestroy(() => this.gate.destroy());
+        const root = this.root.nativeElement;
+        const document = root.ownerDocument;
+        const outside = (event: PointerEvent): void => {
+            if (event.composedPath().includes(root)) return;
+            const current = this.projection();
+            if (current && this.rendered?.mount === current.mount)
+                this.gate.dismissOutside(current.mount);
+        };
+        document.addEventListener('pointerdown', outside, true);
+        this.owner.onDestroy(() => {
+            document.removeEventListener('pointerdown', outside, true);
+            this.gate.destroy();
+        });
         effect(() => {
             const container = this.target();
             if (!container) return;
