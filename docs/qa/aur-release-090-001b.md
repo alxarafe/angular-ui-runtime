@@ -87,3 +87,15 @@ GitHub issue search returned seven open issues and two closed issues. The follow
 - Collection cardinality/uniqueness: native declarative rules remain absent; evaluator support is not equivalent. Historical scope decision and manual update remain open.
 
 No blanket deferral of scope gates is authorized. The next steps are to reconcile #94 provenance, settle B01 and the remaining historical scope, and prepare #90 against the frozen public contract and exact distribution. Final classification and publication acceptance remain open. No remote issues were created or closed, and no new tests were executed.
+
+## 001B3 — Reference provenance and navigation scope (2026-12-17)
+
+### High Contrast (#94)
+
+The maintainer's Git output identifies `9e234972d2531429c2d76ba9f43a5145405d14b6` as an ancestor of the candidate. Its scoped diff lists eight PNGs, two evidence JSON files and the general manifest (eleven paths). The scoped diff from that commit to HEAD for both High Contrast directories is empty. The omission of updated High Contrast assets is therefore no longer apparent in the candidate. The original issue describes twelve paths; exact equivalence to the original reviewed bundle is not established by this scoped output. Retain #94 as an acceptance item until that discrepancy and original reference provenance are reconciled; do not regenerate captures or change tolerances. Exact release visual checks and human visual approval remain independent gates. No remote issue was closed.
+
+### NAV-01/02 (B01)
+
+The historical audit and the current [menu presentation contract](../contracts/menu-presentation.md#dropdown-expansion-and-compact-account-menus) explicitly retain outside-pointer and terminal-activation dismissal as unfinished work. Exclusive sibling expansion and Escape are not substitutes for dismissal. Treat this as a proposed pre-publication usability correction, not a private refactor. The compact account popover already has outside-pointer handling; do not replace it merely for uniformity.
+
+Acceptance scope for a separate functional task: close transient dropdowns on outside pointer and admitted terminal activation, preserve permanent lateral tree expansion, nested ancestor behavior, rejected/stale requests, native link modifiers/download/cancellation and logical focus without stealing focus from the destination. Establish the applicable presentation policy rather than inferring it from theme identity or menu placement alone. Cover desktop/mobile, keyboard and pointer, and the five official themes as applicable. Update the [menu contract](../contracts/menu-presentation.md) and [navigation specialization guide](../navigation-presentation-specialization.md); register the outstanding capability in the canonical issue tracker after duplicate review. NAV-03 remains a distinct policy question. No implementation or new tests are claimed by this documentation change.
