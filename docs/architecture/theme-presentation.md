@@ -584,3 +584,9 @@ normative contract. Keep bilingual entry points consistent when their linked
 capabilities change. Documentation checks must verify relative links, Markdown,
 scope and factual consistency; a documentation-only change does not itself require
 new packages, consumer changes or visual baseline regeneration.
+
+## Declarative interaction policies
+
+The approved [interaction policy design](../contracts/theme-interaction-policies.md)
+extends theme specialization without transferring functional ownership. Navigation
+is the first authorized family; implementation and acceptance remain pending.

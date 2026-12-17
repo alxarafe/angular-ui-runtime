@@ -1,0 +1,96 @@
+# Theme interaction policies (AUR-NAV-DISMISSAL-001A)
+
+## Approved architecture; implementation pending
+
+Themes may specialize reusable interaction policies without replacing the
+functional engine. Navigation is the first authorized family. This contract
+records the design requirements, not an available TypeScript API. Public names,
+input bindings and concrete types must be reviewed with the implementation.
+
+Reuse ThemeRegistry, ThemeResolver and the controlled menu outlet/gate. Do not
+introduce a parallel registry, theme-name conditions or CSS-driven functional
+state. Existing presentation slots remain independent of interaction policies.
+The current registry resolves the active theme and technical Default; it does
+not implement arbitrary parent-theme chains. The existing
+`MenuPresentationType.exclusiveExpansion` is a presentation-level compatibility
+mechanism, not a general policy resolver.
+
+## Resolution and ownership
+
+Resolve each policy property independently, in this order:
+
+1. Explicit application configuration in the owning scope.
+2. Active theme declaration.
+3. Declared base-theme policy inheritance, then technical Default if not visited.
+4. Runtime defaults appropriate to the semantic interaction mode.
+
+Omission inherits; explicit false must not be treated as omission. Sparse
+specializations must preserve unrelated inherited properties. Base references
+must be explicit, validated for missing identities and cycles, and must not
+implicitly change artifact, CSS or icon fallback. Reuse existing registry
+admission and immutable snapshot conventions. No sibling theme package import
+is required by policy inheritance. Do not introduce a generic plugin engine.
+
+The runtime owns admission, state transitions, lifetime, native event handling
+and focus. The application owns authorization, routing and business effects.
+Presentations identify the interaction mode through an explicit semantic
+contract, not inferred orientation, DOM coordinates or theme identity. A
+permanent tree and a transient disclosure can coexist in one presentation.
+Preserve the existing exclusiveExpansion behavior for presentations that have
+not adopted the new contract; define and test the compatibility boundary before
+removing or deprecating it. Existing consumers must not require new configuration.
+
+## Navigation policy semantics
+
+| Property (conceptual) | Transient dropdown | Permanent tree |
+| --- | --- | --- |
+| Sibling expansion | Exclusive | Multiple |
+| Outside interaction dismissal | Enabled | Disabled |
+| Admitted terminal activation dismissal | Enabled | Disabled |
+
+These are proposed runtime defaults for the identified modes, not literal API
+names. Themes and consumers may specialize these properties. Escape, accessible
+names, visible focus, native link semantics and admission/lifetime guarantees
+are not optional policy switches. A permanent tree must not be hidden as if it
+were a transient popup. Nested expansion must retain the active ancestor path.
+
+Outside interaction closes only the affected transient disclosure scope, not
+unrelated permanent trees. Include presentation-owned popup content in the
+inside boundary, including top-layer content. Do not consume the outside
+interaction or steal focus from its destination. Terminal dismissal follows a
+current, admitted leaf intent, not a rejected, disabled or retired callback.
+Preserve native modified clicks, downloads, alternate targets and synchronous
+application cancellation; test their dismissal behavior explicitly before
+acceptance. Do not equate admission with successful business execution.
+Escape retains the existing logical focus restoration contract. If a dismissal
+would hide focused content, restore a surviving logical disclosure only when
+focus has not been claimed elsewhere. Theme changes re-resolve policies without
+emitting business intents; retain compatible expansion and reconcile exclusive
+siblings deterministically using existing ordering semantics.
+
+## Delivery and acceptance
+
+- 001A: contract and resolver design; implementation and focused resolver tests
+  remain pending until the candidate API is reviewed.
+- 001B: controlled dismissal for NAV-01 and NAV-02, including nested branches,
+  native links, disabled/stale requests, outside interaction and focus.
+- 001C: theme specialization, sparse inheritance, application precedence,
+  invalid base references, theme switching and all five official themes.
+- 001D: consumer and theme-author manuals, installed APF evidence and release
+  acceptance. Update the [menu contract](menu-presentation.md),
+  [navigation guide](../navigation-presentation-specialization.md) and AI guide
+  when available. Do not mark NAV-01/02 resolved before evidence review.
+
+Resolver tests must cover omitted versus false values, independent property
+fallback, invalid/cyclic inheritance, immutable snapshots, isolated scopes and
+compatibility with existing presentations. Browser tests must exercise actual
+pointer and keyboard interactions; synthetic admission tests alone are insufficient.
+No visual redesign, dependency changes or package version changes are authorized.
+
+## Explicit pending capabilities and manuals
+
+Navigation is the only authorized implementation family. Policies for tabs,
+panels, windows, toolbars and other transient surfaces remain pending, with a
+consumer and theme-author manual section for each family when its contract is
+approved. No speculative policy fields or generic family registry are required
+now. NAV-03 and unrelated presentation gaps remain outside this task.
