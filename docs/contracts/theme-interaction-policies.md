@@ -94,3 +94,12 @@ panels, windows, toolbars and other transient surfaces remain pending, with a
 consumer and theme-author manual section for each family when its contract is
 approved. No speculative policy fields or generic family registry are required
 now. NAV-03 and unrelated presentation gaps remain outside this task.
+
+### Explicit shell placement mode
+
+A menu placement may declare `interactionMode: 'permanent' | 'transient'`.
+The shell forwards this semantic mode independently of region orientation.
+Omission preserves the existing topbar default and compatibility behavior in
+other regions. Invalid, conflicting or unavailable placements do not carry
+an explicit mode into host-owned overflow. This does not classify legacy
+navigation or mixed scopes within a single presentation.
