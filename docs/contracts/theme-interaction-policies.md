@@ -103,3 +103,9 @@ Omission preserves the existing topbar default and compatibility behavior in
 other regions. Invalid, conflicting or unavailable placements do not carry
 an explicit mode into host-owned overflow. This does not classify legacy
 navigation or mixed scopes within a single presentation.
+
+Retained shell menu outlets receive placement mode updates even when their
+region and presentation remain unchanged. Each typed menu has its own gate;
+dismissing one transient menu does not clear a separate permanent menu's
+expansion. This is isolation between typed menu owners, not yet support for
+mixed scopes inside one typed menu.

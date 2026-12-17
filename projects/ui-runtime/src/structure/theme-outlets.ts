@@ -213,6 +213,8 @@ export class ThemeShellOutlet {
             const { component, selectors, composition } = this.menuProjection();
             const suppliedMenus = this.menus();
             const menuLink = this.menuLinkActivation();
+            const interactionMode = (entry: (typeof composition.menus)[number]) =>
+                entry.interactionMode ?? (entry.region === 'topbar-actions' ? 'transient' : undefined);
             const diagnostics: readonly MenuDiagnostic[] =
                 suppliedMenus !== undefined && this.navigation().length
                     ? [
@@ -245,6 +247,7 @@ export class ThemeShellOutlet {
                 for (const entry of composition.menus) {
                     this.menuViews.get(entry.menu.id)?.setInput('menu', entry.menu);
                     this.menuViews.get(entry.menu.id)?.setInput('linkActivation', menuLink);
+                    this.menuViews.get(entry.menu.id)?.setInput('interactionMode', interactionMode(entry));
                 }
                 return;
             }
@@ -323,7 +326,7 @@ export class ThemeShellOutlet {
                 ref.setInput('linkActivation', menuLink);
                 // The shell explicitly owns the topbar disclosure scope. Other
                 // placements retain their existing presentation compatibility.
-                ref.setInput('interactionMode', entry.interactionMode ?? (entry.region === 'topbar-actions' ? 'transient' : undefined));
+                ref.setInput('interactionMode', interactionMode(entry));
                 const node = ref.location.nativeElement;
                 if (entry.region === 'topbar-actions') {
                     this.renderer.setAttribute(node, 'data-aur-menu-topbar', '');

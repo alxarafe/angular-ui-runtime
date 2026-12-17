@@ -444,3 +444,24 @@ test('dismissal focus ownership follows live external popup roots', async () => 
     roots = [];
     assert.equal(menuInteractionOwnsFocus(child, root, presentation), false);
 });
+
+
+test('coexisting menu owners resolve dismissal independently', () => {
+    const permanent = probe();
+    const transient = probe();
+    permanent.setPolicy({ exclusiveExpansion: false, closeOnOutsideInteraction: false,
+        closeOnTerminalActivation: false });
+    transient.setPolicy({ exclusiveExpansion: true, closeOnOutsideInteraction: true,
+        closeOnTerminalActivation: true });
+    const a = permanent.update();
+    const b = transient.update();
+    a.context.request(expand(true));
+    b.context.request(expand(true));
+    assert.equal(permanent.gate.dismissOutside(a.mount), false);
+    assert.equal(transient.gate.dismissOutside(b.mount), true);
+    assert.equal(permanent.update().context.items[0].expanded, true);
+    b.context.request(expand(true));
+    assert.equal(b.context.request(select('child')), true);
+    assert.equal(transient.update().context.items[0].expanded, false);
+    assert.equal(permanent.update().context.items[0].expanded, true);
+});
