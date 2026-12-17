@@ -11,6 +11,9 @@ import {
     RegisteredThemeDefinition,
     ThemeId,
     THEME_ARTIFACTS,
+    type NavigationInteractionMode,
+    type NavigationInteractionPolicy,
+    type NavigationInteractionPolicies,
 } from './theme-definition.js';
 import { snapshotPresentationFamilies, resolvePresentationFamily } from './presentation-family.js';
 import type { PresentationFamilies, PresentationFamily } from './presentation-family.js';
@@ -81,6 +84,44 @@ function optionalCollection<T extends object>(value: T | undefined): T | Record<
     )
         throw new Error('Invalid theme collection');
     return value;
+}
+function snapshotNavigationPolicy(
+    value: Partial<NavigationInteractionPolicy> | undefined,
+): Partial<NavigationInteractionPolicy> {
+    const result: Partial<NavigationInteractionPolicy> = {};
+    for (const key of Reflect.ownKeys(optionalCollection(value))) {
+        const descriptor = Object.getOwnPropertyDescriptor(value!, key);
+        if (
+            (key !== 'exclusiveExpansion' &&
+                key !== 'closeOnOutsideInteraction' &&
+                key !== 'closeOnTerminalActivation') ||
+            !descriptor?.enumerable ||
+            !('value' in descriptor) ||
+            typeof descriptor.value !== 'boolean'
+        )
+            throw new Error('Invalid navigation interaction policy');
+        Object.assign(result, { [key]: descriptor.value });
+    }
+    return Object.freeze(result);
+}
+function snapshotNavigationPolicies(
+    value: NavigationInteractionPolicies | undefined,
+): NavigationInteractionPolicies {
+    const result: Partial<
+        Record<NavigationInteractionMode, Partial<NavigationInteractionPolicy>>
+    > = {};
+    for (const key of Reflect.ownKeys(optionalCollection(value))) {
+        const descriptor = Object.getOwnPropertyDescriptor(value!, key);
+        if (
+            (key !== 'transient' && key !== 'permanent') ||
+            !descriptor?.enumerable ||
+            !('value' in descriptor) ||
+            descriptor.value === undefined
+        )
+            throw new Error('Invalid navigation interaction mode');
+        result[key] = snapshotNavigationPolicy(descriptor.value);
+    }
+    return Object.freeze(result);
 }
 export class ThemeRegistry {
     /** Captures the original Default declaration before omitted maps normalize. */
@@ -538,8 +579,13 @@ export class ThemeRegistry {
                 familyDeclaration('presentationFamilies'),
                 familyDeclaration('fieldFrame'),
             );
+            const base = definition.interactionPolicyBase;
+            if (base !== undefined && (typeof base !== 'string' || !STYLE_ID.test(base)))
+                throw new Error('Invalid interaction policy base');
             const normalized = {
                 ...definition,
+                interactionPolicyBase: base,
+                navigationPolicies: snapshotNavigationPolicies(definition.navigationPolicies),
                 overrides: Object.freeze(overrides),
                 controls: Object.freeze(optional),
                 components: Object.freeze(components),
@@ -561,6 +607,19 @@ export class ThemeRegistry {
         const fallback = this.themes.get(ThemeId.Default);
         if (!fallback || THEME_ARTIFACTS.some((artifact) => !fallback.overrides[artifact]))
             throw new Error('Default theme must provide every artifact');
+        for (const theme of this.themes.values()) {
+            const visited = new Set<string>();
+            let current: RegisteredThemeDefinition | undefined = theme;
+            while (current) {
+                if (visited.has(current.id))
+                    throw new Error('Interaction policy inheritance cycle');
+                visited.add(current.id);
+                const base: string | undefined = current.interactionPolicyBase;
+                current = base === undefined ? undefined : this.find(base);
+                if (base !== undefined && !current)
+                    throw new Error('Unknown interaction policy base');
+            }
+        }
         this.hasDefaultIcons = hasDefaultIcons;
         this.all = Object.freeze(
             [...this.themes.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
@@ -591,6 +650,32 @@ export class ThemeService {
 export class ThemeResolver {
     private readonly registry = inject(ThemeRegistry);
     private readonly service = inject(ThemeService);
+    /** Resolve sparse policies in the owning scope without changing artifact fallback. */
+    resolveNavigationPolicy(
+        mode: NavigationInteractionMode,
+        application?: Partial<NavigationInteractionPolicy>,
+    ): NavigationInteractionPolicy {
+        if (mode !== 'transient' && mode !== 'permanent')
+            throw new Error('Invalid navigation interaction mode');
+        const chain: RegisteredThemeDefinition[] = [];
+        let theme: RegisteredThemeDefinition | undefined = this.service.current();
+        while (theme) {
+            chain.push(theme);
+            theme = theme.interactionPolicyBase
+                ? this.registry.require(theme.interactionPolicyBase)
+                : undefined;
+        }
+        if (!chain.some((entry) => entry.id === ThemeId.Default))
+            chain.push(this.registry.require(ThemeId.Default));
+        const transient = mode === 'transient';
+        return Object.freeze({
+            exclusiveExpansion: transient,
+            closeOnOutsideInteraction: transient,
+            closeOnTerminalActivation: transient,
+            ...Object.assign({}, ...chain.reverse().map((entry) => entry.navigationPolicies?.[mode])),
+            ...snapshotNavigationPolicy(application),
+        });
+    }
     resolveEditor(key: EditorKey): EditorResolution {
         if (!isEditorKey(key)) throw new Error('Unknown editor key');
         const selected = this.selectPresentationSlot('editor', key, undefined);
