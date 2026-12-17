@@ -119,11 +119,15 @@ export class AurMenuPresentationOutlet {
         const document = root.ownerDocument;
         const outside = (event: PointerEvent): void => {
             const path = event.composedPath();
-            if (path.includes(root)) return;
             const current = this.projection();
             if (!current || this.rendered?.mount !== current.mount) return;
-            if (!menuInteractionInside(path, root, this.component?.instance))
+            const presentation = this.component?.instance;
+            if (!menuInteractionInside(path, root, presentation)) {
                 this.gate.dismissOutside(current.mount);
+                return;
+            }
+            const itemId = presentation?.interactionItem?.(path);
+            if (itemId !== undefined) this.gate.dismissOutsideScope(current.mount, itemId);
         };
         document.addEventListener('pointerdown', outside, true);
         this.owner.onDestroy(() => {

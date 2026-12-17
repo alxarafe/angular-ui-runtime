@@ -229,6 +229,16 @@ export class MenuPresentationGate {
             this.dismiss(current, (item) => !!item.policy?.closeOnOutsideInteraction);
     }
 
+    /** A recognized item protects its own scope, not other transient scopes. */
+    dismissOutsideScope(mount: object, itemId: string): boolean {
+        this.refresh();
+        const current = this.current;
+        const target = current?.items.get(itemId);
+        return !!current && current.mount === mount && !!target &&
+            this.dismiss(current, (item) => item.scope !== target.scope &&
+                !!item.policy?.closeOnOutsideInteraction);
+    }
+
     private dismiss(origin: MenuProjection, matches: (item: ItemEpoch) => boolean): boolean {
         if (this.destroyed || this.current?.mount !== origin.mount || !this.expanded.size)
             return false;

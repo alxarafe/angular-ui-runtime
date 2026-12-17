@@ -490,3 +490,24 @@ test('explicit root scopes isolate terminal and outside dismissal within one men
     assert.equal(update().context.items[2].expanded, false);
     assert.throws(() => gate.update(menu({}, { interactionMode: 'transient' }), implementation), /Invalid menu definition/);
 });
+
+
+test('pointer interaction in another scope dismisses only eligible scopes', () => {
+    const source = menu({ interactionMode: 'permanent' });
+    source.items.push({ id: 'popup', label: 'Popup', interactionMode: 'transient',
+        children: [{ id: 'leaf', label: 'Leaf', action: 'open' }] });
+    const gate = new MenuPresentationGate(() => {}, () => {}, () => {});
+    const implementation = {};
+    const resolve = (mode) => ({ exclusiveExpansion: mode === 'transient',
+        closeOnOutsideInteraction: mode === 'transient', closeOnTerminalActivation: false });
+    const update = () => gate.update(source, implementation, undefined, false, undefined, resolve);
+    const p = update();
+    p.context.request(expand(true));
+    p.context.request({ kind: 'expand', itemId: 'popup', expanded: true });
+    assert.equal(gate.dismissOutsideScope(p.mount, 'leaf'), false);
+    assert.equal(gate.dismissOutsideScope(p.mount, 'unknown'), false);
+    assert.equal(gate.dismissOutsideScope({}, p.context.items[0].id), false);
+    assert.equal(gate.dismissOutsideScope(p.mount, p.context.items[0].id), true);
+    assert.equal(update().context.items[0].expanded, true);
+    assert.equal(update().context.items[2].expanded, false);
+});

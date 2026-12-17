@@ -118,6 +118,10 @@ Undeclared roots retain the shared placement policy and existing sibling
 expansion semantics. Explicit roots do not compete for exclusive expansion
 with other scopes. Admitted terminal activation dismisses only its own scope;
 interaction outside the entire outlet dismisses only scopes whose resolved
-policy enables it. Interaction inside another scope of the same outlet is
-not yet treated as outside that scope. Browser acceptance and legacy
-navigation classification remain pending.
+policy enables it. A pointer interaction on a recognized item protects its own scope and dismisses
+other scopes whose policy enables outside dismissal. The optional presentation
+port `interactionItem(path)` resolves semantic item identity from its own markup;
+the outlet does not inspect presentation selectors. Unknown items and unclassified
+internal paths do not dismiss scopes. Presentations without this port retain
+whole-outlet behavior. The default presentation implements the port; specialized
+presentations, browser acceptance and legacy navigation classification remain pending.
