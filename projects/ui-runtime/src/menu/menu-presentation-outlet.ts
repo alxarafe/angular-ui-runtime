@@ -25,7 +25,7 @@ import type {
     MenuLinkActivationHandler,
     MenuSelection,
 } from './menu-definition.js';
-import { MenuPresentationGate, menuFocusEpoch } from './menu-presentation-gate.js';
+import { MenuPresentationGate, menuDismissalFocus, menuFocusEpoch } from './menu-presentation-gate.js';
 import type { MenuFocusTarget, MenuPresentation } from './menu-presentation.js';
 
 /** Internal authority for retained shell-owned menus. Standalone outlets use their inputs. */
@@ -64,6 +64,7 @@ export class AurMenuPresentationOutlet {
         () => {
             this.projection();
         },
+        () => this.restoreDismissedFocus(),
     );
     private readonly projection = computed(() => {
         this.revision();
@@ -180,6 +181,23 @@ export class AurMenuPresentationOutlet {
             return false;
         revealFocusAncestors(this.root.nativeElement);
         return this.component.instance.focus(target);
+    }
+    private restoreDismissedFocus(): void {
+        const before = this.projection();
+        const root = this.root.nativeElement;
+        const document = root.ownerDocument;
+        const node = document.activeElement;
+        const target = this.component?.instance.activeTarget();
+        if (!before || !node || !root.contains(node) || !target ||
+            this.rendered?.mount !== before.mount) return;
+        afterNextRender(() => {
+            if (this.owner.destroyed || !root.isConnected) return;
+            const after = this.projection();
+            if (!after || this.rendered?.mount !== after.mount ||
+                (document.activeElement !== document.body && document.activeElement !== node)) return;
+            const fallback = menuDismissalFocus(before, after, target);
+            if (fallback) this.focus(fallback);
+        }, { injector: this.injector });
     }
     private reconcile(): void {
         const mount = this.rendered?.mount;

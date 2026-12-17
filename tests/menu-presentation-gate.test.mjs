@@ -6,6 +6,7 @@ import { AurMenuPresentationOutlet } from '../out-tsc/tests/projects/ui-runtime/
 import {
     MenuPresentationGate,
     menuFocusEpoch,
+    menuDismissalFocus,
 } from '../out-tsc/tests/projects/ui-runtime/src/menu/menu-presentation-gate.js';
 
 const menu = (group = {}, child = {}) => ({
@@ -393,4 +394,20 @@ test('disabled policy preserves expansion and rejected leaf cannot dismiss', () 
     assert.equal(p.context.request(select('child')), false);
     assert.equal(h.gate.dismissOutside(p.mount), false);
     assert.equal(h.update().context.items[0].expanded, true);
+});
+
+
+test('dismissal focus resolves the surviving disclosure without restoring a retired mount', () => {
+    const h = probe();
+    h.setPolicy({ exclusiveExpansion: true, closeOnOutsideInteraction: true,
+        closeOnTerminalActivation: true });
+    h.update().context.request(expand(true));
+    const before = h.update();
+    assert.equal(menuDismissalFocus(before, before, focus('child')), undefined);
+    assert.equal(h.gate.dismissOutside(before.mount), true);
+    const after = h.update();
+    assert.deepEqual(menuDismissalFocus(before, after, focus('child')), focus('group', 'disclosure'));
+    assert.equal(menuDismissalFocus(before, after, focus('link')), undefined);
+    h.replace();
+    assert.equal(menuDismissalFocus(before, h.update(), focus('child')), undefined);
 });

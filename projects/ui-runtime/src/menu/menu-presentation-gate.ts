@@ -47,6 +47,34 @@ export function menuFocusEpoch(
     return undefined;
 }
 
+/** First closed ancestor whose disclosure remains reachable after dismissal. */
+export function menuDismissalFocus(
+    before: MenuProjection,
+    after: MenuProjection,
+    target: MenuFocusTarget,
+): MenuFocusTarget | undefined {
+    if (before.mount !== after.mount || !menuFocusEpoch(before, target) ||
+        menuFocusEpoch(before, target) !== menuFocusEpoch(after, target)) return undefined;
+    const item = after.items.get(target.itemId);
+    if (!item) return undefined;
+    const ancestors: string[] = JSON.parse(item.parent);
+    let previous = before.context.items;
+    let current = after.context.items;
+    for (const id of ancestors) {
+        const old = previous.find((entry) => entry.id === id);
+        const next = current.find((entry) => entry.id === id);
+        if (!old || !next || !old.expanded) return undefined;
+        if (!next.expanded) {
+            const disclosure: MenuFocusTarget = { itemId: id, role: 'disclosure' };
+            const epoch = menuFocusEpoch(before, disclosure);
+            return epoch && epoch === menuFocusEpoch(after, disclosure) ? disclosure : undefined;
+        }
+        previous = old.children;
+        current = next.children;
+    }
+    return undefined;
+}
+
 /** One owner per typed menu; no routing, authorization or application state. */
 export class MenuPresentationGate {
     private current?: MenuProjection;
@@ -61,6 +89,7 @@ export class MenuPresentationGate {
         private readonly changed: () => void,
         private readonly reconcile: () => void,
         private readonly refresh: () => void = () => {},
+        private readonly beforeDismiss: () => void = () => {},
     ) {}
 
     update(
@@ -192,6 +221,7 @@ export class MenuPresentationGate {
     private dismiss(origin: MenuProjection): boolean {
         if (this.destroyed || this.current?.mount !== origin.mount || !this.expanded.size)
             return false;
+        this.beforeDismiss();
         this.expanded.clear();
         this.changed();
         return true;
