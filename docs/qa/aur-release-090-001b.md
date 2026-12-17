@@ -61,3 +61,29 @@ Scope gate means resolve historical G3/approved beta scope before publication; a
 ## Status
 
 All 39 historical findings have a preliminary individual disposition. Scope-gate decisions, remote issue reconciliation, full manual review and exact release acceptance remain open. No new tests were run for this documentation change.
+
+
+## 001B2 — Remote issue reconciliation (2026-12-17)
+
+GitHub issue search returned seven open issues and two closed issues. The following references record scope, not new execution evidence or remote state changes.
+
+| Issue | Disposition | Required evidence / manual |
+| --- | --- | --- |
+| [#90](https://github.com/alxarafe/angular-ui-runtime/issues/90) | Mandatory release gate; both deliverables absent in this archive | Create `docs/ai-integration.md` and `llms.txt`; link both READMEs; validate exact candidate with independent consumer using only public instructions and artifacts. |
+| [#92](https://github.com/alxarafe/angular-ui-runtime/issues/92) | Open acceptance reconciliation; ACTION-06 | Compare each acceptance criterion with document-actions contract, order example and installed consumer evidence; update AI guide. |
+| [#93](https://github.com/alxarafe/angular-ui-runtime/issues/93) | Open acceptance reconciliation; FIELD-06, SURFACE-06 and G3-MANUAL | CTR-09 provides scoped evidence; reconcile all five themes, accessibility and Showcase adoption against issue criteria; retain manual composition and field guides. |
+| [#94](https://github.com/alxarafe/angular-ui-runtime/issues/94) | Explicit release blocker until restoration provenance is established | Verify reviewed reference bundle and exact hashes against candidate; do not regenerate or weaken references. |
+| [#102](https://github.com/alxarafe/angular-ui-runtime/issues/102) | Deferred private work: ACTION-01, SURFACE-01, FEEDBACK-05 | Preserve public contracts and focus/lifetime invariants; no new public manual unless observable behavior changes. |
+| [#103](https://github.com/alxarafe/angular-ui-runtime/issues/103) | Deferred private work: GRID-05 | GRID-02 is a related candidate, not explicitly covered; SURFACE-04 remains a separate scope gate. |
+| [#106](https://github.com/alxarafe/angular-ui-runtime/issues/106) | Deferred private performance work | Preserve document-state semantics; document measured limits if changed. |
+| [#89](https://github.com/alxarafe/angular-ui-runtime/issues/89), [#86](https://github.com/alxarafe/angular-ui-runtime/issues/86) | Closed theme issues | Closure does not replace exact candidate acceptance or #94 provenance. |
+
+### Disposition decisions still required
+
+- NAV-01/02: proposed release-blocking usability correction (B01); confirm scope before implementation. NAV-03 remains a separate policy review. Manual: menu contract and navigation specialization guide.
+- FIELD-01/02/03/04/05, ACTION-02/03/04/05, SURFACE-02/03/04/05, GRID-01/03/04/06, NAV-04/05/06/07, FEEDBACK-01/02/03/04: retain the individual scope gates and manual links in the register above. AGENTS.md requires future-family inheritance and exact specialization where applicable; private duplication deferral does not waive these public requirements. Establish historical approved scope and evidence before deciding release versus later work.
+- FIELD-06, ACTION-06, SURFACE-06, GRID-07, NAV-08, FEEDBACK-06: retain release documentation review; scoped evidence is not full closure.
+- GRID-02: candidate private improvement, pending explicit tracking or scope extension of #103; no duplicate issue created here.
+- Collection cardinality/uniqueness: native declarative rules remain absent; evaluator support is not equivalent. Historical scope decision and manual update remain open.
+
+No blanket deferral of scope gates is authorized. The next steps are to reconcile #94 provenance, settle B01 and the remaining historical scope, and prepare #90 against the frozen public contract and exact distribution. Final classification and publication acceptance remain open. No remote issues were created or closed, and no new tests were executed.
