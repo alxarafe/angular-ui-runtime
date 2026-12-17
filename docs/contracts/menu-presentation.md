@@ -25,8 +25,10 @@ owned by that menu but mounted outside its outlet. Return only currently owned
 roots, not shared document or overlay containers. The outlet checks the native
 composed event path against these roots and its own host, using only the current
 mount. Native top-layer descendants need no additional registration. This port
-classifies outside pointer interactions only; external logical focus and popup
-lifetime remain subject to separate acceptance.
+also recognizes focus within owned DOM roots during controlled dismissal. The
+presentation must report its logical target through `activeTarget()` and support
+`focus()` for restoration. Popup lifetime, remount focus and browser acceptance
+remain subject to separate verification.
 
 ## Controlled context and intent
 

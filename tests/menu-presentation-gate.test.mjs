@@ -428,3 +428,19 @@ test('outside dismissal distinguishes outlet descendants and live presentation-o
     roots = [];
     assert.equal(menuInteractionInside([child, popup], root, presentation), false);
 });
+
+
+test('dismissal focus ownership follows live external popup roots', async () => {
+    const { menuInteractionOwnsFocus } = await import('../out-tsc/tests/projects/ui-runtime/src/menu/menu-presentation-outlet.js');
+    const child = {};
+    const other = {};
+    const root = { contains: (node) => node === other };
+    const popup = { contains: (node) => node === child };
+    let roots = [popup, new EventTarget()];
+    const presentation = { interactionRoots: () => roots };
+    assert.equal(menuInteractionOwnsFocus(other, root, presentation), true);
+    assert.equal(menuInteractionOwnsFocus(child, root, presentation), true);
+    assert.equal(menuInteractionOwnsFocus({}, root, presentation), false);
+    roots = [];
+    assert.equal(menuInteractionOwnsFocus(child, root, presentation), false);
+});

@@ -46,6 +46,17 @@ export function menuInteractionInside(
         (presentation?.interactionRoots?.().some((owned) => path.includes(owned)) ?? false);
 }
 
+/** Focus ownership uses the same live roots as pointer ownership. */
+export function menuInteractionOwnsFocus(
+    node: Node,
+    root: Node,
+    presentation?: Pick<MenuPresentation, 'interactionRoots'>,
+): boolean {
+    return root.contains(node) || (presentation?.interactionRoots?.().some(
+        (owned) => typeof (owned as Node).contains === 'function' && (owned as Node).contains(node),
+    ) ?? false);
+}
+
 /** Controlled presentation of one menu. Placement and overflow stay outside this outlet. */
 @Component({
     selector: 'aur-menu-presentation-outlet',
@@ -200,7 +211,7 @@ export class AurMenuPresentationOutlet {
         const document = root.ownerDocument;
         const node = document.activeElement;
         const target = this.component?.instance.activeTarget();
-        if (!before || !node || !root.contains(node) || !target ||
+        if (!before || !node || !menuInteractionOwnsFocus(node, root, this.component?.instance) || !target ||
             this.rendered?.mount !== before.mount) return;
         afterNextRender(() => {
             if (this.owner.destroyed || !root.isConnected) return;
