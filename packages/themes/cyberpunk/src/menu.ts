@@ -178,7 +178,11 @@ export class CyberpunkMenuPresentation implements MenuPresentation {
     }
     private syncPrimaryPanel(): void {
         const panel = this.primaryPanel();
-        if (!panel) return;
+        if (!panel) {
+            this.previousPanel = undefined;
+            this.compact = false;
+            return;
+        }
         // Compact only a primary menu actually projected into the shell navigation.
         // Menus in overflow or another consumer-declared region retain their behavior.
         const compact =
@@ -202,7 +206,7 @@ export class CyberpunkMenuPresentation implements MenuPresentation {
     }
     protected closePrimary(event: Event): void {
         const panel = this.primaryPanel();
-        if (!this.compact || !panel?.open || event.defaultPrevented) return;
+        if (!this.compact || !panel?.open || panel !== this.previousPanel || event.defaultPrevented) return;
         event.preventDefault();
         event.stopPropagation();
         panel.open = false;
@@ -211,8 +215,13 @@ export class CyberpunkMenuPresentation implements MenuPresentation {
     constructor() {
         const update = () => this.syncPrimaryPanel();
         this.viewport?.addEventListener('change', update);
-        inject(DestroyRef).onDestroy(() => this.viewport?.removeEventListener('change', update));
-        afterEveryRender(update);
+        const render = afterEveryRender(update);
+        inject(DestroyRef).onDestroy(() => {
+            this.viewport?.removeEventListener('change', update);
+            render.destroy();
+            this.previousPanel = undefined;
+            this.compact = false;
+        });
         installRotationAnimation(this.root, () => this.ordered());
     }
     focus(target: MenuFocusTarget): boolean {

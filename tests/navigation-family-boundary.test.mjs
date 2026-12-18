@@ -101,3 +101,11 @@ test('specialized typed menus identify interaction items from their own markup',
         assert.match(source, /element\.getAttribute\('data-aur-menu-item'\)/);
     }
 });
+
+test('Cyberpunk compact panel retires its cached identity on removal and destruction', () => {
+    const source = read('packages/themes/cyberpunk/src/menu.ts');
+    assert.match(source, /if \(!panel\) \{\s*this\.previousPanel = undefined;\s*this\.compact = false;\s*return;/);
+    assert.match(source, /panel !== this\.previousPanel/);
+    assert.match(source, /const render = afterEveryRender\(update\)/);
+    assert.match(source, /onDestroy\(\(\) => \{[\s\S]*?removeEventListener\('change', update\);\s*render\.destroy\(\);\s*this\.previousPanel = undefined;\s*this\.compact = false;/);
+});

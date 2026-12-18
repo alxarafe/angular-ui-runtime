@@ -183,3 +183,13 @@ Their item identification is bounded by the presentation root. The runtime
 continues to decide which scopes to dismiss. No external popup ownership,
 compact panel lifetime or focus continuity guarantee is added here.
 Mounted browser acceptance remains pending.
+
+### Cyberpunk compact panel lifetime
+
+The compact primary panel is inside the presentation root, not an external
+popup. It does not need `interactionRoots()`. Its cached panel identity and
+compact state are cleared when the panel disappears or the presentation is
+destroyed. Escape must not close a replacement panel before it is reconciled.
+The render callback and viewport listener are retired on destruction.
+This does not add policy-driven compact wrapper dismissal or a browser-tested
+focus continuity guarantee. External popup ownership remains an optional port.
