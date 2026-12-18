@@ -215,3 +215,14 @@ presentation does not register another outside listener or emit menu intents
 from this port. The existing Escape handler remains until controlled Escape
 and wrapper focus restoration are implemented. The port does not move focus;
 mounted browser acceptance, including focus after closure, remains pending.
+
+
+### Controlled wrapper Escape
+
+The optional context callback `dismissContainerOnEscape()` admits wrapper
+Escape only for the live mount, independently of outside and terminal policies.
+Nested disclosure Escape retains priority through its existing event handling.
+The wrapper port receives `escape`; Cyberpunk restores focus to its compact
+summary on successful Escape closure. Direct presentation consumers without
+this callback retain local Escape behavior through the same port. Outside and
+terminal focus coordination and mounted browser acceptance remain pending.

@@ -48,6 +48,8 @@ export interface MenuPresentationContext {
     readonly items: readonly MenuPresentationItem[];
     /** Outside dismissal is owned by the outlet when a policy is resolved. */
     readonly controlledDismissal?: boolean;
+    /** Request Escape dismissal of the current presentation wrapper. */
+    readonly dismissContainerOnEscape?: () => boolean;
     /** Capture at origin. Link requests must be synchronous native anchor clicks. */
     readonly request: (intent: MenuPresentationIntent) => boolean;
 }
@@ -59,7 +61,7 @@ export interface MenuPresentation {
     /** Optional live ownership of popup roots outside the outlet DOM tree. */
     interactionRoots?(): readonly EventTarget[];
     /** Close an open presentation container; return true only when closed. */
-    dismissContainer?(reason: 'outside' | 'terminal'): boolean;
+    dismissContainer?(reason: 'outside' | 'terminal' | 'escape'): boolean;
     /** Resolve a pointer path to a semantic item using presentation-owned markup. */
     interactionItem?(path: readonly EventTarget[]): string | undefined;
 }

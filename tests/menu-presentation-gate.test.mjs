@@ -599,3 +599,19 @@ test('container dismissal follows owner policy even without expanded branches', 
     assert.equal(p.context.request(select('child')), true);
     assert.equal(open, true);
 });
+
+
+test('wrapper Escape is admitted only for the live mount independently of policy', () => {
+    const reasons = [];
+    const gate = new MenuPresentationGate(() => {}, () => {}, () => {},
+        () => {}, () => {}, (mount, reason) => { reasons.push(reason); return true; });
+    const source = menu();
+    const p = gate.update(source, {}, undefined, false);
+    assert.equal(p.context.dismissContainerOnEscape(), true);
+    const next = gate.update(source, {}, undefined, false);
+    assert.equal(p.context.dismissContainerOnEscape(), false);
+    assert.equal(next.context.dismissContainerOnEscape(), true);
+    gate.destroy();
+    assert.equal(next.context.dismissContainerOnEscape(), false);
+    assert.deepEqual(reasons, ['escape', 'escape']);
+});

@@ -92,7 +92,7 @@ export class MenuPresentationGate {
         private readonly reconcile: () => void,
         private readonly refresh: () => void = () => {},
         private readonly beforeDismiss: () => void = () => {},
-        private readonly dismissContainer: (mount: object, reason: 'outside' | 'terminal') => boolean = () => false,
+        private readonly dismissContainer: (mount: object, reason: 'outside' | 'terminal' | 'escape') => boolean = () => false,
     ) {}
 
     update(
@@ -212,6 +212,7 @@ export class MenuPresentationGate {
             label: menu.label,
             items: tree,
             controlledDismissal: policy !== undefined || [...items.values()].some((item) => item.policy !== undefined),
+            dismissContainerOnEscape: () => this.dismissEscape(mount),
             request: (intent: MenuPresentationIntent) => this.request(origin, intent),
         });
         const origin: MenuProjection = { binding, mount, items, context, exclusive, policy };
@@ -229,6 +230,13 @@ export class MenuPresentationGate {
         return !!current && current.mount === mount &&
             this.dismiss(current, (item) => !!item.policy?.closeOnOutsideInteraction,
                 current.policy?.closeOnOutsideInteraction ? 'outside' : undefined);
+    }
+
+    /** Escape is an accessibility guarantee, independent of optional policies. */
+    private dismissEscape(mount: object): boolean {
+        this.refresh();
+        return !this.destroyed && this.current?.mount === mount &&
+            this.dismissContainer(mount, 'escape');
     }
 
     /** A recognized item protects its own scope, not other transient scopes. */

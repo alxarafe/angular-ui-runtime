@@ -115,8 +115,9 @@ test('Cyberpunk implements controlled container dismissal only for its live comp
     const source = read('packages/themes/cyberpunk/src/menu.ts');
     const method = source.slice(source.indexOf('    dismissContainer('),
         source.indexOf('    protected closePrimary('));
-    assert.match(method, /dismissContainer\(_reason: 'outside' \| 'terminal'\): boolean/);
+    assert.match(method, /dismissContainer\(reason: 'outside' \| 'terminal' \| 'escape'\): boolean/);
     assert.match(method, /if \(!this\.compact \|\| !panel\?\.open \|\| panel !== this\.previousPanel\) return false/);
-    assert.match(method, /panel\.open = false;\s*return true;/);
-    assert.doesNotMatch(method, /\.focus\(|\.request\(|addEventListener/);
+    assert.match(method, /panel\.open = false;[\s\S]*?return true;/);
+    assert.match(method, /if \(reason === 'escape'\)\s*panel\.querySelector<HTMLElement>\(':scope > summary'\)\?\.focus/);
+    assert.doesNotMatch(method, /\.request\(|addEventListener/);
 });
