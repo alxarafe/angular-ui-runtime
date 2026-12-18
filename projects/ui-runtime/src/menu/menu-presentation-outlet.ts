@@ -86,9 +86,7 @@ export class AurMenuPresentationOutlet {
             this.projection();
         },
         () => this.restoreDismissedFocus(),
-        (mount, reason): boolean => this.rendered?.mount === mount &&
-            this.projection()?.mount === mount &&
-            (this.component?.instance.dismissContainer?.(reason) ?? false),
+        (mount, reason): boolean => this.dismissContainer(mount, reason),
     );
     private readonly projection = computed(() => {
         this.revision();
@@ -116,6 +114,7 @@ export class AurMenuPresentationOutlet {
     });
     private component?: ComponentRef<MenuPresentation>;
     private rendered?: ReturnType<typeof this.projection>;
+    private containerDismissalEpoch = 0;
     private captured?: { node: Element; target: MenuFocusTarget };
     constructor() {
         const root = this.root.nativeElement;
@@ -213,7 +212,27 @@ export class AurMenuPresentationOutlet {
         revealFocusAncestors(this.root.nativeElement);
         return this.component.instance.focus(target);
     }
+    private dismissContainer(mount: object, reason: 'outside' | 'terminal' | 'escape'): boolean {
+        if (this.owner.destroyed || this.rendered?.mount !== mount ||
+            this.projection()?.mount !== mount) return false;
+        const presentation = this.component?.instance;
+        const root = this.root.nativeElement;
+        const document = root.ownerDocument;
+        const node = document.activeElement;
+        const fallback = reason !== 'escape' ? presentation?.containerFocusFallback?.() : undefined;
+        if (!presentation?.dismissContainer?.(reason)) return false;
+        const epoch = ++this.containerDismissalEpoch;
+        if (fallback) afterNextRender(() => {
+            if (this.owner.destroyed || !root.isConnected || epoch !== this.containerDismissalEpoch ||
+                this.rendered?.mount !== mount || this.projection()?.mount !== mount ||
+                this.component?.instance !== presentation ||
+                (document.activeElement !== document.body && document.activeElement !== node)) return;
+            fallback();
+        }, { injector: this.injector });
+        return true;
+    }
     private restoreDismissedFocus(): void {
+        const epoch = this.containerDismissalEpoch;
         const before = this.projection();
         const root = this.root.nativeElement;
         const document = root.ownerDocument;
@@ -222,7 +241,7 @@ export class AurMenuPresentationOutlet {
         if (!before || !node || !menuInteractionOwnsFocus(node, root, this.component?.instance) || !target ||
             this.rendered?.mount !== before.mount) return;
         afterNextRender(() => {
-            if (this.owner.destroyed || !root.isConnected) return;
+            if (this.owner.destroyed || !root.isConnected || epoch !== this.containerDismissalEpoch) return;
             const after = this.projection();
             if (!after || this.rendered?.mount !== after.mount ||
                 (document.activeElement !== document.body && document.activeElement !== node)) return;

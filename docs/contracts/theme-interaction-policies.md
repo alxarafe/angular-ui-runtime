@@ -226,3 +226,16 @@ The wrapper port receives `escape`; Cyberpunk restores focus to its compact
 summary on successful Escape closure. Direct presentation consumers without
 this callback retain local Escape behavior through the same port. Outside and
 terminal focus coordination and mounted browser acceptance remain pending.
+
+
+### Wrapper focus coordination
+
+An optional `containerFocusFallback()` captures a presentation-owned focus
+fallback before closure. After successful outside or terminal dismissal, the
+outlet invokes it after rendering only for the same live mount and presentation,
+if focus remains on the original node or the document body. A successful wrapper
+closure supersedes pending branch focus restoration, which could reopen it.
+Cyberpunk captures its compact summary only when focus was inside the panel
+content and verifies that the same panel is still closed before focusing it.
+Escape retains its synchronous focus behavior. Mounted browser acceptance remains
+pending, including pointer focus transfer and terminal activation.

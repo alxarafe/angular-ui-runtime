@@ -204,6 +204,20 @@ export class CyberpunkMenuPresentation implements MenuPresentation {
                 ?.focus({ preventScroll: true });
         }
     }
+    containerFocusFallback(): (() => boolean) | undefined {
+        const panel = this.primaryPanel();
+        const node = panel?.ownerDocument.activeElement;
+        const toggle = panel?.querySelector<HTMLElement>(':scope > summary');
+        if (!this.compact || !panel?.open || panel !== this.previousPanel ||
+            !node || !panel.contains(node) || !toggle || toggle.contains(node)) return undefined;
+        return () => {
+            if (!this.compact || panel.open || panel !== this.previousPanel ||
+                panel !== this.primaryPanel() || !toggle.isConnected ||
+                toggle !== panel.querySelector(':scope > summary')) return false;
+            toggle.focus({ preventScroll: true });
+            return panel.ownerDocument.activeElement === toggle;
+        };
+    }
     dismissContainer(reason: 'outside' | 'terminal' | 'escape'): boolean {
         const panel = this.primaryPanel();
         if (!this.compact || !panel?.open || panel !== this.previousPanel) return false;

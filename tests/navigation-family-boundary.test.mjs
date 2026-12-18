@@ -121,3 +121,17 @@ test('Cyberpunk implements controlled container dismissal only for its live comp
     assert.match(method, /if \(reason === 'escape'\)\s*panel\.querySelector<HTMLElement>\(':scope > summary'\)\?\.focus/);
     assert.doesNotMatch(method, /\.request\(|addEventListener/);
 });
+
+
+test('wrapper closure supersedes branch focus and preserves external focus', () => {
+    const outlet = read('projects/ui-runtime/src/menu/menu-presentation-outlet.ts');
+    const theme = read('packages/themes/cyberpunk/src/menu.ts');
+    assert.match(outlet, /containerFocusFallback\?\.\(\)/);
+    assert.match(outlet, /if \(!presentation\?\.dismissContainer\?\.\(reason\)\) return false/);
+    assert.match(outlet, /\+\+this\.containerDismissalEpoch/);
+    assert.match(outlet, /epoch !== this\.containerDismissalEpoch/);
+    assert.match(outlet, /document\.activeElement !== document\.body && document\.activeElement !== node/);
+    assert.match(theme, /!panel\.contains\(node\)/);
+    assert.match(theme, /panel\.open \|\| panel !== this\.previousPanel/);
+    assert.match(theme, /toggle\.focus\(\{ preventScroll: true \}\)/);
+});

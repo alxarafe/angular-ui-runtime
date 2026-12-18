@@ -62,6 +62,8 @@ export interface MenuPresentation {
     interactionRoots?(): readonly EventTarget[];
     /** Close an open presentation container; return true only when closed. */
     dismissContainer?(reason: 'outside' | 'terminal' | 'escape'): boolean;
+    /** Capture a live wrapper focus fallback before closing it. */
+    containerFocusFallback?(): (() => boolean) | undefined;
     /** Resolve a pointer path to a semantic item using presentation-owned markup. */
     interactionItem?(path: readonly EventTarget[]): string | undefined;
 }
