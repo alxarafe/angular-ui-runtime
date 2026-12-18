@@ -61,3 +61,17 @@ test('typed navigation uses exact owner and role identities; legacy and overflow
     ])
         assert.match(read(path), /\[\s*'navigation-activation',\s*undefined,\s*item\.id\]/);
 });
+
+test('standalone legacy navigation explicitly opts into the existing controlled outlet', () => {
+    const source = read('projects/ui-runtime/src/structure/theme-outlets.ts');
+    const outlet = source.slice(source.indexOf("selector: 'aur-theme-navigation'"),
+        source.indexOf('/** Projected views belong'));
+    assert.match(outlet, /@if \(controlledMenu\(\); as menu\)/);
+    assert.match(outlet, /<aur-menu-presentation-outlet/);
+    assert.match(outlet, /\[interactionMode\]="interactionMode\(\)"/);
+    assert.match(outlet, /\[linkActivation\]="linkActivation\(\)"/);
+    assert.match(outlet, /legacyNavigationMenu\('legacy-navigation'/);
+    assert.match(outlet, /this\.selected\.emit\(Object\.freeze\(\{ itemId: value\.itemId \}\)\)/);
+    assert.match(outlet, /this\.resolver\.resolve\(ThemeArtifact\.Navigation\)/);
+    assert.match(outlet, /this\.rendered = undefined/);
+});

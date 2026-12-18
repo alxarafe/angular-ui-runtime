@@ -136,3 +136,16 @@ cycles and duplicate identities through bounded conversion and menu admission.
 It does not yet replace legacy presentation bindings or change their behavior.
 Owner identity and semantic placement mode must be supplied by the host during
 integration; presentation adoption and compatibility acceptance remain pending.
+
+### Standalone legacy navigation opt-in
+
+`aur-theme-navigation` accepts an optional `interactionMode`. When supplied,
+the host adapts its items to the existing controlled menu outlet and resolves
+that mode's policy through the active theme. Selection retains the legacy
+`{ itemId }` payload and link activation retains synchronous cancellation.
+The accessible menu label uses the existing localized navigation caption.
+Omission retains the original structural navigation artifact and its bindings.
+The opt-in selects the theme's typed menu presentation, not its legacy
+navigation artifact; switching between these paths remounts the presentation
+and does not promise expansion or focus continuity. Shell integration and
+browser compatibility acceptance remain pending.

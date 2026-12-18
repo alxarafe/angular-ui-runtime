@@ -1,5 +1,8 @@
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
 import { AurI18n } from '../i18n/i18n.js';
+import { AurMenuPresentationOutlet } from '../menu/menu-presentation-outlet.js';
+import { legacyNavigationMenu } from './legacy-navigation-menu.js';
+import type { NavigationInteractionMode } from '../theme/theme-definition.js';
 import { MenuView } from '../menu/menu-view.js';
 import { MenuOverflowOutlet } from '../menu/menu-overflow-outlet.js';
 import {
@@ -367,8 +370,30 @@ export class ThemeShellOutlet {
 }
 
 /** Navigation presentation only: routing, authorization and intent execution stay outside. */
-@Component({ selector: 'aur-theme-navigation', template: '<ng-container #target />' })
+@Component({
+    selector: 'aur-theme-navigation',
+    imports: [AurMenuPresentationOutlet],
+    template: `@if (controlledMenu(); as menu) {
+        <aur-menu-presentation-outlet
+            [menu]="menu"
+            [interactionMode]="interactionMode()"
+            [linkActivation]="linkActivation()"
+            (selected)="selectControlled($event)"
+        />
+    } @else {
+        <ng-container #target />
+    }`,
+})
 export class ThemeNavigationOutlet {
+    /** Explicit opt-in to the controlled menu presentation and its semantic policy. */
+    readonly interactionMode = input<NavigationInteractionMode>();
+    private readonly i18n = inject(AurI18n);
+    protected readonly controlledMenu = computed(() => this.interactionMode() === undefined
+        ? undefined
+        : legacyNavigationMenu('legacy-navigation', this.i18n.translate({ id: 'theme.default.navigation' }), this.items()));
+    protected selectControlled(value: MenuSelection): void {
+        this.selected.emit(Object.freeze({ itemId: value.itemId }));
+    }
     readonly items = input<readonly ThemeNavigationItem[]>([]);
     readonly linkActivation = input<ThemeLinkActivationHandler>();
     readonly selected = output<ThemeNavigationSelection>();
@@ -378,7 +403,10 @@ export class ThemeNavigationOutlet {
     constructor() {
         effect(() => {
             const target = this.target();
-            if (!target) return;
+            if (!target || this.interactionMode() !== undefined) {
+                this.rendered = undefined;
+                return;
+            }
             const component = this.resolver.resolve(ThemeArtifact.Navigation);
             structureSelectors(component, ThemeArtifact.Navigation, !!this.linkActivation());
             if (component === this.rendered) return;
