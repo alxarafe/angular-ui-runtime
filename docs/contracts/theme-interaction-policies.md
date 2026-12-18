@@ -174,3 +174,12 @@ are structural checks, not mounted Angular consumer tests. Browser acceptance
 must still verify both opt-ins, original legacy behavior, event routing,
 occupied-region fallback and transitions between presentation paths, including
 focus and expansion behavior. No continuity guarantee is added by this block.
+
+### Specialized typed menu item identification
+
+Cyberpunk and Vintage implement `interactionItem(path)` using their own
+item markup, including Cyberpunk's nested neutral menu presentation.
+Their item identification is bounded by the presentation root. The runtime
+continues to decide which scopes to dismiss. No external popup ownership,
+compact panel lifetime or focus continuity guarantee is added here.
+Mounted browser acceptance remains pending.

@@ -202,6 +202,17 @@ export class VintageMenuPresentation implements MenuPresentation {
         node.focus({ preventScroll: true });
         return node.ownerDocument.activeElement === node;
     }
+    interactionItem(path: readonly EventTarget[]): string | undefined {
+        const root = this.root.nativeElement;
+        for (const target of path) {
+            if (target === root) break;
+            const element = target as HTMLElement;
+            if (typeof element.getAttribute !== 'function' || !root.contains(element)) continue;
+            const id = element.getAttribute('data-aur-menu-item');
+            if (id !== null) return id;
+        }
+        return undefined;
+    }
     activeTarget(): MenuFocusTarget | undefined {
         const root = this.root.nativeElement;
         const node = root.ownerDocument.activeElement as HTMLElement | null;

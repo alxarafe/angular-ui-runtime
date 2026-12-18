@@ -88,3 +88,16 @@ test('shell legacy opt-in reuses typed composition and preserves legacy event ro
     assert.match(shell, /this\.navigationSelected\.emit\(Object\.freeze\(\{ itemId: value\.itemId \}\)\)/);
     assert.match(shell, /this\.menus\(\) === undefined && !this\.controlledLegacy\(\) \? this\.navigation\(\) : \[\]/);
 });
+
+test('specialized typed menus identify interaction items from their own markup', () => {
+    for (const theme of ['cyberpunk', 'vintage']) {
+        const source = read(`packages/themes/${theme}/src/menu.ts`);
+        const markup = theme === 'cyberpunk'
+            ? read('packages/themes/cyberpunk/src/menu-tree.html') : source;
+        assert.match(markup, /\[attr\.data-aur-menu-item\]="item\.id"/);
+        assert.match(source, /interactionItem\(path: readonly EventTarget\[\]\)/);
+        assert.match(source, /if \(target === root\) break/);
+        assert.match(source, /!root\.contains\(element\)/);
+        assert.match(source, /element\.getAttribute\('data-aur-menu-item'\)/);
+    }
+});
