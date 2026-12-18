@@ -204,3 +204,14 @@ item does not close the entire wrapper. Cross-scope pointer dismissal affects
 branches only. The outlet checks the current mount before calling the port.
 Presentations without the port retain their existing behavior. Escape,
 wrapper focus restoration and mounted browser acceptance remain pending.
+
+
+### Cyberpunk controlled compact dismissal
+
+Cyberpunk implements the optional container port for its current open compact
+primary panel only. Desktop rails, absent panels and unreconciled replacements
+are not closed. Outside and terminal admission remain in the runtime; the
+presentation does not register another outside listener or emit menu intents
+from this port. The existing Escape handler remains until controlled Escape
+and wrapper focus restoration are implemented. The port does not move focus;
+mounted browser acceptance, including focus after closure, remains pending.

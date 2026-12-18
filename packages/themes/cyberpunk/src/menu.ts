@@ -204,6 +204,12 @@ export class CyberpunkMenuPresentation implements MenuPresentation {
                 ?.focus({ preventScroll: true });
         }
     }
+    dismissContainer(_reason: 'outside' | 'terminal'): boolean {
+        const panel = this.primaryPanel();
+        if (!this.compact || !panel?.open || panel !== this.previousPanel) return false;
+        panel.open = false;
+        return true;
+    }
     protected closePrimary(event: Event): void {
         const panel = this.primaryPanel();
         if (!this.compact || !panel?.open || panel !== this.previousPanel || event.defaultPrevented) return;

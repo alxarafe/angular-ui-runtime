@@ -109,3 +109,14 @@ test('Cyberpunk compact panel retires its cached identity on removal and destruc
     assert.match(source, /const render = afterEveryRender\(update\)/);
     assert.match(source, /onDestroy\(\(\) => \{[\s\S]*?removeEventListener\('change', update\);\s*render\.destroy\(\);\s*this\.previousPanel = undefined;\s*this\.compact = false;/);
 });
+
+
+test('Cyberpunk implements controlled container dismissal only for its live compact panel', () => {
+    const source = read('packages/themes/cyberpunk/src/menu.ts');
+    const method = source.slice(source.indexOf('    dismissContainer('),
+        source.indexOf('    protected closePrimary('));
+    assert.match(method, /dismissContainer\(_reason: 'outside' \| 'terminal'\): boolean/);
+    assert.match(method, /if \(!this\.compact \|\| !panel\?\.open \|\| panel !== this\.previousPanel\) return false/);
+    assert.match(method, /panel\.open = false;\s*return true;/);
+    assert.doesNotMatch(method, /\.focus\(|\.request\(|addEventListener/);
+});
