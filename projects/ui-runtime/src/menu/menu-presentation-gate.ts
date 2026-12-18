@@ -92,6 +92,7 @@ export class MenuPresentationGate {
         private readonly reconcile: () => void,
         private readonly refresh: () => void = () => {},
         private readonly beforeDismiss: () => void = () => {},
+        private readonly dismissContainer: (mount: object, reason: 'outside' | 'terminal') => boolean = () => false,
     ) {}
 
     update(
@@ -226,7 +227,8 @@ export class MenuPresentationGate {
         this.refresh();
         const current = this.current;
         return !!current && current.mount === mount &&
-            this.dismiss(current, (item) => !!item.policy?.closeOnOutsideInteraction);
+            this.dismiss(current, (item) => !!item.policy?.closeOnOutsideInteraction,
+                current.policy?.closeOnOutsideInteraction ? 'outside' : undefined);
     }
 
     /** A recognized item protects its own scope, not other transient scopes. */
@@ -239,16 +241,19 @@ export class MenuPresentationGate {
                 !!item.policy?.closeOnOutsideInteraction);
     }
 
-    private dismiss(origin: MenuProjection, matches: (item: ItemEpoch) => boolean): boolean {
-        if (this.destroyed || this.current?.mount !== origin.mount || !this.expanded.size)
+    private dismiss(origin: MenuProjection, matches: (item: ItemEpoch) => boolean,
+        containerReason?: 'outside' | 'terminal'): boolean {
+        if (this.destroyed || this.current?.mount !== origin.mount)
             return false;
         const closing = [...origin.items.values()].filter((item) => item.disclosure &&
             this.expanded.has(item.disclosure) && matches(item));
-        if (!closing.length) return false;
+        if (!closing.length && !containerReason) return false;
         this.beforeDismiss();
         for (const item of closing) this.expanded.delete(item.disclosure!);
-        this.changed();
-        return true;
+        if (closing.length) this.changed();
+        const containerClosed = !!containerReason && this.current?.mount === origin.mount &&
+            this.dismissContainer(origin.mount, containerReason);
+        return closing.length > 0 || containerClosed;
     }
 
     private dismissTerminal(origin: MenuProjection, item: ItemEpoch): void {
@@ -257,7 +262,8 @@ export class MenuPresentationGate {
         const live = current?.items.get(item.item.id);
         if (current?.mount === origin.mount && live && live.activation === item.activation &&
             !live.disclosure && live.policy?.closeOnTerminalActivation)
-            this.dismiss(current, (entry) => entry.scope === live.scope);
+            this.dismiss(current, (entry) => entry.scope === live.scope,
+                live.scope === "" && current.policy?.closeOnTerminalActivation ? 'terminal' : undefined);
     }
 
     private request(origin: MenuProjection, intent: MenuPresentationIntent): boolean {

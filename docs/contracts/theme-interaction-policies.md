@@ -193,3 +193,14 @@ destroyed. Escape must not close a replacement panel before it is reconciled.
 The render callback and viewport listener are retired on destruction.
 This does not add policy-driven compact wrapper dismissal or a browser-tested
 focus continuity guarantee. External popup ownership remains an optional port.
+
+### Presentation container dismissal
+
+The optional `dismissContainer(reason)` port allows a mounted presentation to
+close its own wrapper and report whether it actually closed. The runtime
+admits outside and terminal dismissal using the outlet-level policy, even
+when no branches are expanded. Terminal dismissal of an explicitly scoped
+item does not close the entire wrapper. Cross-scope pointer dismissal affects
+branches only. The outlet checks the current mount before calling the port.
+Presentations without the port retain their existing behavior. Escape,
+wrapper focus restoration and mounted browser acceptance remain pending.

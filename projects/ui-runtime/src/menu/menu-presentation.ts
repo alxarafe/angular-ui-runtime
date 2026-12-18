@@ -58,6 +58,8 @@ export interface MenuPresentation {
     reconcile(): void;
     /** Optional live ownership of popup roots outside the outlet DOM tree. */
     interactionRoots?(): readonly EventTarget[];
+    /** Close an open presentation container; return true only when closed. */
+    dismissContainer?(reason: 'outside' | 'terminal'): boolean;
     /** Resolve a pointer path to a semantic item using presentation-owned markup. */
     interactionItem?(path: readonly EventTarget[]): string | undefined;
 }

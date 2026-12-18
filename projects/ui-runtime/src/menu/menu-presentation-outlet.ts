@@ -78,7 +78,7 @@ export class AurMenuPresentationOutlet {
     private readonly injector = inject(Injector);
     private readonly target = viewChild('target', { read: ViewContainerRef });
     private readonly revision = signal(0);
-    private readonly gate = new MenuPresentationGate(
+    private readonly gate: MenuPresentationGate = new MenuPresentationGate(
         (selection) => this.selected.emit(selection),
         () => this.revision.update((value) => value + 1),
         () => this.reconcile(),
@@ -86,6 +86,9 @@ export class AurMenuPresentationOutlet {
             this.projection();
         },
         () => this.restoreDismissedFocus(),
+        (mount, reason): boolean => this.rendered?.mount === mount &&
+            this.projection()?.mount === mount &&
+            (this.component?.instance.dismissContainer?.(reason) ?? false),
     );
     private readonly projection = computed(() => {
         this.revision();

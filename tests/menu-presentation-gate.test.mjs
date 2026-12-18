@@ -570,3 +570,32 @@ test('adapted legacy navigation uses controlled admission and shell placement fa
     assert.equal(native.defaultPrevented, true);
     assert.equal(h.selections.length, 1);
 });
+
+test('container dismissal follows owner policy even without expanded branches', () => {
+    const source = menu();
+    const reasons = [];
+    let open = true;
+    const gate = new MenuPresentationGate(() => {}, () => {}, () => {},
+        () => {}, () => {}, (mount, reason) => {
+            if (!open) return false;
+            open = false;
+            reasons.push(reason);
+            return true;
+        });
+    const implementation = {};
+    const policy = { exclusiveExpansion: true, closeOnOutsideInteraction: true,
+        closeOnTerminalActivation: true };
+    const p = gate.update(source, implementation, undefined, false, policy);
+    assert.equal(gate.dismissOutside({}), false);
+    assert.equal(gate.dismissOutside(p.mount), true);
+    assert.equal(gate.dismissOutside(p.mount), false);
+    open = true;
+    assert.equal(p.context.request(select('child')), true);
+    assert.deepEqual(reasons, ['outside', 'terminal']);
+    open = true;
+    gate.update(source, implementation, undefined, false, { ...policy,
+        closeOnOutsideInteraction: false, closeOnTerminalActivation: false });
+    assert.equal(gate.dismissOutside(p.mount), false);
+    assert.equal(p.context.request(select('child')), true);
+    assert.equal(open, true);
+});
