@@ -162,3 +162,15 @@ Explicit typed `menus` (including an empty array) take precedence. Omission
 preserves the original shell navigation artifact. Switching between legacy and
 controlled paths does not guarantee focus or expansion continuity. Browser
 acceptance and specialized presentation adoption remain pending.
+
+### Legacy compatibility verification boundary
+
+The standalone and shell opt-ins share the adapter and controlled admission
+engine. Focused regression coverage exercises the adapted model through shell
+composition, unavailable-region fallback, disabled selection rejection,
+terminal dismissal and synchronous native link cancellation. Outlet wiring
+checks cover explicit typed-menu precedence and legacy event routing; these
+are structural checks, not mounted Angular consumer tests. Browser acceptance
+must still verify both opt-ins, original legacy behavior, event routing,
+occupied-region fallback and transitions between presentation paths, including
+focus and expansion behavior. No continuity guarantee is added by this block.

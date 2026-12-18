@@ -535,3 +535,38 @@ test('legacy navigation bridge preserves semantic identities and native link met
     cycle.children.push(cycle);
     assert.throws(() => legacyNavigationMenu('legacy', 'Navigation', [cycle]));
 });
+
+test('adapted legacy navigation uses controlled admission and shell placement fallback', async () => {
+    const { legacyNavigationMenu } = await import('../out-tsc/tests/projects/ui-runtime/src/structure/legacy-navigation-menu.js');
+    const { composeMenus } = await import('../out-tsc/tests/projects/ui-runtime/src/menu/menu-definition.js');
+    const adapted = legacyNavigationMenu('legacy-navigation', 'Navigation', [
+        { id: 'group', label: 'Group', children: [
+            { id: 'child', label: 'Select' },
+            { id: 'blocked', label: 'Blocked', disabled: true },
+            { id: 'link', label: 'Link', href: '#native' },
+        ] },
+    ]);
+    const placement = { menuId: adapted.id, region: 'sidebar', interactionMode: 'transient' };
+    const placed = composeMenus([adapted], [placement], ['sidebar']);
+    assert.equal(placed.menus[0].region, 'sidebar');
+    assert.equal(placed.menus[0].interactionMode, 'transient');
+    const overflow = composeMenus([adapted], [placement], []);
+    assert.equal(overflow.menus[0].region, null);
+    assert.equal(overflow.menus[0].interactionMode, undefined);
+    assert.deepEqual(overflow.diagnostics, [{ code: 'unavailable-region', menuId: adapted.id }]);
+    const h = probe(placed.menus[0].menu);
+    h.setPolicy({ exclusiveExpansion: true, closeOnOutsideInteraction: true,
+        closeOnTerminalActivation: true });
+    const p = h.update();
+    assert.equal(p.context.request(expand(true)), true);
+    assert.equal(p.context.request(select('blocked')), false);
+    assert.equal(h.update().context.items[0].expanded, true);
+    assert.equal(p.context.request(select('child')), true);
+    assert.deepEqual(h.selections, [{ menuId: adapted.id, itemId: 'child' }]);
+    assert.equal(h.update().context.items[0].expanded, false);
+    h.setHandler((event) => event.preventDefault());
+    const native = click();
+    assert.equal(h.update().context.request(link(native)), true);
+    assert.equal(native.defaultPrevented, true);
+    assert.equal(h.selections.length, 1);
+});
