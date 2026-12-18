@@ -225,7 +225,13 @@ export class MenusTestbed {
     ];
     readonly placements: readonly MenuPlacement[] = this.popupReview
         ? [
-              { menuId: 'popup-primary', region: 'navigation-before' },
+              {
+                  menuId: 'popup-primary',
+                  region: 'navigation-before',
+                  ...(new URLSearchParams(location.search).get('dismissalReview') === '1'
+                      ? { interactionMode: 'transient' as const }
+                      : {}),
+              },
               { menuId: 'popup-account', region: 'topbar-actions' },
           ]
         : [

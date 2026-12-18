@@ -17,12 +17,17 @@ export function legacyNavigationMenu(
         return {
             id: item.id,
             label: item.label,
-            ...(item.href ? { href: item.href, target: item.target, download: item.download } :
-                !children?.length ? { action: item.id } : {}),
+            ...(item.href
+                ? { href: item.href, target: item.target, download: item.download }
+                : !children?.length
+                  ? { action: item.id }
+                  : {}),
             disabled: item.disabled,
             current: item.current,
             ...(children === undefined ? {} : { children }),
         };
     }
-    return snapshotMenus([{ id: ownerId, kind: 'primary', label, items: items.map((item) => convert(item, 0)) }])[0];
+    return snapshotMenus([
+        { id: ownerId, kind: 'primary', label, items: items.map((item) => convert(item, 0)) },
+    ])[0];
 }

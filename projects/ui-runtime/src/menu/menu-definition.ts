@@ -104,8 +104,14 @@ export function snapshotMenus(value: readonly MenuDefinition[]): readonly MenuDe
                         if (!text(item['id']) || ids.has(item['id']) || !text(item['label']))
                             fail();
                         ids.add(item['id']);
-                        if (item['interactionMode'] !== undefined &&
-                            (depth !== 0 || !['permanent', 'transient'].includes(item['interactionMode'] as string))) fail();
+                        if (
+                            item['interactionMode'] !== undefined &&
+                            (depth !== 0 ||
+                                !['permanent', 'transient'].includes(
+                                    item['interactionMode'] as string,
+                                ))
+                        )
+                            fail();
                         for (const name of ['action', 'href', 'target'])
                             if (item[name] !== undefined && !text(item[name])) fail();
                         if (item['download'] !== undefined && typeof item['download'] !== 'string')
@@ -166,8 +172,11 @@ export function composeMenus(
             !text(placement['region']) ||
             !/^[a-z][a-z0-9-]*$/.test(placement['region']) ||
             (placement['interactionMode'] !== undefined &&
-                placement['interactionMode'] !== 'permanent' && placement['interactionMode'] !== 'transient') ||
-            Reflect.ownKeys(placement).some((key) => !['menuId', 'region', 'interactionMode'].includes(String(key)))
+                placement['interactionMode'] !== 'permanent' &&
+                placement['interactionMode'] !== 'transient') ||
+            Reflect.ownKeys(placement).some(
+                (key) => !['menuId', 'region', 'interactionMode'].includes(String(key)),
+            )
         ) {
             diagnostics.push(
                 Object.freeze({
@@ -189,8 +198,11 @@ export function composeMenus(
             continue;
         }
         const list = assignments.get(placement['menuId']) ?? [];
-        list.push({ menuId: placement['menuId'], region: placement['region'],
-            interactionMode: placement['interactionMode'] as NavigationInteractionMode | undefined });
+        list.push({
+            menuId: placement['menuId'],
+            region: placement['region'],
+            interactionMode: placement['interactionMode'] as NavigationInteractionMode | undefined,
+        });
         assignments.set(placement['menuId'], list);
     }
     const result = menus
@@ -207,8 +219,7 @@ export function composeMenus(
                 if (regions.includes(assigned[0]!.region)) {
                     region = assigned[0]!.region;
                     interactionMode = assigned[0]!.interactionMode;
-                }
-                else
+                } else
                     diagnostics.push(
                         Object.freeze({ code: 'unavailable-region', menuId: menu['id'] }),
                     );

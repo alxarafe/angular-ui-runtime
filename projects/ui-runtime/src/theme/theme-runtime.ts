@@ -107,9 +107,8 @@ function snapshotNavigationPolicy(
 function snapshotNavigationPolicies(
     value: NavigationInteractionPolicies | undefined,
 ): NavigationInteractionPolicies {
-    const result: Partial<
-        Record<NavigationInteractionMode, Partial<NavigationInteractionPolicy>>
-    > = {};
+    const result: Partial<Record<NavigationInteractionMode, Partial<NavigationInteractionPolicy>>> =
+        {};
     for (const key of Reflect.ownKeys(optionalCollection(value))) {
         const descriptor = Object.getOwnPropertyDescriptor(value!, key);
         if (
@@ -672,7 +671,10 @@ export class ThemeResolver {
             exclusiveExpansion: transient,
             closeOnOutsideInteraction: transient,
             closeOnTerminalActivation: transient,
-            ...Object.assign({}, ...chain.reverse().map((entry) => entry.navigationPolicies?.[mode])),
+            ...Object.assign(
+                {},
+                ...chain.reverse().map((entry) => entry.navigationPolicies?.[mode]),
+            ),
             ...snapshotNavigationPolicy(application),
         });
     }

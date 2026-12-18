@@ -137,3 +137,46 @@ for (const id of ['default', 'alternative', 'cyberpunk', 'high-contrast']) {
             .toBe(true);
     });
 }
+
+test('Cyberpunk: transient primary dismissal preserves native focus ownership', async ({
+    page,
+}, info) => {
+    await page.goto('/default-theme/?scenario=menus&popupReview=1&dismissalReview=1');
+    await choose(page, 'cyberpunk').click();
+    await expect(page.locator('aur-theme-shell')).toHaveClass('theme-cyberpunk');
+    const menu = page.locator('[data-aur-menu="popup-primary"]');
+    const panel = menu.locator('.aur-cyberpunk-primary-panel');
+    const toggle = panel.locator(':scope > summary');
+    const draft = page.getByLabel('Owned draft');
+    const compact = info.project.name === 'mobile';
+    const open = async () => {
+        if (compact) await toggle.click();
+        await expect(panel).toHaveJSProperty('open', true);
+        await summary(menu, 'first').click();
+        await summary(menu, 'nested-a').click();
+        await expect(menu.getByRole('button', { name: 'Action A', exact: true })).toBeVisible();
+    };
+    await open();
+    await draft.click();
+    await expect(draft).toBeFocused();
+    await expect(branch(menu, 'first')).toHaveJSProperty('open', false);
+    await expect(panel).toHaveJSProperty('open', !compact);
+    await open();
+    await menu.getByRole('button', { name: 'Action A', exact: true }).click();
+    await expect(page.getByTestId('menu-intent')).toHaveText('popup-primary/a');
+    await expect(branch(menu, 'first')).toHaveJSProperty('open', false);
+    await expect(panel).toHaveJSProperty('open', !compact);
+    if (compact) await expect(toggle).toBeFocused();
+    await open();
+    await menu.getByRole('button', { name: 'Action A', exact: true }).press('Escape');
+    await expect(branch(menu, 'nested-a')).toHaveJSProperty('open', false);
+    await expect(summary(menu, 'nested-a')).toBeFocused();
+    await expect(branch(menu, 'first')).toHaveJSProperty('open', true);
+    await page.keyboard.press('Escape');
+    await expect(branch(menu, 'first')).toHaveJSProperty('open', false);
+    await expect(summary(menu, 'first')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveJSProperty('open', !compact);
+    if (compact) await expect(toggle).toBeFocused();
+    await expect(draft).toHaveValue('Unsaved');
+});

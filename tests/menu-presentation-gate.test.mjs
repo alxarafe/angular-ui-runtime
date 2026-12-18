@@ -60,7 +60,9 @@ function probe(source = menu()) {
         replace: () => {
             implementation = {};
         },
-        setPolicy: (value) => { policy = value; },
+        setPolicy: (value) => {
+            policy = value;
+        },
         setExclusive: (value) => {
             exclusive = value;
         },
@@ -366,11 +368,13 @@ test('switching from multiple to exclusive keeps the last opened sibling, not th
     );
 });
 
-
 test('policy dismissal is controlled, mount-scoped and terminal only', () => {
     const h = probe();
-    h.setPolicy({ exclusiveExpansion: true, closeOnOutsideInteraction: true,
-        closeOnTerminalActivation: true });
+    h.setPolicy({
+        exclusiveExpansion: true,
+        closeOnOutsideInteraction: true,
+        closeOnTerminalActivation: true,
+    });
     let p = h.update();
     assert.equal(p.context.request(expand(true)), true);
     p = h.update();
@@ -387,8 +391,11 @@ test('policy dismissal is controlled, mount-scoped and terminal only', () => {
 
 test('disabled policy preserves expansion and rejected leaf cannot dismiss', () => {
     const h = probe(menu({}, { disabled: true }));
-    h.setPolicy({ exclusiveExpansion: false, closeOnOutsideInteraction: false,
-        closeOnTerminalActivation: true });
+    h.setPolicy({
+        exclusiveExpansion: false,
+        closeOnOutsideInteraction: false,
+        closeOnTerminalActivation: true,
+    });
     const p = h.update();
     p.context.request(expand(true));
     assert.equal(p.context.request(select('child')), false);
@@ -396,25 +403,30 @@ test('disabled policy preserves expansion and rejected leaf cannot dismiss', () 
     assert.equal(h.update().context.items[0].expanded, true);
 });
 
-
 test('dismissal focus resolves the surviving disclosure without restoring a retired mount', () => {
     const h = probe();
-    h.setPolicy({ exclusiveExpansion: true, closeOnOutsideInteraction: true,
-        closeOnTerminalActivation: true });
+    h.setPolicy({
+        exclusiveExpansion: true,
+        closeOnOutsideInteraction: true,
+        closeOnTerminalActivation: true,
+    });
     h.update().context.request(expand(true));
     const before = h.update();
     assert.equal(menuDismissalFocus(before, before, focus('child')), undefined);
     assert.equal(h.gate.dismissOutside(before.mount), true);
     const after = h.update();
-    assert.deepEqual(menuDismissalFocus(before, after, focus('child')), focus('group', 'disclosure'));
+    assert.deepEqual(
+        menuDismissalFocus(before, after, focus('child')),
+        focus('group', 'disclosure'),
+    );
     assert.equal(menuDismissalFocus(before, after, focus('link')), undefined);
     h.replace();
     assert.equal(menuDismissalFocus(before, h.update(), focus('child')), undefined);
 });
 
-
 test('outside dismissal distinguishes outlet descendants and live presentation-owned popup roots', async () => {
-    const { menuInteractionInside } = await import('../out-tsc/tests/projects/ui-runtime/src/menu/menu-presentation-outlet.js');
+    const { menuInteractionInside } =
+        await import('../out-tsc/tests/projects/ui-runtime/src/menu/menu-presentation-outlet.js');
     const root = new EventTarget();
     const popup = new EventTarget();
     const child = new EventTarget();
@@ -429,9 +441,9 @@ test('outside dismissal distinguishes outlet descendants and live presentation-o
     assert.equal(menuInteractionInside([child, popup], root, presentation), false);
 });
 
-
 test('dismissal focus ownership follows live external popup roots', async () => {
-    const { menuInteractionOwnsFocus } = await import('../out-tsc/tests/projects/ui-runtime/src/menu/menu-presentation-outlet.js');
+    const { menuInteractionOwnsFocus } =
+        await import('../out-tsc/tests/projects/ui-runtime/src/menu/menu-presentation-outlet.js');
     const child = {};
     const other = {};
     const root = { contains: (node) => node === other };
@@ -445,14 +457,19 @@ test('dismissal focus ownership follows live external popup roots', async () => 
     assert.equal(menuInteractionOwnsFocus(child, root, presentation), false);
 });
 
-
 test('coexisting menu owners resolve dismissal independently', () => {
     const permanent = probe();
     const transient = probe();
-    permanent.setPolicy({ exclusiveExpansion: false, closeOnOutsideInteraction: false,
-        closeOnTerminalActivation: false });
-    transient.setPolicy({ exclusiveExpansion: true, closeOnOutsideInteraction: true,
-        closeOnTerminalActivation: true });
+    permanent.setPolicy({
+        exclusiveExpansion: false,
+        closeOnOutsideInteraction: false,
+        closeOnTerminalActivation: false,
+    });
+    transient.setPolicy({
+        exclusiveExpansion: true,
+        closeOnOutsideInteraction: true,
+        closeOnTerminalActivation: true,
+    });
     const a = permanent.update();
     const b = transient.update();
     a.context.request(expand(true));
@@ -466,15 +483,25 @@ test('coexisting menu owners resolve dismissal independently', () => {
     assert.equal(permanent.update().context.items[0].expanded, true);
 });
 
-
 test('explicit root scopes isolate terminal and outside dismissal within one menu', () => {
     const source = menu({ interactionMode: 'permanent' });
-    source.items.push({ id: 'popup', label: 'Popup', interactionMode: 'transient',
-        children: [{ id: 'leaf', label: 'Leaf', action: 'open' }] });
-    const gate = new MenuPresentationGate(() => {}, () => {}, () => {});
+    source.items.push({
+        id: 'popup',
+        label: 'Popup',
+        interactionMode: 'transient',
+        children: [{ id: 'leaf', label: 'Leaf', action: 'open' }],
+    });
+    const gate = new MenuPresentationGate(
+        () => {},
+        () => {},
+        () => {},
+    );
     const implementation = {};
-    const resolve = (mode) => ({ exclusiveExpansion: mode === 'transient',
-        closeOnOutsideInteraction: mode === 'transient', closeOnTerminalActivation: mode === 'transient' });
+    const resolve = (mode) => ({
+        exclusiveExpansion: mode === 'transient',
+        closeOnOutsideInteraction: mode === 'transient',
+        closeOnTerminalActivation: mode === 'transient',
+    });
     const update = () => gate.update(source, implementation, undefined, false, undefined, resolve);
     const p = update();
     p.context.request(expand(true));
@@ -488,18 +515,31 @@ test('explicit root scopes isolate terminal and outside dismissal within one men
     assert.equal(gate.dismissOutside(p.mount), true);
     assert.equal(update().context.items[0].expanded, true);
     assert.equal(update().context.items[2].expanded, false);
-    assert.throws(() => gate.update(menu({}, { interactionMode: 'transient' }), implementation), /Invalid menu definition/);
+    assert.throws(
+        () => gate.update(menu({}, { interactionMode: 'transient' }), implementation),
+        /Invalid menu definition/,
+    );
 });
-
 
 test('pointer interaction in another scope dismisses only eligible scopes', () => {
     const source = menu({ interactionMode: 'permanent' });
-    source.items.push({ id: 'popup', label: 'Popup', interactionMode: 'transient',
-        children: [{ id: 'leaf', label: 'Leaf', action: 'open' }] });
-    const gate = new MenuPresentationGate(() => {}, () => {}, () => {});
+    source.items.push({
+        id: 'popup',
+        label: 'Popup',
+        interactionMode: 'transient',
+        children: [{ id: 'leaf', label: 'Leaf', action: 'open' }],
+    });
+    const gate = new MenuPresentationGate(
+        () => {},
+        () => {},
+        () => {},
+    );
     const implementation = {};
-    const resolve = (mode) => ({ exclusiveExpansion: mode === 'transient',
-        closeOnOutsideInteraction: mode === 'transient', closeOnTerminalActivation: false });
+    const resolve = (mode) => ({
+        exclusiveExpansion: mode === 'transient',
+        closeOnOutsideInteraction: mode === 'transient',
+        closeOnTerminalActivation: false,
+    });
     const update = () => gate.update(source, implementation, undefined, false, undefined, resolve);
     const p = update();
     p.context.request(expand(true));
@@ -513,12 +553,26 @@ test('pointer interaction in another scope dismisses only eligible scopes', () =
 });
 
 test('legacy navigation bridge preserves semantic identities and native link metadata', async () => {
-    const { legacyNavigationMenu } = await import('../out-tsc/tests/projects/ui-runtime/src/structure/legacy-navigation-menu.js');
-    const source = [{ id: 'group', label: 'Group', children: [
-        { id: 'leaf', label: 'Leaf' },
-        { id: 'link', label: 'Link', href: '#native', target: '_blank', download: '', current: true },
-        { id: 'disabled', label: 'Disabled', disabled: true },
-    ] }];
+    const { legacyNavigationMenu } =
+        await import('../out-tsc/tests/projects/ui-runtime/src/structure/legacy-navigation-menu.js');
+    const source = [
+        {
+            id: 'group',
+            label: 'Group',
+            children: [
+                { id: 'leaf', label: 'Leaf' },
+                {
+                    id: 'link',
+                    label: 'Link',
+                    href: '#native',
+                    target: '_blank',
+                    download: '',
+                    current: true,
+                },
+                { id: 'disabled', label: 'Disabled', disabled: true },
+            ],
+        },
+    ];
     const result = legacyNavigationMenu('legacy', 'Navigation', source);
     const group = result.items[0];
     assert.equal(group.action, undefined);
@@ -537,14 +591,20 @@ test('legacy navigation bridge preserves semantic identities and native link met
 });
 
 test('adapted legacy navigation uses controlled admission and shell placement fallback', async () => {
-    const { legacyNavigationMenu } = await import('../out-tsc/tests/projects/ui-runtime/src/structure/legacy-navigation-menu.js');
-    const { composeMenus } = await import('../out-tsc/tests/projects/ui-runtime/src/menu/menu-definition.js');
+    const { legacyNavigationMenu } =
+        await import('../out-tsc/tests/projects/ui-runtime/src/structure/legacy-navigation-menu.js');
+    const { composeMenus } =
+        await import('../out-tsc/tests/projects/ui-runtime/src/menu/menu-definition.js');
     const adapted = legacyNavigationMenu('legacy-navigation', 'Navigation', [
-        { id: 'group', label: 'Group', children: [
-            { id: 'child', label: 'Select' },
-            { id: 'blocked', label: 'Blocked', disabled: true },
-            { id: 'link', label: 'Link', href: '#native' },
-        ] },
+        {
+            id: 'group',
+            label: 'Group',
+            children: [
+                { id: 'child', label: 'Select' },
+                { id: 'blocked', label: 'Blocked', disabled: true },
+                { id: 'link', label: 'Link', href: '#native' },
+            ],
+        },
     ]);
     const placement = { menuId: adapted.id, region: 'sidebar', interactionMode: 'transient' };
     const placed = composeMenus([adapted], [placement], ['sidebar']);
@@ -555,8 +615,11 @@ test('adapted legacy navigation uses controlled admission and shell placement fa
     assert.equal(overflow.menus[0].interactionMode, undefined);
     assert.deepEqual(overflow.diagnostics, [{ code: 'unavailable-region', menuId: adapted.id }]);
     const h = probe(placed.menus[0].menu);
-    h.setPolicy({ exclusiveExpansion: true, closeOnOutsideInteraction: true,
-        closeOnTerminalActivation: true });
+    h.setPolicy({
+        exclusiveExpansion: true,
+        closeOnOutsideInteraction: true,
+        closeOnTerminalActivation: true,
+    });
     const p = h.update();
     assert.equal(p.context.request(expand(true)), true);
     assert.equal(p.context.request(select('blocked')), false);
@@ -575,16 +638,25 @@ test('container dismissal follows owner policy even without expanded branches', 
     const source = menu();
     const reasons = [];
     let open = true;
-    const gate = new MenuPresentationGate(() => {}, () => {}, () => {},
-        () => {}, () => {}, (mount, reason) => {
+    const gate = new MenuPresentationGate(
+        () => {},
+        () => {},
+        () => {},
+        () => {},
+        () => {},
+        (mount, reason) => {
             if (!open) return false;
             open = false;
             reasons.push(reason);
             return true;
-        });
+        },
+    );
     const implementation = {};
-    const policy = { exclusiveExpansion: true, closeOnOutsideInteraction: true,
-        closeOnTerminalActivation: true };
+    const policy = {
+        exclusiveExpansion: true,
+        closeOnOutsideInteraction: true,
+        closeOnTerminalActivation: true,
+    };
     const p = gate.update(source, implementation, undefined, false, policy);
     assert.equal(gate.dismissOutside({}), false);
     assert.equal(gate.dismissOutside(p.mount), true);
@@ -593,18 +665,29 @@ test('container dismissal follows owner policy even without expanded branches', 
     assert.equal(p.context.request(select('child')), true);
     assert.deepEqual(reasons, ['outside', 'terminal']);
     open = true;
-    gate.update(source, implementation, undefined, false, { ...policy,
-        closeOnOutsideInteraction: false, closeOnTerminalActivation: false });
+    gate.update(source, implementation, undefined, false, {
+        ...policy,
+        closeOnOutsideInteraction: false,
+        closeOnTerminalActivation: false,
+    });
     assert.equal(gate.dismissOutside(p.mount), false);
     assert.equal(p.context.request(select('child')), true);
     assert.equal(open, true);
 });
 
-
 test('wrapper Escape is admitted only for the live mount independently of policy', () => {
     const reasons = [];
-    const gate = new MenuPresentationGate(() => {}, () => {}, () => {},
-        () => {}, () => {}, (mount, reason) => { reasons.push(reason); return true; });
+    const gate = new MenuPresentationGate(
+        () => {},
+        () => {},
+        () => {},
+        () => {},
+        () => {},
+        (mount, reason) => {
+            reasons.push(reason);
+            return true;
+        },
+    );
     const source = menu();
     const p = gate.update(source, {}, undefined, false);
     assert.equal(p.context.dismissContainerOnEscape(), true);

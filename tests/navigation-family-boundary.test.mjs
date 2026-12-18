@@ -64,13 +64,15 @@ test('typed navigation uses exact owner and role identities; legacy and overflow
 
 test('standalone legacy navigation explicitly opts into the existing controlled outlet', () => {
     const source = read('projects/ui-runtime/src/structure/theme-outlets.ts');
-    const outlet = source.slice(source.indexOf("selector: 'aur-theme-navigation'"),
-        source.indexOf('/** Projected views belong'));
+    const outlet = source.slice(
+        source.indexOf("selector: 'aur-theme-navigation'"),
+        source.indexOf('/** Projected views belong'),
+    );
     assert.match(outlet, /@if \(controlledMenu\(\); as menu\)/);
     assert.match(outlet, /<aur-menu-presentation-outlet/);
     assert.match(outlet, /\[interactionMode\]="interactionMode\(\)"/);
     assert.match(outlet, /\[linkActivation\]="linkActivation\(\)"/);
-    assert.match(outlet, /legacyNavigationMenu\('legacy-navigation'/);
+    assert.match(outlet, /legacyNavigationMenu\(\s*'legacy-navigation'/);
     assert.match(outlet, /this\.selected\.emit\(Object\.freeze\(\{ itemId: value\.itemId \}\)\)/);
     assert.match(outlet, /this\.resolver\.resolve\(ThemeArtifact\.Navigation\)/);
     assert.match(outlet, /this\.rendered = undefined/);
@@ -78,22 +80,36 @@ test('standalone legacy navigation explicitly opts into the existing controlled 
 
 test('shell legacy opt-in reuses typed composition and preserves legacy event routing', () => {
     const source = read('projects/ui-runtime/src/structure/theme-outlets.ts');
-    const shell = source.slice(source.indexOf('export class ThemeShellOutlet'),
-        source.indexOf("selector: 'aur-theme-navigation'"));
-    assert.match(shell, /this\.menus\(\) === undefined && this\.navigationPlacement\(\) !== undefined/);
-    assert.match(shell, /legacyNavigationMenu\('legacy-navigation'/);
+    const shell = source.slice(
+        source.indexOf('export class ThemeShellOutlet'),
+        source.indexOf("selector: 'aur-theme-navigation'"),
+    );
+    assert.match(
+        shell,
+        /this\.menus\(\) === undefined && this\.navigationPlacement\(\) !== undefined/,
+    );
+    assert.match(shell, /legacyNavigationMenu\(\s*'legacy-navigation'/);
     assert.match(shell, /composeMenus\(/);
     assert.match(shell, /menuId: 'legacy-navigation', \.\.\.this\.navigationPlacement\(\)!/);
-    assert.match(shell, /this\.controlledLegacy\(\) \? this\.linkActivation\(\) : this\.menuLinkActivation\(\)/);
-    assert.match(shell, /this\.navigationSelected\.emit\(Object\.freeze\(\{ itemId: value\.itemId \}\)\)/);
-    assert.match(shell, /this\.menus\(\) === undefined && !this\.controlledLegacy\(\) \? this\.navigation\(\) : \[\]/);
+    assert.match(
+        shell,
+        /this\.controlledLegacy\(\) \? this\.linkActivation\(\) : this\.menuLinkActivation\(\)/,
+    );
+    assert.match(
+        shell,
+        /this\.navigationSelected\.emit\(\s*Object\.freeze\(\s*\{\s*itemId:\s*value\.itemId\s*,?\s*\}\s*,?\s*\)\s*,?\s*\)/,
+    );
+    assert.match(
+        shell,
+        /this\.menus\(\) === undefined && !this\.controlledLegacy\(\) \? this\.navigation\(\) : \[\]/,
+    );
 });
 
 test('specialized typed menus identify interaction items from their own markup', () => {
     for (const theme of ['cyberpunk', 'vintage']) {
         const source = read(`packages/themes/${theme}/src/menu.ts`);
-        const markup = theme === 'cyberpunk'
-            ? read('packages/themes/cyberpunk/src/menu-tree.html') : source;
+        const markup =
+            theme === 'cyberpunk' ? read('packages/themes/cyberpunk/src/menu-tree.html') : source;
         assert.match(markup, /\[attr\.data-aur-menu-item\]="item\.id"/);
         assert.match(source, /interactionItem\(path: readonly EventTarget\[\]\)/);
         assert.match(source, /if \(target === root\) break/);
@@ -104,24 +120,39 @@ test('specialized typed menus identify interaction items from their own markup',
 
 test('Cyberpunk compact panel retires its cached identity on removal and destruction', () => {
     const source = read('packages/themes/cyberpunk/src/menu.ts');
-    assert.match(source, /if \(!panel\) \{\s*this\.previousPanel = undefined;\s*this\.compact = false;\s*return;/);
+    assert.match(
+        source,
+        /if \(!panel\) \{\s*this\.previousPanel = undefined;\s*this\.compact = false;\s*return;/,
+    );
     assert.match(source, /panel !== this\.previousPanel/);
     assert.match(source, /const render = afterEveryRender\(update\)/);
-    assert.match(source, /onDestroy\(\(\) => \{[\s\S]*?removeEventListener\('change', update\);\s*render\.destroy\(\);\s*this\.previousPanel = undefined;\s*this\.compact = false;/);
+    assert.match(
+        source,
+        /onDestroy\(\(\) => \{[\s\S]*?removeEventListener\('change', update\);\s*render\.destroy\(\);\s*this\.previousPanel = undefined;\s*this\.compact = false;/,
+    );
 });
-
 
 test('Cyberpunk implements controlled container dismissal only for its live compact panel', () => {
     const source = read('packages/themes/cyberpunk/src/menu.ts');
-    const method = source.slice(source.indexOf('    dismissContainer('),
-        source.indexOf('    protected closePrimary('));
-    assert.match(method, /dismissContainer\(reason: 'outside' \| 'terminal' \| 'escape'\): boolean/);
-    assert.match(method, /if \(!this\.compact \|\| !panel\?\.open \|\| panel !== this\.previousPanel\) return false/);
+    const method = source.slice(
+        source.indexOf('    dismissContainer('),
+        source.indexOf('    protected closePrimary('),
+    );
+    assert.match(
+        method,
+        /dismissContainer\(reason: 'outside' \| 'terminal' \| 'escape'\): boolean/,
+    );
+    assert.match(
+        method,
+        /if \(!this\.compact \|\| !panel\?\.open \|\| panel !== this\.previousPanel\) return false/,
+    );
     assert.match(method, /panel\.open = false;[\s\S]*?return true;/);
-    assert.match(method, /if \(reason === 'escape'\)\s*panel\.querySelector<HTMLElement>\(':scope > summary'\)\?\.focus/);
+    assert.match(
+        method,
+        /if \(reason === 'escape'\)\s*panel\.querySelector<HTMLElement>\(':scope > summary'\)\?\.focus/,
+    );
     assert.doesNotMatch(method, /\.request\(|addEventListener/);
 });
-
 
 test('wrapper closure supersedes branch focus and preserves external focus', () => {
     const outlet = read('projects/ui-runtime/src/menu/menu-presentation-outlet.ts');
@@ -130,8 +161,11 @@ test('wrapper closure supersedes branch focus and preserves external focus', () 
     assert.match(outlet, /if \(!presentation\?\.dismissContainer\?\.\(reason\)\) return false/);
     assert.match(outlet, /\+\+this\.containerDismissalEpoch/);
     assert.match(outlet, /epoch !== this\.containerDismissalEpoch/);
-    assert.match(outlet, /document\.activeElement !== document\.body && document\.activeElement !== node/);
+    assert.match(
+        outlet,
+        /document\.activeElement !== document\.body && document\.activeElement !== node/,
+    );
     assert.match(theme, /!panel\.contains\(node\)/);
-    assert.match(theme, /panel\.open \|\| panel !== this\.previousPanel/);
+    assert.match(theme, /panel\.open\s*\|\|\s*panel !== this\.previousPanel/);
     assert.match(theme, /toggle\.focus\(\{ preventScroll: true \}\)/);
 });
