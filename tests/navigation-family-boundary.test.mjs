@@ -75,3 +75,16 @@ test('standalone legacy navigation explicitly opts into the existing controlled 
     assert.match(outlet, /this\.resolver\.resolve\(ThemeArtifact\.Navigation\)/);
     assert.match(outlet, /this\.rendered = undefined/);
 });
+
+test('shell legacy opt-in reuses typed composition and preserves legacy event routing', () => {
+    const source = read('projects/ui-runtime/src/structure/theme-outlets.ts');
+    const shell = source.slice(source.indexOf('export class ThemeShellOutlet'),
+        source.indexOf("selector: 'aur-theme-navigation'"));
+    assert.match(shell, /this\.menus\(\) === undefined && this\.navigationPlacement\(\) !== undefined/);
+    assert.match(shell, /legacyNavigationMenu\('legacy-navigation'/);
+    assert.match(shell, /composeMenus\(/);
+    assert.match(shell, /menuId: 'legacy-navigation', \.\.\.this\.navigationPlacement\(\)!/);
+    assert.match(shell, /this\.controlledLegacy\(\) \? this\.linkActivation\(\) : this\.menuLinkActivation\(\)/);
+    assert.match(shell, /this\.navigationSelected\.emit\(Object\.freeze\(\{ itemId: value\.itemId \}\)\)/);
+    assert.match(shell, /this\.menus\(\) === undefined && !this\.controlledLegacy\(\) \? this\.navigation\(\) : \[\]/);
+});

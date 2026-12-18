@@ -149,3 +149,16 @@ The opt-in selects the theme's typed menu presentation, not its legacy
 navigation artifact; switching between these paths remounts the presentation
 and does not promise expansion or focus continuity. Shell integration and
 browser compatibility acceptance remain pending.
+
+### Shell legacy navigation opt-in
+
+`aur-theme-shell` accepts optional `navigationPlacement` with `region` and
+`interactionMode`. With no typed `menus` supplied, it adapts legacy navigation
+into the existing shell menu composition under the owner `legacy-navigation`.
+Unavailable or occupied regions use the existing overflow and diagnostics;
+placement-specific interaction mode is not transferred to overflow. Legacy
+selection and synchronous link cancellation retain their existing contracts.
+Explicit typed `menus` (including an empty array) take precedence. Omission
+preserves the original shell navigation artifact. Switching between legacy and
+controlled paths does not guarantee focus or expansion continuity. Browser
+acceptance and specialized presentation adoption remain pending.

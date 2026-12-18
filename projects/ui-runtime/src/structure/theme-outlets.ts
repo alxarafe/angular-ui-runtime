@@ -154,6 +154,14 @@ export class ThemeShellOutlet {
     readonly navigationSelected = output<ThemeNavigationSelection>();
     /** undefined selects legacy mode; even [] explicitly selects typed-menu mode. */
     readonly menus = input<readonly MenuDefinition[]>();
+    /** Opt in to controlled legacy navigation at an explicit shell region. */
+    readonly navigationPlacement = input<{ readonly region: string; readonly interactionMode: NavigationInteractionMode }>();
+    private readonly controlledLegacy = computed(() =>
+        this.menus() === undefined && this.navigationPlacement() !== undefined,
+    );
+    private readonly effectiveMenuLink = computed<MenuLinkActivationHandler | undefined>(() =>
+        this.controlledLegacy() ? this.linkActivation() : this.menuLinkActivation(),
+    );
     readonly menuPlacements = input<readonly MenuPlacement[]>([]);
     readonly menuSelected = output<MenuSelection>();
     readonly menuLinkActivation = input<MenuLinkActivationHandler>();
@@ -164,10 +172,12 @@ export class ThemeShellOutlet {
     private readonly menuViews = new Map<string, ComponentRef<MenuView>>();
     // Shared authoritative snapshot: requests can read this before retained view inputs update.
     private readonly menuSnapshot = computed(
-        () => new Map(snapshotMenus(this.menus() ?? []).map((menu) => [menu.id, menu])),
+        () => new Map(snapshotMenus(this.controlledLegacy()
+            ? [legacyNavigationMenu('legacy-navigation', this.i18n.translate({ id: 'theme.default.navigation' }), this.navigation())]
+            : this.menus() ?? []).map((menu) => [menu.id, menu])),
     );
     private readonly legacyNavigation = computed(() =>
-        this.menus() === undefined ? this.navigation() : [],
+        this.menus() === undefined && !this.controlledLegacy() ? this.navigation() : [],
     );
     protected readonly overflowState = () => ({
         count: this.menuProjection().composition.menus.filter((entry) => entry.region === null)
@@ -193,7 +203,7 @@ export class ThemeShellOutlet {
         const selectors = structureSelectors(
             component,
             ThemeArtifact.Shell,
-            this.menus() === undefined && !!this.linkActivation(),
+            this.menus() === undefined && !this.controlledLegacy() && !!this.linkActivation(),
         );
         const available = selectors.flatMap((selector) => {
             const name = REGION_SELECTOR.exec(selector)?.slice(1).find(Boolean);
@@ -202,7 +212,9 @@ export class ThemeShellOutlet {
         // Admit the entire tree before changing any mounted views.
         const composition = composeMenus(
             [...this.menuSnapshot().values()],
-            this.menuPlacements(),
+            this.controlledLegacy()
+                ? [{ menuId: 'legacy-navigation', ...this.navigationPlacement()! }]
+                : this.menuPlacements(),
             available,
         );
         return { component, selectors, composition };
@@ -215,7 +227,7 @@ export class ThemeShellOutlet {
             if (!owned || !target || !this.overflow()) return;
             const { component, selectors, composition } = this.menuProjection();
             const suppliedMenus = this.menus();
-            const menuLink = this.menuLinkActivation();
+            const menuLink = this.effectiveMenuLink();
             const interactionMode = (entry: (typeof composition.menus)[number]) =>
                 entry.interactionMode ?? (entry.region === 'topbar-actions' ? 'transient' : undefined);
             const diagnostics: readonly MenuDiagnostic[] =
@@ -244,6 +256,7 @@ export class ThemeShellOutlet {
                 [...sources].some(([key, template]) => this.views.get(key)?.template !== template);
             const layout = JSON.stringify([
                 suppliedMenus !== undefined,
+                this.controlledLegacy(),
                 composition.menus.map((entry) => [entry.menu.id, entry.region]),
             ]);
             if (!changed && component === this.rendered && layout === this.menuLayout) {
@@ -311,16 +324,18 @@ export class ThemeShellOutlet {
                 if (!ref) {
                     ref = owned.createComponent(MenuView, {
                         bindings: [
-                            outputBinding<MenuSelection>('selected', (value) =>
-                                this.menuSelected.emit(value),
-                            ),
+                            outputBinding<MenuSelection>('selected', (value) => {
+                                if (this.controlledLegacy())
+                                    this.navigationSelected.emit(Object.freeze({ itemId: value.itemId }));
+                                else if (this.menus() !== undefined) this.menuSelected.emit(value);
+                            }),
                         ],
                     });
                     const id = entry.menu.id;
                     ref.setInput('source', () => {
                         const menu = this.menuSnapshot().get(id);
                         return menu?.items.length
-                            ? { menu, linkActivation: this.menuLinkActivation() }
+                            ? { menu, linkActivation: this.effectiveMenuLink() }
                             : undefined;
                     });
                     this.menuViews.set(id, ref);
@@ -351,12 +366,12 @@ export class ThemeShellOutlet {
                 bindings: [
                     inputBinding(THEME_SHELL_BINDINGS.navigation, this.legacyNavigation),
                     ...linkActivationBindings(component, () =>
-                        this.menus() === undefined ? this.linkActivation() : undefined,
+                        this.menus() === undefined && !this.controlledLegacy() ? this.linkActivation() : undefined,
                     ),
                     outputBinding<ThemeNavigationSelection>(
                         THEME_SHELL_BINDINGS.navigationSelected,
                         (value) => {
-                            if (this.menus() === undefined) this.navigationSelected.emit(value);
+                            if (this.menus() === undefined && !this.controlledLegacy()) this.navigationSelected.emit(value);
                         },
                     ),
                 ],
