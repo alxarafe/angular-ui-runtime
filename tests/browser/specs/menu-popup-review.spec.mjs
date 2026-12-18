@@ -180,3 +180,38 @@ test('Cyberpunk: transient primary dismissal preserves native focus ownership', 
     if (compact) await expect(toggle).toBeFocused();
     await expect(draft).toHaveValue('Unsaved');
 });
+
+for (const id of themes) {
+    test(`${id}: explicit root scopes isolate pointer and terminal dismissal`, async ({ page }) => {
+        await page.goto('/default-theme/?scenario=menus&popupReview=1&mixedReview=1');
+        if (id !== 'default') await choose(page, id).click();
+        await expect(page.locator('aur-theme-shell')).toHaveClass(`theme-${id}`);
+        const menu = page.locator('[data-aur-menu="popup-primary"]');
+        const draft = page.getByLabel('Owned draft');
+        await draft.fill('Mixed scope draft');
+        await revealPrimary(page, id);
+        await summary(menu, 'first').click();
+        await summary(menu, 'second').click();
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', true);
+        await expect(branch(menu, 'second')).toHaveJSProperty('open', true);
+        await summary(menu, 'nested-a').click();
+        await expect(branch(menu, 'second')).toHaveJSProperty('open', false);
+        await expect(branch(menu, 'nested-a')).toHaveJSProperty('open', true);
+        await summary(menu, 'second').click();
+        await menu.getByRole('button', { name: 'Action C', exact: true }).click();
+        await expect(page.getByTestId('menu-intent')).toHaveText('popup-primary/c');
+        await expect(branch(menu, 'second')).toHaveJSProperty('open', false);
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', true);
+        await expect(branch(menu, 'nested-a')).toHaveJSProperty('open', true);
+        await menu.getByRole('button', { name: 'Action A', exact: true }).click();
+        await expect(page.getByTestId('menu-intent')).toHaveText('popup-primary/a');
+        await expect(branch(menu, 'nested-a')).toHaveJSProperty('open', true);
+        await summary(menu, 'second').click();
+        await draft.click();
+        await expect(draft).toBeFocused();
+        await expect(branch(menu, 'second')).toHaveJSProperty('open', false);
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', true);
+        await expect(branch(menu, 'nested-a')).toHaveJSProperty('open', true);
+        await expect(draft).toHaveValue('Mixed scope draft');
+    });
+}

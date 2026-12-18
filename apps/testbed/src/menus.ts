@@ -196,7 +196,11 @@ const POPUP_REVIEW_MENUS: readonly MenuDefinition[] = [
             (menuDiagnostics)="diagnose($event)"
         />
         <ng-template #content
-            ><label>Owned draft<input aria-label="Owned draft" value="Unsaved" /></label>
+            ><label
+                [style.display]="mixedReview ? 'block' : null"
+                [style.margin-block-start]="mixedReview ? '12rem' : null"
+                >Owned draft<input aria-label="Owned draft" value="Unsaved"
+            /></label>
             <p id="native">Native destination</p></ng-template
         >`,
     styles: [
@@ -218,7 +222,20 @@ export class MenusTestbed {
         'menus-external-both',
     ];
     private readonly popupReview = new URLSearchParams(location.search).get('popupReview') === '1';
-    readonly all = this.popupReview ? POPUP_REVIEW_MENUS : QA_MENUS;
+    private readonly mixedReview = new URLSearchParams(location.search).get('mixedReview') === '1';
+    readonly all: readonly MenuDefinition[] = this.popupReview
+        ? POPUP_REVIEW_MENUS.map((menu) =>
+              this.mixedReview && menu.id === 'popup-primary'
+                  ? {
+                        ...menu,
+                        items: menu.items.map((item) => ({
+                            ...item,
+                            interactionMode: item.id === 'first' ? 'permanent' : 'transient',
+                        })),
+                    }
+                  : menu,
+          )
+        : QA_MENUS;
     readonly menus = signal<readonly MenuDefinition[]>(this.all);
     readonly legacy: readonly ThemeNavigationItem[] = [
         { id: 'legacy', label: 'Legacy should be suppressed' },
