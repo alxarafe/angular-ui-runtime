@@ -164,3 +164,44 @@ acceptance, not acceptance of the future versioned distribution. No new tests,
 remote issue inspection, remote changes or package changes were performed in
 001B4. Historical scope and original reference provenance remain blockers
 until resolved; private improvements alone are not publication blockers.
+
+## 001B5 — High Contrast reference reconciliation (#94)
+
+The original issue requires restoration of twelve reviewed postimages from
+`AUR-HIGH-CONTRAST-002-final-references.patch`, associated with accepted run
+`20261212T210657Z-check-ZvjNzc`. The original restoration patch was not
+recovered. The retained accepted source inventory does not match the ten
+current High Contrast reference files. Exact original restoration is therefore
+not established.
+
+The later run `20261213T094016Z-check-QmAlTJ` retained the ten High Contrast
+captures and evidence files under `artifacts/testbed/optional-themes/`.
+Byte-for-byte comparison with the 001B4 baseline confirms all ten matches:
+`date-control.png`, `time-control.png`, `full-page.png`, `viewport.png` and
+`evidence.json`, for both desktop and mobile. Its execution manifest records
+`status: failure`, `accepted: false` and exit code 1. This run establishes
+capture provenance, not integral acceptance.
+
+Commit `9e234972` incorporated the references together with declarative action
+changes, rather than through the isolated restoration required by #94.
+Commit `0920874` subsequently evolved the shared reference manifest without
+changing the ten High Contrast files. The current manifest and test are not
+claimed to be the original reviewed postimages.
+
+The maintainer reported the later repository-wide check
+`20261219T130343Z-check-y1Rxfb` as successful (789 browser passes, one skip),
+and the focused `./bin/test visual-references` as five passes on 2026-12-19.
+The focused run identifier and log were not supplied. These results support
+current automated repository acceptance, not retrospective acceptance of the
+failed historical run or manual visual approval.
+
+Proposed disposition: supersede the original restoration requirement through
+an explicit maintainer-approved issue resolution based on current reference
+provenance and automated acceptance. Retain the historical discrepancy in the
+record. Do not restore obsolete captures, regenerate references, relax
+comparison tolerances or rewrite history as part of this reconciliation.
+
+The remote issue remains open pending approval of this revised disposition.
+Manual visual acceptance and acceptance of the exact versioned distribution
+remain separate release gates. No runtime, reference, test or package changes
+are included in 001B5.
