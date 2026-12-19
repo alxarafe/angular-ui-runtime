@@ -1,3 +1,4 @@
+import { assertPublicBetaMetadata } from './release-metadata.mjs';
 import '@angular/compiler';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -43,7 +44,7 @@ try {
     const root = join(unpacked, 'package');
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     assert.equal(pkg.type, 'module');
-    assert.equal(pkg.private, true, 'Runtime publication must remain prohibited');
+    assertPublicBetaMetadata(pkg);
     assert.equal(pkg.sideEffects, false);
     assert.equal(pkg.peerDependencies['@angular/core'], '^22.0.0');
     assert(

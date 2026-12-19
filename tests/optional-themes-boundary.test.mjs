@@ -1,3 +1,4 @@
+import { assertPublicBetaMetadata } from '../scripts/release-metadata.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -16,7 +17,7 @@ for (const [id, keys] of Object.entries(expected))
         const pkg = json('package.json'),
             manifest = json('theme-package.json');
         assert.equal(pkg.name, `@alxarafe/ui-theme-${id}`);
-        assert.equal(pkg.private, true);
+        assertPublicBetaMetadata(pkg);
         assert.deepEqual(Object.keys(pkg.dependencies), ['tslib']);
         assert.deepEqual(Object.keys(pkg.peerDependencies).sort(), [
             '@alxarafe/ui-runtime',

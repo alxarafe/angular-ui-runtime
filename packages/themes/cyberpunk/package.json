@@ -1,9 +1,19 @@
 {
   "name": "@alxarafe/ui-theme-cyberpunk",
   "version": "0.9.0-beta.1",
-  "private": true,
-  "description": "Independent optional cyberpunk presentation; private prerelease",
+  "private": false,
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "description": "Independent optional cyberpunk presentation; beta prerelease",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alxarafe/angular-ui-runtime.git",
+    "directory": "packages/themes/cyberpunk"
+  },
   "type": "module",
   "sideEffects": [
     "./theme.css"

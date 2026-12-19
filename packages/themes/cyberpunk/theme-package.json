@@ -42,5 +42,5 @@
   ],
   "assets": [],
   "evidence": "./conformance.json",
-  "distribution": "private prerelease; publication prohibited"
+  "distribution": "public beta candidate; publication requires separate authorization"
 }

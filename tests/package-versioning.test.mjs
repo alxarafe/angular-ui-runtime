@@ -1,3 +1,4 @@
+import { assertPublicBetaMetadata } from '../scripts/release-metadata.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -10,19 +11,20 @@ import {
 } from '../scripts/package-metadata.mjs';
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
-test('private package metadata and exact prerelease compatibility agree', () => {
+test('public beta package metadata and exact prerelease compatibility agree', () => {
     const workspace = json('package.json');
     const lock = json('package-lock.json');
+    assert.equal(workspace.private, true);
     assert.equal(workspace.version, runtimePackage.version);
     assert.equal(lock.version, runtimePackage.version);
     assert.equal(lock.packages[''].version, runtimePackage.version);
-    assert.equal(runtimePackage.private, true);
+    assertPublicBetaMetadata(runtimePackage);
     assert.match(runtimePackage.version, /^\d+\.\d+\.\d+-(alpha|beta)\.\d+$/);
     assert.notEqual(runtimePackage.version, '0.2.0');
     for (const id of THEME_IDS) {
         const pkg = themePackage(id);
         const manifest = json(`packages/themes/${id}/theme-package.json`);
-        assert.equal(pkg.private, true);
+        assertPublicBetaMetadata(pkg);
         assert.equal(pkg.peerDependencies[runtimePackage.name], runtimePackage.version);
         assert.equal(manifest.compatibility.uiRuntime, runtimePackage.version);
         assert.equal(manifest.version, pkg.version);
@@ -43,7 +45,7 @@ test('archive naming permits independent theme version increments', () => {
 test('distribution pins only runtime and Default ordinary edges; optional themes require both peers', () => {
     assert.equal(aurPackage.name, '@alxarafe/aur');
     assert.match(aurPackage.version, /^\d+\.\d+\.\d+-(alpha|beta)\.\d+$/);
-    assert.equal(aurPackage.private, true);
+    assertPublicBetaMetadata(aurPackage);
     assert.deepEqual(Object.keys(aurPackage.dependencies).sort(), [
         '@alxarafe/ui-runtime',
         '@alxarafe/ui-theme-default',
@@ -75,5 +77,26 @@ test('distribution pins only runtime and Default ordinary edges; optional themes
                 themePackage('default').version,
             );
         } else assert.equal(pkg.peerDependencies[pkg.name], undefined);
+    }
+});
+
+test('public beta metadata rejects missing or unsafe publication settings', () => {
+    for (const candidate of [
+        { ...runtimePackage, private: true },
+        { ...runtimePackage, publishConfig: undefined },
+        { ...runtimePackage, publishConfig: { ...runtimePackage.publishConfig, tag: 'latest' } },
+        {
+            ...runtimePackage,
+            publishConfig: { ...runtimePackage.publishConfig, access: 'restricted' },
+        },
+        {
+            ...runtimePackage,
+            publishConfig: {
+                ...runtimePackage.publishConfig,
+                registry: 'https://example.invalid/',
+            },
+        },
+    ]) {
+        assert.throws(() => assertPublicBetaMetadata(candidate));
     }
 });

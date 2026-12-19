@@ -70,3 +70,18 @@ tests accept alpha and beta prereleases without requiring permanent lockstep num
 publication protections remain in place. Historical evidence and external dependency resolutions
 are unchanged. Current installation documentation is scheduled for C4; this candidate is not
 published or accepted. Focused Docker validation is required before committing C2.
+
+## C3 — Public beta metadata
+
+The seven distribution manifests declare public access, the beta tag and the npm public registry.
+The workspace and QA fixtures remain private. Package and installed-consumer checks now require
+explicit beta metadata instead of private distribution metadata. Theme conformance wording and
+the distribution inventory reflect candidate status. Repository metadata identifies each package
+source directory. No dependency or version changes are included.
+
+This removes npm's private-package publication barrier for the seven packages. Metadata is not
+an authorization mechanism: an operator with credentials could publish them manually. No publish
+command is added to build, pack, check or CI. Publication remains a separately authorized step
+using accepted archives, after registry ownership, availability and integrity checks. Current
+installation documentation and package README wording are updated in C4. Actual APF metadata
+and installed-consumer acceptance remain pending C5 and D.

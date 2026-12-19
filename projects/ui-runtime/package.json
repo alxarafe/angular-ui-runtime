@@ -5,7 +5,8 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/alxarafe/angular-ui-runtime.git"
+    "url": "https://github.com/alxarafe/angular-ui-runtime.git",
+    "directory": "projects/ui-runtime"
   },
   "peerDependencies": {
     "@angular/core": "^22.0.0"
@@ -15,5 +16,10 @@
   },
   "sideEffects": false,
   "type": "module",
-  "private": true
+  "private": false,
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

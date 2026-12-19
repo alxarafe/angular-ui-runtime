@@ -1,3 +1,4 @@
+import { assertPublicBetaMetadata } from './release-metadata.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -66,7 +67,7 @@ try {
     const pkg = JSON.parse(readFileSync(join(dist, 'package.json')));
     assert.deepEqual(pkg.dependencies, aurPackage.dependencies);
     assert.deepEqual(pkg.peerDependencies, aurPackage.peerDependencies);
-    assert.equal(pkg.private, true);
+    assertPublicBetaMetadata(pkg);
     assert.deepEqual(pkg.sideEffects, ['./theme.css']);
     assert.equal(pkg.exports['./theme.css'], './theme.css');
     const bundle = readFileSync(join(dist, pkg.exports['.'].default), 'utf8');
@@ -109,6 +110,7 @@ try {
             sha256: sha(bytes),
             integrity: sri(bytes),
             private: pkg.private,
+            publishConfig: pkg.publishConfig,
             dependencies: pkg.dependencies,
             peerDependencies: pkg.peerDependencies,
         };

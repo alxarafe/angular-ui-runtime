@@ -1,9 +1,19 @@
 {
   "name": "@alxarafe/ui-theme-high-contrast",
   "version": "0.9.0-beta.1",
-  "private": true,
-  "description": "Independent optional high-contrast presentation; private prerelease",
+  "private": false,
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "description": "Independent optional high-contrast presentation; beta prerelease",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alxarafe/angular-ui-runtime.git",
+    "directory": "packages/themes/high-contrast"
+  },
   "type": "module",
   "sideEffects": [
     "./theme.css"

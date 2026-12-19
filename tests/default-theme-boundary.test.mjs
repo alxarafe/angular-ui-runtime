@@ -1,3 +1,4 @@
+import { assertPublicBetaMetadata } from '../scripts/release-metadata.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -10,7 +11,7 @@ test('independent default package has a complete versioned manifest and no consu
     const pkg = json('package.json'),
         manifest = json('theme-package.json');
     assert.equal(pkg.name, '@alxarafe/ui-theme-default');
-    assert.equal(pkg.private, true);
+    assertPublicBetaMetadata(pkg);
     assert.deepEqual(Object.keys(pkg.dependencies), ['tslib']);
     assert.deepEqual(Object.keys(pkg.peerDependencies).sort(), [
         '@alxarafe/ui-runtime',
