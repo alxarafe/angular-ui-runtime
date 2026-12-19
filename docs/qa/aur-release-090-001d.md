@@ -146,3 +146,44 @@ D2 functional integration is **accepted for the scenarios executed** on the exac
 package/documentation/consumer revisions above. This is not authorization to publish,
 close the broader release issues, or claim complete security, visual or accessibility
 acceptance. There was no need to change the seven AUR archives for D2.
+
+
+## D2S — Consumer toolchain security maintenance
+
+The D2 audit finding above is historical. The initial complete audit identified two
+underlying advisories: Vite (critical, GHSA-p4f5-76q4-ffq7) and semver (moderate,
+GHSA-rfgr-cjwv-66j6), propagated through Angular build and CLI. The original
+production-only and Playwright audits each reported zero known vulnerabilities.
+
+The consumer upgraded Angular from 22.2.5 to 22.3.2. The first updated audit reported
+zero findings, but `npm ls` rejected Chokidar 5.0.0 against Angular DevKit's optional
+peer range `^6.0.0`. Regenerating the lockfile did not resolve this. The consumer
+then declared Chokidar 6.0.1 as an exact development dependency, allowing Sass to
+retain Chokidar 5. No additional override or relaxed peer resolution was introduced.
+This is a consumer toolchain workaround, not an AUR requirement.
+
+The maintainer reported a successful strict installation, production build and all
+12 browser tests passing in 16.6 seconds. The final complete npm audit reports zero
+known vulnerabilities. The seven AUR archive checks passed; no AUR package was rebuilt.
+
+| Final consumer evidence | Recorded value |
+| --- | --- |
+| Consumer commit (reported) | `16c717ab7698874d825cb39a4067b1063368fbb2` |
+| Application lockfile SHA-256 (reported) | `69e7a0b69d3b4e1782b2e0b0474a3676db591a95aeb2b5f16d21111ba439060c` |
+| Browser lockfile SHA-256 (reported, unchanged) | `1dc4e142c474e4a343fc0f8f78ffe88772dee6909d83043ddb74afcbdbb3e686` |
+| Initial complete audit SHA-256 | `3b77b803a397a12769ac3c624269d4206a82806f7bb28cb65173e6b726535dbc` |
+| Initial production audit SHA-256 | `d74ff0c37ba7263b81bfbc8167571f4e6c3aabb5ae2e5c716d654cdc077062b7` |
+| Playwright audit SHA-256 | `7e61a1dc06ccb26109029be9b95227c72eeca9eb1ad4f71a2292e97fbbf21251` |
+| Final complete audit SHA-256 | `8518f8d939e17b63e47b14f92c48059346a99e227551240e28c5746b64aa83eb` |
+| Pre-commit review patch SHA-256 | `f184cb8b3c22b8996b311b6c8c0c717af1a84e1c34bd756c987b3cc789d4c21e` |
+
+The review patch precedes the final README correction. The final commit and lockfile
+hashes are maintainer-reported; a complete final execution archive was not supplied.
+Deprecation and install-script policy warnings remain maintenance considerations.
+The audit is a point-in-time check of known advisories, not a security certification
+or a separate audit of the AUR repository's own development toolchain.
+
+D2S closes the identified consumer audit findings without changing the C5 distribution.
+D3–D6 and publication authorization remain separate. Coordinating reference toolchain
+versions across maintained repositories is a follow-up maintenance task, not a new
+public AUR compatibility restriction.
