@@ -185,7 +185,12 @@ export function prepare(run, source, paths, metadata, external = []) {
     try {
         if (metadata.testSuites !== undefined && !Array.isArray(metadata.testSuites))
             throw new Error('Invalid test suite selection');
-        if (metadata.testSuites?.length) {
+        if (metadata.task === 'browser-test') {
+            manifest.parameters.browserArgs = browserSelection(
+                join(run, 'source'),
+                metadata.testSuites ?? [],
+            );
+        } else if (metadata.testSuites?.length) {
             if (metadata.task !== 'test') throw new Error('Suite selection requires the test task');
             manifest.parameters.testFiles = focusedTestFiles(
                 join(run, 'source'),
@@ -334,6 +339,32 @@ export async function command(run, id, argv, cwd, declaredInputs = []) {
     if (step.status !== 'success') throw new Error(`${id}: ${step.status} (${result.code})`);
 }
 
+// Keep the focused interface narrower than the Playwright CLI.
+export function browserSelection(root, args) {
+    const [suite, ...options] = args;
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(suite ?? ''))
+        throw new Error('Expected an exact browser suite stem');
+    const file = `specs/${suite}.spec.mjs`;
+    if (!existsSync(join(root, 'tests/browser', file)))
+        throw new Error(`Unknown browser suite: ${suite}`);
+    // These suites depend on the complete capture producer/consumer workflow.
+    if (suite !== 'menu-popup-review') throw new Error('Focused browser suite not yet qualified');
+    const argv = [file];
+    const seen = new Set();
+    for (let i = 0; i < options.length; i++) {
+        const option = options[i];
+        const key = option.startsWith('--project=') ? '--project' : option;
+        if (seen.has(key)) throw new Error(`Duplicate browser option: ${key}`);
+        seen.add(key);
+        if (key === '--project' && /^--project=(desktop|mobile)$/.test(option)) {
+            argv.push(option);
+        } else if (key === '--grep' && options[i + 1] && !options[i + 1].startsWith('-')) {
+            argv.push(option, options[++i]);
+        } else throw new Error(`Invalid browser option: ${option}`);
+    }
+    return argv;
+}
+
 export function finish(run, exitCode, signal, exportRoot) {
     const manifest = load(run);
     if (manifest.status !== 'incomplete' || manifest.endedAt)
@@ -341,6 +372,7 @@ export function finish(run, exitCode, signal, exportRoot) {
     const expected = ['node-install', 'node-task'];
     if (manifest.task === 'check')
         expected.push('browser-install', 'browser-captures', 'browser-tests');
+    if (manifest.task === 'browser-test') expected.push('browser-install', 'browser-tests');
     let integrity = true;
     try {
         verifyInputs(run);
@@ -368,9 +400,13 @@ export function finish(run, exitCode, signal, exportRoot) {
     const complete = expected.every((id) => manifest.commands.some((step) => step.id === id));
     const passed = complete && manifest.commands.every((step) => step.status === 'success');
     let evidence = true;
-    if (manifest.task === 'check' && passed) {
+    if (['check', 'browser-test'].includes(manifest.task) && passed) {
         try {
-            for (const name of ['results-captures.json', 'results.json']) {
+            const reports =
+                manifest.task === 'check'
+                    ? ['results-captures.json', 'results.json']
+                    : ['results.json'];
+            for (const name of reports) {
                 const report = JSON.parse(readFileSync(join(run, 'artifacts/testbed', name)));
                 if (!report.stats || report.stats.expected <= 0 || report.stats.unexpected !== 0)
                     throw new Error(`Invalid browser result: ${name}`);
@@ -433,6 +469,7 @@ export function finish(run, exitCode, signal, exportRoot) {
 /** Compatibility export only. Verification never reads these mutable aliases. */
 export function exportPackages(run, root, manifest = load(run), beforePublish) {
     if (manifest.status !== 'success') throw new Error('Cannot export an unsuccessful run');
+    if (manifest.task === 'browser-test') throw new Error('Cannot export a focused browser run');
     const files = manifest.artifacts.filter(
         (file) =>
             /^[^/]+\.tgz$|^distribution-packages\.json$/.test(file.path) &&
@@ -598,12 +635,17 @@ async function main() {
             cwd,
         );
         if (browser) {
-            for (const stage of ['captures', 'tests']) {
+            const stages = manifest.task === 'browser-test' ? ['tests'] : ['captures', 'tests'];
+            for (const stage of stages) {
                 process.env.AUR_BROWSER_STAGE = stage;
                 await command(
                     run,
                     `browser-${stage}`,
-                    ['node_modules/.bin/playwright', 'test'],
+                    [
+                        'node_modules/.bin/playwright',
+                        'test',
+                        ...(manifest.parameters.browserArgs ?? []),
+                    ],
                     cwd,
                     inventory(join(run, 'artifacts')),
                 );

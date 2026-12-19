@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-case "${1:-}" in test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check) task="$1" ;; *) echo 'Usage: bin/run {test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check} [suite ...]' >&2; exit 2 ;; esac
+case "${1:-}" in test|browser-test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check) task="$1" ;; *) echo 'Usage: bin/run {test|browser-test|check|distribution-check|pack|theme-default|theme-pack|testbed-preview|format|format-check} [suite ...]' >&2; exit 2 ;; esac
 shift
-if [[ "$task" != test && "$#" -gt 0 ]]; then
-  echo 'Suite selection is supported only by bin/test.' >&2
+if [[ "$task" != test && "$task" != browser-test && "$#" -gt 0 ]]; then
+  echo 'Suite selection is supported only by bin/test and bin/browser-test.' >&2
   exit 2
 fi
 mkdir -p "$root/artifacts"
@@ -50,7 +50,7 @@ finalize() {
   trap - EXIT
   if [[ -f "$run/source/scripts/verification-run.mjs" && -f "$run/manifest.json" ]]; then
     local export_args=()
-    if [[ "$task" != testbed-preview ]]; then export_args=(/export-root); fi
+    if [[ "$task" != testbed-preview && "$task" != browser-test ]]; then export_args=(/export-root); fi
     if ! docker_phase finalize --mount "type=bind,src=$run/source,dst=/source,readonly" \
       --mount "type=bind,src=$run/source,dst=/run/source,readonly" \
       --mount "type=bind,src=$run/external,dst=/run/external,readonly" \
@@ -100,7 +100,7 @@ docker_phase node "${ports[@]}" --env "AUR_EXECUTION_IMAGE=$node_image" \
   --mount "type=bind,src=$run/source,dst=/run/source,readonly" \
   --mount "type=bind,src=$run/external,dst=/run/external,readonly" \
   "$node_image" node /source/scripts/verification-run.mjs execute /run node
-if [[ "$task" == check ]]; then
+if [[ "$task" == check || "$task" == browser-test ]]; then
   docker_phase browser --platform linux/amd64 --shm-size=1g --env PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 \
     --env "AUR_EXECUTION_IMAGE=$browser_image" \
     --mount "type=bind,src=$run/source,dst=/source,readonly" \
