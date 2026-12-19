@@ -208,7 +208,12 @@ export const EXTERNAL_THEME: ThemeDefinition={id:'qa-override',cssClass:'theme-q
         for (const name of expected) {
             const pkg = JSON.parse(readFileSync(join(dir, 'node_modules', name, 'package.json')));
             assert.equal(pkg.version, catalog.get(name).version, name);
-            assertPublicBetaMetadata(pkg);
+            if (originals.some((original) => original.name === name)) {
+                assertPublicBetaMetadata(pkg);
+            } else {
+                assert.equal(pkg.private, true, name);
+                assert.equal(pkg.publishConfig, undefined, name);
+            }
         }
         return tree;
     }
