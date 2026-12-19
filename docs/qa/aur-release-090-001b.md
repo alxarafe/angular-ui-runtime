@@ -106,3 +106,61 @@ The [navigation acceptance record](aur-nav-dismissal-001f.md) supersedes the
 NAV-01/02 proposed scope dispositions above for repository acceptance. NAV-03
 remains separate. Final distribution, independent consumer and remote issue
 reconciliation remain open.
+
+
+## 001B4 — First distribution scope (2026-12-19)
+
+Source: maintainer-provided archive of `260aaf3` (PR #128). The maintainer
+prioritizes an operational distribution over internal improvements. The
+following is a proposed individual disposition for review, not a waiver of
+previously agreed public requirements. The existing register retains the
+contract/manual location for every ID.
+
+| IDs | Proposed first-beta disposition | Condition |
+| --- | --- | --- |
+| FIELD-01, FIELD-03, FIELD-04, FIELD-05 | Later presentation evolution | Preserve existing semantic labels, owner identity and documented extension points; do not promise complete replacement. |
+| FIELD-02 | Later presentation evolution | Retain documented query exception and scalar semantics. |
+| FIELD-06 | Release gate | Installed standalone examples and #93 reconciliation. |
+| ACTION-01, SURFACE-01, FEEDBACK-05 | Later private work (#102) | Preserve admission, lifetime and focus. |
+| ACTION-02, ACTION-03, ACTION-04, ACTION-05 | Later presentation evolution | Preserve existing action and summary contracts; no new structural ports promised. |
+| ACTION-06 | Release gate | Reconcile #92 and installed parameterized action example. |
+| SURFACE-02, SURFACE-03 | Later presentation evolution | Preserve existing surface and semantic heading contracts. |
+| SURFACE-04 | Split | Responsive behavior remains a gate; private layout simplification may follow. |
+| SURFACE-05 | Later capability | No window manager promised by existing dialog styles. |
+| SURFACE-06 | Release gate | Installed manual composition and #93 reconciliation. |
+| GRID-01, GRID-03, GRID-04 | Later presentation evolution | Preserve table semantics, query behavior and exact values. |
+| GRID-02 | Later private work | Confirm tracking separately or extend #103 explicitly. |
+| GRID-05 | Later private work (#103) | Preserve effective styles and focus. |
+| GRID-06 | Later capabilities, subject to scope review | Resize, column configuration, virtualization, drag/drop, spreadsheet and hierarchy remain individually pending. |
+| GRID-07 | Release gate | Verify documented host/adapter boundary. |
+| NAV-01, NAV-02 | Repository accepted | See 001F; exact distribution acceptance remains required. |
+| NAV-03, NAV-04, NAV-05 | Later presentation evolution | Preserve implemented interaction policies and owner boundaries. |
+| NAV-06 | Later compatibility decision | Retain legacy support and typed precedence. |
+| NAV-07 | Later capability, subject to scope review | Manual owner and vertical tabs remain unproven. |
+| NAV-08 | Release gate | Verify installed navigation guide and Showcase adoption. |
+| FEEDBACK-01, FEEDBACK-02, FEEDBACK-03, FEEDBACK-04 | Later presentation evolution | Preserve accessible announcements, semantic content and existing owner boundaries. |
+| FEEDBACK-06 | Release gate | Verify application validation and feedback guide. |
+
+Before approving any later public capability, reconcile historical commitments
+and record its issue and manual location. The existing G3 scope gates remain
+open until that decision; the table does not override AGENTS.md. Collection
+cardinality and uniqueness remain a separate scope gate: exercise the existing
+application evaluator boundary, and do not claim native declarative support.
+
+### Distribution sequence
+
+1. Reconcile #94 original reference provenance; retain exact visual acceptance.
+2. Reconcile #92 and #93 against their actual issue criteria and manuals.
+3. Freeze the documented beta contract and prepare #90 instructions.
+4. Separately authorize package versions and publication metadata for
+   `0.9.0-beta.1`; inspect all seven package manifests and lockfiles.
+5. Verify the exact candidate archives, compatibility, reproducibility,
+   independent installed consumers (including AI-guided adoption), and full
+   release acceptance. Do not substitute the previous Showcase package set.
+6. Obtain explicit publication authorization and verify installation from npm.
+
+The reported 789 browser passes and one skip support repository navigation
+acceptance, not acceptance of the future versioned distribution. No new tests,
+remote issue inspection, remote changes or package changes were performed in
+001B4. Historical scope and original reference provenance remain blockers
+until resolved; private improvements alone are not publication blockers.
