@@ -20,6 +20,16 @@ implementation as `DefaultMenuPresentation`. The fourteen mandatory artifacts an
 editor keys remain unchanged. Runtime reflection checks the component shape; it does
 not prove correct behavior or accessibility of arbitrary external implementations.
 
+A presentation may optionally expose `interactionRoots()` for live popup roots
+owned by that menu but mounted outside its outlet. Return only currently owned
+roots, not shared document or overlay containers. The outlet checks the native
+composed event path against these roots and its own host, using only the current
+mount. Native top-layer descendants need no additional registration. This port
+also recognizes focus within owned DOM roots during controlled dismissal. The
+presentation must report its logical target through `activeTarget()` and support
+`focus()` for restoration. Popup lifetime, remount focus and browser acceptance
+remain subject to separate verification.
+
 ## Controlled context and intent
 
 `MenuPresentationContext` provides the menu ID, kind, accessible label, ordered item
@@ -117,10 +127,10 @@ If the popover API is unavailable, the disclosure remains in ordinary flow rathe
 than becoming clipped. This does not change the menu's semantic owner, exact
 activation, href or permission contract.
 
-Outside-pointer and terminal-activation dismissal for the other dropdown
-presentations remain a separate interaction review: native link modifiers, download
-and logical focus must not be changed inadvertently. See the Showcase review
-record for pending validation and follow-up documentation.
+Controlled typed menus support outside-pointer and admitted terminal dismissal
+through the [navigation interaction policy contract](theme-interaction-policies.md).
+Legacy navigation retains its existing behavior unless opted in. See the
+[acceptance record](../qa/aur-nav-dismissal-001f.md) for native link coverage and limits.
 
 ## Unit C: retained shell integration
 

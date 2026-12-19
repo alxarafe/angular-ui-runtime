@@ -198,3 +198,20 @@ snapshot. Regression cases cover both corrections and the persisted-producer gat
 using deterministic command stand-ins inside Docker, without a nested daemon.
 The original late-cancellation failure is retained in
 `artifacts/reviews/qa-001a-1a9a1d0/late-cancel-before.log`.
+
+## Focused browser execution (AUR-QA-BROWSER-001)
+
+```bash
+./bin/browser-test menu-popup-review --project=mobile --grep "legacy opt-ins"
+```
+
+The initial qualified suite is `menu-popup-review`. The launcher accepts an exact
+suite stem, optional `--project=desktop` or `--project=mobile`, and optional
+`--grep` followed by a Playwright expression. Other options and suites are rejected
+until their capture dependencies are qualified. The run builds fresh APF packages
+and the existing testbed from its frozen snapshot, then executes the selected
+browser cases in the pinned browser container. It retains reports and package
+integrity evidence without updating package export aliases or setting `accepted`.
+Explicit compatibility exports of focused browser runs are rejected. Interrupted
+runs retain available evidence without acceptance or export.
+Full `check` remains unchanged and required for final acceptance.

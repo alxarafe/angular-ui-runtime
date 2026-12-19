@@ -12,6 +12,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run typecheck && npm test && npm run pack && node scripts/consumer.mjs && node scripts/package-compatibility.mjs && node scripts/distribution-compatibility.mjs && node scripts/testbed.mjs",
+    "browser-test": "npm run pack && node scripts/testbed.mjs",
     "testbed-preview": "npm run pack && node scripts/testbed.mjs && AUR_TESTBED_HOST=0.0.0.0 node tests/browser/serve.mjs",
     "theme-default": "node scripts/theme-default.mjs",
     "theme-pack": "node scripts/themes.mjs",

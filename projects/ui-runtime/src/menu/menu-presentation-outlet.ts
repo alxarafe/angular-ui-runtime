@@ -18,13 +18,21 @@ import {
     type ComponentRef,
 } from '@angular/core';
 import { retainedFocusWithin, revealFocusAncestors } from '../structure/retained-focus.js';
+import type {
+    NavigationInteractionMode,
+    NavigationInteractionPolicy,
+} from '../theme/theme-definition.js';
 import { ThemeResolver } from '../theme/theme-runtime.js';
 import type {
     MenuDefinition,
     MenuLinkActivationHandler,
     MenuSelection,
 } from './menu-definition.js';
-import { MenuPresentationGate, menuFocusEpoch } from './menu-presentation-gate.js';
+import {
+    MenuPresentationGate,
+    menuDismissalFocus,
+    menuFocusEpoch,
+} from './menu-presentation-gate.js';
 import type { MenuFocusTarget, MenuPresentation } from './menu-presentation.js';
 
 /** Internal authority for retained shell-owned menus. Standalone outlets use their inputs. */
@@ -34,6 +42,37 @@ export type MenuPresentationSource = () =>
 export const MENU_PRESENTATION_SOURCE = new InjectionToken<MenuPresentationSource>(
     'AUR shell menu source',
 );
+
+/** A composed path includes top-layer descendants and explicitly owned popup roots. */
+export function menuInteractionInside(
+    path: readonly EventTarget[],
+    root: EventTarget,
+    presentation?: Pick<MenuPresentation, 'interactionRoots'>,
+): boolean {
+    return (
+        path.includes(root) ||
+        (presentation?.interactionRoots?.().some((owned) => path.includes(owned)) ?? false)
+    );
+}
+
+/** Focus ownership uses the same live roots as pointer ownership. */
+export function menuInteractionOwnsFocus(
+    node: Node,
+    root: Node,
+    presentation?: Pick<MenuPresentation, 'interactionRoots'>,
+): boolean {
+    return (
+        root.contains(node) ||
+        (presentation
+            ?.interactionRoots?.()
+            .some(
+                (owned) =>
+                    typeof (owned as Node).contains === 'function' &&
+                    (owned as Node).contains(node),
+            ) ??
+            false)
+    );
+}
 
 /** Controlled presentation of one menu. Placement and overflow stay outside this outlet. */
 @Component({
@@ -46,6 +85,8 @@ export const MENU_PRESENTATION_SOURCE = new InjectionToken<MenuPresentationSourc
 export class AurMenuPresentationOutlet {
     readonly menu = input.required<MenuDefinition>();
     readonly linkActivation = input<MenuLinkActivationHandler>();
+    readonly interactionMode = input<NavigationInteractionMode>();
+    readonly interactionPolicy = input<Partial<NavigationInteractionPolicy>>();
     readonly selected = output<MenuSelection>();
     private readonly resolver = inject(ThemeResolver);
     private readonly source = inject(MENU_PRESENTATION_SOURCE, { optional: true, host: true });
@@ -54,13 +95,15 @@ export class AurMenuPresentationOutlet {
     private readonly injector = inject(Injector);
     private readonly target = viewChild('target', { read: ViewContainerRef });
     private readonly revision = signal(0);
-    private readonly gate = new MenuPresentationGate(
+    private readonly gate: MenuPresentationGate = new MenuPresentationGate(
         (selection) => this.selected.emit(selection),
         () => this.revision.update((value) => value + 1),
         () => this.reconcile(),
         () => {
             this.projection();
         },
+        () => this.restoreDismissedFocus(),
+        (mount, reason): boolean => this.dismissContainer(mount, reason),
     );
     private readonly projection = computed(() => {
         this.revision();
@@ -72,6 +115,10 @@ export class AurMenuPresentationOutlet {
             return undefined;
         }
         const implementation = this.resolver.resolveComponent('menu');
+        const mode = this.interactionMode();
+        const policy = mode
+            ? this.resolver.resolveNavigationPolicy(mode, this.interactionPolicy())
+            : undefined;
         return {
             implementation,
             ...this.gate.update(
@@ -79,14 +126,35 @@ export class AurMenuPresentationOutlet {
                 implementation,
                 source.linkActivation,
                 implementation.exclusiveExpansion?.includes(source.menu.kind) ?? false,
+                policy,
+                (scope) => this.resolver.resolveNavigationPolicy(scope, this.interactionPolicy()),
             ),
         };
     });
     private component?: ComponentRef<MenuPresentation>;
     private rendered?: ReturnType<typeof this.projection>;
+    private containerDismissalEpoch = 0;
     private captured?: { node: Element; target: MenuFocusTarget };
     constructor() {
-        this.owner.onDestroy(() => this.gate.destroy());
+        const root = this.root.nativeElement;
+        const document = root.ownerDocument;
+        const outside = (event: PointerEvent): void => {
+            const path = event.composedPath();
+            const current = this.projection();
+            if (!current || this.rendered?.mount !== current.mount) return;
+            const presentation = this.component?.instance;
+            if (!menuInteractionInside(path, root, presentation)) {
+                this.gate.dismissOutside(current.mount);
+                return;
+            }
+            const itemId = presentation?.interactionItem?.(path);
+            if (itemId !== undefined) this.gate.dismissOutsideScope(current.mount, itemId);
+        };
+        document.addEventListener('pointerdown', outside, true);
+        this.owner.onDestroy(() => {
+            document.removeEventListener('pointerdown', outside, true);
+            this.gate.destroy();
+        });
         effect(() => {
             const container = this.target();
             if (!container) return;
@@ -162,6 +230,76 @@ export class AurMenuPresentationOutlet {
             return false;
         revealFocusAncestors(this.root.nativeElement);
         return this.component.instance.focus(target);
+    }
+    private dismissContainer(mount: object, reason: 'outside' | 'terminal' | 'escape'): boolean {
+        if (
+            this.owner.destroyed ||
+            this.rendered?.mount !== mount ||
+            this.projection()?.mount !== mount
+        )
+            return false;
+        const presentation = this.component?.instance;
+        const root = this.root.nativeElement;
+        const document = root.ownerDocument;
+        const node = document.activeElement;
+        const fallback = reason !== 'escape' ? presentation?.containerFocusFallback?.() : undefined;
+        if (!presentation?.dismissContainer?.(reason)) return false;
+        const epoch = ++this.containerDismissalEpoch;
+        if (fallback)
+            afterNextRender(
+                () => {
+                    if (
+                        this.owner.destroyed ||
+                        !root.isConnected ||
+                        epoch !== this.containerDismissalEpoch ||
+                        this.rendered?.mount !== mount ||
+                        this.projection()?.mount !== mount ||
+                        this.component?.instance !== presentation ||
+                        (document.activeElement !== document.body &&
+                            document.activeElement !== node)
+                    )
+                        return;
+                    fallback();
+                },
+                { injector: this.injector },
+            );
+        return true;
+    }
+    private restoreDismissedFocus(): void {
+        const epoch = this.containerDismissalEpoch;
+        const before = this.projection();
+        const root = this.root.nativeElement;
+        const document = root.ownerDocument;
+        const node = document.activeElement;
+        const target = this.component?.instance.activeTarget();
+        if (
+            !before ||
+            !node ||
+            !menuInteractionOwnsFocus(node, root, this.component?.instance) ||
+            !target ||
+            this.rendered?.mount !== before.mount
+        )
+            return;
+        afterNextRender(
+            () => {
+                if (
+                    this.owner.destroyed ||
+                    !root.isConnected ||
+                    epoch !== this.containerDismissalEpoch
+                )
+                    return;
+                const after = this.projection();
+                if (
+                    !after ||
+                    this.rendered?.mount !== after.mount ||
+                    (document.activeElement !== document.body && document.activeElement !== node)
+                )
+                    return;
+                const fallback = menuDismissalFocus(before, after, target);
+                if (fallback) this.focus(fallback);
+            },
+            { injector: this.injector },
+        );
     }
     private reconcile(): void {
         const mount = this.rendered?.mount;

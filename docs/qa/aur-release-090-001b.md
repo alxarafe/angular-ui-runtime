@@ -33,8 +33,8 @@ Scope gate means resolve historical G3/approved beta scope before publication; a
 | GRID-05 | B10 | Internal | Later issue | [grid-composition.md](../contracts/grid-composition.md) | Residual CSS requires effective-selector evidence before removal. |
 | GRID-06 | B11 | Investigation | Scope gate | [ui-runtime-v1.md](../contracts/ui-runtime-v1.md) | Historical scope of resizing, column configuration, virtualization, drag/drop, spreadsheet and hierarchy must be reconciled individually. |
 | GRID-07 | 001C, 001D | Documentation corrected | Release review | [grid-composition.md](../contracts/grid-composition.md) | Replace superseded session/validation statements with explicit host versus adapter boundary. |
-| NAV-01 | B01 | Known defect | Scope gate | [menu-presentation.md](../contracts/menu-presentation.md) | Outside dismissal explicitly pending for other dropdowns; neutral account popover already supports it. |
-| NAV-02 | B01 | Known defect | Scope gate | [menu-presentation.md](../contracts/menu-presentation.md) | Terminal dismissal explicitly pending; preserve modifiers, downloads and focus. |
+| NAV-01 | B01 | Repository accepted | Release review | [menu-presentation.md](../contracts/menu-presentation.md) | Controlled outside dismissal implemented; see [001F](aur-nav-dismissal-001f.md). |
+| NAV-02 | B01 | Repository accepted | Release review | [menu-presentation.md](../contracts/menu-presentation.md) | Controlled terminal dismissal implemented; see [001F](aur-nav-dismissal-001f.md). |
 | NAV-03 | B01, B11 | Investigation | Scope gate | [menus.md](../contracts/menus.md) | Kind and placement independent; presentation-exclusive expansion exists; further policy needs scope decision. |
 | NAV-04 | B02, B03 | Scope review | Scope gate | [menu-presentation.md](../contracts/menu-presentation.md) | Exact overflow/legacy owner specialization remains open. |
 | NAV-05 | B09 | Scope review | Scope gate | [presentation-family-specialization.md](../contracts/presentation-family-specialization.md) | Passive navigationFace is not shared structural replacement. |
@@ -99,3 +99,10 @@ The maintainer's Git output identifies `9e234972d2531429c2d76ba9f43a5145405d14b6
 The historical audit and the current [menu presentation contract](../contracts/menu-presentation.md#dropdown-expansion-and-compact-account-menus) explicitly retain outside-pointer and terminal-activation dismissal as unfinished work. Exclusive sibling expansion and Escape are not substitutes for dismissal. Treat this as a proposed pre-publication usability correction, not a private refactor. The compact account popover already has outside-pointer handling; do not replace it merely for uniformity.
 
 Acceptance scope for a separate functional task: close transient dropdowns on outside pointer and admitted terminal activation, preserve permanent lateral tree expansion, nested ancestor behavior, rejected/stale requests, native link modifiers/download/cancellation and logical focus without stealing focus from the destination. Establish the applicable presentation policy rather than inferring it from theme identity or menu placement alone. Cover desktop/mobile, keyboard and pointer, and the five official themes as applicable. Update the [menu contract](../contracts/menu-presentation.md) and [navigation specialization guide](../navigation-presentation-specialization.md); register the outstanding capability in the canonical issue tracker after duplicate review. NAV-03 remains a distinct policy question. No implementation or new tests are claimed by this documentation change.
+
+## 001F — Navigation acceptance (2026-12-19)
+
+The [navigation acceptance record](aur-nav-dismissal-001f.md) supersedes the
+NAV-01/02 proposed scope dispositions above for repository acceptance. NAV-03
+remains separate. Final distribution, independent consumer and remote issue
+reconciliation remain open.

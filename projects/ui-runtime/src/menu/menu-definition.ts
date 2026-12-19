@@ -1,4 +1,5 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import type { NavigationInteractionMode } from '../theme/theme-definition.js';
 import type { ThemeLinkActivation } from '../structure/link-activation.js';
 
 export type MenuKind = 'primary' | 'secondary' | 'account';
@@ -11,6 +12,8 @@ export interface MenuItem {
     readonly download?: string;
     readonly disabled?: boolean;
     readonly current?: boolean;
+    /** Optional independent interaction scope, on root items only. */
+    readonly interactionMode?: NavigationInteractionMode;
     readonly children?: readonly MenuItem[];
 }
 export interface MenuDefinition {
@@ -22,6 +25,7 @@ export interface MenuDefinition {
 export interface MenuPlacement {
     readonly menuId: string;
     readonly region: string;
+    readonly interactionMode?: NavigationInteractionMode;
 }
 export interface MenuSelection {
     readonly menuId: string;
@@ -40,6 +44,7 @@ export interface ComposedMenu {
     readonly menu: MenuDefinition;
     /** null is the mandatory host-owned overflow. */
     readonly region: string | null;
+    readonly interactionMode?: NavigationInteractionMode;
 }
 export interface MenuComposition {
     readonly menus: readonly ComposedMenu[];
@@ -94,10 +99,19 @@ export function snapshotMenus(value: readonly MenuDefinition[]): readonly MenuDe
                             'disabled',
                             'current',
                             'children',
+                            'interactionMode',
                         ]);
                         if (!text(item['id']) || ids.has(item['id']) || !text(item['label']))
                             fail();
                         ids.add(item['id']);
+                        if (
+                            item['interactionMode'] !== undefined &&
+                            (depth !== 0 ||
+                                !['permanent', 'transient'].includes(
+                                    item['interactionMode'] as string,
+                                ))
+                        )
+                            fail();
                         for (const name of ['action', 'href', 'target'])
                             if (item[name] !== undefined && !text(item[name])) fail();
                         if (item['download'] !== undefined && typeof item['download'] !== 'string')
@@ -147,7 +161,7 @@ export function composeMenus(
 ): MenuComposition {
     const menus = snapshotMenus(definitions);
     const diagnostics: MenuDiagnostic[] = [];
-    const assignments = new Map<string, (string | null)[]>();
+    const assignments = new Map<string, (MenuPlacement | null)[]>();
     const ids = new Set(menus.map((menu) => menu['id']));
     if (!Array.isArray(placements)) throw new Error('Invalid menu placements');
     for (const placement of placements) {
@@ -157,7 +171,12 @@ export function composeMenus(
             !ids.has(placement['menuId']) ||
             !text(placement['region']) ||
             !/^[a-z][a-z0-9-]*$/.test(placement['region']) ||
-            Reflect.ownKeys(placement).some((key) => !['menuId', 'region'].includes(String(key)))
+            (placement['interactionMode'] !== undefined &&
+                placement['interactionMode'] !== 'permanent' &&
+                placement['interactionMode'] !== 'transient') ||
+            Reflect.ownKeys(placement).some(
+                (key) => !['menuId', 'region', 'interactionMode'].includes(String(key)),
+            )
         ) {
             diagnostics.push(
                 Object.freeze({
@@ -179,7 +198,11 @@ export function composeMenus(
             continue;
         }
         const list = assignments.get(placement['menuId']) ?? [];
-        list.push(placement['region']);
+        list.push({
+            menuId: placement['menuId'],
+            region: placement['region'],
+            interactionMode: placement['interactionMode'] as NavigationInteractionMode | undefined,
+        });
         assignments.set(placement['menuId'], list);
     }
     const result = menus
@@ -187,18 +210,21 @@ export function composeMenus(
         .map((menu) => {
             const assigned = assignments.get(menu['id']) ?? [];
             let region: string | null = null;
+            let interactionMode: NavigationInteractionMode | undefined;
             if (assigned.length > 1)
                 diagnostics.push(
                     Object.freeze({ code: 'conflicting-placement', menuId: menu['id'] }),
                 );
             else if (assigned.length === 1 && assigned[0] !== null) {
-                if (regions.includes(assigned[0]!)) region = assigned[0]!;
-                else
+                if (regions.includes(assigned[0]!.region)) {
+                    region = assigned[0]!.region;
+                    interactionMode = assigned[0]!.interactionMode;
+                } else
                     diagnostics.push(
                         Object.freeze({ code: 'unavailable-region', menuId: menu['id'] }),
                     );
             }
-            return Object.freeze({ menu, region });
+            return Object.freeze({ menu, region, ...(interactionMode ? { interactionMode } : {}) });
         });
     return Object.freeze({ menus: Object.freeze(result), diagnostics: Object.freeze(diagnostics) });
 }

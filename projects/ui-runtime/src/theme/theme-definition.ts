@@ -58,9 +58,21 @@ export const THEME_ARTIFACTS: readonly ThemeArtifact[] = Object.freeze(
 export const ThemeId = {
     Default: 'default',
 } as const;
+export type NavigationInteractionMode = 'transient' | 'permanent';
+export interface NavigationInteractionPolicy {
+    readonly exclusiveExpansion: boolean;
+    readonly closeOnOutsideInteraction: boolean;
+    readonly closeOnTerminalActivation: boolean;
+}
+export type NavigationInteractionPolicies = Readonly<
+    Partial<Record<NavigationInteractionMode, Partial<NavigationInteractionPolicy>>>
+>;
 export interface ThemeDefinition {
     readonly id: string;
     readonly cssClass: string;
+    /** Inheritance of interaction policies only, not presentation artifacts. */
+    readonly interactionPolicyBase?: string;
+    readonly navigationPolicies?: NavigationInteractionPolicies;
     readonly overrides?: Partial<ThemeArtifacts>;
     readonly components?: Partial<ThemeComponents>;
     readonly controls?: Readonly<Record<string, OptionalControlRenderer>>;

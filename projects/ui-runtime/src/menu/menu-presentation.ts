@@ -46,6 +46,10 @@ export interface MenuPresentationContext {
     readonly kind: MenuKind;
     readonly label: string;
     readonly items: readonly MenuPresentationItem[];
+    /** Outside dismissal is owned by the outlet when a policy is resolved. */
+    readonly controlledDismissal?: boolean;
+    /** Request Escape dismissal of the current presentation wrapper. */
+    readonly dismissContainerOnEscape?: () => boolean;
     /** Capture at origin. Link requests must be synchronous native anchor clicks. */
     readonly request: (intent: MenuPresentationIntent) => boolean;
 }
@@ -54,6 +58,14 @@ export interface MenuPresentation {
     focus(target: MenuFocusTarget): boolean;
     activeTarget(): MenuFocusTarget | undefined;
     reconcile(): void;
+    /** Optional live ownership of popup roots outside the outlet DOM tree. */
+    interactionRoots?(): readonly EventTarget[];
+    /** Close an open presentation container; return true only when closed. */
+    dismissContainer?(reason: 'outside' | 'terminal' | 'escape'): boolean;
+    /** Capture a live wrapper focus fallback before closing it. */
+    containerFocusFallback?(): (() => boolean) | undefined;
+    /** Resolve a pointer path to a semantic item using presentation-owned markup. */
+    interactionItem?(path: readonly EventTarget[]): string | undefined;
 }
 
 /** Optional presentation policy; expansion remains owned by the controlled outlet. */
@@ -303,6 +315,7 @@ export class AurMenuPresentation implements MenuPresentation {
         this.reposition();
     };
     private readonly outside = (event: PointerEvent): void => {
+        if (this.context().controlledDismissal) return;
         const trigger = this.trigger;
         const popup = this.popup;
         if (
@@ -387,6 +400,17 @@ export class AurMenuPresentation implements MenuPresentation {
         if (!node) return false;
         node.focus({ preventScroll: true });
         return node.ownerDocument.activeElement === node;
+    }
+    interactionItem(path: readonly EventTarget[]): string | undefined {
+        const root = this.root.nativeElement;
+        for (const target of path) {
+            if (target === root) break;
+            const element = target as HTMLElement;
+            if (typeof element.getAttribute !== 'function' || !root.contains(element)) continue;
+            const id = element.getAttribute('data-aur-menu-item');
+            if (id !== null) return id;
+        }
+        return undefined;
     }
     activeTarget(): MenuFocusTarget | undefined {
         const root = this.root.nativeElement;

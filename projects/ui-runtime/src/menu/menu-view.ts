@@ -1,5 +1,6 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import { Component, inject, input, output } from '@angular/core';
+import type { NavigationInteractionMode } from '../theme/theme-definition.js';
 import type {
     MenuDefinition,
     MenuSelection,
@@ -17,6 +18,7 @@ import {
     imports: [AurMenuPresentationOutlet],
     template: `<aur-menu-presentation-outlet
         [menu]="menu()"
+        [interactionMode]="interactionMode()"
         [linkActivation]="linkActivation()"
         (selected)="selected.emit($event)"
     />`,
@@ -33,6 +35,7 @@ import {
 })
 export class MenuView {
     readonly menu = input.required<MenuDefinition>();
+    readonly interactionMode = input<NavigationInteractionMode>();
     readonly selected = output<MenuSelection>();
     readonly linkActivation = input<MenuLinkActivationHandler>();
     readonly source = input.required<MenuPresentationSource>();

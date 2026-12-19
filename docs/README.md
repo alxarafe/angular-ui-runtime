@@ -16,6 +16,7 @@
 ## Architecture and contracts
 
 - [Theme presentation architecture](architecture/theme-presentation.md)
+- [Theme interaction policies — navigation contract](contracts/theme-interaction-policies.md)
 - [Presentation family specialization](contracts/presentation-family-specialization.md) · [Transversal audit and pending work](qa/presentation-family-audit.md)
 - [Automatic, mixed and manual pages — acceptance and remaining work](architecture/manual-page-composition.md)
 - [Public design tokens](contracts/design-tokens.md)

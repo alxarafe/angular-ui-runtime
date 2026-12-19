@@ -90,3 +90,21 @@ test('placements assign exactly once, preserve order, omit only empty menus and 
         ),
     );
 });
+
+test('placement interaction mode is explicit and does not survive invalid or unavailable placement', () => {
+    const definitions = [menu('one')];
+    const compose = (placement, regions = ['tools']) =>
+        composeMenus(definitions, [placement], regions);
+    for (const interactionMode of ['permanent', 'transient']) {
+        const placement = { menuId: 'one', region: 'tools', interactionMode };
+        assert.equal(compose(placement).menus[0].interactionMode, interactionMode);
+        assert.equal(compose(placement, []).menus[0].interactionMode, undefined);
+        assert.equal(
+            composeMenus(definitions, [placement, placement], ['tools']).menus[0].interactionMode,
+            undefined,
+        );
+    }
+    const invalid = compose({ menuId: 'one', region: 'tools', interactionMode: 'horizontal' });
+    assert.equal(invalid.diagnostics[0].code, 'invalid-placement');
+    assert.equal(invalid.menus[0].region, null);
+});

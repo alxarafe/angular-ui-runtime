@@ -178,7 +178,11 @@ export class CyberpunkMenuPresentation implements MenuPresentation {
     }
     private syncPrimaryPanel(): void {
         const panel = this.primaryPanel();
-        if (!panel) return;
+        if (!panel) {
+            this.previousPanel = undefined;
+            this.compact = false;
+            return;
+        }
         // Compact only a primary menu actually projected into the shell navigation.
         // Menus in overflow or another consumer-declared region retain their behavior.
         const compact =
@@ -200,19 +204,59 @@ export class CyberpunkMenuPresentation implements MenuPresentation {
                 ?.focus({ preventScroll: true });
         }
     }
-    protected closePrimary(event: Event): void {
+    containerFocusFallback(): (() => boolean) | undefined {
         const panel = this.primaryPanel();
-        if (!this.compact || !panel?.open || event.defaultPrevented) return;
+        const node = panel?.ownerDocument.activeElement;
+        const toggle = panel?.querySelector<HTMLElement>(':scope > summary');
+        if (
+            !this.compact ||
+            !panel?.open ||
+            panel !== this.previousPanel ||
+            !node ||
+            !panel.contains(node) ||
+            !toggle ||
+            toggle.contains(node)
+        )
+            return undefined;
+        return () => {
+            if (
+                !this.compact ||
+                panel.open ||
+                panel !== this.previousPanel ||
+                panel !== this.primaryPanel() ||
+                !toggle.isConnected ||
+                toggle !== panel.querySelector(':scope > summary')
+            )
+                return false;
+            toggle.focus({ preventScroll: true });
+            return panel.ownerDocument.activeElement === toggle;
+        };
+    }
+    dismissContainer(reason: 'outside' | 'terminal' | 'escape'): boolean {
+        const panel = this.primaryPanel();
+        if (!this.compact || !panel?.open || panel !== this.previousPanel) return false;
+        panel.open = false;
+        if (reason === 'escape')
+            panel.querySelector<HTMLElement>(':scope > summary')?.focus({ preventScroll: true });
+        return true;
+    }
+    protected closePrimary(event: Event): void {
+        if (event.defaultPrevented) return;
+        const request = this.context().dismissContainerOnEscape;
+        if (!(request ? request() : this.dismissContainer('escape'))) return;
         event.preventDefault();
         event.stopPropagation();
-        panel.open = false;
-        panel.querySelector<HTMLElement>(':scope > summary')?.focus({ preventScroll: true });
     }
     constructor() {
         const update = () => this.syncPrimaryPanel();
         this.viewport?.addEventListener('change', update);
-        inject(DestroyRef).onDestroy(() => this.viewport?.removeEventListener('change', update));
-        afterEveryRender(update);
+        const render = afterEveryRender(update);
+        inject(DestroyRef).onDestroy(() => {
+            this.viewport?.removeEventListener('change', update);
+            render.destroy();
+            this.previousPanel = undefined;
+            this.compact = false;
+        });
         installRotationAnimation(this.root, () => this.ordered());
     }
     focus(target: MenuFocusTarget): boolean {
@@ -229,6 +273,17 @@ export class CyberpunkMenuPresentation implements MenuPresentation {
         if (panel?.contains(node) && !panel.open) panel.open = true;
         node.focus({ preventScroll: true });
         return node.ownerDocument.activeElement === node;
+    }
+    interactionItem(path: readonly EventTarget[]): string | undefined {
+        const root = this.root;
+        for (const target of path) {
+            if (target === root) break;
+            const element = target as HTMLElement;
+            if (typeof element.getAttribute !== 'function' || !root.contains(element)) continue;
+            const id = element.getAttribute('data-aur-menu-item');
+            if (id !== null) return id;
+        }
+        return undefined;
     }
     activeTarget(): MenuFocusTarget | undefined {
         const node = this.root.ownerDocument.activeElement as HTMLElement | null;

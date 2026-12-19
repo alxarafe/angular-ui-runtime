@@ -1,4 +1,8 @@
 /** SPDX-License-Identifier: Apache-2.0 */
+import type {
+    NavigationInteractionMode,
+    NavigationInteractionPolicy,
+} from '../theme/theme-definition.js';
 import { activateThemeLink } from '../structure/link-activation.js';
 import {
     snapshotMenus,
@@ -18,6 +22,8 @@ const token = () => Object.freeze({});
 interface ItemEpoch {
     readonly item: MenuItem;
     readonly disabled: boolean;
+    readonly scope: string;
+    readonly policy?: NavigationInteractionPolicy;
     readonly path: string;
     readonly parent: string;
     readonly activationKey: string;
@@ -30,6 +36,7 @@ interface MenuProjection {
     readonly items: ReadonlyMap<string, ItemEpoch>;
     readonly context: MenuPresentationContext;
     readonly exclusive: boolean;
+    readonly policy?: NavigationInteractionPolicy;
 }
 
 /** Logical focus is independent of the mounted presentation and its private DOM. */
@@ -42,6 +49,38 @@ export function menuFocusEpoch(
     if (target.role === 'disclosure') return item.disclosure;
     if (target.role === 'activation' && !item.disabled && (item.item.action || item.item.href))
         return item.activation;
+    return undefined;
+}
+
+/** First closed ancestor whose disclosure remains reachable after dismissal. */
+export function menuDismissalFocus(
+    before: MenuProjection,
+    after: MenuProjection,
+    target: MenuFocusTarget,
+): MenuFocusTarget | undefined {
+    if (
+        before.mount !== after.mount ||
+        !menuFocusEpoch(before, target) ||
+        menuFocusEpoch(before, target) !== menuFocusEpoch(after, target)
+    )
+        return undefined;
+    const item = after.items.get(target.itemId);
+    if (!item) return undefined;
+    const ancestors: string[] = JSON.parse(item.parent);
+    let previous = before.context.items;
+    let current = after.context.items;
+    for (const id of ancestors) {
+        const old = previous.find((entry) => entry.id === id);
+        const next = current.find((entry) => entry.id === id);
+        if (!old || !next || !old.expanded) return undefined;
+        if (!next.expanded) {
+            const disclosure: MenuFocusTarget = { itemId: id, role: 'disclosure' };
+            const epoch = menuFocusEpoch(before, disclosure);
+            return epoch && epoch === menuFocusEpoch(after, disclosure) ? disclosure : undefined;
+        }
+        previous = old.children;
+        current = next.children;
+    }
     return undefined;
 }
 
@@ -59,6 +98,11 @@ export class MenuPresentationGate {
         private readonly changed: () => void,
         private readonly reconcile: () => void,
         private readonly refresh: () => void = () => {},
+        private readonly beforeDismiss: () => void = () => {},
+        private readonly dismissContainer: (
+            mount: object,
+            reason: 'outside' | 'terminal' | 'escape',
+        ) => boolean = () => false,
     ) {}
 
     update(
@@ -66,6 +110,8 @@ export class MenuPresentationGate {
         implementation: unknown,
         link?: MenuLinkActivationHandler,
         exclusive = false,
+        policy?: NavigationInteractionPolicy,
+        resolveScope?: (mode: NavigationInteractionMode) => NavigationInteractionPolicy,
     ): MenuProjection {
         if (this.destroyed) throw new Error('Destroyed menu presentation');
         if (this.source !== source) {
@@ -83,8 +129,14 @@ export class MenuPresentationGate {
             children: readonly MenuItem[],
             ancestors: readonly string[],
             blocked: boolean,
+            scope = '',
+            scopePolicy = policy,
         ): void => {
             for (const item of children) {
+                const ownScope = item.interactionMode ? item.id : scope;
+                const ownPolicy = item.interactionMode
+                    ? (resolveScope?.(item.interactionMode) ?? scopePolicy)
+                    : scopePolicy;
                 const path = JSON.stringify([...ancestors, item.id]);
                 const disabled = blocked || !!item.disabled;
                 const old = sameBinding ? previous.items.get(item.id) : undefined;
@@ -106,13 +158,21 @@ export class MenuPresentationGate {
                 items.set(item.id, {
                     item,
                     disabled,
+                    scope: ownScope,
+                    policy: ownPolicy,
                     path,
                     parent: JSON.stringify(ancestors),
                     activationKey,
                     activation,
                     disclosure,
                 });
-                collect(item.children ?? [], [...ancestors, item.id], disabled);
+                collect(
+                    item.children ?? [],
+                    [...ancestors, item.id],
+                    disabled,
+                    ownScope,
+                    ownPolicy,
+                );
             }
         };
         collect(menu.items, [], false);
@@ -124,10 +184,13 @@ export class MenuPresentationGate {
         // The Set retains opening order. A presentation switch keeps the most
         // recently opened surviving sibling, independently of menu order.
         const expanded = new Set([...this.expanded].filter((id) => live.has(id)));
-        if (exclusive) {
+        exclusive = policy?.exclusiveExpansion ?? exclusive;
+        {
             const latest = new Map<string, object>();
             for (const id of expanded) {
-                const parent = live.get(id)!.parent;
+                const entry = live.get(id)!;
+                if (!(entry.policy?.exclusiveExpansion ?? exclusive)) continue;
+                const parent = JSON.stringify([entry.scope, entry.parent]);
                 const previous = latest.get(parent);
                 if (previous) expanded.delete(previous);
                 latest.set(parent, id);
@@ -166,15 +229,100 @@ export class MenuPresentationGate {
             kind: menu.kind,
             label: menu.label,
             items: tree,
+            controlledDismissal:
+                policy !== undefined ||
+                [...items.values()].some((item) => item.policy !== undefined),
+            dismissContainerOnEscape: () => this.dismissEscape(mount),
             request: (intent: MenuPresentationIntent) => this.request(origin, intent),
         });
-        const origin: MenuProjection = { binding, mount, items, context, exclusive };
+        const origin: MenuProjection = { binding, mount, items, context, exclusive, policy };
         this.implementation = implementation;
         this.current = origin;
         this.link = link;
         return origin;
     }
     private link?: MenuLinkActivationHandler;
+
+    /** Dismiss only the current mount, never a replacement created by a callback. */
+    dismissOutside(mount: object): boolean {
+        this.refresh();
+        const current = this.current;
+        return (
+            !!current &&
+            current.mount === mount &&
+            this.dismiss(
+                current,
+                (item) => !!item.policy?.closeOnOutsideInteraction,
+                current.policy?.closeOnOutsideInteraction ? 'outside' : undefined,
+            )
+        );
+    }
+
+    /** Escape is an accessibility guarantee, independent of optional policies. */
+    private dismissEscape(mount: object): boolean {
+        this.refresh();
+        return (
+            !this.destroyed &&
+            this.current?.mount === mount &&
+            this.dismissContainer(mount, 'escape')
+        );
+    }
+
+    /** A recognized item protects its own scope, not other transient scopes. */
+    dismissOutsideScope(mount: object, itemId: string): boolean {
+        this.refresh();
+        const current = this.current;
+        const target = current?.items.get(itemId);
+        return (
+            !!current &&
+            current.mount === mount &&
+            !!target &&
+            this.dismiss(
+                current,
+                (item) => item.scope !== target.scope && !!item.policy?.closeOnOutsideInteraction,
+            )
+        );
+    }
+
+    private dismiss(
+        origin: MenuProjection,
+        matches: (item: ItemEpoch) => boolean,
+        containerReason?: 'outside' | 'terminal',
+    ): boolean {
+        if (this.destroyed || this.current?.mount !== origin.mount) return false;
+        const closing = [...origin.items.values()].filter(
+            (item) => item.disclosure && this.expanded.has(item.disclosure) && matches(item),
+        );
+        if (!closing.length && !containerReason) return false;
+        this.beforeDismiss();
+        for (const item of closing) this.expanded.delete(item.disclosure!);
+        if (closing.length) this.changed();
+        const containerClosed =
+            !!containerReason &&
+            this.current?.mount === origin.mount &&
+            this.dismissContainer(origin.mount, containerReason);
+        return closing.length > 0 || containerClosed;
+    }
+
+    private dismissTerminal(origin: MenuProjection, item: ItemEpoch): void {
+        this.refresh();
+        const current = this.current;
+        const live = current?.items.get(item.item.id);
+        if (
+            current?.mount === origin.mount &&
+            live &&
+            live.activation === item.activation &&
+            !live.disclosure &&
+            live.policy?.closeOnTerminalActivation
+        )
+            this.dismiss(
+                current,
+                (entry) => entry.scope === live.scope,
+                live.scope === '' && current.policy?.closeOnTerminalActivation
+                    ? 'terminal'
+                    : undefined,
+            );
+    }
 
     private request(origin: MenuProjection, intent: MenuPresentationIntent): boolean {
         let admitted = false;
@@ -195,11 +343,12 @@ export class MenuPresentationGate {
                     return false;
                 let changed = this.expanded.has(now.disclosure) !== intent.expanded;
                 if (intent.expanded) {
-                    if (current.exclusive) {
+                    if (now.policy?.exclusiveExpansion ?? current.exclusive) {
                         for (const sibling of current.items.values()) {
                             if (
                                 sibling !== now &&
                                 sibling.parent === now.parent &&
+                                sibling.scope === now.scope &&
                                 sibling.disclosure
                             )
                                 changed = this.expanded.delete(sibling.disclosure) || changed;
@@ -214,6 +363,7 @@ export class MenuPresentationGate {
             if (now.disabled || now.activation !== before.activation) return false;
             if (intent.kind === 'select' && now.item.action) {
                 this.selected(Object.freeze({ menuId: current.context.id, itemId: now.item.id }));
+                this.dismissTerminal(current, now);
                 admitted = true;
                 return true;
             }
@@ -252,6 +402,20 @@ export class MenuPresentationGate {
                             }),
                         )),
             );
+            const target =
+                anchor.getAttribute('target') ||
+                anchor.ownerDocument.querySelector('base[target]')?.getAttribute('target');
+            if (
+                !event.defaultPrevented &&
+                event.button === 0 &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.shiftKey &&
+                !event.altKey &&
+                !anchor.hasAttribute('download') &&
+                (!target || target.toLowerCase() === '_self')
+            )
+                this.dismissTerminal(current, now);
             admitted = true;
             return true;
         } finally {

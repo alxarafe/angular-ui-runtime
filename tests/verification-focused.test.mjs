@@ -1,11 +1,25 @@
 /** SPDX-License-Identifier: Apache-2.0 */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { focusedTestFiles } from '../scripts/test-focused.mjs';
-import { command, finish, prepare } from '../scripts/verification-run.mjs';
+import {
+    browserSelection,
+    command,
+    exportPackages,
+    finish,
+    prepare,
+} from '../scripts/verification-run.mjs';
 
 function fixture(t) {
     const root = mkdtempSync(join(tmpdir(), 'aur-focused-test-'));
@@ -95,4 +109,148 @@ test('unselected unit verification stays complete and other tasks reject suite s
             }),
         /requires the test task/,
     );
+});
+
+function browserFixture(t) {
+    const f = fixture(t);
+    const paths = [
+        'tests/browser/specs/menu-popup-review.spec.mjs',
+        'tests/browser/specs/other.spec.mjs',
+    ];
+    mkdirSync(join(f.source, 'tests/browser/specs'), { recursive: true });
+    for (const path of paths) writeFileSync(join(f.source, path), 'export {};');
+    return { ...f, paths, metadata: { ...f.metadata, task: 'browser-test' } };
+}
+
+test('browser selection admits only qualified suites and supported options', (t) => {
+    const f = browserFixture(t);
+    const suite = 'menu-popup-review';
+    const file = 'specs/menu-popup-review.spec.mjs';
+    assert.deepEqual(browserSelection(f.source, [suite]), [file]);
+    assert.deepEqual(
+        browserSelection(f.source, [suite, '--project=mobile', '--grep', 'legacy opt-ins']),
+        [file, '--project=mobile', '--grep', 'legacy opt-ins'],
+    );
+    assert.deepEqual(browserSelection(f.source, [suite, '--project=desktop']), [
+        file,
+        '--project=desktop',
+    ]);
+    for (const args of [
+        [],
+        ['../menu-popup-review'],
+        ['missing'],
+        ['other'],
+        [suite, '--project=unknown'],
+        [suite, '--grep'],
+        [suite, '--grep', ''],
+        [suite, '--grep', '--list'],
+        [suite, '--project=mobile', '--project=desktop'],
+        [suite, '--grep', 'a', '--grep', 'b'],
+        [suite, '--list'],
+    ]) {
+        assert.throws(() => browserSelection(f.source, args));
+    }
+});
+
+test('browser selection is recorded from the fixed snapshot', (t) => {
+    const f = browserFixture(t);
+    const manifest = prepare(f.run, f.source, f.paths, {
+        ...f.metadata,
+        testSuites: ['menu-popup-review', '--project=mobile'],
+    });
+    assert.deepEqual(manifest.parameters.browserArgs, [
+        'specs/menu-popup-review.spec.mjs',
+        '--project=mobile',
+    ]);
+    assert.equal(manifest.accepted, false);
+    assert.throws(
+        () =>
+            prepare(f.run + '-missing', f.source, [f.paths[1]], {
+                ...f.metadata,
+                testSuites: ['menu-popup-review'],
+            }),
+        /Unknown browser suite/,
+    );
+    const rejected = JSON.parse(readFileSync(join(f.run + '-missing', 'manifest.json')));
+    assert.equal(rejected.preparationError.code, 'TEST_SELECTION_INVALID');
+    assert.deepEqual(rejected.commands, []);
+});
+
+for (const [name, expected, unexpected, status, explicitExport] of [
+    ['success', 1, 0, 'success'],
+    ['empty', 0, 0, 'failure'],
+    ['unexpected', 1, 1, 'failure'],
+    ['explicit export', 1, 0, 'failure', true],
+]) {
+    test(`focused browser evidence: ${name} never grants full acceptance`, async (t) => {
+        const f = browserFixture(t);
+        prepare(f.run, f.source, f.paths, {
+            ...f.metadata,
+            testSuites: ['menu-popup-review'],
+        });
+        const code = `
+            const fs = require('node:fs');
+            const crypto = require('node:crypto');
+            fs.mkdirSync('artifacts/testbed', { recursive: true });
+            const packages = Array.from({ length: 7 }, (_, i) => {
+                const archive = 'fixture-' + i + '.tgz';
+                fs.writeFileSync('artifacts/' + archive, archive);
+                return { archive, sha256: crypto.createHash('sha256').update(archive).digest('hex') };
+            });
+            fs.writeFileSync('artifacts/distribution-packages.json', JSON.stringify({ packages }));
+            fs.writeFileSync('artifacts/testbed/results.json', JSON.stringify({ stats: { expected: ${expected}, unexpected: ${unexpected} } }));
+        `;
+        for (const step of ['node-install', 'node-task', 'browser-install'])
+            await command(f.run, step, [process.execPath, '-e', ''], f.run);
+        await command(f.run, 'browser-tests', [process.execPath, '-e', code], f.run);
+        const exportRoot = join(f.run, 'export-target');
+        const result = finish(f.run, 0, undefined, explicitExport ? exportRoot : undefined);
+        assert.equal(result.status, status);
+        assert.equal(result.accepted, false);
+        assert.ok(result.artifacts.some((file) => file.path === 'testbed/results.json'));
+        if (explicitExport) {
+            assert.equal(result.export.status, 'failure');
+            assert.match(result.export.error, /Cannot export a focused browser run/);
+        } else {
+            assert.equal(result.export, undefined);
+            if (status === 'failure') assert.match(result.evidenceError, /Invalid browser result/);
+        }
+        if (status === 'success')
+            assert.throws(
+                () => exportPackages(f.run, exportRoot),
+                /Cannot export a focused browser run/,
+            );
+        assert.equal(existsSync(exportRoot), false);
+    });
+}
+
+test('interrupted focused browser command retains evidence without acceptance or export', async (t) => {
+    const f = browserFixture(t);
+    prepare(f.run, f.source, f.paths, {
+        ...f.metadata,
+        testSuites: ['menu-popup-review'],
+    });
+    for (const step of ['node-install', 'node-task', 'browser-install'])
+        await command(f.run, step, [process.execPath, '-e', ''], f.run);
+    const code = `
+        const fs = require('node:fs');
+        fs.mkdirSync('artifacts/testbed', { recursive: true });
+        fs.writeFileSync('artifacts/testbed/partial.txt', 'partial evidence');
+        process.kill(process.pid, 'SIGTERM');
+    `;
+    await assert.rejects(
+        command(f.run, 'browser-tests', [process.execPath, '-e', code], f.run),
+        /browser-tests: interrupted/,
+    );
+    const exportRoot = join(f.run, 'export-target');
+    const result = finish(f.run, 143, 'SIGTERM', exportRoot);
+    assert.equal(result.status, 'interrupted');
+    assert.equal(result.signal, 'SIGTERM');
+    assert.equal(result.exitCode, 143);
+    assert.equal(result.accepted, false);
+    assert.equal(result.commands.at(-1).status, 'interrupted');
+    assert.ok(result.artifacts.some((file) => file.path === 'testbed/partial.txt'));
+    assert.ok(result.logs.some((file) => file.path === 'browser-tests.log'));
+    assert.equal(result.export, undefined);
+    assert.equal(existsSync(exportRoot), false);
 });
