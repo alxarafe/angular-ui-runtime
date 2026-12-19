@@ -26,6 +26,8 @@ Abre <http://127.0.0.1:4173>. Detén el proceso con Ctrl+C.
 
 Genera los paquetes Angular instalables con `./bin/pack`. Sigue la [guía de inicio](docs/es/inicio-rapido.md) para instalarlos, registrar un tema y conectar tu propia interfaz y tus datos.
 
+Para la integración asistida por IA, consulta la [guía de integración](docs/ai-integration.md) y [llms.txt](llms.txt).
+
 ## Desarrollo y documentación
 
 - `./bin/test`: pruebas unitarias y de contratos.

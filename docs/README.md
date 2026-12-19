@@ -2,6 +2,8 @@
 
 ## Start here
 
+- [AI integration guide](ai-integration.md) · [llms.txt](../llms.txt)
+
 - [Installation and configuration](getting-started.md) · [Guía rápida en español](es/inicio-rapido.md)
 - [Public API and feature status](api-overview.md)
 - [Application validation and submission](contracts/application-validation.md)

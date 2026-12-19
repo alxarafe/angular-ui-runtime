@@ -275,3 +275,13 @@ No new implementation is proposed by this reconciliation. Existing scoped
 acceptance need not be repeated on the same source merely for documentation.
 The issues remain open until their outstanding criteria are evidenced or an
 explicit revised scope is approved. No remote changes or new tests were run.
+
+## B7: AI integration guide
+
+The [AI integration guide](../ai-integration.md) and [llms.txt](../../llms.txt)
+provide the initial public consumer instructions for #90, linked from both entry
+READMEs. The version table describes the current private snapshot, not the final
+release. Update it in the versioning block and validate the instructions with an
+independent AI-assisted consumer in the distribution acceptance block. Historical
+CTR-09 evidence is not a substitute for that exercise. #90 remains open. No new
+functional behavior, package pins or test acceptance is claimed here.

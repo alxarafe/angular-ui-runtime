@@ -1,0 +1,32 @@
+# Angular UI Runtime (AUR)
+
+> Declarative Angular 22 UI library for business applications. Source-built prerelease; not yet published on npm. Public API may change before 1.0.
+
+Use installed public APF declarations and current contracts. The application owns business rules, permissions, transport, navigation and persistence; AUR owns reusable semantic UI and editing; themes own presentation. Never import private source paths or invent APIs.
+
+## Start here
+
+- [AI integration guide](docs/ai-integration.md): exact current package versions, installation, ownership, examples, limitations and release acceptance.
+- [Getting started](docs/getting-started.md): Docker build and public package setup.
+- [Public API](docs/api-overview.md): supported capabilities and status.
+- [Form quickstart](docs/form-quickstart.md): minimal controlled form and runnable example.
+- [Field configuration](docs/field-configuration-guide.md): semantic fields and exact values.
+- [Manual pages](docs/manual-page-composition-guide.md): automatic, mixed and independent fields, password entry.
+- [Independent consumer](docs/examples/independent-consumer/README.md): historical installed-package example and reproduction.
+
+## Contracts
+
+- [Distribution](docs/contracts/aur-distribution.md): facade, dependencies and peers.
+- [Editor bindings](docs/contracts/editor-bindings.md): typed intents and identities.
+- [Document state](docs/contracts/document-state.md): draft and save lifecycle.
+- [Application validation](docs/contracts/application-validation.md): local and authoritative validation boundary.
+- [Document actions](docs/contracts/document-actions.md): named parameters, detail origins and identity-only list actions.
+- [Password field](docs/contracts/password-field.md): ephemeral secret handling.
+- [Internationalization](docs/internationalization-guide.md): independent language and locale.
+- [Theme architecture](docs/architecture/theme-presentation.md): public presentation boundaries and pending capabilities.
+- [Design tokens](docs/contracts/design-tokens.md): supported customization.
+
+## Optional
+
+- [Showcase](https://github.com/alxarafe/aur-showcase): separate consumer demonstration.
+- [Documentation index](docs/README.md): additional contracts and historical evidence.
