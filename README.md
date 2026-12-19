@@ -26,6 +26,8 @@ Open <http://127.0.0.1:4173>. Stop with Ctrl+C.
 
 Generate the installable Angular packages with `./bin/pack`. Follow the [getting started guide](docs/getting-started.md) to install them, register a theme and connect your own UI and data.
 
+For AI-assisted integration, see the [AI integration guide](docs/ai-integration.md) and [llms.txt](llms.txt).
+
 ## Development and documentation
 
 - `./bin/test`: unit and contract tests.

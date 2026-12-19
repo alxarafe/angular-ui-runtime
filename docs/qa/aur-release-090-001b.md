@@ -106,3 +106,182 @@ The [navigation acceptance record](aur-nav-dismissal-001f.md) supersedes the
 NAV-01/02 proposed scope dispositions above for repository acceptance. NAV-03
 remains separate. Final distribution, independent consumer and remote issue
 reconciliation remain open.
+
+
+## 001B4 — First distribution scope (2026-12-19)
+
+Source: maintainer-provided archive of `260aaf3` (PR #128). The maintainer
+prioritizes an operational distribution over internal improvements. The
+following is a proposed individual disposition for review, not a waiver of
+previously agreed public requirements. The existing register retains the
+contract/manual location for every ID.
+
+| IDs | Proposed first-beta disposition | Condition |
+| --- | --- | --- |
+| FIELD-01, FIELD-03, FIELD-04, FIELD-05 | Later presentation evolution | Preserve existing semantic labels, owner identity and documented extension points; do not promise complete replacement. |
+| FIELD-02 | Later presentation evolution | Retain documented query exception and scalar semantics. |
+| FIELD-06 | Release gate | Installed standalone examples and #93 reconciliation. |
+| ACTION-01, SURFACE-01, FEEDBACK-05 | Later private work (#102) | Preserve admission, lifetime and focus. |
+| ACTION-02, ACTION-03, ACTION-04, ACTION-05 | Later presentation evolution | Preserve existing action and summary contracts; no new structural ports promised. |
+| ACTION-06 | Release gate | Reconcile #92 and installed parameterized action example. |
+| SURFACE-02, SURFACE-03 | Later presentation evolution | Preserve existing surface and semantic heading contracts. |
+| SURFACE-04 | Split | Responsive behavior remains a gate; private layout simplification may follow. |
+| SURFACE-05 | Later capability | No window manager promised by existing dialog styles. |
+| SURFACE-06 | Release gate | Installed manual composition and #93 reconciliation. |
+| GRID-01, GRID-03, GRID-04 | Later presentation evolution | Preserve table semantics, query behavior and exact values. |
+| GRID-02 | Later private work | Confirm tracking separately or extend #103 explicitly. |
+| GRID-05 | Later private work (#103) | Preserve effective styles and focus. |
+| GRID-06 | Later capabilities, subject to scope review | Resize, column configuration, virtualization, drag/drop, spreadsheet and hierarchy remain individually pending. |
+| GRID-07 | Release gate | Verify documented host/adapter boundary. |
+| NAV-01, NAV-02 | Repository accepted | See 001F; exact distribution acceptance remains required. |
+| NAV-03, NAV-04, NAV-05 | Later presentation evolution | Preserve implemented interaction policies and owner boundaries. |
+| NAV-06 | Later compatibility decision | Retain legacy support and typed precedence. |
+| NAV-07 | Later capability, subject to scope review | Manual owner and vertical tabs remain unproven. |
+| NAV-08 | Release gate | Verify installed navigation guide and Showcase adoption. |
+| FEEDBACK-01, FEEDBACK-02, FEEDBACK-03, FEEDBACK-04 | Later presentation evolution | Preserve accessible announcements, semantic content and existing owner boundaries. |
+| FEEDBACK-06 | Release gate | Verify application validation and feedback guide. |
+
+Before approving any later public capability, reconcile historical commitments
+and record its issue and manual location. The existing G3 scope gates remain
+open until that decision; the table does not override AGENTS.md. Collection
+cardinality and uniqueness remain a separate scope gate: exercise the existing
+application evaluator boundary, and do not claim native declarative support.
+
+### Distribution sequence
+
+1. Reconcile #94 original reference provenance; retain exact visual acceptance.
+2. Reconcile #92 and #93 against their actual issue criteria and manuals.
+3. Freeze the documented beta contract and prepare #90 instructions.
+4. Separately authorize package versions and publication metadata for
+   `0.9.0-beta.1`; inspect all seven package manifests and lockfiles.
+5. Verify the exact candidate archives, compatibility, reproducibility,
+   independent installed consumers (including AI-guided adoption), and full
+   release acceptance. Do not substitute the previous Showcase package set.
+6. Obtain explicit publication authorization and verify installation from npm.
+
+The reported 789 browser passes and one skip support repository navigation
+acceptance, not acceptance of the future versioned distribution. No new tests,
+remote issue inspection, remote changes or package changes were performed in
+001B4. Historical scope and original reference provenance remain blockers
+until resolved; private improvements alone are not publication blockers.
+
+## 001B5 — High Contrast reference reconciliation (#94)
+
+The original issue requires restoration of twelve reviewed postimages from
+`AUR-HIGH-CONTRAST-002-final-references.patch`, associated with accepted run
+`20261212T210657Z-check-ZvjNzc`. The original restoration patch was not
+recovered. The retained accepted source inventory does not match the ten
+current High Contrast reference files. Exact original restoration is therefore
+not established.
+
+The later run `20261213T094016Z-check-QmAlTJ` retained the ten High Contrast
+captures and evidence files under `artifacts/testbed/optional-themes/`.
+Byte-for-byte comparison with the 001B4 baseline confirms all ten matches:
+`date-control.png`, `time-control.png`, `full-page.png`, `viewport.png` and
+`evidence.json`, for both desktop and mobile. Its execution manifest records
+`status: failure`, `accepted: false` and exit code 1. This run establishes
+capture provenance, not integral acceptance.
+
+Commit `9e234972` incorporated the references together with declarative action
+changes, rather than through the isolated restoration required by #94.
+Commit `0920874` subsequently evolved the shared reference manifest without
+changing the ten High Contrast files. The current manifest and test are not
+claimed to be the original reviewed postimages.
+
+The maintainer reported the later repository-wide check
+`20261219T130343Z-check-y1Rxfb` as successful (789 browser passes, one skip),
+and the focused `./bin/test visual-references` as five passes on 2026-12-19.
+The focused run identifier and log were not supplied. These results support
+current automated repository acceptance, not retrospective acceptance of the
+failed historical run or manual visual approval.
+
+Proposed disposition: supersede the original restoration requirement through
+an explicit maintainer-approved issue resolution based on current reference
+provenance and automated acceptance. Retain the historical discrepancy in the
+record. Do not restore obsolete captures, regenerate references, relax
+comparison tolerances or rewrite history as part of this reconciliation.
+
+The remote issue remains open pending approval of this revised disposition.
+Manual visual acceptance and acceptance of the exact versioned distribution
+remain separate release gates. No runtime, reference, test or package changes
+are included in 001B5.
+
+## 001B6 — Action and manual composition issue reconciliation
+
+The exported bodies and comments of runtime #92, runtime #93 and
+[Showcase #13](https://github.com/alxarafe/aur-showcase/issues/13) establish
+explicit 0.9 acceptance requirements. Keep implementation, historical scoped
+acceptance and exact release acceptance separate.
+
+### Declarative business actions (#92)
+
+The [document action contract](../contracts/document-actions.md#capability-status-and-independent-consumer-acceptance)
+records the implemented root, tab, section, collection, keyed row, list and
+selection origins, with typed document parameters where applicable. The issue's
+001B comment records 108 focused passes; the contract records a later 142 plus
+six focused passes and independent installed APF evidence (47 unit and 22
+browser cases, including the corrected related-navigation locator). These are
+historical scoped results, not additive unique tests or final release results.
+
+The retained Showcase source includes `docs/order-business-actions.md`,
+`tests/order-business-actions.spec.mjs`, `tests/order-list-actions.spec.mjs`
+and their unit counterparts. They demonstrate selected draft inputs, keyed
+price edits, exact arithmetic, controlled selection across pages, related
+record navigation and consumer-owned request correlation. The browser theme
+matrix includes the five official themes and Showcase Custom. Test definitions
+alone do not establish execution on the final package set.
+
+Retain transport, authoritative authorization, response validation, duplicate
+request handling and stale response guards in the application. No generic
+response engine or ARP transport is required in AUR. Inline list row-action
+placement and real ARP integration remain separately identified capabilities;
+collection-origin consumer browser coverage remains limited. Do not silently
+claim these as accepted or extend the release scope without review.
+
+### Independent fields and manual pages (#93)
+
+[CTR-09](ctr-09-composition-acceptance.md) records 158 successful scoped test
+executions, including overlapping regressions, across installed APF acceptance
+increments. It covers standalone fields, exact values, permissions, retained
+ownership, automatic/mixed/manual composition, live language/locale/theme,
+all five official themes and native masked password entry. The independent
+004 consumer used all seven local archives and strict Angular compilation.
+This is not a production authentication or password-manager certification.
+
+The retained Showcase manual-page 001G baseline and review patch contain
+consumer-owned simulated login/logout, settings and access tests. The login
+spec checks fictional credentials, rejection, cleared password and restricted
+consultation. The maintainer reported 55 unit and 184 browser passes and a
+publication audit for the completed manual-page block. The retained 001G
+artifact archive contains earlier failed browser traces, not a complete final
+success report; do not treat it as independent proof of those final totals.
+
+### Remaining release acceptance
+
+- #92: reconcile the exact installed candidate with the documented action
+  examples, including rejection/correction, stable identities, keyboard/focus,
+  read-only admission and the theme matrix; retain the consumer ownership limits.
+- #93: reconcile actual Showcase manual pages (including About), secret handling,
+  dirty-draft logout, settings and accessible behavior with the exact installed
+  candidate. Preserve the existing public field engine and independent APF path.
+- #90: provide minimal automatic, mixed and manual examples and the generic
+  action request/response cycle using only supported public APIs.
+- Showcase #13: retain unchanged official definitions, controlled Custom
+  specialization, instance-local tokens/slots, bidirectional CRUD and settings
+  examples; verify the exact package inventory and independent startup. Gallery
+  refresh (#12) and human visual/accessibility acceptance remain separate.
+
+No new implementation is proposed by this reconciliation. Existing scoped
+acceptance need not be repeated on the same source merely for documentation.
+The issues remain open until their outstanding criteria are evidenced or an
+explicit revised scope is approved. No remote changes or new tests were run.
+
+## B7: AI integration guide
+
+The [AI integration guide](../ai-integration.md) and [llms.txt](../../llms.txt)
+provide the initial public consumer instructions for #90, linked from both entry
+READMEs. The version table describes the current private snapshot, not the final
+release. Update it in the versioning block and validate the instructions with an
+independent AI-assisted consumer in the distribution acceptance block. Historical
+CTR-09 evidence is not a substitute for that exercise. #90 remains open. No new
+functional behavior, package pins or test acceptance is claimed here.
