@@ -69,3 +69,80 @@ internal QA, design drafts and existing consumer implementations. References to 
 material in the unchanged public guides are intentionally unavailable during this exercise.
 Record any resulting documentation gap rather than silently supplying internal material.
 The kit is input evidence only; it does not establish consumer acceptance.
+
+## D2B–D2E — Independent Angular consumer, executed evidence
+
+The disposable `aur-consumer-090` repository was created outside AUR and without the
+existing example implementation. Its source revision at the final functional run was
+`db69ddae77e4d24c9f4a3bfc5b7b8304dc7f7d2d` (five local consumer commits,
+D2B–D2E2). The README documenting reproduction was reviewed as a separate uncommitted
+D2F change; the recorded test revision does not include that README. No consumer push
+or remote revision has been established by this evidence.
+
+Input is the D2A kit verified against C5, containing exactly the seven
+`0.9.0-beta.1` archives. C5 package source commit:
+`20eb72ad044ef66424be2b8b42a907d30a28cbc6`. Public documentation revision:
+`52ca7842c51050c3c80c0cd1f23088f1a422924f`. The complete kit's
+`KIT-SHA256SUMS` file has SHA-256
+`bbb3f301d2c548105f555e3cc70f8ad396c1597ad2c0972edd1ca2ac618be410`;
+the consumer-side copy of the seven-package checksum file has SHA-256
+`aa537997c9ff5d6a6f2a0b10249cacee4837ef69b6c70421f3af4b8ebfa8de84`.
+The archived package checksums match the C5 table, and the maintainer's kit
+verification reported all package and exported-document checks as OK.
+
+The retained consumer evidence archive
+`AUR-RELEASE-090-001D2F-evidence.tar.gz` has SHA-256
+`3be9c9bfd28a41907837244f66333ef6a079cfa45480f05b29e229216029f8f0`.
+It contains `evidence/check.log`, `evidence/browser.log`, `evidence/dependencies.json`,
+`evidence/source.sha256`, the Playwright result metadata, both lockfiles and the
+seven-package checksum inventory; **it does not embed the seven archives or the entire
+input kit**, which must be retained separately. The `source.sha256` covers the
+application entry files and application lockfile, not every file in the consumer.
+
+| Consumer evidence | Recorded result |
+| --- | --- |
+| Angular and runtime installation | `@angular/core` 22.2.5 and `@alxarafe/ui-runtime` 0.9.0-beta.1, one each in the dependency inventory |
+| Build toolchain | Node 24.22.2; npm 11.19.1 in the build log |
+| Browser toolchain | Playwright 1.58.2; Chromium, single worker |
+| `package-lock.json` SHA-256 | `1f273d12329ba57189f3b3c61a3fd864052ebcab4c41eb5d57d3552b4f82dffe` |
+| `browser/package-lock.json` SHA-256 | `1dc4e142c474e4a343fc0f8f78ffe88772dee6909d83043ddb74afcbdbb3e686` |
+| Angular production build | Passed; 796.61 kB raw / 139.54 kB estimated transfer |
+| Final browser run, 19 Dec 2026 | 12 passed, 0 failed, 16.9 seconds, exit 0 |
+
+The browser suite covers automatic, mixed and manual composition; document edits and
+validation; exact decimal submission; parameterized action lookup, rejection and retry;
+stale-response suppression; and one theme-parametrized keyboard, read-only and exact-edit
+scenario for each of Default, Alternative, Cyberpunk, Vintage and High Contrast. A
+separate test exercises live theme, language and locale changes and retained draft and
+editing identity. These are **selected behavioral scenarios**, not full visual,
+accessibility or translation conformance. The manual action is a consumer-owned native
+button; the other two modes use AUR's declared action presentation. Business responses
+are simulated locally; no real backend or authentication was tested.
+
+### Integration defects, interventions and residual risks
+
+- **D2A:** the first checksum-extraction script reported `Missing or ambiguous C5 hash:
+  aur`; the extraction was corrected, then the complete kit passed both checksum lists.
+- **D2B:** strict npm resolution initially failed in Oxc's optional WASI branch because
+  `@emnapi/core` and then `@emnapi/runtime` alpha versions conflicted with the
+  `@napi-rs/wasm-runtime` peer ranges. The consumer lockfile retains scoped npm
+  overrides to `2.0.0-beta.3` for both. No `--force` or legacy peer resolution was used.
+  The workaround belongs to the consumer build toolchain, not AUR's package contract.
+- **D2E2:** the first browser run passed 7/12; five theme cases failed at an assertion
+  that expected the accepted document to be a flat object. The test was corrected to
+  check the exact decimal string in `accepted.properties.credit.input`, including its
+  `kind: 'value'` shape. The corrected 12/12 run is retained; no AUR code was changed.
+- **Dependency audit:** the final `npm ci` log reports **4 vulnerabilities (2 moderate,
+  2 critical)** among the consumer's installed dependencies, without identifying their
+  packages or applicability. Triage is outstanding before making claims of a
+  security-clean release; do not run an automatic forced upgrade or alter accepted
+  packages silently. Angular animations also produced a deprecation warning.
+- **Reproduction and scope:** the locally installed application compiled and ran; an
+  independent fresh-machine replay using only the archived evidence was not performed.
+  Human visual acceptance, Showcase reconciliation, the independent D3 AI attempt and
+  the historical High Contrast criterion (#94) remain separate acceptance gates.
+
+D2 functional integration is **accepted for the scenarios executed** on the exact
+package/documentation/consumer revisions above. This is not authorization to publish,
+close the broader release issues, or claim complete security, visual or accessibility
+acceptance. There was no need to change the seven AUR archives for D2.
