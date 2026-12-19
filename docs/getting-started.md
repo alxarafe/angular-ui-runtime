@@ -1,6 +1,6 @@
 # Getting started with Angular UI Runtime
 
-This guide covers the current **private, source-built prerelease**. AUR is packaged as an Angular library; it is not yet available for installation from the public npm registry.
+This guide covers the current **source-built beta candidate**. AUR is packaged as an Angular library; it is not yet available for installation from the public npm registry.
 
 ## 1. Requirements
 
@@ -34,24 +34,23 @@ Only the explicit testbed preview publishes a local listening port. Verification
 The command creates seven archives in `artifacts/`:
 
 ```text
-alxarafe-aur-0.1.0-alpha.1.tgz
-alxarafe-ui-runtime-0.3.0-alpha.3.tgz
-alxarafe-ui-theme-default-0.1.0-alpha.3.tgz
-alxarafe-ui-theme-alternative-0.1.0-alpha.3.tgz
-alxarafe-ui-theme-cyberpunk-0.1.0-alpha.3.tgz
-alxarafe-ui-theme-vintage-0.1.0-alpha.3.tgz
-alxarafe-ui-theme-high-contrast-0.1.0-alpha.3.tgz
+alxarafe-aur-0.9.0-beta.1.tgz
+alxarafe-ui-runtime-0.9.0-beta.1.tgz
+alxarafe-ui-theme-default-0.9.0-beta.1.tgz
+alxarafe-ui-theme-alternative-0.9.0-beta.1.tgz
+alxarafe-ui-theme-cyberpunk-0.9.0-beta.1.tgz
+alxarafe-ui-theme-vintage-0.9.0-beta.1.tgz
+alxarafe-ui-theme-high-contrast-0.9.0-beta.1.tgz
 ```
 
 These filenames reflect the **currently declared** package versions, not a stable published release. Rebuilds from different commits can currently have the same filename/version; keep the source commit and archive checksums with any evaluation or distribution.
 
 ## 4. Install in an Angular application
 
-The normal distribution is the private APF facade. Once an authorized registry
-serves its packages:
+The normal distribution is the APF facade. Only after publication is confirmed:
 
 ```sh
-npm install @alxarafe/aur
+npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 ```
 
 This resolves runtime and Default without installing any other theme. Configure
@@ -69,11 +68,21 @@ The [distribution contract](contracts/aur-distribution.md) documents exact peers
 public reexports, optional controls, scope/conflict rules and the real registry
 acceptance matrix. Supported npm 11 strict-peer installations also resolve runtime
 and Default when directly installing one official additional theme. This is not a
-pnpm/Yarn guarantee. No public publication or dist-tag has been authorized. Use an
-explicit version/tag when appropriate for the registry's prerelease policy.
+pnpm/Yarn guarantee. No public publication or dist-tag has been authorized. The intended npm tag is
+`beta`; use the exact version for reproducible installation.
 
-The following explicit archive route remains available for advanced/private
-consumers; installing the facade tgz alone cannot resolve unavailable transitives.
+Before publication, install the facade, runtime and Default archives together:
+
+```bash
+npm install --strict-peer-deps \
+  ./vendor/aur/alxarafe-aur-0.9.0-beta.1.tgz \
+  ./vendor/aur/alxarafe-ui-runtime-0.9.0-beta.1.tgz \
+  ./vendor/aur/alxarafe-ui-theme-default-0.9.0-beta.1.tgz
+```
+
+Copy those three archives from the same verified build first. Installing the
+facade archive alone cannot resolve unavailable dependencies. The following
+explicit runtime/Default route is for advanced consumers.
 
 
 Use an Angular 22 application with a compatible compiler/build toolchain. Copy the required AUR archive files into a local directory belonging to that application, such as `vendor/aur/`. The example below assumes you copied the runtime and default theme archives there.
@@ -82,8 +91,8 @@ From the **application's** root, using its chosen Node/npm environment:
 
 ```bash
 npm install --strict-peer-deps \
-  ./vendor/aur/alxarafe-ui-runtime-0.3.0-alpha.3.tgz \
-  ./vendor/aur/alxarafe-ui-theme-default-0.1.0-alpha.3.tgz
+  ./vendor/aur/alxarafe-ui-runtime-0.9.0-beta.1.tgz \
+  ./vendor/aur/alxarafe-ui-theme-default-0.9.0-beta.1.tgz
 ```
 
 Install desired optional themes as additional archives in the same application. Do not use `--force` or `--legacy-peer-deps` to bypass incompatible Angular/runtime peers. Commit the application's lockfile according to its own dependency policy. The repository's Docker-only rule governs **building AUR**, not the toolchain an independent consumer chooses for itself.

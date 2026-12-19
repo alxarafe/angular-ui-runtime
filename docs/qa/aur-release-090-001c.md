@@ -85,3 +85,10 @@ command is added to build, pack, check or CI. Publication remains a separately a
 using accepted archives, after registry ownership, availability and integrity checks. Current
 installation documentation and package README wording are updated in C4. Actual APF metadata
 and installed-consumer acceptance remain pending C5 and D.
+
+## C4 — Consumer documentation
+
+Current installation guides, package READMEs and distribution contracts identify the
+coordinated beta candidate. Registry instructions are conditional on confirmed publication;
+local archive installation remains available before publication. Historical QA and alpha
+provenance are retained. Final archive and independent consumer acceptance remain pending.

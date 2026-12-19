@@ -1,7 +1,7 @@
-# Private APF package versions and compatibility
+# APF package versions and compatibility
 
 AUR-VERSION-001 establishes distinct version contracts after the extraction in
-merged PR #11. The original six packages retain `private: true`. Publication, tags and
+merged PR #11. The original six packages were private at that milestone. Publication, tags and
 external distribution require separate authorization. AUR-NAVIGATION-001 adds the
 optional synchronous link-activation capability in runtime `0.3.0-alpha.3`.
 Default navigation and Default/Cyberpunk shells forward the port; their alpha.3
@@ -15,18 +15,18 @@ changes. See [the link contract](theme-composition-v1.md#optional-synchronous-li
 
 | Package | Current version | Runtime peer |
 | --- | --- | --- |
-| `@alxarafe/ui-runtime` | `0.3.0-alpha.3` | — |
-| `@alxarafe/ui-theme-default` | `0.1.0-alpha.3` | `0.3.0-alpha.3` |
-| `@alxarafe/ui-theme-alternative` | `0.1.0-alpha.3` | `0.3.0-alpha.3` |
-| `@alxarafe/ui-theme-cyberpunk` | `0.1.0-alpha.3` | `0.3.0-alpha.3` |
-| `@alxarafe/ui-theme-vintage` | `0.1.0-alpha.3` | `0.3.0-alpha.3` |
-| `@alxarafe/ui-theme-high-contrast` | `0.1.0-alpha.3` | `0.3.0-alpha.3` |
+| `@alxarafe/ui-runtime` | `0.9.0-beta.1` | — |
+| `@alxarafe/ui-theme-default` | `0.9.0-beta.1` | `0.9.0-beta.1` |
+| `@alxarafe/ui-theme-alternative` | `0.9.0-beta.1` | `0.9.0-beta.1` |
+| `@alxarafe/ui-theme-cyberpunk` | `0.9.0-beta.1` | `0.9.0-beta.1` |
+| `@alxarafe/ui-theme-vintage` | `0.9.0-beta.1` | `0.9.0-beta.1` |
+| `@alxarafe/ui-theme-high-contrast` | `0.9.0-beta.1` | `0.9.0-beta.1` |
 
 Angular Core remains a `^22.0.0` peer. Tests use locked Angular 22.2.5 with the
 existing compiler/build toolchain; no additional Angular versions are certified.
 Angular and runtime peers remain external to theme bundles. For the original six packages, only tslib is a
 non-peer runtime dependency. No theme has an ordinary dependency on another AUR package or on a consumer.
-The four optional official themes additionally peer on Default `0.1.0-alpha.3`.
+The four optional official themes additionally peer on Default `0.9.0-beta.1`.
 The runtime has no dependency on any theme. There are no cyclic package edges.
 
 Each package's `package.json` owns its version and peers. Theme manifests repeat
@@ -40,18 +40,18 @@ resolutions and integrity values remain unchanged.
 
 Build in ephemeral Docker with `./bin/pack`. Generated archives are:
 
-- `artifacts/alxarafe-ui-runtime-0.3.0-alpha.3.tgz`
-- `artifacts/alxarafe-ui-theme-default-0.1.0-alpha.3.tgz`
-- `artifacts/alxarafe-ui-theme-alternative-0.1.0-alpha.3.tgz`
-- `artifacts/alxarafe-ui-theme-cyberpunk-0.1.0-alpha.3.tgz`
-- `artifacts/alxarafe-ui-theme-vintage-0.1.0-alpha.3.tgz`
-- `artifacts/alxarafe-ui-theme-high-contrast-0.1.0-alpha.3.tgz`
+- `artifacts/alxarafe-ui-runtime-0.9.0-beta.1.tgz`
+- `artifacts/alxarafe-ui-theme-default-0.9.0-beta.1.tgz`
+- `artifacts/alxarafe-ui-theme-alternative-0.9.0-beta.1.tgz`
+- `artifacts/alxarafe-ui-theme-cyberpunk-0.9.0-beta.1.tgz`
+- `artifacts/alxarafe-ui-theme-vintage-0.9.0-beta.1.tgz`
+- `artifacts/alxarafe-ui-theme-high-contrast-0.9.0-beta.1.tgz`
 
 In a compatible Angular application's own isolated package workflow, install
 runtime and Default archives together, adding only desired optional archives:
 
 ```sh
-npm install --strict-peer-deps /archives/alxarafe-ui-runtime-0.3.0-alpha.3.tgz /archives/alxarafe-ui-theme-default-0.1.0-alpha.3.tgz /archives/alxarafe-ui-theme-alternative-0.1.0-alpha.3.tgz
+npm install --strict-peer-deps /archives/alxarafe-ui-runtime-0.9.0-beta.1.tgz /archives/alxarafe-ui-theme-default-0.9.0-beta.1.tgz /archives/alxarafe-ui-theme-alternative-0.9.0-beta.1.tgz
 ```
 
 Do not bypass peer failures with force or legacy peer resolution. Register through
@@ -141,14 +141,14 @@ consumer adoption remain outside this task.
 
 ## Mandatory normal distribution (AUR-THEME-PACKAGING-001)
 
-The seventh package, `@alxarafe/aur@0.1.0-alpha.1`, requires runtime
-`0.3.0-alpha.3` and Default `0.1.0-alpha.3` as exact ordinary dependencies.
+The seventh package, `@alxarafe/aur@0.9.0-beta.1`, requires runtime
+`0.9.0-beta.1` and Default `0.9.0-beta.1` as exact ordinary dependencies.
 Those are the only ordinary AUR-to-AUR edges allowed. Angular remains a peer.
-All seven remain private; the original versions are unchanged. The facade is not
+All seven now declare public beta metadata; publication is separately authorized. The facade is not
 a theme or a member of THEME_IDS. Default has no self/facade peer.
 
 Alternative, Cyberpunk, Vintage and High Contrast now require exact Default
-`0.1.0-alpha.3` as well as their existing runtime peer. Their visual implementations
+`0.9.0-beta.1` as well as their existing runtime peer. Their visual implementations
 are unchanged. Pinned npm 11 strict-peer tests directly install each optional theme
 by name, without root runtime/Default declarations, and verify both auto-installed
 peers, unique module identity and fresh-cache npm ci. Other managers are not

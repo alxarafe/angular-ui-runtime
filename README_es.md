@@ -6,7 +6,7 @@ AUR es un motor de interfaces declarativas para aplicaciones empresariales Angul
 
 La misma aplicación puede cambiar de tema, idioma y formatos regionales en caliente. Tu aplicación conserva el control de las reglas de negocio, los permisos y el almacenamiento de datos. AUR no requiere un backend concreto.
 
-**Estado:** versión preliminar experimental para Angular 22, en preparación de la beta 0.9. Los paquetes se generan desde el código fuente y aún no están publicados en npm. La API puede cambiar antes de la 1.0.
+**Estado:** versión candidata `0.9.0-beta.1` para Angular 22. Los paquetes se generan desde el código fuente y aún no están publicados en npm. La API puede cambiar antes de la 1.0.
 
 ## Prueba AUR
 

@@ -6,17 +6,17 @@ remains the reference for current distribution and configuration rules.
 
 ## Packages and boundaries
 
-The normal presentation distribution is `@alxarafe/aur@0.1.0-alpha.1`, a minimal
-APF facade with exact ordinary dependencies on `@alxarafe/ui-runtime@0.3.0-alpha.3`
-and `@alxarafe/ui-theme-default@0.1.0-alpha.3`. Angular Core remains a `^22.0.0`
+The normal presentation distribution is `@alxarafe/aur@0.9.0-beta.1`, a minimal
+APF facade with exact ordinary dependencies on `@alxarafe/ui-runtime@0.9.0-beta.1`
+and `@alxarafe/ui-theme-default@0.9.0-beta.1`. Angular Core remains a `^22.0.0`
 peer; tslib retains the existing `^2.8.1` helper dependency. No implementation is
 copied into the facade. Its entry point reexports all public runtime and Default
 exports, plus `provideAur` and `AurOptions`. Classes and tokens keep their original
 identity. The package is a distribution, not a theme and not an entry in THEME_IDS.
 
-All seven packages remain `private: true`. Nothing is published by build/check.
-The existing six versions are unchanged. Exact versions alone do not identify
-private snapshot bytes: retain source identity and archive hashes. Never silently
+All seven packages declare public beta publication metadata. Nothing is published
+by build/check; publication requires separate authorization. Exact candidate
+versions alone do not identify snapshot bytes: retain source identity and archive hashes. Never silently
 replace a previously pinned archive with different bytes under the same version.
 
 ```text
@@ -28,23 +28,22 @@ all Angular-facing packages --peer--> Angular Core
 
 The runtime has no theme dependency. The six original packages have no ordinary
 AUR dependencies. Only the facade may have the two ordinary AUR edges above.
-The four additional official themes now require Default `0.1.0-alpha.3` as a peer,
+The four additional official themes now require Default `0.9.0-beta.1` as a peer,
 retaining their exact runtime peer. There are no ordinary theme-to-theme edges or
 cycles. Default itself never peers on itself or on the facade.
 
 ## Install, register, render and activate are separate
 
-Once an authorized registry serves the private packages, the normal install is:
+Only after publication is confirmed, the normal install is:
 
 ```sh
-npm install @alxarafe/aur
+npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 # Optional:
-npm install @alxarafe/ui-theme-cyberpunk
+npm install --strict-peer-deps --save-exact @alxarafe/ui-theme-cyberpunk@0.9.0-beta.1
 ```
 
-The unqualified command uses the registry's configured/default dist-tag. The test
-registry supplies a controlled local latest tag; no public tag is created. For a
-pinned prerelease use `@alxarafe/aur@0.1.0-alpha.1`. Public registry availability or
+The intended public tag is `beta`, not `latest`. The test registry supplies a
+controlled local latest tag; no public tag is created by verification. Public registry availability or
 publication approval is not implied. Installing only the facade tarball offline
 is insufficient unless its exact dependencies are also available to the resolver.
 The explicit runtime/Default archive route remains supported for private consumers.

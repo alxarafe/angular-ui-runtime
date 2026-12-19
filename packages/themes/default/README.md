@@ -8,17 +8,17 @@ not approval of the final Default visual identity. See the repository's
 consumption, qualified identifiers, overrides, resource diagnostics and author limits.
 Existing functional templates retain their text; icons do not implement operations.
 
-`@alxarafe/ui-theme-default@0.1.0-alpha.3` is a separate APF package,
+`@alxarafe/ui-theme-default@0.9.0-beta.1` is a separate APF package,
 providing a complete default presentation under Apache-2.0. It ships no application,
 backend, routing, generator or domain service. See NOTICE and PROVENANCE.json.
 
 ## Compatibility and distribution status
 
-The exact runtime peer is `@alxarafe/ui-runtime@0.3.0-alpha.3`. Historical
+The exact runtime peer is `@alxarafe/ui-runtime@0.9.0-beta.1`. Historical
 `0.2.0` archives do not satisfy it. Each theme is independently versioned;
 installation never activates it. `conformance.json` records the tested runtime
-archive digest and source identity. All packages remain `private: true` and npm
-publication is prohibited. See the repository's
+archive digest and source identity. The beta candidate is configured for public npm distribution; publication
+requires separate authorization. See the repository's
 `docs/contracts/package-versioning.md` for compatibility and upgrade policy.
 
 Angular 22 is a peer; only tslib is a runtime dependency. The theme consumes the
@@ -46,8 +46,8 @@ tested runtime installed; generate `conformance.json` from that archive's digest
 then run `ng-packagr -p ng-package.json -c tsconfig.lib.json`. The authoritative
 reproducible toolchain/lock and evidence builder are this repository's scripts.
 
-Artifacts are `artifacts/alxarafe-ui-runtime-0.3.0-alpha.3.tgz` and
-`artifacts/alxarafe-ui-theme-default-0.1.0-alpha.3.tgz`. Install both into a
+Artifacts are `artifacts/alxarafe-ui-runtime-0.9.0-beta.1.tgz` and
+`artifacts/alxarafe-ui-theme-default-0.9.0-beta.1.tgz`. Install both into a
 compatible application using its own Docker/package workflow; include
 `@alxarafe/ui-theme-default/theme.css` once in application styles.
 
