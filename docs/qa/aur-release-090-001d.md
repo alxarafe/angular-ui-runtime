@@ -58,3 +58,14 @@ require renewed distribution acceptance appropriate to the change.
 
 D1 defines the protocol only. No independent consumer, visual approval, issue closure,
 publication or Git tag is accepted or authorized by this document.
+
+## D2A — Isolated input kit
+
+Run `bin/consumer-kit ACCEPTED_EXPORT NEW_OUTPUT_DIRECTORY` from the maintainer checkout.
+The destination must be new and outside the repository. The command selects exactly the seven
+beta archives, checks their C5 hashes, exports committed public Markdown guides and contracts,
+and records the documentation commit and kit inventory. It excludes historical archives,
+internal QA, design drafts and existing consumer implementations. References to excluded
+material in the unchanged public guides are intentionally unavailable during this exercise.
+Record any resulting documentation gap rather than silently supplying internal material.
+The kit is input evidence only; it does not establish consumer acceptance.
