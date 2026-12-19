@@ -61,3 +61,12 @@ reproducibility under the existing Docker workflow. Keep the final acceptance ga
 Registry scope ownership, existing version availability, credentials and publication authorization
 have not been checked by this source audit. No package was built, uploaded or published. No source,
 version, dependency, lockfile or test change is authorized by this report.
+
+## C2 — Beta candidate metadata
+
+The seven package manifests, workspace, root lockfile metadata, runtime version export and five
+theme manifests now identify `0.9.0-beta.1`. Internal dependency edges remain exact. The version
+tests accept alpha and beta prereleases without requiring permanent lockstep numbering. All
+publication protections remain in place. Historical evidence and external dependency resolutions
+are unchanged. Current installation documentation is scheduled for C4; this candidate is not
+published or accepted. Focused Docker validation is required before committing C2.

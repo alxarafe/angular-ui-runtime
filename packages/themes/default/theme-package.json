@@ -1,12 +1,12 @@
 {
   "manifestVersion": 1,
   "package": "@alxarafe/ui-theme-default",
-  "version": "0.1.0-alpha.3",
+  "version": "0.9.0-beta.1",
   "publisher": "Alxarafe contributors",
   "license": "Apache-2.0",
   "compatibility": {
     "angular": "^22.0.0",
-    "uiRuntime": "0.3.0-alpha.3",
+    "uiRuntime": "0.9.0-beta.1",
     "requiredCapabilities": [
       "ThemeShellOutlet",
       "ThemeNavigationOutlet",

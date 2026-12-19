@@ -17,7 +17,7 @@ test('private package metadata and exact prerelease compatibility agree', () => 
     assert.equal(lock.version, runtimePackage.version);
     assert.equal(lock.packages[''].version, runtimePackage.version);
     assert.equal(runtimePackage.private, true);
-    assert.match(runtimePackage.version, /^\d+\.\d+\.\d+-alpha\.\d+$/);
+    assert.match(runtimePackage.version, /^\d+\.\d+\.\d+-(alpha|beta)\.\d+$/);
     assert.notEqual(runtimePackage.version, '0.2.0');
     for (const id of THEME_IDS) {
         const pkg = themePackage(id);
@@ -42,7 +42,7 @@ test('archive naming permits independent theme version increments', () => {
 
 test('distribution pins only runtime and Default ordinary edges; optional themes require both peers', () => {
     assert.equal(aurPackage.name, '@alxarafe/aur');
-    assert.equal(aurPackage.version, '0.1.0-alpha.1');
+    assert.match(aurPackage.version, /^\d+\.\d+\.\d+-(alpha|beta)\.\d+$/);
     assert.equal(aurPackage.private, true);
     assert.deepEqual(Object.keys(aurPackage.dependencies).sort(), [
         '@alxarafe/ui-runtime',

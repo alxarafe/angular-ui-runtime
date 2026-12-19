@@ -1,6 +1,6 @@
 {
   "name": "@alxarafe/ui-runtime",
-  "version": "0.3.0-alpha.3",
+  "version": "0.9.0-beta.1",
   "description": "Shared Angular UI runtime foundation",
   "license": "Apache-2.0",
   "repository": {
