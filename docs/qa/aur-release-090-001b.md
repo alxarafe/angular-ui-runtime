@@ -205,3 +205,73 @@ The remote issue remains open pending approval of this revised disposition.
 Manual visual acceptance and acceptance of the exact versioned distribution
 remain separate release gates. No runtime, reference, test or package changes
 are included in 001B5.
+
+## 001B6 — Action and manual composition issue reconciliation
+
+The exported bodies and comments of runtime #92, runtime #93 and
+[Showcase #13](https://github.com/alxarafe/aur-showcase/issues/13) establish
+explicit 0.9 acceptance requirements. Keep implementation, historical scoped
+acceptance and exact release acceptance separate.
+
+### Declarative business actions (#92)
+
+The [document action contract](../contracts/document-actions.md#capability-status-and-independent-consumer-acceptance)
+records the implemented root, tab, section, collection, keyed row, list and
+selection origins, with typed document parameters where applicable. The issue's
+001B comment records 108 focused passes; the contract records a later 142 plus
+six focused passes and independent installed APF evidence (47 unit and 22
+browser cases, including the corrected related-navigation locator). These are
+historical scoped results, not additive unique tests or final release results.
+
+The retained Showcase source includes `docs/order-business-actions.md`,
+`tests/order-business-actions.spec.mjs`, `tests/order-list-actions.spec.mjs`
+and their unit counterparts. They demonstrate selected draft inputs, keyed
+price edits, exact arithmetic, controlled selection across pages, related
+record navigation and consumer-owned request correlation. The browser theme
+matrix includes the five official themes and Showcase Custom. Test definitions
+alone do not establish execution on the final package set.
+
+Retain transport, authoritative authorization, response validation, duplicate
+request handling and stale response guards in the application. No generic
+response engine or ARP transport is required in AUR. Inline list row-action
+placement and real ARP integration remain separately identified capabilities;
+collection-origin consumer browser coverage remains limited. Do not silently
+claim these as accepted or extend the release scope without review.
+
+### Independent fields and manual pages (#93)
+
+[CTR-09](ctr-09-composition-acceptance.md) records 158 successful scoped test
+executions, including overlapping regressions, across installed APF acceptance
+increments. It covers standalone fields, exact values, permissions, retained
+ownership, automatic/mixed/manual composition, live language/locale/theme,
+all five official themes and native masked password entry. The independent
+004 consumer used all seven local archives and strict Angular compilation.
+This is not a production authentication or password-manager certification.
+
+The retained Showcase manual-page 001G baseline and review patch contain
+consumer-owned simulated login/logout, settings and access tests. The login
+spec checks fictional credentials, rejection, cleared password and restricted
+consultation. The maintainer reported 55 unit and 184 browser passes and a
+publication audit for the completed manual-page block. The retained 001G
+artifact archive contains earlier failed browser traces, not a complete final
+success report; do not treat it as independent proof of those final totals.
+
+### Remaining release acceptance
+
+- #92: reconcile the exact installed candidate with the documented action
+  examples, including rejection/correction, stable identities, keyboard/focus,
+  read-only admission and the theme matrix; retain the consumer ownership limits.
+- #93: reconcile actual Showcase manual pages (including About), secret handling,
+  dirty-draft logout, settings and accessible behavior with the exact installed
+  candidate. Preserve the existing public field engine and independent APF path.
+- #90: provide minimal automatic, mixed and manual examples and the generic
+  action request/response cycle using only supported public APIs.
+- Showcase #13: retain unchanged official definitions, controlled Custom
+  specialization, instance-local tokens/slots, bidirectional CRUD and settings
+  examples; verify the exact package inventory and independent startup. Gallery
+  refresh (#12) and human visual/accessibility acceptance remain separate.
+
+No new implementation is proposed by this reconciliation. Existing scoped
+acceptance need not be repeated on the same source merely for documentation.
+The issues remain open until their outstanding criteria are evidenced or an
+explicit revised scope is approved. No remote changes or new tests were run.
