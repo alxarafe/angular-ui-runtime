@@ -8,6 +8,7 @@ import {
 } from './menu-external';
 import {
     ThemeShellOutlet,
+    ThemeNavigationOutlet,
     ThemePanelOutlet,
     ThemeService,
     AurMenuPresentation,
@@ -17,6 +18,7 @@ import {
     type ThemeShellComponent,
     type ThemeNavigationItem,
     type ThemeNavigationSelection,
+    type ThemeLinkActivationHandler,
     type ThemeDefinition,
     type MenuDefinition,
     type MenuPlacement,
@@ -165,7 +167,7 @@ const POPUP_REVIEW_MENUS: readonly MenuDefinition[] = [
 ];
 @Component({
     selector: 'qa-testbed',
-    imports: [ThemeShellOutlet],
+    imports: [ThemeShellOutlet, ThemeNavigationOutlet],
     template: `<h1>Typed menu QA</h1>
         <div class="themes">
             @for (id of themes; track id) {
@@ -186,19 +188,36 @@ const POPUP_REVIEW_MENUS: readonly MenuDefinition[] = [
             data-testid="menu-diagnostics"
             >{{ diagnostics() }}</output
         ><output data-testid="menu-links">{{ links() }}</output>
+        @if (legacyReview) {
+            <button (click)="controlledLegacy.set(!controlledLegacy())">
+                Toggle legacy opt-in
+            </button>
+            <button (click)="typedLegacy.set(!typedLegacy())">Toggle typed precedence</button>
+            <section data-testid="standalone-legacy">
+                <aur-theme-navigation
+                    [items]="legacyItems"
+                    [interactionMode]="controlledLegacy() ? 'transient' : undefined"
+                    [linkActivation]="legacyLink"
+                    (selected)="intent.set('standalone/' + $event.itemId)"
+                />
+            </section>
+        }
         <aur-theme-shell
             [content]="content"
-            [menus]="menus()"
+            [menus]="legacyReview ? (typedLegacy() ? [] : undefined) : menus()"
+            [navigationPlacement]="legacyReview && controlledLegacy() ? legacyPlacement : undefined"
+            [linkActivation]="legacyReview ? legacyLink : undefined"
+            (navigationSelected)="intent.set('shell/' + $event.itemId)"
             [menuPlacements]="placements"
-            [navigation]="legacy"
+            [navigation]="legacyReview ? legacyItems : legacy"
             [menuLinkActivation]="link"
             (menuSelected)="intent.set($event.menuId + '/' + $event.itemId)"
             (menuDiagnostics)="diagnose($event)"
         />
         <ng-template #content
             ><label
-                [style.display]="mixedReview ? 'block' : null"
-                [style.margin-block-start]="mixedReview ? '12rem' : null"
+                [style.display]="mixedReview || legacyReview ? 'block' : null"
+                [style.margin-block-start]="mixedReview || legacyReview ? '12rem' : null"
                 >Owned draft<input aria-label="Owned draft" value="Unsaved"
             /></label>
             <p id="native">Native destination</p></ng-template
@@ -237,6 +256,27 @@ export class MenusTestbed {
           )
         : QA_MENUS;
     readonly menus = signal<readonly MenuDefinition[]>(this.all);
+    readonly legacyReview = new URLSearchParams(location.search).get('legacyReview') === '1';
+    readonly controlledLegacy = signal(false);
+    readonly typedLegacy = signal(false);
+    readonly legacyPlacement = {
+        region: 'navigation-before',
+        interactionMode: 'transient',
+    } as const;
+    readonly legacyItems: readonly ThemeNavigationItem[] = [
+        {
+            id: 'legacy-group',
+            label: 'Legacy group',
+            children: [
+                { id: 'legacy-action', label: 'Legacy action' },
+                { id: 'legacy-link', label: 'Legacy link', href: '#native' },
+            ],
+        },
+    ];
+    readonly legacyLink: ThemeLinkActivationHandler = (activation) => {
+        activation.preventDefault();
+        this.intent.set('link/' + activation.itemId);
+    };
     readonly legacy: readonly ThemeNavigationItem[] = [
         { id: 'legacy', label: 'Legacy should be suppressed' },
     ];

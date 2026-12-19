@@ -215,3 +215,55 @@ for (const id of themes) {
         await expect(draft).toHaveValue('Mixed scope draft');
     });
 }
+
+for (const id of themes) {
+    test(`${id}: legacy opt-ins retain selection and link contracts`, async ({ page }) => {
+        await page.goto('/default-theme/?scenario=menus&legacyReview=1');
+        if (id !== 'default') await choose(page, id).click();
+        await expect(page.locator('aur-theme-shell')).toHaveClass(`theme-${id}`);
+        const standalone = page.getByTestId('standalone-legacy');
+        const shell = page.locator('aur-theme-shell');
+        const draft = page.getByLabel('Owned draft');
+        const intent = page.getByTestId('menu-intent');
+        const toggle = choose(page, 'Toggle legacy opt-in');
+        await draft.fill('Legacy draft');
+        await expect(standalone.locator('[data-aur-menu="legacy-navigation"]')).toHaveCount(0);
+        await expect(shell.locator('[data-aur-menu="legacy-navigation"]')).toHaveCount(0);
+        await toggle.click();
+        for (const [host, owner] of [
+            [standalone, 'standalone'],
+            [shell, 'shell'],
+        ]) {
+            const menu = host.locator('[data-aur-menu="legacy-navigation"]');
+            await expect(menu).toHaveCount(1);
+            const reveal = async () => {
+                const panel = host.locator(
+                    '.aur-cyberpunk-primary-toggle, .aur-default-navigation-toggle',
+                );
+                if (await panel.isVisible()) {
+                    if (!(await panel.locator('..').evaluate((node) => node.open)))
+                        await panel.click();
+                }
+                await summary(menu, 'legacy-group').click();
+            };
+            await reveal();
+            await menu.getByRole('button', { name: 'Legacy action', exact: true }).click();
+            await expect(intent).toHaveText(`${owner}/legacy-action`);
+            await expect(branch(menu, 'legacy-group')).toHaveJSProperty('open', false);
+            await reveal();
+            await menu.getByRole('link', { name: 'Legacy link', exact: true }).click();
+            await expect(intent).toHaveText('link/legacy-link');
+            expect(new URL(page.url()).hash).toBe('');
+            // Cancelled native navigation must not dismiss the active branch.
+            await expect(branch(menu, 'legacy-group')).toHaveJSProperty('open', true);
+        }
+        await choose(page, 'Toggle typed precedence').click();
+        await expect(shell.locator('[data-aur-menu="legacy-navigation"]')).toHaveCount(0);
+        await expect(standalone.locator('[data-aur-menu="legacy-navigation"]')).toHaveCount(1);
+        await choose(page, 'Toggle typed precedence').click();
+        await expect(shell.locator('[data-aur-menu="legacy-navigation"]')).toHaveCount(1);
+        await toggle.click();
+        await expect(page.locator('[data-aur-menu="legacy-navigation"]')).toHaveCount(0);
+        await expect(draft).toHaveValue('Legacy draft');
+    });
+}
