@@ -71,3 +71,27 @@ replacement for the full tab/list keyboard policy shown here only as an
 illustration of the caption region. Existing typed ports and artifact overrides
 remain authoritative for whole presentations. The no-specialization case adds
 no HTML element; only an internal Angular template anchor is present.
+
+## Configure navigation interaction
+
+Interaction policies are independent of caption specialization. A theme author
+can declare `navigationPolicies: { transient: { closeOnTerminalActivation: false } }`
+in a `ThemeDefinition`. Omitted properties inherit independently through
+`interactionPolicyBase`, technical Default and runtime defaults.
+
+Consumers can set `interactionMode: 'transient'` or `'permanent'` on typed menu
+placements and root items. The `aur-menu-presentation-outlet` also accepts
+`interactionMode` and a sparse `interactionPolicy` input with application precedence.
+Legacy standalone navigation opts in through `interactionMode`; legacy shell
+navigation uses `navigationPlacement` with `region` and `interactionMode`.
+Explicit typed `menus`, including an empty array, take precedence. Omission
+preserves legacy behavior; switching paths does not guarantee focus continuity.
+
+Theme authors use the optional `interactionItem(path)`, `interactionRoots()`,
+`dismissContainer(reason)` and `containerFocusFallback()` ports as applicable.
+Use the controlled context `dismissContainerOnEscape()` for wrapper Escape.
+The runtime owns admission, lifetime and focus coordination. Do not emit
+business intents during dismissal or register competing outside listeners.
+
+See the [interaction policy contract](contracts/theme-interaction-policies.md)
+and [acceptance record](qa/aur-nav-dismissal-001f.md) for precise boundaries.

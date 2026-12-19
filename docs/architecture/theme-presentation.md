@@ -587,6 +587,7 @@ new packages, consumer changes or visual baseline regeneration.
 
 ## Declarative interaction policies
 
-The approved [interaction policy design](../contracts/theme-interaction-policies.md)
+The [interaction policy contract](../contracts/theme-interaction-policies.md)
 extends theme specialization without transferring functional ownership. Navigation
-is the first authorized family; implementation and acceptance remain pending.
+is the first implemented family; other families remain pending. See the
+[repository acceptance record](../qa/aur-nav-dismissal-001f.md).
