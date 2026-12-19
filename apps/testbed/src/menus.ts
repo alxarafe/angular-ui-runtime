@@ -188,6 +188,9 @@ const POPUP_REVIEW_MENUS: readonly MenuDefinition[] = [
             data-testid="menu-diagnostics"
             >{{ diagnostics() }}</output
         ><output data-testid="menu-links">{{ links() }}</output>
+        @if (transitionReview) {
+            <output data-testid="menu-selection-count">{{ selectionCount() }}</output>
+        }
         @if (legacyReview) {
             <button (click)="controlledLegacy.set(!controlledLegacy())">
                 Toggle legacy opt-in
@@ -211,7 +214,10 @@ const POPUP_REVIEW_MENUS: readonly MenuDefinition[] = [
             [menuPlacements]="placements"
             [navigation]="legacyReview ? legacyItems : legacy"
             [menuLinkActivation]="link"
-            (menuSelected)="intent.set($event.menuId + '/' + $event.itemId)"
+            (menuSelected)="
+                selectionCount.set(selectionCount() + 1);
+                intent.set($event.menuId + '/' + $event.itemId)
+            "
             (menuDiagnostics)="diagnose($event)"
         />
         <ng-template #content
@@ -303,6 +309,9 @@ export class MenusTestbed {
               { menuId: 'account0', region: 'tools' },
               { menuId: 'account0', region: 'tools' },
           ];
+    readonly transitionReview =
+        new URLSearchParams(location.search).get('transitionReview') === '1';
+    readonly selectionCount = signal(0);
     readonly intent = signal('');
     readonly diagnostics = signal('');
     readonly links = signal(0);

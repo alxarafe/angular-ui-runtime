@@ -267,3 +267,47 @@ for (const id of themes) {
         await expect(draft).toHaveValue('Legacy draft');
     });
 }
+
+for (const id of themes) {
+    test(`${id}: theme transitions retain compatible navigation and focus`, async ({ page }) => {
+        await page.goto('/default-theme/?scenario=menus&popupReview=1&transitionReview=1');
+        const source = id === 'default' ? 'vintage' : 'default';
+        if (source !== 'default') await choose(page, source).click();
+        const shell = page.locator('aur-theme-shell');
+        await expect(shell).toHaveClass(`theme-${source}`);
+        const account = page.locator('[data-aur-menu="popup-account"]');
+        const trigger = summary(account, 'account');
+        const action = account.getByRole('button', {
+            name: 'Account profile and preferences',
+            exact: true,
+        });
+        const draft = page.getByLabel('Owned draft');
+        const count = page.getByTestId('menu-selection-count');
+        await draft.fill('Transition draft');
+        await trigger.click();
+        await action.focus();
+        await expect(action).toBeFocused();
+        // Change theme without moving pointer or focus outside the active menu.
+        await choose(page, id).evaluate((node) => node.click());
+        await expect(shell).toHaveClass(`theme-${id}`);
+        await expect(branch(account, 'account')).toHaveJSProperty('open', true);
+        await expect(action).toBeFocused();
+        await expect(count).toHaveText('0');
+        await expect(page.getByTestId('menu-intent')).toHaveText('');
+        await action.press('Escape');
+        await expect(branch(account, 'account')).toHaveJSProperty('open', false);
+        await expect(trigger).toBeFocused();
+        await trigger.click();
+        await action.click();
+        await expect(count).toHaveText('1');
+        await expect(page.getByTestId('menu-intent')).toHaveText('popup-account/profile');
+        await expect(branch(account, 'account')).toHaveJSProperty('open', false);
+        await trigger.click();
+        await choose(page, source).click();
+        await expect(shell).toHaveClass(`theme-${source}`);
+        await expect(branch(account, 'account')).toHaveJSProperty('open', false);
+        await expect(choose(page, source)).toBeFocused();
+        await expect(count).toHaveText('1');
+        await expect(draft).toHaveValue('Transition draft');
+    });
+}
