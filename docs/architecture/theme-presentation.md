@@ -109,7 +109,7 @@ negotiation and alternative ordering; see [optional controls](../contracts/optio
 
 ### Distribution and configuration
 
-The normal distribution is the private APF facade `@alxarafe/aur`.
+The normal distribution is the APF facade `@alxarafe/aur`.
 `provideAur()` supplies the packaged complete Default and delegates to the existing
 theme runtime. It accepts optional themes/controls, is configured once per
 EnvironmentInjector and supports independent parent/child configurations.
@@ -120,7 +120,7 @@ a complete `default` definition explicitly. The runtime package itself does not
 depend on a visual theme. This advanced ability to provide a complete Default
 does not make the packaged Default optional in the normal facade distribution.
 
-There are seven private packages: facade, runtime and five official theme packages.
+There are seven distribution packages: facade, runtime and five official theme packages.
 Default remains independent; additional themes are separately installable and
 do not depend on one another. Angular remains a peer where required. Consumers
 use APF public exports, never repository-private imports. Installation does not

@@ -1,3 +1,4 @@
+import { assertPublicBetaMetadata } from './release-metadata.mjs';
 import '@angular/compiler';
 import { reflectComponentType } from '@angular/core';
 import assert from 'node:assert/strict';
@@ -106,7 +107,7 @@ export async function buildTheme(id, archivePath) {
                 'compiled public definition/ports checks and package-specific unit tests executed before APF packaging',
             browserEvidence: 'artifacts/testbed/optional-themes/',
             visualApproval: 'pending human review',
-            distribution: 'private prerelease; publication prohibited',
+            distribution: 'public beta candidate; publication requires separate authorization',
         };
         run(join(workspace, 'node_modules/.bin/ngc'), ['-p', 'tsconfig.test.json'], themeRoot);
         const api = await import(join(themeRoot, 'out-tests/src/public-api.js'));
@@ -245,7 +246,7 @@ export async function buildTheme(id, archivePath) {
         const manifest = JSON.parse(readFileSync(join(workspace, 'dist/package.json'), 'utf8'));
         assert.deepEqual(manifest.peerDependencies, expectedPackage.peerDependencies);
         assert.deepEqual(Object.keys(manifest.dependencies), ['tslib']);
-        assert.equal(manifest.private, true);
+        assertPublicBetaMetadata(manifest);
         for (const condition of ['types', 'default']) assert(manifest.exports['.'][condition]);
         assert(paths.some((path) => path.endsWith('.d.ts')));
         const bundle = readFileSync(join(workspace, 'dist', manifest.exports['.'].default), 'utf8');

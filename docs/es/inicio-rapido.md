@@ -4,7 +4,7 @@
 
 La distribución técnica se realiza mediante paquetes **Angular Package Format (APF)**. El motor y cada tema son paquetes separados. Una aplicación decide cuáles instalar, qué componentes utilizar y cómo conectar los datos y servicios propios.
 
-> **Estado actual:** versión experimental. El motor declara `0.3.0-alpha.3` y los temas `0.1.0-alpha.3`. Hay cambios posteriores sin incremento de versión. Los paquetes siguen siendo privados y no están publicados en npm. No debe interpretarse como una versión 1.0 completa.
+> **Estado actual:** los siete paquetes declaran `0.9.0-beta.1`. Son candidatos a publicación pública en npm, todavía no publicados ni aceptados definitivamente. No es una versión 1.0.
 
 ## Requisitos para compilar AUR
 
@@ -29,19 +29,34 @@ El visor se detiene con Ctrl+C. Es un entorno de pruebas de la biblioteca, no un
 
 ## Instalarla en una aplicación Angular
 
-Copiar a una carpeta de la aplicación, por ejemplo `vendor/aur/`, al menos estos dos paquetes generados:
+La distribución normal es `@alxarafe/aur`. Solo tras confirmar su publicación:
+
+```bash
+npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
+```
+
+Antes de publicar, copiar los tres archivos de una misma compilación verificada a `vendor/aur/` e instalarlos juntos:
+
+```bash
+npm install --strict-peer-deps \
+  ./vendor/aur/alxarafe-aur-0.9.0-beta.1.tgz \
+  ./vendor/aur/alxarafe-ui-runtime-0.9.0-beta.1.tgz \
+  ./vendor/aur/alxarafe-ui-theme-default-0.9.0-beta.1.tgz
+```
+
+La fachada utiliza `provideAur()` y `@alxarafe/aur/theme.css`. Consulta la [guía de inicio en inglés](../getting-started.md) para esta configuración. La ruta avanzada descrita a continuación utiliza directamente el motor y Default. Copiar estos dos paquetes:
 
 ```text
-alxarafe-ui-runtime-0.3.0-alpha.3.tgz
-alxarafe-ui-theme-default-0.1.0-alpha.3.tgz
+alxarafe-ui-runtime-0.9.0-beta.1.tgz
+alxarafe-ui-theme-default-0.9.0-beta.1.tgz
 ```
 
 En la raíz de la aplicación Angular 22, utilizando su entorno habitual de npm:
 
 ```bash
 npm install --strict-peer-deps \
-  ./vendor/aur/alxarafe-ui-runtime-0.3.0-alpha.3.tgz \
-  ./vendor/aur/alxarafe-ui-theme-default-0.1.0-alpha.3.tgz
+  ./vendor/aur/alxarafe-ui-runtime-0.9.0-beta.1.tgz \
+  ./vendor/aur/alxarafe-ui-theme-default-0.9.0-beta.1.tgz
 ```
 
 No es necesario instalar el tema visual suministrado si la aplicación aporta otra implementación completa y compatible del tema `default`. Los temas adicionales se instalan mediante sus `.tgz` correspondientes; no se activan automáticamente.

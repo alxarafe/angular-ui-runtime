@@ -1,4 +1,4 @@
-# AUR presentation distribution (private prerelease)
+# AUR presentation distribution (beta candidate)
 
 Semantic icons need no extra provider: `provideAur()` supplies the complete Default
 reference catalog, and `AurIcon` is reexported with the original runtime identity.
@@ -7,14 +7,14 @@ detached Default catalog. Invalid collections reject rather than disappearing.
 See [semantic iconography](../../docs/contracts/semantic-icons.md). Existing UI
 surfaces are not converted to icon-only controls by this infrastructure.
 
-`@alxarafe/aur@0.1.0-alpha.1` depends on runtime `0.3.0-alpha.3` and Default
-`0.1.0-alpha.3`. Both are required ordinary dependencies; Angular Core is a peer.
+`@alxarafe/aur@0.9.0-beta.1` depends on runtime `0.9.0-beta.1` and Default
+`0.9.0-beta.1`. Both are required ordinary dependencies; Angular Core is a peer.
 This APF facade reexports the complete public runtime and Default APIs without
-embedding their implementations. All seven packages remain private; publication
+embedding their implementations. All seven packages are configured for public beta distribution; publication
 requires separate authorization.
 
-In a compatible Angular application, once an authorized registry serves these
-packages, install `npm install @alxarafe/aur`. Configure presentation explicitly:
+In a compatible Angular application, only after publication is confirmed, install
+`npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1`. Configure presentation explicitly:
 
 ```ts
 import { provideAur } from '@alxarafe/aur';

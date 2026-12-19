@@ -1,6 +1,6 @@
 # High Contrast: accessible variant of Default (experimental)
 
-`@alxarafe/ui-theme-high-contrast@0.1.0-alpha.3` is a private optional APF package.
+`@alxarafe/ui-theme-high-contrast@0.9.0-beta.1` is an optional APF package.
 Import `HIGH_CONTRAST_THEME` from the public package and explicitly register it alongside
 a complete `DEFAULT_THEME` using `provideThemeRuntime`. Installation does not
 select it. Include the default CSS and this package's `theme.css` export once.
@@ -13,16 +13,16 @@ labels preserve non-color cues. Browser forced colors remain enabled.
 These are scoped accessibility design targets for 0.9, not WCAG conformance or
 assistive-technology certification.
 The package has no ordinary dependency on another AUR package or any consumer code.
-Default `0.1.0-alpha.3` is a mandatory peer alongside runtime `0.3.0-alpha.3`.
+Default `0.9.0-beta.1` is a mandatory peer alongside runtime `0.9.0-beta.1`.
 Supported npm 11 strict-peer installations automatically resolve both missing peers;
 this does not register themes or load their CSS. Other managers are not certified.
 
 The only non-peer dependency is tslib. Angular Core and UI Runtime are peers.
-The exact runtime peer is `@alxarafe/ui-runtime@0.3.0-alpha.3`. Historical
+The exact runtime peer is `@alxarafe/ui-runtime@0.9.0-beta.1`. Historical
 `0.2.0` archives do not satisfy it. Each theme is independently versioned;
 installation never activates it. `conformance.json` records the tested runtime
-archive digest and source identity. All packages remain `private: true` and npm
-publication is prohibited. See the repository's
+archive digest and source identity. The beta candidate is configured for public npm distribution; publication
+requires separate authorization. See the repository's
 `docs/contracts/package-versioning.md` for compatibility and upgrade policy.
 
 Use `./bin/theme-pack high-contrast` from the repository root to build only this package

@@ -1,3 +1,4 @@
+import { assertPublicBetaMetadata } from './release-metadata.mjs';
 /** Final QA: compare two same-source packs and measure the seven actual archives. */
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -20,7 +21,7 @@ const packages = final.packages.map((pkg) => {
     assert.equal(pkg.integrity, original.integrity, pkg.name + ' SRI reproducibility');
     assert.equal(sha256, pkg.sha256);
     assert.equal(integrity, pkg.integrity);
-    assert.equal(pkg.private, true);
+    assertPublicBetaMetadata(pkg);
     assert.equal(pkg.version, original.version);
     assert.deepEqual(pkg.dependencies, original.dependencies);
     assert.deepEqual(pkg.peerDependencies, original.peerDependencies);
@@ -71,5 +72,5 @@ writeFileSync(
     ),
 );
 console.log(
-    'PASS: 7/7 private archives reproducible by SHA-256 and SHA-512 SRI; package and installed-consumer size comparison recorded.',
+    'PASS: 7/7 beta candidate archives reproducible by SHA-256 and SHA-512 SRI; package and installed-consumer size comparison recorded.',
 );

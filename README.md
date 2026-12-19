@@ -6,7 +6,7 @@ AUR is a declarative user interface engine for Angular business applications. De
 
 The same application can change its theme, language and regional formats at runtime. Your application retains control of business rules, permissions and data storage. AUR does not require a particular backend.
 
-**Status:** experimental Angular 22 prerelease preparing for the 0.9 beta. Packages are built from source and are not yet published on npm. The API may change before 1.0.
+**Status:** Angular 22 beta candidate `0.9.0-beta.1`. Packages are built from source and are not yet published on npm. The API may change before 1.0.
 
 ## Try AUR
 

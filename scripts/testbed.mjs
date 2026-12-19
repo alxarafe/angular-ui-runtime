@@ -1,3 +1,4 @@
+import { assertPublicBetaMetadata } from './release-metadata.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -70,7 +71,7 @@ try {
     assert(facadePath.startsWith(`${workspace}/node_modules/`));
     const facadeManifest = JSON.parse(readFileSync(join(facadePath, 'package.json'), 'utf8'));
     assert.equal(facadeManifest.version, aurPackage.version);
-    assert.equal(facadeManifest.private, true);
+    assertPublicBetaMetadata(facadeManifest);
     const pkg = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'));
     assert.equal(pkg.name, '@alxarafe/ui-runtime');
     assert.equal(pkg.version, runtimePackage.version);

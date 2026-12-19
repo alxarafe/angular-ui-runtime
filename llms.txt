@@ -1,6 +1,6 @@
 # Angular UI Runtime (AUR)
 
-> Declarative Angular 22 UI library for business applications. Source-built prerelease; not yet published on npm. Public API may change before 1.0.
+> Declarative Angular 22 UI library for business applications. Source-built 0.9.0-beta.1 candidate; not yet published on npm. Public API may change before 1.0.
 
 Use installed public APF declarations and current contracts. The application owns business rules, permissions, transport, navigation and persistence; AUR owns reusable semantic UI and editing; themes own presentation. Never import private source paths or invent APIs.
 

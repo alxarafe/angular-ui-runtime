@@ -7,18 +7,18 @@ private implementation, screenshot, historical proposal or another UI library.
 
 ## 1. Establish the exact distribution
 
-The current source-built prerelease is not published on npm. The declared
-versions below are the documentation baseline, not the final 0.9 release pin.
+The seven packages declare `0.9.0-beta.1`, a candidate for public npm distribution.
+Publication and final installed-consumer acceptance are still pending.
 
 | Package | Current version |
 | --- | --- |
-| `@alxarafe/aur` | `0.1.0-alpha.1` |
-| `@alxarafe/ui-runtime` | `0.3.0-alpha.3` |
-| `@alxarafe/ui-theme-default` | `0.1.0-alpha.3` |
-| `@alxarafe/ui-theme-alternative` | `0.1.0-alpha.3` |
-| `@alxarafe/ui-theme-cyberpunk` | `0.1.0-alpha.3` |
-| `@alxarafe/ui-theme-vintage` | `0.1.0-alpha.3` |
-| `@alxarafe/ui-theme-high-contrast` | `0.1.0-alpha.3` |
+| `@alxarafe/aur` | `0.9.0-beta.1` |
+| `@alxarafe/ui-runtime` | `0.9.0-beta.1` |
+| `@alxarafe/ui-theme-default` | `0.9.0-beta.1` |
+| `@alxarafe/ui-theme-alternative` | `0.9.0-beta.1` |
+| `@alxarafe/ui-theme-cyberpunk` | `0.9.0-beta.1` |
+| `@alxarafe/ui-theme-vintage` | `0.9.0-beta.1` |
+| `@alxarafe/ui-theme-high-contrast` | `0.9.0-beta.1` |
 
 Use a compatible Angular 22 application. The repository builds with Docker;
 see [installation](getting-started.md) and [distribution](contracts/aur-distribution.md).
@@ -32,9 +32,15 @@ npm install --strict-peer-deps ./vendor/aur/*.tgz
 ```
 
 Run this in the consumer's Node/npm environment, not the runtime checkout.
-Do not bypass peers, silently change pins, use source aliases or assume a public
-registry or dist-tag exists. Refresh this version table and verify the actual
-installation instructions before publishing 0.9.
+Do not bypass peers, silently change pins or use source aliases. After publication
+is confirmed, the registry equivalent is:
+
+```bash
+npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
+```
+
+Install desired optional themes by their exact version. Verify these instructions
+against the accepted distribution before claiming registry installation works.
 
 ## 2. Bootstrap and select themes
 
