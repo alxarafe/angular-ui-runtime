@@ -92,3 +92,37 @@ Current installation guides, package READMEs and distribution contracts identify
 coordinated beta candidate. Registry instructions are conditional on confirmed publication;
 local archive installation remains available before publication. Historical QA and alpha
 provenance are retained. Final archive and independent consumer acceptance remain pending.
+
+## C5 — Distribution acceptance and reproducibility
+
+The initial full check `20261219T174834Z-check-1NNXKr` failed because installed-consumer
+validation applied public beta metadata requirements to private external theme fixtures.
+C5-fix01 restricts those requirements to the original seven distribution packages and retains
+explicit privacy checks for fixtures. The focused distribution run
+`20261219T180416Z-distribution-check-0qFgHX` passed the A–L matrix (exit 0).
+
+The clean source commit `20eb72ad044ef66424be2b8b42a907d30a28cbc6` passed the full check
+`20261219T180959Z-check-MW9MDN` (accepted: true, exit 0), including 789 browser tests passed
+and one skipped. The independent pack run `20261219T183507Z-pack-FqUCFh` succeeded (exit 0).
+Its manifest is not a full acceptance record (accepted: false).
+
+Both manifests identify the same clean commit, identical 799-file source inventory and pinned
+Node image. The source inventory SHA-256 is
+`30365d0d7ed380e231199f60979e7af4468a6155f2eb9d9f4cb37bb87fc77e81`.
+Direct comparison of the seven actual beta archives confirms byte reproducibility (7/7).
+The earlier pack run `20261219T175902Z-pack-mXZfjV` is not the reproducibility pair because
+its Git provenance differs, despite matching source content.
+
+| Package                            | SHA-256 of both archives                                           |
+| ---------------------------------- | ------------------------------------------------------------------ |
+| `@alxarafe/aur`                    | `79486c63b281009215ea3551b1691d4091699f7c8249fbaea06ebff2363c3037` |
+| `@alxarafe/ui-runtime`             | `c29c2194adf26a73f6c4fdedf245ccb9c4c0110ea25e5d519d748fedcd189d15` |
+| `@alxarafe/ui-theme-default`       | `35078e8d9ca193378f2963afe3c481622c6f2f9158c6c2901d30f6cf997c1e34` |
+| `@alxarafe/ui-theme-alternative`   | `92081644f9e6dd267486ae831df5007f8b28c8d55472c3918294ac08f4484c8f` |
+| `@alxarafe/ui-theme-cyberpunk`     | `f64645f57082c2767357e12690197bf0dede4af5f4b825dd85128eaeef3fb075` |
+| `@alxarafe/ui-theme-vintage`       | `2904a7f3f2a34d15f445ee66d0b6c77b15f36aa27f4ec6cfa5b82998bd2c9944` |
+| `@alxarafe/ui-theme-high-contrast` | `270a37f02372860aad2ecbef399d7fcce84f1a909601dd5e4dd91f33ac446d44` |
+
+C5 accepts the distribution evidence for this exact source snapshot, not a future merge or
+rebuild. Independent consumer and AI acceptance, human visual approval where pending, and
+registry authorization remain separate gates. No publication or Git tag is authorized.
