@@ -81,7 +81,11 @@ export function menuInteractionOwnsFocus(
     standalone: true,
     template: '<ng-container #target />',
     styles: [':host{display:block;min-width:0}'],
-    host: { '(focusin)': 'captureFocus()', '(keydown.escape)': 'escape($event)' },
+    host: {
+        '(focusin)': 'captureFocus()',
+        '(focusout)': 'leaveFocus($event)',
+        '(keydown.escape)': 'escape($event)',
+    },
 })
 export class AurMenuPresentationOutlet {
     readonly menu = input.required<MenuDefinition>();
@@ -117,7 +121,8 @@ export class AurMenuPresentationOutlet {
             return undefined;
         }
         const implementation = this.resolver.resolveComponent('menu');
-        const mode = this.interactionMode();
+        const mode =
+            this.interactionMode() ?? implementation.defaultInteractionModes?.[source.menu.kind];
         const policy = mode
             ? this.resolver.resolveNavigationPolicy(mode, this.interactionPolicy())
             : undefined;
@@ -231,6 +236,20 @@ export class AurMenuPresentationOutlet {
             return;
         event.preventDefault();
         event.stopPropagation();
+    }
+
+    protected leaveFocus(event: FocusEvent): void {
+        const current = this.projection();
+        const root = this.root.nativeElement;
+        const destination = event.relatedTarget;
+        if (
+            !current ||
+            this.rendered?.mount !== current.mount ||
+            !(destination instanceof Node) ||
+            menuInteractionOwnsFocus(destination, root, this.component?.instance)
+        )
+            return;
+        this.gate.dismissOutside(current.mount);
     }
 
     protected captureFocus(): void {

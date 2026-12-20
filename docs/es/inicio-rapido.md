@@ -133,3 +133,23 @@ El registro se libera al destruir la directiva.
 La asociación actual se basa en la ascendencia física del DOM; no cubre portales
 ni superficies separadas. No sustituye el contrato de navegación permanente.
 Consulta el [contrato y ejemplo de contenedores externos](../contracts/theme-interaction-policies.md#external-transient-navigation-containers).
+
+## Modo de interacción de las presentaciones de menú
+
+`MenuPresentationType` admite la declaración estática opcional
+`defaultInteractionModes`, un mapa parcial de tipos de menú a modos de
+interacción. El modo recibido explícitamente por el outlet prevalece sobre
+el valor predeterminado de la presentación. Las propiedades de política se
+resuelven por separado y los ámbitos raíz explícitos conservan su propio modo.
+Vintage HAL NR/1 declara `primary`, `secondary` y `account` como transitorios;
+el consumidor puede indicar `permanent` cuando corresponda. Las pruebas
+dirigidas de escritorio acreditan el desplegable principal, no cada ubicación
+secundaria o de cuenta de forma independiente.
+
+En los outlets controlados, `closeOnOutsideInteraction` permite el cierre por
+pulsación exterior y por traslado del foco a un nodo identificable fuera del
+outlet y de las raíces de interacción de la presentación. Un `relatedTarget`
+nulo o que no sea un nodo no solicita el cierre por este mecanismo. Esta
+ampliación no modifica el contrato de `AurNavigationContainer` ni garantiza
+el cierre al perder el foco de la ventana.
+Consulta el [contrato de interacción](../contracts/theme-interaction-policies.md#presentation-default-interaction-mode).

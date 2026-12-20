@@ -79,14 +79,43 @@ now. NAV-03 and unrelated presentation gaps remain outside this task.
 
 A menu placement may declare `interactionMode: 'permanent' | 'transient'`.
 The shell forwards this semantic mode independently of region orientation.
-Omission preserves the existing topbar default and compatibility behavior in
-other regions. Invalid, conflicting or unavailable placements do not carry
+Omission preserves the existing topbar default; otherwise the outlet can use
+the presentation default described below, or retain legacy compatibility. Invalid, conflicting or unavailable placements do not carry
 an explicit mode into host-owned overflow. Legacy opt-ins and explicit root scopes are described below.
 
 Retained shell menu outlets receive placement mode updates even when their
 region and presentation remain unchanged. Each typed menu has its own gate;
 dismissing one transient menu does not clear a separate permanent menu's
 expansion. This isolates typed menu owners; explicit root scopes below also isolate items within one menu.
+
+### Presentation default interaction mode
+
+A `MenuPresentationType` may declare the optional static
+`defaultInteractionModes`, a sparse map from `MenuKind` to
+`NavigationInteractionMode`. The controlled outlet uses its supplied
+`interactionMode` first (including a mode supplied by the shell), then the
+resolved presentation default for that menu kind. Without either, the legacy
+compatibility path remains available. Policy properties are resolved separately
+using the precedence above; explicit root scopes retain their own modes.
+
+Vintage HAL NR/1 declares `primary`, `secondary` and `account` as transient.
+This is a semantic default, not an inference from orientation or viewport size.
+A consumer requiring permanent navigation can explicitly supply `permanent`.
+The directed desktop acceptance covers the primary dropdown; it does not
+independently certify every secondary or account placement.
+
+### Focus leaving a controlled menu
+
+For controlled menu outlets, `closeOnOutsideInteraction` admits both outside
+pointer interaction and a focus transition to an identifiable node outside the
+outlet and its presentation-owned interaction roots. The latter uses the same
+outside dismissal gate, including scope policy and live mount checks. Focus
+moving inside that boundary does not request outside dismissal. A null or
+non-node `relatedTarget` does not request dismissal through this focus handler;
+this is not a general window-blur or detached-popup focus guarantee.
+
+The external `AurNavigationContainer` directive retains its separate pointer,
+terminal and Escape contract below; this focus handler does not extend it.
 
 ### Independent root scopes within a typed menu
 

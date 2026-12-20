@@ -465,3 +465,29 @@ for (const keep of ['outer', 'probe']) {
         await expect(toggle).toHaveAttribute('aria-expanded', keep === 'outer' ? 'true' : 'false');
     });
 }
+
+for (const reason of ['pointer', 'focus', 'terminal']) {
+    test(`Vintage: primary dropdown dismisses on ${reason}`, async ({ page }, info) => {
+        test.skip(info.project.name !== 'desktop', 'Desktop dropdown presentation');
+        await start(page, 'vintage');
+        const menu = page.locator('[data-aur-menu="popup-primary"]');
+        const draft = page.getByLabel('Owned draft');
+        await summary(menu, 'first').click();
+        await summary(menu, 'nested-a').click();
+        const action = menu.getByRole('button', { name: 'Action A', exact: true });
+        await expect(action).toBeVisible();
+        await action.focus();
+        if (reason === 'terminal') {
+            await action.click();
+            await expect(page.getByTestId('menu-intent')).toHaveText('popup-primary/a');
+        } else {
+            if (reason === 'pointer') await draft.click();
+            else await draft.focus();
+            await expect(draft).toBeFocused();
+            await expect(page.getByTestId('menu-intent')).toHaveText('');
+        }
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', false);
+        await expect(action).toBeHidden();
+        await expect(draft).toHaveValue('Unsaved');
+    });
+}
