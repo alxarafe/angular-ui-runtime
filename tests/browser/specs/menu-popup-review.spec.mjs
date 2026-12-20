@@ -568,3 +568,54 @@ test('controlled legacy navigation updates localized labels reactively', async (
         await expect(menus.nth(1)).toHaveAttribute('aria-label', label);
     }
 });
+
+test('Cyberpunk: rhomboid disclosure follows keyboard focus geometry', async ({ page }) => {
+    await start(page, 'cyberpunk');
+    await revealPrimary(page, 'cyberpunk');
+    const menu = page.locator('[data-aur-menu="popup-primary"]');
+    const first = summary(menu, 'first');
+    const second = summary(menu, 'second');
+    const shape = second.locator('svg.aur-cyberpunk-tab-shape');
+    await first.focus();
+    await page.keyboard.press('Tab');
+    await expect(second).toBeFocused();
+    await expect(shape).toBeVisible();
+    await expect(second).toHaveCSS('outline-style', 'none');
+    await expect(shape.locator('path')).toHaveCSS('stroke-dasharray', '8px, 3px');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(second).toBeFocused();
+    await expect(shape).toBeHidden();
+    await expect(second).toHaveCSS('outline-style', 'solid');
+});
+
+test('Cyberpunk: terminal controls retain keyboard focus indicators', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=menus&placedMenus=1');
+    await choose(page, 'cyberpunk').click();
+    const menu = page.locator('[data-aur-menu="primary0"]');
+    await expect(menu).toHaveCount(1);
+    const panel = menu.locator(':scope > details.aur-cyberpunk-primary-panel');
+    const toggle = panel.locator(':scope > summary.aur-cyberpunk-primary-toggle');
+    if (await toggle.isVisible()) {
+        if (!(await panel.evaluate((node) => node.open))) await toggle.click();
+    }
+    const link = menu.getByRole('link', { name: 'Native link', exact: true });
+    await expect(link).toBeVisible();
+    const shape = link.locator('xpath=../..').locator('svg.aur-cyberpunk-tab-shape');
+    await page.keyboard.press('Tab');
+    await link.focus();
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS('outline-style', 'none');
+    await expect(shape.locator('path')).toHaveCSS('stroke-dasharray', '8px, 3px');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS('outline-style', 'solid');
+    await expect(shape).toBeHidden();
+    await page.emulateMedia({ forcedColors: 'none' });
+    if (!(await branch(menu, 'group').evaluate((node) => node.open)))
+        await summary(menu, 'group').click();
+    const action = menu.getByRole('button', { name: 'Repeated action', exact: true });
+    await action.press('Tab');
+    await action.focus();
+    await expect(action).toBeFocused();
+    await expect(action).toHaveCSS('outline-style', 'solid');
+});
