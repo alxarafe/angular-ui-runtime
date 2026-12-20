@@ -275,3 +275,17 @@ The current association uses physical DOM ancestry, not logical Angular
 projection ownership or arbitrary portal relationships. This directive does not
 provide general overlay coordination or a contract for detached popup roots.
 It is intended for transient wrappers, not permanent navigation trees.
+
+## Empty standalone navigation
+
+`aur-theme-navigation` does not instantiate a navigation presentation when its
+`items` input is empty, with or without an explicit `interactionMode`. The
+outlet host remains available. When items become available again, the outlet
+mounts the appropriate presentation with the current inputs and event bindings.
+Presentation-local state is not guaranteed to survive this destruction and
+remount. Projected navigation outside this outlet is unaffected.
+
+The controlled legacy navigation label in standalone and shell outlets uses
+the `aur.theme.default.navigation` translation and follows the active language.
+This empty-items rule is specific to the standalone navigation outlet; it does
+not define a general empty-menu policy for typed menu presentations.

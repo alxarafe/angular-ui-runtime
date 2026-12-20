@@ -491,3 +491,80 @@ for (const reason of ['pointer', 'focus', 'terminal']) {
         await expect(draft).toHaveValue('Unsaved');
     });
 }
+
+test('projected typed navigation does not render an empty legacy landmark', async ({ page }) => {
+    await start(page, 'default');
+    await choose(page, 'menu-adaptive').click();
+    await choose(page, 'External navigation').click();
+    const container = page.getByTestId('external-navigation');
+    await expect(container.locator('[data-aur-menu="popup-primary"]')).toBeVisible();
+    await expect(container.locator('aur-theme-navigation nav')).toHaveCount(0);
+});
+
+test('controlled legacy navigation uses the localized landmark label', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=menus&legacyReview=1');
+    await choose(page, 'Toggle legacy opt-in').click();
+    for (const host of [page.getByTestId('standalone-legacy'), page.locator('aur-theme-shell')]) {
+        const menu = host.locator('[data-aur-menu="legacy-navigation"]');
+        await expect(menu).toHaveAttribute('aria-label', 'Application sections');
+    }
+});
+
+for (const controlled of [false, true]) {
+    test(`standalone navigation follows empty items (controlled=${controlled})`, async ({
+        page,
+    }) => {
+        await page.goto('/default-theme/?scenario=menus&legacyReview=1');
+        if (controlled) await choose(page, 'Toggle legacy opt-in').click();
+        const host = page.getByTestId('standalone-legacy');
+        const nav = host.locator('nav');
+        await expect(nav).toHaveCount(1);
+        await choose(page, 'Toggle standalone items').click();
+        await expect(nav).toHaveCount(0);
+        await choose(page, 'Toggle standalone items').click();
+        await expect(nav).toHaveCount(1);
+        await expect(nav).toHaveAttribute('aria-label', 'Application sections');
+    });
+}
+
+for (const controlled of [false, true]) {
+    test(`standalone navigation activates after remount (controlled=${controlled})`, async ({
+        page,
+    }) => {
+        await page.goto('/default-theme/?scenario=menus&legacyReview=1');
+        if (controlled) await choose(page, 'Toggle legacy opt-in').click();
+        const host = page.getByTestId('standalone-legacy');
+        const nav = host.locator('nav');
+        const intent = page.getByTestId('menu-intent');
+        const draft = page.getByLabel('Owned draft');
+        await draft.fill('Remount draft');
+        await expect(nav).toHaveCount(1);
+        await choose(page, 'Toggle standalone items').click();
+        await expect(nav).toHaveCount(0);
+        await choose(page, 'Toggle standalone items').click();
+        await expect(nav).toHaveCount(1);
+        if (controlled) await summary(nav, 'legacy-group').click();
+        await nav.getByRole('button', { name: 'Legacy action', exact: true }).click();
+        await expect(intent).toHaveText('standalone/legacy-action');
+        if (controlled) await summary(nav, 'legacy-group').click();
+        await nav.getByRole('link', { name: 'Legacy link', exact: true }).click();
+        await expect(intent).toHaveText('link/legacy-link');
+        expect(new URL(page.url()).hash).toBe('');
+        await expect(draft).toHaveValue('Remount draft');
+    });
+}
+
+test('controlled legacy navigation updates localized labels reactively', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=menus&legacyReview=1');
+    await choose(page, 'Toggle legacy opt-in').click();
+    const menus = page.locator('[data-aur-menu="legacy-navigation"]');
+    await expect(menus).toHaveCount(2);
+    for (const [button, label] of [
+        ['Spanish navigation labels', 'Secciones de la aplicación'],
+        ['English navigation labels', 'Application sections'],
+    ]) {
+        await choose(page, button).click();
+        await expect(menus.nth(0)).toHaveAttribute('aria-label', label);
+        await expect(menus.nth(1)).toHaveAttribute('aria-label', label);
+    }
+});

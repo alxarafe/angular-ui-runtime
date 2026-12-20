@@ -13,6 +13,7 @@ import {
     ThemeService,
     AurMenuPresentation,
     AurNavigationContainer,
+    AurI18n,
     type MenuPresentation,
     type MenuPresentationContext,
     type MenuFocusTarget,
@@ -291,9 +292,14 @@ const POPUP_REVIEW_MENUS: readonly MenuDefinition[] = [
                 Toggle legacy opt-in
             </button>
             <button (click)="typedLegacy.set(!typedLegacy())">Toggle typed precedence</button>
+            <button (click)="emptyStandalone.set(!emptyStandalone())">
+                Toggle standalone items
+            </button>
+            <button (click)="i18n.setLanguage('es')">Spanish navigation labels</button>
+            <button (click)="i18n.setLanguage('en')">English navigation labels</button>
             <section data-testid="standalone-legacy">
                 <aur-theme-navigation
-                    [items]="legacyItems"
+                    [items]="emptyStandalone() ? [] : legacyItems"
                     [interactionMode]="controlledLegacy() ? 'transient' : undefined"
                     [linkActivation]="legacyLink"
                     (selected)="intent.set('standalone/' + $event.itemId)"
@@ -328,6 +334,8 @@ const POPUP_REVIEW_MENUS: readonly MenuDefinition[] = [
     ],
 })
 export class MenusTestbed {
+    readonly i18n = inject(AurI18n);
+    readonly emptyStandalone = signal(false);
     readonly theme = inject(ThemeService);
     readonly themes = [
         'default',

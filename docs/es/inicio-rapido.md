@@ -153,3 +153,17 @@ nulo o que no sea un nodo no solicita el cierre por este mecanismo. Esta
 ampliación no modifica el contrato de `AurNavigationContainer` ni garantiza
 el cierre al perder el foco de la ventana.
 Consulta el [contrato de interacción](../contracts/theme-interaction-policies.md#presentation-default-interaction-mode).
+
+## Navegación independiente sin elementos
+
+`aur-theme-navigation` no instancia una presentación de navegación cuando
+`items` está vacío, con o sin `interactionMode` explícito. El host del outlet
+permanece disponible. Al recuperar elementos, se monta la presentación
+correspondiente con las entradas y los eventos actuales. No se garantiza la
+conservación del estado local de la presentación entre ambos montajes.
+La navegación proyectada fuera de este outlet no se modifica.
+
+La etiqueta de navegación convencional controlada, tanto independiente como
+en el shell, utiliza la traducción `aur.theme.default.navigation` y sigue el
+idioma activo. Esta regla de elementos vacíos no se generaliza a todos los
+menús tipados. Consulta el [contrato de interacción](../contracts/theme-interaction-policies.md#empty-standalone-navigation).
