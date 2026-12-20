@@ -264,3 +264,57 @@ These are documentation follow-ups, not evidence of a required runtime change.
 
 No C5 archive changes are required by the D3 results. D4 Showcase validation,
 D5–D6 acceptance, documentation follow-up and publication authorization remain open.
+
+## D4 — Showcase installed-distribution acceptance
+
+The Showcase baseline was `65052f1aedd8cbf6c478b49ab136447d6477ac88`.
+The accepted functional revision is `42b9592ade6b9b9f50e9348aa245ea547354e03b`,
+reported clean after validation. All seven imported archive SHA-256 values match C5.
+The initial import rejected public package metadata; the consumer importer and verifier
+were corrected without changing the distribution. Ten importer regressions passed.
+Angular framework/compiler CLI 22.3.4, Build/CLI 22.3.2 and TypeScript 6.0.3 were
+selected. Strict resolution reproduced the D3 EMNAPI conflict; the same scoped
+workaround was applied. A subsequent installed-tree check reproduced the D2 Chokidar
+conflict; explicit development dependency 6.0.1 resolved it while Sass retained 5.0.0.
+Strict npm ci and npm ls --all then passed. No WASI execution claim is made.
+
+Evidence archive `AUR-RELEASE-090-001D4-evidence.tar.gz` SHA-256:
+`c3786dde36900976462eb11a80f96b42c50a15573041cc82b278db7975edb13c`.
+The archive contains both audit JSON reports, check and publication logs, manifest,
+lock and inventory. The verified lock and inventory SHA-256 values respectively are:
+
+- `3ae2ad9f30728f568bec5084f13b5daba058b4e10c7b7f2aa3fcc1298d67c1e1`
+- `d79844b27c2d728dee007f80d19b5e9fff2950aa9459f758b23a9eff332bd974`
+
+The check reports APF INSTALL PASS, one Angular 22.3.4, 58 unit tests and 184
+browser tests (92 desktop, 92 mobile), all passed. Build completed in 3.654 seconds;
+initial transfer estimate was 183.81 kB. Both npm audit reports contain zero
+vulnerabilities. Publication audit passed (168 tracked files, 16 gallery images,
+Apache-2.0, dependency isolation and no matching credential/private-path patterns).
+The archive does not contain the source tree, actual APF archives or browser traces;
+revision and clean status are maintainer-reported. Pattern scans and registry audits
+are not absolute security guarantees.
+
+### Issue reconciliation
+
+- AUR #92: installed APF form and keyed row actions, exact parameters, rejection,
+  stale replies, list/multiple selection and related navigation are evidenced by
+  order-business-actions, order-list-actions and unit tests. Record creation and
+  draft retention are exercised in both browser projects. D2/D3 supplement this
+  evidence. Transport and authoritative authorization remain application/backend
+  responsibilities; the Showcase uses simulated responses.
+- AUR #93: login, access-acceptance, settings-composition, form-presentations and
+  editor-presentations evidence manual consumer composition and session isolation.
+  D2/D3 supplement mixed/manual and generated composition evidence. Explicit About,
+  password autocomplete/masking and secret handling assertions must be reconciled
+  with prior focused evidence before issue closure; a full accessibility audit is
+  not implied by keyboard and accessible-reference tests.
+- Showcase #13: official definitions registered by reference, standard BOOLEAN,
+  Custom specialization, scoped grid styling, settings and independent language/
+  locale policy are covered by unit and browser tests. The seven accepted C5
+  archives replace the earlier alpha pin. Standalone registry startup remains a
+  post-publication verification; human visual approval remains D5.
+
+D4 functional acceptance is recorded without requiring a C5 rebuild. Issue closure
+requires explicit reconciliation of remaining criteria; D5, D6, D3 documentation
+follow-up and publication authorization remain separate.
