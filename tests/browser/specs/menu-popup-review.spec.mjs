@@ -342,3 +342,126 @@ for (const id of ['default', 'alternative']) {
         await expect(page.getByTestId('menu-intent')).toHaveText('');
     });
 }
+
+for (const reason of ['outside', 'terminal', 'escape']) {
+    test(`AAA-G08 external shell container closes on ${reason}`, async ({ page }) => {
+        await page.goto('/default-theme/?scenario=menus&popupReview=1');
+        await choose(page, 'menu-adaptive').click();
+        const toggle = page.getByRole('button', { name: 'External navigation', exact: true });
+        const container = page.getByTestId('external-navigation');
+        const menu = container.locator('[data-aur-menu="popup-primary"]');
+        await toggle.click();
+        await expect(menu).toBeVisible();
+        if (reason === 'outside') {
+            await page.getByLabel('Owned draft').click();
+        } else if (reason === 'terminal') {
+            await summary(menu, 'first').click();
+            await summary(menu, 'nested-a').click();
+            await menu.getByRole('button', { name: 'Action A', exact: true }).click();
+            await expect(page.getByTestId('menu-intent')).toHaveText('popup-primary/a');
+        } else {
+            await summary(menu, 'first').focus();
+            await page.keyboard.press('Escape');
+        }
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(container).toBeHidden();
+        if (reason === 'escape') await expect(toggle).toBeFocused();
+        if (reason === 'outside') await expect(page.getByLabel('Owned draft')).toBeFocused();
+    });
+}
+
+for (const scenario of [
+    'nested Escape',
+    'inside parent',
+    'outside policy',
+    'rejected Escape',
+    'remount',
+]) {
+    test(`AAA-G08 external shell ${scenario}`, async ({ page }) => {
+        await page.goto('/default-theme/?scenario=menus&popupReview=1');
+        await choose(page, 'menu-adaptive').click();
+        const toggle = page.getByRole('button', { name: 'External navigation', exact: true });
+        const outer = page.getByTestId('external-navigation');
+        const inner = page.getByTestId('inner-navigation');
+        const innerToggle = outer.getByRole('button', { name: 'Inner navigation', exact: true });
+        await toggle.click();
+        if (scenario === 'remount') {
+            await choose(page, 'default').click();
+            await expect(outer).toHaveCount(0);
+            await choose(page, 'menu-adaptive').click();
+            await toggle.click();
+            await page.getByLabel('Owned draft').click();
+            await expect(outer).toBeHidden();
+            await expect(page.getByLabel('Owned draft')).toBeFocused();
+            return;
+        }
+        if (scenario === 'rejected Escape') {
+            const reject = outer.getByRole('button', { name: 'Reject outer dismissal' });
+            await reject.click();
+            await reject.press('Escape');
+            await expect(outer).toBeVisible();
+            await expect(reject).toBeFocused();
+            return;
+        }
+        if (scenario === 'outside policy')
+            await outer.getByRole('button', { name: 'Keep inner open' }).click();
+        await innerToggle.click();
+        const target = inner.getByRole('button', { name: 'Inner target' });
+        await expect(target).toBeVisible();
+        if (scenario === 'nested Escape') {
+            await target.press('Escape');
+            await expect(inner).toBeHidden();
+            await expect(innerToggle).toBeFocused();
+            await expect(outer).toBeVisible();
+            await innerToggle.press('Escape');
+            await expect(outer).toBeHidden();
+            await expect(toggle).toBeFocused();
+        } else {
+            const sibling = outer.getByRole('button', { name: 'Reject outer dismissal' });
+            await sibling.click();
+            if (scenario === 'outside policy') await expect(inner).toBeVisible();
+            else await expect(inner).toBeHidden();
+            await expect(outer).toBeVisible();
+            await expect(sibling).toBeFocused();
+        }
+    });
+}
+
+test('AAA-G08 external shell remount emits one dismissal', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=menus&popupReview=1');
+    const toggle = page.getByRole('button', { name: 'External navigation', exact: true });
+    const count = page.getByTestId('adaptive-dismissals');
+    for (let cycle = 0; cycle < 3; cycle++) {
+        await choose(page, 'menu-adaptive').click();
+        await expect(count).toHaveText(String(cycle));
+        await toggle.click();
+        await page.getByLabel('Owned draft').click();
+        await expect(count).toHaveText(String(cycle + 1));
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await choose(page, 'default').click();
+        await expect(toggle).toHaveCount(0);
+    }
+});
+
+for (const keep of ['outer', 'probe']) {
+    test(`AAA-G08 external shell terminal policy keeps ${keep}`, async ({ page }) => {
+        await page.goto('/default-theme/?scenario=menus&popupReview=1');
+        await choose(page, 'menu-adaptive').click();
+        const toggle = page.getByRole('button', { name: 'External navigation', exact: true });
+        await toggle.click();
+        await page.getByRole('button', { name: `Keep ${keep} on terminal` }).click();
+        await page.getByRole('button', { name: 'Enable terminal probe' }).click();
+        const menu = page
+            .getByTestId('external-navigation')
+            .locator('[data-aur-menu="popup-primary"]');
+        await summary(menu, 'first').click();
+        await summary(menu, 'nested-a').click();
+        await menu.getByRole('button', { name: 'Action A', exact: true }).click();
+        await expect(page.getByTestId('menu-intent')).toHaveText('popup-primary/a');
+        await expect(page.getByTestId('probe-dismissals')).toHaveText(keep === 'probe' ? '0' : '1');
+        await expect(page.getByTestId('adaptive-dismissals')).toHaveText(
+            keep === 'outer' ? '0' : '1',
+        );
+        await expect(toggle).toHaveAttribute('aria-expanded', keep === 'outer' ? 'true' : 'false');
+    });
+}

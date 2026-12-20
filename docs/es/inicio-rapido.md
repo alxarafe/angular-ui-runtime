@@ -113,3 +113,23 @@ manual y mixta](../manual-page-composition-guide.md) y la [guía de especializac
 por familia, tipo, instancia y ámbito](../presentation-specialization-guide.md).
 Los ejemplos de autenticación son exclusivamente demostraciones de composición;
 AUR no proporciona un servicio de autenticación.
+
+## Contenedores externos de navegación
+
+Una presentación de shell puede importar `AurNavigationContainer` desde
+`@alxarafe/ui-runtime` y conservar el menú heredado. La directiva recibe el
+estado de apertura mediante `aurNavigationContainer`, el botón de apertura
+mediante `aurNavigationToggle` y emite `aurNavigationDismissed` con el motivo
+`outside`, `terminal` o `escape`. La presentación conserva la responsabilidad
+de actualizar el estado, la visibilidad y los atributos accesibles.
+
+`aurNavigationPolicy` permite especializar el cierre exterior y por activación
+terminal. La precedencia es: declaración explícita, tema activo, tema base,
+Default técnico y valores del runtime para navegación transitoria. Escape no
+es una opción desactivable de esa política. La recuperación del foco requiere
+que el cierre se haya producido y que otro elemento no haya adquirido el foco.
+El registro se libera al destruir la directiva.
+
+La asociación actual se basa en la ascendencia física del DOM; no cubre portales
+ni superficies separadas. No sustituye el contrato de navegación permanente.
+Consulta el [contrato y ejemplo de contenedores externos](../contracts/theme-interaction-policies.md#external-transient-navigation-containers).

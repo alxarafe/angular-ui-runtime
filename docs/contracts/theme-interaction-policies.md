@@ -207,3 +207,42 @@ closure supersedes pending branch focus restoration, which could reopen it.
 Cyberpunk captures its compact summary only when focus was inside the panel
 content and verifies that the same panel is still closed before focusing it.
 Escape retains its synchronous focus behavior. Mounted Cyberpunk coverage includes pointer focus transfer and terminal activation.
+
+## External transient navigation containers
+
+`AurNavigationContainer` is a standalone directive exported by
+`@alxarafe/ui-runtime`. A shell presentation can import it alongside its
+existing navigation outlet, without replacing the inherited menu.
+
+```html
+<button #navigationToggle type="button"
+    [attr.aria-expanded]="opened()"
+    (click)="opened.set(!opened())">Navigation</button>
+<aside [hidden]="!opened()"
+    [aurNavigationContainer]="opened()"
+    [aurNavigationToggle]="navigationToggle"
+    (aurNavigationDismissed)="opened.set(false)">
+    <ng-content select='[aur-theme-region="navigation-before"]' />
+</aside>
+```
+
+The presentation owns the open state, visibility, accessible toggle and label.
+The directive requests dismissal through `aurNavigationDismissed` with reason
+`outside`, `terminal` or `escape`. It does not mutate the presentation state.
+The optional `aurNavigationPolicy` input supplies sparse overrides, resolved
+before active theme, base theme, technical Default and transient runtime defaults.
+Only outside and terminal policy properties affect this wrapper; branch expansion
+remains the responsibility of the menu. Escape is not a policy switch.
+
+Outside pointer interaction excludes the wrapper and its toggle. Admitted
+terminal menu activations notify enclosing registered wrappers, innermost first;
+each applies its own policy. Escape handled by an inner branch or wrapper takes
+precedence. Escape focus recovery occurs after rendering only if the wrapper
+actually closed and focus has not moved to another element. A rejected request
+leaves state under presentation control. Registration and pointer observation
+are retired on destruction.
+
+The current association uses physical DOM ancestry, not logical Angular
+projection ownership or arbitrary portal relationships. This directive does not
+provide general overlay coordination or a contract for detached popup roots.
+It is intended for transient wrappers, not permanent navigation trees.

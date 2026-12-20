@@ -12,6 +12,7 @@ import {
     ThemePanelOutlet,
     ThemeService,
     AurMenuPresentation,
+    AurNavigationContainer,
     type MenuPresentation,
     type MenuPresentationContext,
     type MenuFocusTarget,
@@ -41,6 +42,99 @@ import { DEFAULT_PACKAGE_THEMES } from './default-theme';
 class MenuRegionShell implements ThemeShellComponent {
     readonly navigation = input<readonly ThemeNavigationItem[]>([]);
     readonly navigationSelected = output<ThemeNavigationSelection>();
+}
+const adaptiveDismissals = signal(0);
+@Component({
+    imports: [ThemeNavigationOutlet, AurNavigationContainer],
+    template: `<header><ng-content select="[aur-shell-heading]" /></header>
+        <button
+            #navigationToggle
+            type="button"
+            [attr.aria-expanded]="opened()"
+            (click)="opened.update(toggle)"
+        >
+            External navigation
+        </button>
+        <aside
+            data-testid="external-navigation"
+            [hidden]="!opened()"
+            [aurNavigationContainer]="opened()"
+            [aurNavigationToggle]="navigationToggle"
+            [aurNavigationPolicy]="{ closeOnTerminalActivation: !keepOuterTerminal() }"
+            (aurNavigationDismissed)="dismissOuter()"
+        >
+            <button #innerToggle type="button" (click)="innerOpened.update(toggle)">
+                Inner navigation
+            </button>
+            <section
+                data-testid="inner-navigation"
+                [hidden]="!innerOpened()"
+                [aurNavigationContainer]="innerOpened()"
+                [aurNavigationToggle]="innerToggle"
+                [aurNavigationPolicy]="{ closeOnOutsideInteraction: !keepInner() }"
+                (aurNavigationDismissed)="innerOpened.set(false)"
+            >
+                <button type="button">Inner target</button>
+            </section>
+            <button type="button" (click)="reject.update(toggle)">Reject outer dismissal</button>
+            <button type="button" (click)="keepInner.update(toggle)">Keep inner open</button>
+            <button #probeToggle type="button" (click)="enableTerminalProbe()">
+                Enable terminal probe
+            </button>
+            <button type="button" (click)="keepOuterTerminal.set(true)">
+                Keep outer on terminal
+            </button>
+            <button type="button" (click)="keepProbeTerminal.set(true)">
+                Keep probe on terminal
+            </button>
+            <div
+                [hidden]="probeEnabled() && !terminalProbe()"
+                [aurNavigationContainer]="terminalProbe()"
+                [aurNavigationToggle]="probeToggle"
+                [aurNavigationPolicy]="{ closeOnTerminalActivation: !keepProbeTerminal() }"
+                (aurNavigationDismissed)="dismissProbe($event)"
+            >
+                <ng-content select='[aur-theme-region="navigation-before"]' />
+            </div>
+            <aur-theme-navigation
+                [items]="navigation()"
+                (selected)="navigationSelected.emit($event)"
+            />
+            <ng-content select='[aur-theme-region="navigation-after"]' />
+        </aside>
+        <ng-content select='[aur-theme-region="topbar-actions"]' />
+        <output data-testid="adaptive-dismissals">{{ dismissals() }}</output>
+        <output data-testid="probe-dismissals">{{ probeDismissals() }}</output>
+        <main><ng-content select="[aur-shell-content]" /></main>
+        <ng-content />`,
+    styles: ['[hidden]{display:none!important}'],
+})
+class AdaptiveMenuShell implements ThemeShellComponent {
+    readonly navigation = input<readonly ThemeNavigationItem[]>([]);
+    readonly navigationSelected = output<ThemeNavigationSelection>();
+    readonly opened = signal(false);
+    readonly innerOpened = signal(false);
+    readonly reject = signal(false);
+    readonly keepInner = signal(false);
+    readonly dismissals = adaptiveDismissals;
+    readonly probeEnabled = signal(false);
+    readonly terminalProbe = signal(false);
+    readonly keepOuterTerminal = signal(false);
+    readonly keepProbeTerminal = signal(false);
+    readonly probeDismissals = signal(0);
+    enableTerminalProbe(): void {
+        this.probeEnabled.set(true);
+        this.terminalProbe.set(true);
+    }
+    dismissProbe(reason: 'outside' | 'terminal' | 'escape'): void {
+        if (reason === 'terminal') this.probeDismissals.update((value) => value + 1);
+        this.terminalProbe.set(false);
+    }
+    dismissOuter(): void {
+        this.dismissals.update((value) => value + 1);
+        if (!this.reject()) this.opened.set(false);
+    }
+    readonly toggle = (value: boolean) => !value;
 }
 let captured: { replay: () => boolean; alive: () => boolean } | undefined;
 @Component({
@@ -72,6 +166,7 @@ class MenuRaceProbe implements MenuPresentation {
 export const MENU_THEMES: readonly ThemeDefinition[] = [
     ...DEFAULT_PACKAGE_THEMES,
     { id: 'menu-regions', cssClass: 'aur-default', overrides: { shell: MenuRegionShell } },
+    { id: 'menu-adaptive', cssClass: 'theme-default', overrides: { shell: AdaptiveMenuShell } },
     { id: 'menu-race', cssClass: 'theme-default', components: { menu: MenuRaceProbe } },
     { id: 'menu-external', cssClass: 'theme-default', components: { menu: ExternalMenu } },
     {
@@ -241,6 +336,7 @@ export class MenusTestbed {
         'vintage',
         'high-contrast',
         'menu-regions',
+        'menu-adaptive',
         'menu-race',
         'menu-external',
         'overflow-external',

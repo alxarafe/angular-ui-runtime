@@ -103,6 +103,7 @@ export class MenuPresentationGate {
             mount: object,
             reason: 'outside' | 'terminal' | 'escape',
         ) => boolean = () => false,
+        private readonly terminal: () => void = () => {},
     ) {}
 
     update(
@@ -331,16 +332,18 @@ export class MenuPresentationGate {
             current?.mount === origin.mount &&
             live &&
             live.activation === item.activation &&
-            !live.disclosure &&
-            live.policy?.closeOnTerminalActivation
-        )
-            this.dismiss(
-                current,
-                (entry) => entry.scope === live.scope,
-                live.scope === '' && current.policy?.closeOnTerminalActivation
-                    ? 'terminal'
-                    : undefined,
-            );
+            !live.disclosure
+        ) {
+            if (live.policy?.closeOnTerminalActivation)
+                this.dismiss(
+                    current,
+                    (entry) => entry.scope === live.scope,
+                    live.scope === '' && current.policy?.closeOnTerminalActivation
+                        ? 'terminal'
+                        : undefined,
+                );
+            this.terminal();
+        }
     }
 
     private request(origin: MenuProjection, intent: MenuPresentationIntent): boolean {

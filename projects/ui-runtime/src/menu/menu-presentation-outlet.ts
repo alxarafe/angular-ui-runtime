@@ -33,6 +33,7 @@ import {
     menuDismissalFocus,
     menuFocusEpoch,
 } from './menu-presentation-gate.js';
+import { dismissEnclosingNavigation, observeNavigationPointer } from './navigation-container.js';
 import type { MenuFocusTarget, MenuPresentation } from './menu-presentation.js';
 
 /** Internal authority for retained shell-owned menus. Standalone outlets use their inputs. */
@@ -104,6 +105,7 @@ export class AurMenuPresentationOutlet {
         },
         () => this.restoreDismissedFocus(),
         (mount, reason): boolean => this.dismissContainer(mount, reason),
+        () => dismissEnclosingNavigation(this.root.nativeElement),
     );
     private readonly projection = computed(() => {
         this.revision();
@@ -150,11 +152,8 @@ export class AurMenuPresentationOutlet {
             const itemId = presentation?.interactionItem?.(path);
             if (itemId !== undefined) this.gate.dismissOutsideScope(current.mount, itemId);
         };
-        document.addEventListener('pointerdown', outside, true);
-        this.owner.onDestroy(() => {
-            document.removeEventListener('pointerdown', outside, true);
-            this.gate.destroy();
-        });
+        observeNavigationPointer(document, outside, this.owner);
+        this.owner.onDestroy(() => this.gate.destroy());
         effect(() => {
             const container = this.target();
             if (!container) return;
