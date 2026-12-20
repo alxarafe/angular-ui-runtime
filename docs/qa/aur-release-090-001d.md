@@ -187,3 +187,80 @@ D2S closes the identified consumer audit findings without changing the C5 distri
 D3–D6 and publication authorization remain separate. Coordinating reference toolchain
 versions across maintained repositories is a follow-up maintenance task, not a new
 public AUR compatibility restriction.
+
+## D3 — Independent consumer experiment and assisted acceptance
+
+The independent customer application was initially developed using the public C5 kit
+and a functional brief, without D2 implementation guidance. Autonomous completion
+was not achieved. The initial Node 24.14.0 selection failed Angular's engine check;
+24.15.0 enabled compilation. The first functional run passed two of six tests.
+Four failures arose from entering canonical decimal text into localized es-ES editors;
+server rejection was not reached. Integration 002 corrected the test stimuli while
+retaining exact canonical expectations. No AUR runtime defect was established.
+
+The initial audits reported 28 affected package entries overall and four in production.
+The autonomous Angular upgrade encountered strict peer resolution failures, including
+Oxc 0.158.0 requiring EMNAPI alpha.6 while NAPI runtime 1.2.7 accepted beta.3.
+The maintainer then explicitly ended the autonomous phase and authorized assistance.
+Integration 005 applied the D2-derived scoped EMNAPI core/runtime 2.0.0-beta.3
+workaround only under Angular Build 22.3.2 and its Oxc WASI dependency. The runtime
+alignment was based on D2, not a separately demonstrated D3 runtime conflict.
+No force, legacy peer resolution or explicit Chokidar dependency was needed.
+Chokidar 6.0.0 satisfies the Angular tooling and Sass retains 5.0.0.
+
+Two successful temporary resolutions failed to consolidate the lockfile because of
+filesystem permissions. The resolver was corrected to run with the host UID/GID and
+`HOME=/tmp`; the existing lockfile ownership and write permissions were corrected
+locally. The final resolution exited zero. The ordinary strict `npm ci` in the
+subsequent check reproduced the installation from the consolidated lockfile.
+The main consumer runner still uses root for browser dependency installation;
+its ownership behavior remains a consumer infrastructure consideration.
+
+### Final evidence
+
+| Item | Result |
+| --- | --- |
+| Node / npm | 24.15.0 / 11.12.1 |
+| Angular framework and compiler-cli | 22.3.4 |
+| Angular CLI and Build | 22.3.2 |
+| TypeScript / Playwright | 6.0.3 / 1.58.2 |
+| Strict installation | 251 packages installed, 252 audited |
+| Full and targeted dependency trees | PASS |
+| Production build | PASS, 796.61 kB raw / 140.03 kB estimated transfer |
+| Browser tests | 6/6 PASS, 7.8 seconds, desktop and mobile |
+| Complete and production audits | Zero known vulnerabilities in both JSON reports |
+| Kit checks | PASS before and after resolution, as recorded in the log |
+
+Evidence archive: `AUR-D3-evidence-005.tar.gz`.
+
+- Archive SHA-256: `412522618dcb9c0689dd75388075d39d111b7b3c1133e67da61fc8a6b7f3d86c`.
+- Manifest SHA-256: `80b382db5c20dea1e08046436bac9f81d4364edc509531b8a76a51a7fa73bfc8`.
+- Lockfile SHA-256: `08901634ed962e02f6f1a599a1697493b67d613b489a82b011ec6aa49dd5754e`.
+- Recorded image digest: `node@sha256:f22d6a1f082c02f292e86929b5b0442ac2e5eaf438a5dea9b1566601c3e05940`.
+
+The archive contains the manifests, resolver and runner, historical and final logs,
+audit JSON and Playwright final status. Both manifest checksums were independently
+verified against its inventory. The archive does not contain the final application
+source, tests or kit bytes; source correspondence and kit integrity are therefore
+not independently re-established from this archive alone. The image digest is
+recorded, but the scripts still select an image tag rather than pinning that digest.
+
+### Acceptance and documentation follow-up
+
+D3 is accepted for the six executed scenarios **with assistance**, not as evidence
+of successful autonomous integration. The scenarios cover exact drafts, theme,
+locale, language and composition changes, creation, validation, rejection, retry,
+reopening, keyboard interaction and restrictions. Linux dependency resolution does
+not certify WASI execution. The simulated server does not establish real backend
+integration, comprehensive accessibility, visual acceptance or absolute security.
+
+Before publication, reconcile public documentation references to examples absent
+from the consumer kit, provide a tested reference toolchain matrix and reproducible
+consumer lockfile instructions, distinguish localized editor input from canonical
+decimal values in the quickstart, and document the scoped upstream dependency
+workaround and its limitations. The existing peer range is not narrowed by this
+experiment. Chokidar remediation is conditional, not a universal requirement.
+These are documentation follow-ups, not evidence of a required runtime change.
+
+No C5 archive changes are required by the D3 results. D4 Showcase validation,
+D5–D6 acceptance, documentation follow-up and publication authorization remain open.
