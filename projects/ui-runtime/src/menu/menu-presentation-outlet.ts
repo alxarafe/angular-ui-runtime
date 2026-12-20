@@ -80,7 +80,7 @@ export function menuInteractionOwnsFocus(
     standalone: true,
     template: '<ng-container #target />',
     styles: [':host{display:block;min-width:0}'],
-    host: { '(focusin)': 'captureFocus()' },
+    host: { '(focusin)': 'captureFocus()', '(keydown.escape)': 'escape($event)' },
 })
 export class AurMenuPresentationOutlet {
     readonly menu = input.required<MenuDefinition>();
@@ -213,6 +213,27 @@ export class AurMenuPresentationOutlet {
             }
         });
     }
+    protected escape(event: Event): void {
+        if (!(event instanceof KeyboardEvent) || event.defaultPrevented || this.owner.destroyed)
+            return;
+        const current = this.projection();
+        const presentation = this.component?.instance;
+        const root = this.root.nativeElement;
+        const node = root.ownerDocument.activeElement;
+        const target = presentation?.activeTarget();
+        if (
+            !current ||
+            this.rendered?.mount !== current.mount ||
+            !node ||
+            !menuInteractionOwnsFocus(node, root, presentation) ||
+            !target ||
+            !this.gate.dismissFocusedBranch(current.mount, target)
+        )
+            return;
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
     protected captureFocus(): void {
         const node = this.root.nativeElement.ownerDocument.activeElement;
         const target = this.component?.instance.activeTarget();

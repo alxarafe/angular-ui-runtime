@@ -311,3 +311,34 @@ for (const id of themes) {
         await expect(draft).toHaveValue('Transition draft');
     });
 }
+
+for (const id of ['default', 'alternative']) {
+    test(`${id}: AAA-G09 permanent nested Escape restores branch focus`, async ({ page }, info) => {
+        test.skip(info.project.name !== 'desktop', 'Desktop permanent navigation only');
+        await page.goto('/default-theme/?scenario=menus&popupReview=1&mixedReview=1');
+        if (id !== 'default') await choose(page, id).click();
+        await expect(page.locator('aur-theme-shell')).toHaveClass(`theme-${id}`);
+        const menu = page.locator('[data-aur-menu="popup-primary"]');
+        const outer = summary(menu, 'first');
+        const inner = summary(menu, 'nested-a');
+        const action = menu.getByRole('button', { name: 'Action A', exact: true });
+        await outer.focus();
+        await page.keyboard.press('Enter');
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', true);
+        await inner.focus();
+        await page.keyboard.press('Space');
+        await expect(branch(menu, 'nested-a')).toHaveJSProperty('open', true);
+        await action.focus();
+        await expect(action).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(branch(menu, 'nested-a')).toHaveJSProperty('open', false);
+        await expect(action).toBeHidden();
+        await expect(inner).toBeFocused();
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', true);
+        await page.keyboard.press('Escape');
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', false);
+        await expect(outer).toBeFocused();
+        await expect(menu).toBeVisible();
+        await expect(page.getByTestId('menu-intent')).toHaveText('');
+    });
+}
