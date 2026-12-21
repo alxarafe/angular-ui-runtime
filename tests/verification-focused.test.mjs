@@ -117,6 +117,7 @@ function browserFixture(t) {
         'tests/browser/specs/menu-popup-review.spec.mjs',
         'tests/browser/specs/common-actions.spec.mjs',
         'tests/browser/specs/menu-presentations.spec.mjs',
+        'tests/browser/specs/vintage-typed-menus.spec.mjs',
         'tests/browser/specs/other.spec.mjs',
     ];
     mkdirSync(join(f.source, 'tests/browser/specs'), { recursive: true });
@@ -146,6 +147,9 @@ test('browser selection admits only qualified suites and supported options', (t)
     );
     assert.deepEqual(browserSelection(f.source, ['menu-presentations']), [
         'specs/menu-presentations.spec.mjs',
+    ]);
+    assert.deepEqual(browserSelection(f.source, ['vintage-typed-menus']), [
+        'specs/vintage-typed-menus.spec.mjs',
     ]);
     for (const args of [
         [],

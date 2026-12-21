@@ -205,8 +205,9 @@ The original late-cancellation failure is retained in
 ./bin/browser-test menu-popup-review --project=mobile --grep "legacy opt-ins"
 ```
 
-The qualified suites are `menu-popup-review`, `common-actions` and
-`menu-presentations`. They run without input captures from other suites. The launcher accepts an exact
+The qualified suites are `menu-popup-review`, `common-actions`,
+`menu-presentations` and `vintage-typed-menus`. They run without input captures
+from other suites. The launcher accepts an exact
 suite stem, optional `--project=desktop` or `--project=mobile`, and optional
 `--grep` followed by a Playwright expression. Other options and suites are rejected
 until their capture dependencies are qualified. The run builds fresh APF packages
