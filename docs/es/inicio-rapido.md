@@ -14,6 +14,12 @@ La distribución técnica se realiza mediante paquetes **Angular Package Format 
 
 Las aplicaciones consumidoras deben utilizar Angular 22 y un entorno de compilación compatible.
 
+Consulta la [guía del entorno consumidor](../consumer-toolchain.md) para las
+configuraciones verificadas, la reproducción mediante el fichero de bloqueo y
+las soluciones condicionales a conflictos de dependencias. Los valores DECIMAL
+canónicos son cadenas (por ejemplo, `1234.50`); con locale `es-ES`, la entrada
+regional utiliza `1234,50`. No confundas el idioma con la configuración regional.
+
 ## Compilar y probar
 
 Desde la raíz del repositorio AUR:

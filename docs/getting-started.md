@@ -12,6 +12,9 @@ To build and run the AUR repository itself:
 
 Node.js, npm, Angular CLI, and Playwright run inside disposable containers. No global installation is required on the build host. The repository uses Node.js 24 and an Angular 22 toolchain in its pinned Docker workflows. An application consuming AUR must use a compatible Angular 22 toolchain.
 
+For tested consumer configurations, lockfile replay and conditional upstream
+dependency conflicts, see the [consumer toolchain guide](consumer-toolchain.md).
+
 ## 2. Verify the source checkout
 
 In a local checkout of the AUR repository:

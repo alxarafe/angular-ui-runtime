@@ -42,6 +42,9 @@ npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 Install desired optional themes by their exact version. Verify these instructions
 against the accepted distribution before claiming registry installation works.
 
+See the [consumer toolchain guide](consumer-toolchain.md) for verified historical
+configurations and conditional strict-resolution workarounds.
+
 ## 2. Bootstrap and select themes
 
 Use the facade as the normal public import root. Additional themes are direct
@@ -85,7 +88,9 @@ controlled form and the [field guide](field-configuration-guide.md) for field
 artifacts and value policies. The retained [independent consumer](examples/independent-consumer/)
 contains complete source, dependency locks and historical reproduction steps.
 It demonstrates automatic, mixed and manual pages with installed public packages.
-Its historical acceptance is not acceptance of a later release candidate.
+Its historical acceptance is not acceptance of a later release candidate. The
+example source is repository-only and is intentionally absent from an isolated
+consumer kit; use the inline guides and installed public types instead.
 
 - Automatic: use `FormComposition` with a `FormDefinition`, typed paths and
   renderer contexts. Handle `fieldChange` and echo the exact value into the
@@ -194,5 +199,5 @@ Use [Showcase](https://github.com/alxarafe/aur-showcase) as a separate consumer
 reference, not as a required runtime dependency. Record any unmet criteria and
 report them rather than inventing APIs or weakening assertions. Historical
 examples and successful compilation alone do not establish release acceptance,
-visual approval or accessibility conformance. The final version/pin update and
-independent AI-assisted acceptance remain release gates.
+visual approval or accessibility conformance. Final installed-consumer acceptance remains a release gate. Historical assisted
+acceptance does not establish successful autonomous integration.

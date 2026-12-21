@@ -64,6 +64,13 @@ permissions, call `session.submit(plan)` and handle the result. A ready submissi
 still requires server validation and authoritative handling. Do not publish a
 successful save merely because an action callback was admitted.
 
+For an exact DECIMAL field, keep canonical values as strings (for example,
+`1234.50`). A localized editor with locale `es-ES` accepts the regional decimal
+separator (for example, `1234,50`); browser tests must enter localized text but
+assert canonical values in document state and submission. Language and locale
+are independent. See [regional formatting](contracts/regional-formatting.md)
+and [decimal validation](contracts/decimal-validation.md).
+
 ## 3. Extend or compose manually
 
 Use `FormSlot` for application content inside a declarative layout, honoring its
@@ -73,6 +80,10 @@ document state; never put the password in a draft or diagnostic. See the [manual
 page guide](manual-page-composition-guide.md) and [field configuration guide](field-configuration-guide.md).
 
 ## Run the verified independent example
+
+This section requires the repository checkout. An isolated consumer kit omits
+the historical example source and QA reports; the inline form above and public
+contracts remain available without them.
 
 The complete [consumer source](examples/independent-consumer/) is retained as a
 small disposable documentation/QA example, not built by the runtime workspace or
