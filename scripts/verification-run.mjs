@@ -348,7 +348,7 @@ export function browserSelection(root, args) {
     if (!existsSync(join(root, 'tests/browser', file)))
         throw new Error(`Unknown browser suite: ${suite}`);
     // Only independently qualified suites may run without the capture workflow.
-    const qualifiedSuites = new Set(['menu-popup-review', 'common-actions']);
+    const qualifiedSuites = new Set(['menu-popup-review', 'common-actions', 'menu-presentations']);
     if (!qualifiedSuites.has(suite)) throw new Error('Focused browser suite not yet qualified');
     const argv = [file];
     const seen = new Set();

@@ -116,6 +116,7 @@ function browserFixture(t) {
     const paths = [
         'tests/browser/specs/menu-popup-review.spec.mjs',
         'tests/browser/specs/common-actions.spec.mjs',
+        'tests/browser/specs/menu-presentations.spec.mjs',
         'tests/browser/specs/other.spec.mjs',
     ];
     mkdirSync(join(f.source, 'tests/browser/specs'), { recursive: true });
@@ -143,6 +144,9 @@ test('browser selection admits only qualified suites and supported options', (t)
         browserSelection(f.source, ['common-actions', '--project=desktop', '--grep', 'disabled']),
         ['specs/common-actions.spec.mjs', '--project=desktop', '--grep', 'disabled'],
     );
+    assert.deepEqual(browserSelection(f.source, ['menu-presentations']), [
+        'specs/menu-presentations.spec.mjs',
+    ]);
     for (const args of [
         [],
         ['../menu-popup-review'],
