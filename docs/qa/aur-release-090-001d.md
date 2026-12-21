@@ -374,3 +374,39 @@ as evidence for their original revisions. Complete the release-wide checks and
 source/evidence reconciliation at the authorized milestone. High Contrast disabled
 control legibility (D5C), login/settings review (D5D), human visual acceptance and
 consumer revalidation (D5E) remain open. No publication is authorized by this record.
+
+## D5E1 — Disabled actions and login/settings correction evidence
+
+The maintainer reported the following directed results on 2026-12-21. These
+are reported results, not independently verified run manifests.
+
+| Scope                                                         | Run identifier                         | Result               |
+| ------------------------------------------------------------- | -------------------------------------- | -------------------- |
+| Disabled action reproduction with corrected alpha calculation | `20261221T095434Z-browser-test-CxgMcx` | 6 failed as expected |
+| High Contrast correction                                      | `20261221T100722Z-browser-test-ZWsK4o` | 6 passed             |
+| Common action regression                                      | `20261221T101037Z-browser-test-u71XQa` | 8 passed             |
+| Forced colors and aria-disabled presentation                  | `20261221T101906Z-browser-test-xl1ouo` | 4 passed             |
+| Showcase pre-authentication theme selection                   | Not supplied                           | 6 passed             |
+| Showcase theme policy terminology                             | Not supplied                           | 40 passed            |
+| Showcase login viewport layout                                | Not supplied                           | 8 passed             |
+
+The initial contrast checks omitted foreground alpha and produced false
+positives. The corrected calculation measured approximately 1.63:1 on black.
+High Contrast now preserves disabled action legibility at the common role
+boundary. The directed tests use a 4.5:1 project acceptance threshold; this
+is not a claim of WCAG conformance for inactive controls. Forced colors are
+emulated, and aria-disabled presentation does not establish activation blocking.
+The eight-test regression includes the six corrected cases; the counts are
+not additive. Four subsequent cases extend the directed coverage.
+
+Showcase uses public theme selection and consumer-owned policy before login,
+clarifies the policy simulation label, and adjusts its own login layout. No
+new runtime capability is required for these consumer changes. Password draft
+preservation across theme changes and visual background/centering acceptance
+are not established by the reported checks.
+
+D5C and D5D directed acceptance is favorable. The final clean source revisions,
+release-wide verification, independent archive reproduction, installed consumer
+revalidation and human visual approval remain pending. Issue #94 remains open.
+The previous C5 archives are historical evidence only. No push, merge, tag or
+publication is authorized by this record.
