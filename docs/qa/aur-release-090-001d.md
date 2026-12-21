@@ -457,3 +457,41 @@ bytes prevent kit creation. The final kit records its authority path alongside
 its documentation commit. The historical C5 report and default kit behavior
 remain unchanged. This mechanism does not itself accept a distribution or
 authorize publication.
+
+## D5E3C1 — Theme transition synchronization
+
+The clean global check at commit `25df06aa341625c36c9cc465d5d60ec6c16cc856`
+failed with exit code 1. The maintainer reported 842 passed, 2 failed and 6
+skipped browser tests. Both failures were mobile scenarios: menu localization
+in High Contrast and terminal keyboard focus indicators in Cyberpunk.
+
+The initial synchronization correction incorrectly required a visible summary
+in Cyberpunk even when the panel was already open. The maintainer reported
+failures in both viewport projects. The revised test requires a visible summary
+only when opening a closed panel. The tests now wait for the selected theme
+and observable presentation state; the Cyberpunk focus test explicitly checks
+compact mobile presentation and the desktop hidden toggle. Real clicks and
+functional assertions are retained.
+
+| Scope | Run identifier | Result |
+| --- | --- | --- |
+| Global check | `20261221T191037Z-check-nNVzje` | FAIL |
+| Menu localization | `20261221T200812Z-browser-test-xoCVC2` | PASS |
+| Cyberpunk terminal focus | `20261221T201619Z-browser-test-HRnuqa` | PASS |
+| Formatting | `20261221T201741Z-format-check-yJkFBI` | PASS |
+
+The four terminal manifests were reviewed. The three successful runs record
+exit code zero and the same source inventory SHA-256:
+`7886b9035869d547442371aecf6302078d08676b41433eed9892a3e1b42ac38b`.
+Their file inventories differ from the failed clean check only in
+`tests/browser/specs/i18n-components.spec.mjs` and
+`tests/browser/specs/menu-popup-review.spec.mjs`. Actual snapshot, log and
+browser result bytes were not included in this evidence bundle. The reported
+browser counts are not independently verified from these manifests.
+
+Focused acceptance is favorable. The original intermittent failure did not
+recur in the reported corrected localization run; this does not establish
+that all runtime races are excluded. None of the four manifests records
+`accepted: true`. D5E3C2 requires a new clean global check after consolidation.
+Final distribution acceptance, independent reproduction, consumer revalidation
+and human visual approval remain pending. No publication is authorized.

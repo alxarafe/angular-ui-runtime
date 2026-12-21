@@ -588,16 +588,23 @@ test('Cyberpunk: rhomboid disclosure follows keyboard focus geometry', async ({ 
     await expect(second).toHaveCSS('outline-style', 'solid');
 });
 
-test('Cyberpunk: terminal controls retain keyboard focus indicators', async ({ page }) => {
+test('Cyberpunk: terminal controls retain keyboard focus indicators', async ({ page }, info) => {
     await page.goto('/default-theme/?scenario=menus&placedMenus=1');
     await choose(page, 'cyberpunk').click();
+    await expect(page.locator('aur-theme-shell')).toHaveClass('theme-cyberpunk');
     const menu = page.locator('[data-aur-menu="primary0"]');
     await expect(menu).toHaveCount(1);
     const panel = menu.locator(':scope > details.aur-cyberpunk-primary-panel');
     const toggle = panel.locator(':scope > summary.aur-cyberpunk-primary-toggle');
-    if (await toggle.isVisible()) {
+    await expect(panel).toHaveCount(1);
+    if (info.project.name === 'mobile') {
+        await expect(panel).toHaveClass(/\bis-compact\b/);
+        await expect(toggle).toBeVisible();
         if (!(await panel.evaluate((node) => node.open))) await toggle.click();
+    } else {
+        await expect(toggle).toBeHidden();
     }
+    await expect(panel).toHaveJSProperty('open', true);
     const link = menu.getByRole('link', { name: 'Native link', exact: true });
     await expect(link).toBeVisible();
     const shape = link.locator('xpath=../..').locator('svg.aur-cyberpunk-tab-shape');

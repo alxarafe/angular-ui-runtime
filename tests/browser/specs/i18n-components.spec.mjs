@@ -57,11 +57,18 @@ test('menus in all five themes retain open details, overflow, consumer labels an
     await page.goto('/default-theme/?scenario=menus&i18n=1');
     for (const theme of themes) {
         await page.getByRole('button', { name: theme, exact: true }).click();
+        await expect(page.locator('aur-theme-shell')).toHaveClass(`theme-${theme}`);
         const toggle = page.getByRole('button', { name: 'More menus', exact: true });
+        await expect(toggle).toBeVisible();
         if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.getByRole('region', { name: 'More menus', exact: true })).toBeVisible();
         const details = page.locator('[data-aur-menu="primary0"] details').first();
-        if (!(await details.getAttribute('open')) && (await details.getAttribute('open')) !== '')
-            await details.locator('summary').click();
+        if (!(await details.evaluate((node) => node.open))) {
+            const summary = details.locator(':scope > summary');
+            await expect(summary).toBeVisible();
+            await summary.click();
+        }
         await expect(details, `${theme}: after opening`).toHaveAttribute('open', '');
         const draft = page.getByRole('textbox', { name: 'Owned draft' });
         await draft.fill('ñ李🙂 exact draft');
