@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-if [[ $# != 2 ]]; then
-  echo 'Usage: bin/consumer-kit ACCEPTED_EXPORT NEW_OUTPUT_DIRECTORY' >&2
+if [[ $# != 2 && $# != 3 ]]; then
+  echo 'Usage: bin/consumer-kit ACCEPTED_EXPORT NEW_OUTPUT_DIRECTORY [c5|final]' >&2
   exit 2
 fi
+authority="${3:-c5}"
+case "$authority" in
+  c5) report_path=docs/qa/aur-release-090-001c.md ;;
+  final) report_path=docs/qa/aur-release-090-final-distribution.md ;;
+  *) echo "Unknown distribution authority: $authority" >&2; exit 2 ;;
+esac
 input="$(cd "$1" && pwd -P)"
 parent="$(cd "$(dirname "$2")" && pwd -P)"
 output="$parent/$(basename "$2")"
@@ -14,12 +20,15 @@ revision="$(git -C "$root" rev-parse HEAD)"
 staging="$(mktemp -d "$parent/.aur-consumer-kit.XXXXXX")"
 trap 'rm -rf -- "$staging"' EXIT
 mkdir "$staging/packages"
-# C5 is the authority for archive identities, not the mutable export directory.
-report="$(git -C "$root" show "$revision:docs/qa/aur-release-090-001c.md")"
+# Only a committed acceptance report can authorize archive identities.
+if ! report="$(git -C "$root" show "$revision:$report_path")"; then
+  echo "Missing committed distribution authority: $authority" >&2
+  exit 1
+fi
 for name in aur ui-runtime ui-theme-default ui-theme-alternative ui-theme-cyberpunk ui-theme-vintage ui-theme-high-contrast; do
   archive="alxarafe-$name-0.9.0-beta.1.tgz"
   hash="$(printf '%s\n' "$report" | awk -F'`' -v name="@alxarafe/$name" '$2 == name && $4 ~ /^[0-9a-f]+$/ && length($4) == 64 {print $4}')"
-  [[ "$hash" =~ ^[0-9a-f]{64}$ ]] || { echo "Missing or ambiguous C5 hash: $name" >&2; exit 1; }
+  [[ "$hash" =~ ^[0-9a-f]{64}$ ]] || { echo "Missing or ambiguous $authority hash: $name" >&2; exit 1; }
   cp -- "$input/$archive" "$staging/packages/$archive"
   printf '%s  packages/%s\n' "$hash" "$archive" >> "$staging/SHA256SUMS"
 done
@@ -28,6 +37,9 @@ done
 mapfile -t paths < <(git -C "$root" ls-tree -r --name-only "$revision" -- README.md README_es.md llms.txt LICENSE NOTICE docs | grep -E '^(README(_es)?\.md|llms\.txt|LICENSE|NOTICE|docs/[^/]+\.md|docs/(architecture|contracts|es)/[^/]+\.md)$')
 git -C "$root" archive "$revision" -- "${paths[@]}" | tar -x -C "$staging"
 printf '%s\n' "$revision" > "$staging/DOCUMENTATION-COMMIT"
+if [[ "$authority" == final ]]; then
+  printf '%s\n' "$report_path" > "$staging/DISTRIBUTION-AUTHORITY"
+fi
 (cd "$staging" && find . -type f ! -name KIT-SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > KIT-SHA256SUMS)
 mv -T -- "$staging" "$output"
 trap - EXIT

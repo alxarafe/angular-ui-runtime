@@ -439,3 +439,21 @@ The focused runner admits both suites; only the selected browser scenarios were
 executed in this task. Full-suite stability, final source correspondence,
 release-wide acceptance and renewed distribution acceptance remain pending.
 None of these manifests sets `accepted: true`. No publication is authorized.
+
+## D5E3B — Distribution authority selection
+
+The existing two-argument consumer-kit invocation retains the historical C5
+behavior. An explicit third argument, `final`, selects the committed report
+`docs/qa/aur-release-090-final-distribution.md` instead. The report must contain
+exactly one SHA-256 table entry per expected package, using the C5 table format.
+Do not create that report until the actual final distribution evidence has been
+reviewed and accepted. Record the build source commit, source inventory, run
+identifiers, reproducibility evidence and seven archive hashes in that report.
+The report commit may differ from the build source commit; do not rebuild the
+accepted archives merely to embed the later evidence commit.
+
+Missing committed reports, missing or ambiguous hashes and mismatched archive
+bytes prevent kit creation. The final kit records its authority path alongside
+its documentation commit. The historical C5 report and default kit behavior
+remain unchanged. This mechanism does not itself accept a distribution or
+authorize publication.
