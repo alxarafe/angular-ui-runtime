@@ -34,7 +34,9 @@ test('six independent menus use exactly one ordered placement across all themes 
         'high-contrast',
         'menu-regions',
     ]) {
-        await page.getByRole('button', { name: theme, exact: true }).click();
+        // Isolate configuration changes from outside pointer and focus dismissal.
+        await expect(firstGroup, `Before theme ${theme}`).toHaveAttribute('open', '');
+        await page.getByRole('button', { name: theme, exact: true }).evaluate((el) => el.click());
         const presentation = ['cyberpunk', 'vintage'].includes(theme) ? theme : 'neutral';
         // Counts and retained values also match the previous theme. Wait for the
         // actual placement, reading every region in one browser task.

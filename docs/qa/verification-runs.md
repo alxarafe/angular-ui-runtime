@@ -206,7 +206,8 @@ The original late-cancellation failure is retained in
 ```
 
 The qualified suites are `menu-popup-review`, `common-actions`,
-`menu-presentations` and `vintage-typed-menus`. They run without input captures
+`menu-presentations`, `vintage-typed-menus`, `menus` and `i18n-components`.
+They run without input captures
 from other suites. The launcher accepts an exact
 suite stem, optional `--project=desktop` or `--project=mobile`, and optional
 `--grep` followed by a Playwright expression. Other options and suites are rejected

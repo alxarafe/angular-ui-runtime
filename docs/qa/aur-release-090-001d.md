@@ -410,3 +410,32 @@ release-wide verification, independent archive reproduction, installed consumer
 revalidation and human visual approval remain pending. Issue #94 remains open.
 The previous C5 archives are historical evidence only. No push, merge, tag or
 publication is authorized by this record.
+
+## D5E2B — Focused configuration-change regression
+
+Three terminal manifests report success and exit code zero on 2026-12-21:
+
+| Scope | Run identifier | Result |
+| --- | --- | --- |
+| Focused verification infrastructure | `20261221T173455Z-test-WF84Vo` | PASS |
+| Six independent menus, both viewport projects | `20261221T173512Z-browser-test-Ix0pBb` | PASS |
+| Menu localization, mobile | `20261221T173638Z-browser-test-vVPfiQ` | PASS |
+
+All three record baseline commit `4f6bf81228fcc66c866bb365a782841dd12b5795`
+and the same dirty source inventory, with changes limited to the focused runner
+and three test files. Snapshot SHA-256:
+`305facec265d7db692b5ef4e85b9fa33fcf307684f72f0ed1e9f302c072fabe5`.
+The manifests were reviewed; actual snapshot files, logs and browser result bytes
+were not supplied with this evidence. Test counts are not independently established.
+
+The menu test isolates programmatic theme selection from outside pointer and
+focus dismissal and retains expansion assertions. The localization test adds
+assertions after opening and before changing language; it does not change runtime
+behavior. Its passing focused run does not establish the cause of the earlier
+failure or exclude intermittent behavior. No runtime or theme correction is
+justified by these results alone.
+
+The focused runner admits both suites; only the selected browser scenarios were
+executed in this task. Full-suite stability, final source correspondence,
+release-wide acceptance and renewed distribution acceptance remain pending.
+None of these manifests sets `accepted: true`. No publication is authorized.

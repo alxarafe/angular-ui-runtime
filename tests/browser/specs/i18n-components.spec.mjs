@@ -62,9 +62,11 @@ test('menus in all five themes retain open details, overflow, consumer labels an
         const details = page.locator('[data-aur-menu="primary0"] details').first();
         if (!(await details.getAttribute('open')) && (await details.getAttribute('open')) !== '')
             await details.locator('summary').click();
+        await expect(details, `${theme}: after opening`).toHaveAttribute('open', '');
         const draft = page.getByRole('textbox', { name: 'Owned draft' });
         await draft.fill('ñ李🙂 exact draft');
         await caret(draft);
+        await expect(details, `${theme}: before language change`).toHaveAttribute('open', '');
         const retained = await remember(page, ['menu-intent', 'menu-links', 'menu-diagnostics']);
         await language(page, 'Spanish', 'es');
         await expect(page.getByRole('button', { name: 'Más menús', exact: true })).toHaveAttribute(

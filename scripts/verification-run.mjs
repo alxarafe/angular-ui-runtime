@@ -353,6 +353,8 @@ export function browserSelection(root, args) {
         'common-actions',
         'menu-presentations',
         'vintage-typed-menus',
+        'menus',
+        'i18n-components',
     ]);
     if (!qualifiedSuites.has(suite)) throw new Error('Focused browser suite not yet qualified');
     const argv = [file];

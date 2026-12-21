@@ -118,6 +118,8 @@ function browserFixture(t) {
         'tests/browser/specs/common-actions.spec.mjs',
         'tests/browser/specs/menu-presentations.spec.mjs',
         'tests/browser/specs/vintage-typed-menus.spec.mjs',
+        'tests/browser/specs/menus.spec.mjs',
+        'tests/browser/specs/i18n-components.spec.mjs',
         'tests/browser/specs/other.spec.mjs',
     ];
     mkdirSync(join(f.source, 'tests/browser/specs'), { recursive: true });
@@ -150,6 +152,10 @@ test('browser selection admits only qualified suites and supported options', (t)
     ]);
     assert.deepEqual(browserSelection(f.source, ['vintage-typed-menus']), [
         'specs/vintage-typed-menus.spec.mjs',
+    ]);
+    assert.deepEqual(browserSelection(f.source, ['menus']), ['specs/menus.spec.mjs']);
+    assert.deepEqual(browserSelection(f.source, ['i18n-components']), [
+        'specs/i18n-components.spec.mjs',
     ]);
     for (const args of [
         [],
