@@ -318,3 +318,59 @@ are not absolute security guarantees.
 D4 functional acceptance is recorded without requiring a C5 rebuild. Issue closure
 requires explicit reconciliation of remaining criteria; D5, D6, D3 documentation
 follow-up and publication authorization remain separate.
+
+## D5B2H — Navigation correction evidence
+
+The D5 runtime baseline is `24ba6b088151ece7735dca7cb38dfbf955df6b50`.
+The following focused results were reported by the maintainer on 2026-12-20.
+The cumulative review patches reconstruct cleanly in sequence from that baseline.
+Run identifiers identify the reported executions; this record does not contain
+or independently verify their manifests, traces or source inventories.
+
+| Scope                                      | Run identifier                         | Result               |
+| ------------------------------------------ | -------------------------------------- | -------------------- |
+| AAA-G09 nested Escape                      | `20261220T110444Z-browser-test-GZkhcD` | 54 passed, 2 skipped |
+| AAA-G08 external containers                | `20261220T130003Z-browser-test-RnasqT` | 70 passed, 2 skipped |
+| AAA-G08 remount and nested policies        | `20261220T131020Z-browser-test-FhjHX0` | 3 passed             |
+| Vintage primary dismissal reproduction     | `20261220T132244Z-browser-test-2UGXUw` | 3 failed as expected |
+| Vintage primary dismissal correction       | `20261220T134238Z-browser-test-dh9mcQ` | 3 passed             |
+| Vintage navigation regression              | `20261220T134729Z-browser-test-cfe0tp` | 79 passed, 5 skipped |
+| Empty outlet and localization reproduction | `20261220T191947Z-browser-test-obP3lY` | 2 failed as expected |
+| Empty outlet and localization regression   | `20261220T200034Z-browser-test-lc5ptm` | 89 passed, 5 skipped |
+| Navigation activation after remount        | `20261220T201729Z-browser-test-7GOASq` | 4 passed             |
+| Cyberpunk focus geometry reproduction      | `20261220T203838Z-browser-test-e4spO5` | 2 failed as expected |
+| Cyberpunk terminal focus correction        | `20261220T210636Z-browser-test-0YBsPv` | 2 passed             |
+| Combined navigation regression             | `20261220T211043Z-browser-test-lnOzj7` | 97 passed, 5 skipped |
+
+The final focused regression supersedes the earlier navigation regression counts;
+they are not additive. The five skips restrict permanent desktop and Vintage
+primary dropdown scenarios to the desktop project. The intermediate compilation
+and locator failures were corrected before the final regression. No additional
+navigation-only execution is required for this report-only change.
+
+### Contract and acceptance boundaries
+
+- AAA-G09 restores nested branch focus on Escape. AAA-G08 adds external transient
+  container coordination with consumer-owned open state and physical DOM ancestry;
+  portal ownership is not implied. Remount notification tests do not establish
+  absence of all retained memory references.
+- Vintage presentation defaults and focus-exit dismissal are documented in the
+  public interaction contract and Spanish guide. Directed dismissal evidence is
+  for the primary desktop menu; secondary and account locations require explicit
+  review. Visual selection versus expansion remains a human acceptance criterion.
+- Empty standalone navigation outlets omit their presentation and recover it when
+  items return. This is not a general typed-menu empty-state policy. Remount does
+  not guarantee preservation of internal presentation state. Localization and
+  action/link activation after remount are covered by focused browser tests.
+- Cyberpunk uses a theme-owned geometric focus indicator with a conventional
+  forced-colors fallback. Automated style and focus assertions do not establish
+  visual approval or accessibility conformance.
+
+D5B focused navigation acceptance is favorable, not final release acceptance.
+The runtime and theme changes invalidate reuse of C5 archives as the final release
+candidate. Renew the distribution and verify affected installed-package consumers,
+including the external AAA-G08 and AAA-G09 cases. Preserve historical D2–D4 results
+as evidence for their original revisions. Complete the release-wide checks and
+source/evidence reconciliation at the authorized milestone. High Contrast disabled
+control legibility (D5C), login/settings review (D5D), human visual acceptance and
+consumer revalidation (D5E) remain open. No publication is authorized by this record.
