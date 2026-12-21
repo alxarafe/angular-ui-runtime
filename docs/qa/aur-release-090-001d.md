@@ -495,3 +495,17 @@ that all runtime races are excluded. None of the four manifests records
 `accepted: true`. D5E3C2 requires a new clean global check after consolidation.
 Final distribution acceptance, independent reproduction, consumer revalidation
 and human visual approval remain pending. No publication is authorized.
+
+## D5E3C2 / D5E3D — Global acceptance and reproducibility
+
+The clean global check `20261221T202822Z-check-8PTSKI` completed with exit zero and
+`accepted: true`. The maintainer reported 844 passed and six skipped browser
+tests. Independent pack runs `20261221T205150Z-pack-pgDyLd` and
+`20261221T205249Z-pack-69N2X2` completed successfully on the same clean source.
+All seven candidate archive identities match across the three runs.
+
+The [final distribution authority](aur-release-090-final-distribution.md)
+records the exact build provenance, run identifiers and SHA-256 values for
+consumer kit creation. Retain the accepted archives without rebuilding after
+this documentation change. Installed consumer revalidation and human visual
+approval remain pending. No publication is authorized.
