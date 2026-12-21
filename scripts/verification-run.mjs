@@ -347,8 +347,9 @@ export function browserSelection(root, args) {
     const file = `specs/${suite}.spec.mjs`;
     if (!existsSync(join(root, 'tests/browser', file)))
         throw new Error(`Unknown browser suite: ${suite}`);
-    // These suites depend on the complete capture producer/consumer workflow.
-    if (suite !== 'menu-popup-review') throw new Error('Focused browser suite not yet qualified');
+    // Only independently qualified suites may run without the capture workflow.
+    const qualifiedSuites = new Set(['menu-popup-review', 'common-actions']);
+    if (!qualifiedSuites.has(suite)) throw new Error('Focused browser suite not yet qualified');
     const argv = [file];
     const seen = new Set();
     for (let i = 0; i < options.length; i++) {
