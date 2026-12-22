@@ -78,7 +78,7 @@ Terminal outcomes are:
 | `incomplete` | Execution did not reach all required successful commands, or could not finalize. |
 
 `accepted: true` is reserved for a successful **complete `check`**, requiring both
-Chromium result sets and matching seven-package archive hashes. `test`, `pack`,
+Chromium result sets and matching archive hashes for the complete distribution inventory. `test`, `pack`,
 formatting and preview never claim full acceptance. An `endedAt` also closes a
 finalized incomplete execution; commands are not resumed into it. Missing/truncated
 JSON, a bootstrap marker or a run without terminal evidence is never acceptance.
