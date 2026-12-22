@@ -49,3 +49,28 @@ No automatic CSS injection, activation or registration is introduced.
 - Revalidate affected installed consumers; retain prior evidence as historical.
 
 No version change, publication, push or merge is implied by this target contract.
+
+## E2B — Facade implementation and directed packaging evidence
+
+Run `20261222T100035Z-pack-4VnPK8` completed successfully (exit 0,
+`accepted: false`) on base commit `7312f728042e41e8a72157361a95e40d049cd7ad`
+with the facade implementation changes present in the frozen source snapshot.
+The source inventory SHA-256 is
+`84013502ec0bf331f8a58309dd93077101d17c27d171876cfa16c2f346f3f35e`.
+Node 24.22.2 and npm 11.19.1 were used.
+
+Both APF facades built successfully. The minimal facade passed seven provider
+tests and the standard facade passed eight, including shared public identities.
+All eight archive SHA-256 and SHA-512 SRI values were independently checked
+against the distribution inventory. Both facade manifests expose their intended
+CSS subpaths and exact internal dependency versions. Independent consumer CSS
+resolution and installation closure remain pending.
+
+Comparison with the previous seven-package consumer kit confirmed that the
+runtime archive is byte-identical. For each of the five theme archives, the
+only differing extracted file is `package/conformance.json`. No theme
+implementation or runtime implementation changes are present in this task.
+
+This directed pack run does not establish full acceptance or independent clean
+build reproducibility. General inventory, verification and consumer kit tooling
+remain to be reconciled in E3.

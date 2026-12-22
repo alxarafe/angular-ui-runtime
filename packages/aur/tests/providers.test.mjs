@@ -159,3 +159,23 @@ test('optional controls keep Default unavailable behavior and compatible active 
         injector.destroy();
     }
 });
+
+import * as minimal from '@alxarafe/aur-minimal';
+import { ALTERNATIVE_THEME } from '@alxarafe/ui-theme-alternative';
+import { CYBERPUNK_THEME } from '@alxarafe/ui-theme-cyberpunk';
+import { VINTAGE_THEME } from '@alxarafe/ui-theme-vintage';
+import { HIGH_CONTRAST_THEME } from '@alxarafe/ui-theme-high-contrast';
+
+test('standard facade shares minimal identities and additional theme definitions', () => {
+    for (const key of Object.keys(minimal)) assert.equal(facade[key], minimal[key], key);
+    for (const [key, theme] of Object.entries({
+        ALTERNATIVE_THEME,
+        CYBERPUNK_THEME,
+        VINTAGE_THEME,
+        HIGH_CONTRAST_THEME,
+    }))
+        assert.equal(facade[key], theme);
+    assert.throws(() =>
+        createEnvironmentInjector([minimal.provideAur(), facade.provideAur()], root),
+    );
+});
