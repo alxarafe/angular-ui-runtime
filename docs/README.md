@@ -32,6 +32,7 @@
 ## Development and quality
 
 - [Working agreement](../AGENTS.md)
+- [Development distribution contract](contracts/development-distribution.md)
 - [Pre-beta contract-first delivery policy](qa/aur-pre-beta-contract-first.md) · [Original architecture audit](qa/aur-pre-beta-audit-001a.md)
 - [Verification policy](qa/verification-policy.md) and [execution evidence](qa/verification-runs.md)
 - [0.9 release contract disposition](qa/aur-release-090-001b.md)

@@ -1,0 +1,90 @@
+# Development distribution contract
+
+AUR-DEV-DISTRIBUTION-001B defines the approved policy for local beta candidates.
+This is a contract for subsequent implementation, not a claim that the tools
+or consumer workflows are already qualified.
+
+## Versions and branches
+
+- `main` represents the latest published release; `dev` integrates development.
+  Feature and development fix branches originate from `dev`.
+- A local candidate targeting `0.9.0-beta.2` uses
+  `0.9.0-beta.2-dev.N`, where N is a positive integer. Increment N for each
+  newly distributed candidate in that release series; do not reuse an identity
+  for different bytes. A commit alone does not require a new candidate.
+- All eight official packages in a candidate share the exact version, including
+  internal ordinary dependencies and exact internal peers. Preserve external
+  dependency ranges, lock resolutions and integrity values unless separately
+  authorized. Update active version metadata consistently, including workspace,
+  lock root, theme manifests and runtime version export. Historical records and
+  negative fixtures are not rewritten.
+- Development versions are never published to npm. The staged package manifests
+  must set `private: true` and omit publication configuration. Publication tools
+  must reject development candidates independently of this manifest protection.
+  Local packing and installation of these manifests require qualification.
+- A public beta uses the official release version and public publication
+  metadata. Changing from a development version to a public version requires
+  separate authorization, a fresh build and release acceptance; renaming an
+  archive is not promotion.
+
+## Candidate identity and evidence
+
+Reuse the existing Docker pack workflow, APF staging, package inventory and
+verification manifests. Do not introduce source aliases, a parallel packer or
+an additional registry as a prerequisite. A distributed candidate must contain
+all eight archives, their SHA-256 and SHA-512 integrity values, and a reference
+or copy of the exact execution manifest, source commit, source inventory digest,
+lock and toolchain identity. Require a clean committed source for distribution;
+focused dirty-tree builds remain valid development evidence but are not issued
+candidates. Preserve the actual build provenance.
+
+Use a new immutable candidate directory, not the mutable `current` export alias.
+Maintain a retained candidate ledger mapping each version to its source identity
+and archive digests. Refuse a conflicting reuse within that ledger, including
+when issuing from another branch. Identical re-export may be allowed only after
+integrity verification. A local ledger is not a global concurrency guarantee;
+coordinate candidate numbers between maintainers and preserve the ledger across
+workspaces or transfers. Do not silently overwrite an issued candidate.
+
+The kit must carry the matching public documentation and identify its revision.
+Keep historical official consumer kits and release authorities unchanged.
+A development kit must not claim official release acceptance. A successful pack
+is evidence of packing only, not a successful complete check.
+
+## Consumer integration
+
+The default consumer configuration uses the published npm version. An explicitly
+authorized local integration imports the required archives from one verified
+candidate. The standard facade requires all eight; the minimal facade requires
+three. Use strict peer resolution and public exports only, without source links,
+force, legacy peer resolution or consumer overrides of AUR behavior.
+
+Consumer import must verify version, archive identity and hashes before changing
+pins. Treat manifest, lock and inventory changes as one transaction; preserve
+unrelated dependency resolutions and restore the prior state on failure.
+Qualify fresh installation and npm ci for each supported facade and restoration
+of the official pins. Consumers may remain on different candidates. Never mix
+internal AUR versions in one installation. Consumer changes require their own
+repository authorization.
+
+## Acceptance and release
+
+Use focused Docker checks for each change. Record the scope and limits of each
+candidate's validation. Real consumer feedback informs the next beta's scope;
+not every backlog item must be completed before a release. Before publication,
+qualify the actual official release state under the existing verification and
+reproducibility policies, including independent builds where required. Preserve
+separate authorization for version changes, pushes, merges and npm publication.
+
+## Implementation gates
+
+- Coordinated version management and regression tests, including malformed
+  versions and preservation of unrelated metadata.
+- Development manifest protection and explicit publication rejection.
+- Immutable development kit generation and conflict detection against retained
+  candidate evidence, reusing existing inventory and verification mechanisms.
+- Qualification of the first local candidate and both facade installations.
+- Independent L4B FRONT integration and rollback to the published distribution.
+
+Command names and implementation details remain subject to these gates. Do not
+advertise unqualified commands as available.
