@@ -198,3 +198,15 @@ report them rather than inventing APIs or weakening assertions. Historical
 examples and successful compilation alone do not establish release acceptance,
 visual approval or accessibility conformance. Final installed-consumer acceptance remains a release gate. Historical assisted
 acceptance does not establish successful autonomous integration.
+
+## Consumer presentation and document protection
+
+Use the existing discard and navigation protection APIs rather than implementing
+parallel session guards. Pass the browser target explicitly to
+`protectBeforeUnload(session, window)` and dispose the returned cleanup on owner
+destruction; omit the target during SSR.
+
+For application-owned CSS, `--aur-*` tokens are optional overrides, not resolved
+palette values. Follow the [consumer token examples](contracts/design-tokens.md#consumer-owned-components)
+and review every supported theme visually, especially foreground/background
+contrast. Passing functional browser tests does not establish visual acceptance.

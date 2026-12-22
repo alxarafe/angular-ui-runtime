@@ -171,9 +171,17 @@ The library provides reusable presentation and local editing/validation utilitie
 - Effective permissions, contextual actions, routing, and navigation policies.
 - HTTP/API transport, authentication, persistence, transactions, and concurrency rules.
 - Server-side validation and mapping of backend errors to the UI.
-- Connect `DocumentSession` to application-managed submission/readback and map accepted data to stable UI keys; see the [save lifecycle contract](contracts/document-state.md#operational-save-lifecycle-aur-state-save-001). Confirmation before discarding changes and navigation protection remain pending.
+- Connect `DocumentSession` to application-managed submission/readback and map accepted data to stable UI keys; see the [save lifecycle contract](contracts/document-state.md#operational-save-lifecycle-aur-state-save-001). Confirmation before discarding changes and navigation protection are available through `DocumentSession.requestDiscard` and `NavigationProtection.requestLeave`; the application owns the confirmation dialog and navigation adapters.
 
 Do not treat `validateField()` or `validateDocument()` as server authorization or successful persistence. A `pending` result still requires deferred server validation; successful local validation alone is not permission to claim a save succeeded.
+
+For browser unload protection, call `protectBeforeUnload(session, window)` in a
+browser-owned lifecycle and call the returned cleanup function on destruction.
+Omitting the target is SSR-safe but installs no browser listener. See the
+[document protection contract](contracts/document-state.md).
+
+For consumer-owned markup, follow the [token fallback examples](contracts/design-tokens.md#consumer-owned-components).
+Do not assume optional `--aur-*` properties are populated by official themes.
 
 ## 8. Troubleshooting
 

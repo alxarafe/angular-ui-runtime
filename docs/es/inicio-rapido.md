@@ -172,3 +172,15 @@ La etiqueta de navegación convencional controlada, tanto independiente como
 en el shell, utiliza la traducción `aur.theme.default.navigation` y sigue el
 idioma activo. Esta regla de elementos vacíos no se generaliza a todos los
 menús tipados. Consulta el [contrato de interacción](../contracts/theme-interaction-policies.md#empty-standalone-navigation).
+
+## Protección de documentos y presentación propia
+
+Usa `DocumentSession.requestDiscard` y `NavigationProtection.requestLeave` para
+la confirmación de descarte y la navegación controlada por la aplicación.
+`protectBeforeUnload(session, window)` requiere el destino explícito en el
+navegador; omitirlo es seguro en SSR, pero no instala el listener. Ejecuta la
+función de limpieza al destruir el propietario.
+
+Para componentes propios, los tokens `--aur-*` son opcionales. Consulta los
+[ejemplos de resolución de tokens](../contracts/design-tokens.md#consumer-owned-components)
+y revisa visualmente texto y fondo en todos los temas admitidos.

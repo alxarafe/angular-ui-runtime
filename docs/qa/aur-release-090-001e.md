@@ -156,5 +156,31 @@ is a bounded pattern scan, not a guarantee of absence of secrets.
 
 These consumer results are maintainer-reported evidence, not an independent
 re-execution by the reviewer. No new runtime or theme implementation change
-was required. The autonomous OpenCode evaluation and human visual approval
-remain pending. No push, merge, tag or npm publication is authorized.
+was required. The autonomous OpenCode evaluation is recorded below. Human visual approval
+of the official release remains pending. No push, merge, tag or npm publication is authorized.
+
+## E7C2 — Autonomous consumer evaluation (Auria)
+
+The independent OpenCode consumer used the distributed packages and documentation
+without maintainer implementation assistance. Its reported matrix contains 30 PASS,
+zero FAIL, one BLOCKED (static server SPA fallback) and two NOT TESTED criteria
+(full accessibility audit and real authenticated backend). It reported 17 unit
+passes, strict Docker installation, production build with a 993.90 kB budget
+warning, zero audit vulnerabilities and passing browser suites. These are reported
+execution results, not independently rerun tests. The snapshot contains source,
+lockfile, scripts and reports; original execution logs were not supplied.
+
+Human review of six settings screenshots confirms structural theme switching and
+an independent Aurora presentation. Visual integration is not fully accepted:
+Alternative and Cyberpunk show nearly white text on white panels; High Contrast
+shows yellow text on white panels. Vintage retains consumer-specific styling.
+Auria's `.panel` uses `var(--aur-surface, #fff)` without the documented palette
+fallback. This explains the observed surface mismatch; a corrected rendering has
+not been tested. No runtime defect is established by this observation.
+
+The beta evaluation objective is satisfied, not production certification. Preserve
+Auria unchanged as evaluation evidence. Clarify optional tokens, discard and
+explicit browser protection in public documentation. Defer a possible simpler
+public effective-presentation access mechanism to development after publication;
+no API or implementation change is authorized by this record. L4B and ARP
+integration will inform subsequent betas and stable 1.0 acceptance.

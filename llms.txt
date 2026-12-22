@@ -32,7 +32,7 @@ All eight packages share the candidate version. Register themes explicitly with 
 - [Password field](docs/contracts/password-field.md): ephemeral secret handling.
 - [Internationalization](docs/internationalization-guide.md): independent language and locale.
 - [Theme architecture](docs/architecture/theme-presentation.md): public presentation boundaries and pending capabilities.
-- [Design tokens](docs/contracts/design-tokens.md): supported customization.
+- [Design tokens](docs/contracts/design-tokens.md): optional overrides, consumer CSS fallback examples and visual review; do not assume resolved `--aur-*` values.
 
 ## Optional
 

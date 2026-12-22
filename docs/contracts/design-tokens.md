@@ -4,8 +4,8 @@
 
 Tokens are optional CSS custom properties with the public `--aur-` prefix. There
 is no TypeScript token catalog, provider, warning or mandatory declaration. All
-55 implemented tokens have effective consumers. The seven APF packages, versions,
-dependencies, CSS exports and explicit CSS loading contract are unchanged.
+55 implemented tokens have effective consumers. The current eight-package distribution retains the explicit CSS loading and token
+precedence contracts.
 
 Install/register using the usual `provideAur()` or advanced `provideThemeRuntime`
 composition, and load `@alxarafe/aur/theme.css`. Default needs no token declarations.
@@ -60,6 +60,33 @@ outside a shell reads its inherited tokens and then its own fallbacks. External
 shells can consume these same public properties; no deep Default selectors are
 necessary. CSS layers were evaluated but not adopted: fallback-at-consumption
 already preserves inheritance and existing unlayered consumer rules/order.
+
+## Consumer-owned components
+
+Prefer public presentation components and roles where they meet the requirement.
+For custom markup, optional `--aur-*` properties are override inputs, not a
+complete resolved palette. A literal white fallback alone can produce white
+surfaces with inherited light text in dark themes. Resolve foreground and
+background together using the documented legacy palette inputs:
+
+```css
+.application-panel {
+    background: var(--aur-surface, var(--theme-surface, #fff));
+    color: var(--aur-text, var(--theme-text, #172c46));
+    border: 1px solid var(--aur-border, var(--theme-border, currentColor));
+}
+
+.application-control {
+    background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, #fff)));
+    color: var(--aur-control-text, var(--aur-text, var(--theme-text, #172c46)));
+}
+```
+
+These are consumer CSS examples, not a new resolved-token API or a guarantee of
+contrast in arbitrary scopes. Do not depend on private `--_aur-theme-*` properties
+or official theme DOM. Check actual foreground/background pairs, focus, selected
+and disabled states in every supported theme, including High Contrast. Human
+visual review is necessary even when functional tests pass.
 
 ## Implemented catalog
 

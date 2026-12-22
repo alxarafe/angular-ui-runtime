@@ -45,5 +45,6 @@ Use the eight archives from the accepted check with the `facades` kit authority.
 The documentation commit may differ from the build commit; do not rebuild merely
 to embed it. The final eight-package kit and the D2, assisted D3 and Showcase consumers
 have been qualified as recorded in `aur-release-090-001e.md`. The autonomous
-OpenCode evaluation, remote badge verification and human visual approval remain
-pending. No version, dependency or publication change is authorized.
+OpenCode evaluation has met its beta integration objective, with visual and
+reproducibility limitations recorded in `aur-release-090-001e.md`. Remote badge
+verification and official release human visual approval remain pending. No version, dependency or publication change is authorized.

@@ -31,3 +31,12 @@ recompilar la aplicación.
 
 Valida con paquetes públicos instalados, peers estrictos, ambas fachadas y los
 contratos de teclado y accesibilidad. Compilar no acredita conformidad.
+
+## Presentación propia del consumidor
+
+Los tokens `--aur-*` son personalizaciones opcionales, no una paleta resuelta.
+Los componentes propios deben resolver conjuntamente texto y fondo mediante las
+alternativas documentadas. Consulta los
+[ejemplos de tokens](../contracts/design-tokens.md#consumer-owned-components).
+Revisa visualmente todos los temas admitidos, incluido Alto contraste, sin
+utilizar propiedades privadas ni modificar los temas oficiales.

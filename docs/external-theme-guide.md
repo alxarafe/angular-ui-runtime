@@ -30,3 +30,11 @@ cannot be installed into a running application without a rebuild.
 
 Validate against installed public archives, strict peers, both facades and
 keyboard/accessibility contracts. Do not claim conformance solely from compilation.
+
+## Consumer-owned presentation
+
+A theme may supply semantic overrides, but official themes do not populate every
+`--aur-*` token. Custom application markup must resolve the documented palette
+fallbacks for both text and surfaces. See the
+[consumer token examples](contracts/design-tokens.md#consumer-owned-components).
+Do not use private theme properties or require changes to official themes.
