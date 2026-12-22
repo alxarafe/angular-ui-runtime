@@ -33,6 +33,7 @@ import {
     menuDismissalFocus,
     menuFocusEpoch,
 } from './menu-presentation-gate.js';
+import { dismissEnclosingNavigation, observeNavigationPointer } from './navigation-container.js';
 import type { MenuFocusTarget, MenuPresentation } from './menu-presentation.js';
 
 /** Internal authority for retained shell-owned menus. Standalone outlets use their inputs. */
@@ -80,7 +81,11 @@ export function menuInteractionOwnsFocus(
     standalone: true,
     template: '<ng-container #target />',
     styles: [':host{display:block;min-width:0}'],
-    host: { '(focusin)': 'captureFocus()' },
+    host: {
+        '(focusin)': 'captureFocus()',
+        '(focusout)': 'leaveFocus($event)',
+        '(keydown.escape)': 'escape($event)',
+    },
 })
 export class AurMenuPresentationOutlet {
     readonly menu = input.required<MenuDefinition>();
@@ -104,6 +109,7 @@ export class AurMenuPresentationOutlet {
         },
         () => this.restoreDismissedFocus(),
         (mount, reason): boolean => this.dismissContainer(mount, reason),
+        () => dismissEnclosingNavigation(this.root.nativeElement),
     );
     private readonly projection = computed(() => {
         this.revision();
@@ -115,7 +121,8 @@ export class AurMenuPresentationOutlet {
             return undefined;
         }
         const implementation = this.resolver.resolveComponent('menu');
-        const mode = this.interactionMode();
+        const mode =
+            this.interactionMode() ?? implementation.defaultInteractionModes?.[source.menu.kind];
         const policy = mode
             ? this.resolver.resolveNavigationPolicy(mode, this.interactionPolicy())
             : undefined;
@@ -150,11 +157,8 @@ export class AurMenuPresentationOutlet {
             const itemId = presentation?.interactionItem?.(path);
             if (itemId !== undefined) this.gate.dismissOutsideScope(current.mount, itemId);
         };
-        document.addEventListener('pointerdown', outside, true);
-        this.owner.onDestroy(() => {
-            document.removeEventListener('pointerdown', outside, true);
-            this.gate.destroy();
-        });
+        observeNavigationPointer(document, outside, this.owner);
+        this.owner.onDestroy(() => this.gate.destroy());
         effect(() => {
             const container = this.target();
             if (!container) return;
@@ -213,6 +217,41 @@ export class AurMenuPresentationOutlet {
             }
         });
     }
+    protected escape(event: Event): void {
+        if (!(event instanceof KeyboardEvent) || event.defaultPrevented || this.owner.destroyed)
+            return;
+        const current = this.projection();
+        const presentation = this.component?.instance;
+        const root = this.root.nativeElement;
+        const node = root.ownerDocument.activeElement;
+        const target = presentation?.activeTarget();
+        if (
+            !current ||
+            this.rendered?.mount !== current.mount ||
+            !node ||
+            !menuInteractionOwnsFocus(node, root, presentation) ||
+            !target ||
+            !this.gate.dismissFocusedBranch(current.mount, target)
+        )
+            return;
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    protected leaveFocus(event: FocusEvent): void {
+        const current = this.projection();
+        const root = this.root.nativeElement;
+        const destination = event.relatedTarget;
+        if (
+            !current ||
+            this.rendered?.mount !== current.mount ||
+            !(destination instanceof Node) ||
+            menuInteractionOwnsFocus(destination, root, this.component?.instance)
+        )
+            return;
+        this.gate.dismissOutside(current.mount);
+    }
+
     protected captureFocus(): void {
         const node = this.root.nativeElement.ownerDocument.activeElement;
         const target = this.component?.instance.activeTarget();

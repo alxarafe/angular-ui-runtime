@@ -94,3 +94,11 @@ use a skewed decorative face on the existing native tab buttons: selection,
 keyboard navigation, focus and retained panels remain owned by the runtime.
 Forced colors retain native surfaces. Neither presentation requires a
 consumer override or an additional theme registration.
+
+## Facade consumers
+
+The standard `@alxarafe/aur` facade installs this theme and reexports
+`CYBERPUNK_THEME`. Load `@alxarafe/aur/cyberpunk.css` explicitly.
+With `@alxarafe/aur-minimal`, declare `@alxarafe/ui-theme-cyberpunk` directly,
+import its definition and load its `theme.css`. Register it with
+`provideAur({ themes: [CYBERPUNK_THEME] })` and activate it through `ThemeService`.

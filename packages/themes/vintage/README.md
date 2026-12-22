@@ -77,3 +77,11 @@ and list selection checkbox a classic inset face. The existing checked and
 indeterminate properties drive the marks; no value conversion, ARIA role
 replacement or event handler is introduced. Document input presence remains
 owned by its editor. Forced colors retain native rendering and focus.
+
+## Facade consumers
+
+The standard `@alxarafe/aur` facade installs this theme and reexports
+`VINTAGE_THEME`. Load `@alxarafe/aur/vintage.css` explicitly.
+With `@alxarafe/aur-minimal`, declare `@alxarafe/ui-theme-vintage` directly,
+import its definition and load its `theme.css`. Register it with
+`provideAur({ themes: [VINTAGE_THEME] })` and activate it through `ThemeService`.

@@ -5,11 +5,18 @@
     "entryFile": "src/public-api.ts"
   },
   "allowedNonPeerDependencies": [
-    "^@alxarafe/ui-runtime$",
-    "^@alxarafe/ui-theme-default$"
+    "^@alxarafe/aur-minimal$",
+    "^@alxarafe/ui-theme-alternative$",
+    "^@alxarafe/ui-theme-cyberpunk$",
+    "^@alxarafe/ui-theme-vintage$",
+    "^@alxarafe/ui-theme-high-contrast$"
   ],
   "assets": [
     "theme.css",
+    "alternative.css",
+    "cyberpunk.css",
+    "vintage.css",
+    "high-contrast.css",
     "README.md",
     "LICENSE",
     "NOTICE"

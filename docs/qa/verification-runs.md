@@ -78,7 +78,7 @@ Terminal outcomes are:
 | `incomplete` | Execution did not reach all required successful commands, or could not finalize. |
 
 `accepted: true` is reserved for a successful **complete `check`**, requiring both
-Chromium result sets and matching seven-package archive hashes. `test`, `pack`,
+Chromium result sets and matching archive hashes for the complete distribution inventory. `test`, `pack`,
 formatting and preview never claim full acceptance. An `endedAt` also closes a
 finalized incomplete execution; commands are not resumed into it. Missing/truncated
 JSON, a bootstrap marker or a run without terminal evidence is never acceptance.
@@ -205,7 +205,10 @@ The original late-cancellation failure is retained in
 ./bin/browser-test menu-popup-review --project=mobile --grep "legacy opt-ins"
 ```
 
-The initial qualified suite is `menu-popup-review`. The launcher accepts an exact
+The qualified suites are `menu-popup-review`, `common-actions`,
+`menu-presentations`, `vintage-typed-menus`, `menus` and `i18n-components`.
+They run without input captures
+from other suites. The launcher accepts an exact
 suite stem, optional `--project=desktop` or `--project=mobile`, and optional
 `--grep` followed by a Playwright expression. Other options and suites are rejected
 until their capture dependencies are qualified. The run builds fresh APF packages

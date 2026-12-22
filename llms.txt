@@ -4,6 +4,14 @@
 
 Use installed public APF declarations and current contracts. The application owns business rules, permissions, transport, navigation and persistence; AUR owns reusable semantic UI and editing; themes own presentation. Never import private source paths or invent APIs.
 
+## Choose the distribution
+
+- `@alxarafe/aur`: standard facade, all five official themes; import their definitions and CSS from its public exports.
+- `@alxarafe/aur-minimal`: same runtime API and provider, Default only; declare additional theme packages directly.
+- `@alxarafe/ui-runtime`: advanced standalone engine.
+
+All eight packages share the candidate version. Register themes explicitly with `provideAur({ themes: [...] })`, load CSS explicitly, and activate via `ThemeService`. Do not mix facade and low-level providers in one injector. See the installation guide for local archives and publication restrictions.
+
 ## Start here
 
 - [AI integration guide](docs/ai-integration.md): exact current package versions, installation, ownership, examples, limitations and release acceptance.
@@ -12,7 +20,7 @@ Use installed public APF declarations and current contracts. The application own
 - [Form quickstart](docs/form-quickstart.md): minimal controlled form and runnable example.
 - [Field configuration](docs/field-configuration-guide.md): semantic fields and exact values.
 - [Manual pages](docs/manual-page-composition-guide.md): automatic, mixed and independent fields, password entry.
-- [Independent consumer](docs/examples/independent-consumer/README.md): historical installed-package example and reproduction.
+- [External theme authoring](docs/external-theme-guide.md): independent theme packaging and integration.
 
 ## Contracts
 
@@ -24,7 +32,7 @@ Use installed public APF declarations and current contracts. The application own
 - [Password field](docs/contracts/password-field.md): ephemeral secret handling.
 - [Internationalization](docs/internationalization-guide.md): independent language and locale.
 - [Theme architecture](docs/architecture/theme-presentation.md): public presentation boundaries and pending capabilities.
-- [Design tokens](docs/contracts/design-tokens.md): supported customization.
+- [Design tokens](docs/contracts/design-tokens.md): optional overrides, consumer CSS fallback examples and visual review; do not assume resolved `--aur-*` values.
 
 ## Optional
 

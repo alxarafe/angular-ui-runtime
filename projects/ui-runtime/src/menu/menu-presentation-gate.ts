@@ -103,6 +103,7 @@ export class MenuPresentationGate {
             mount: object,
             reason: 'outside' | 'terminal' | 'escape',
         ) => boolean = () => false,
+        private readonly terminal: () => void = () => {},
     ) {}
 
     update(
@@ -268,6 +269,25 @@ export class MenuPresentationGate {
         );
     }
 
+    /** Close the deepest reachable branch containing the current logical focus. */
+    dismissFocusedBranch(mount: object, target: MenuFocusTarget): boolean {
+        this.refresh();
+        const current = this.current;
+        if (!current || current.mount !== mount || !menuFocusEpoch(current, target)) return false;
+        const item = current.items.get(target.itemId)!;
+        const path: string[] = JSON.parse(item.path);
+        let children = current.context.items;
+        let branch: ItemEpoch | undefined;
+        for (const id of path) {
+            const entry = children.find((child) => child.id === id);
+            if (!entry) return false;
+            if (entry.children.length && entry.expanded) branch = current.items.get(id);
+            else if (id !== target.itemId) return false;
+            children = entry.children;
+        }
+        return !!branch && this.dismiss(current, (entry) => entry === branch);
+    }
+
     /** A recognized item protects its own scope, not other transient scopes. */
     dismissOutsideScope(mount: object, itemId: string): boolean {
         this.refresh();
@@ -312,16 +332,18 @@ export class MenuPresentationGate {
             current?.mount === origin.mount &&
             live &&
             live.activation === item.activation &&
-            !live.disclosure &&
-            live.policy?.closeOnTerminalActivation
-        )
-            this.dismiss(
-                current,
-                (entry) => entry.scope === live.scope,
-                live.scope === '' && current.policy?.closeOnTerminalActivation
-                    ? 'terminal'
-                    : undefined,
-            );
+            !live.disclosure
+        ) {
+            if (live.policy?.closeOnTerminalActivation)
+                this.dismiss(
+                    current,
+                    (entry) => entry.scope === live.scope,
+                    live.scope === '' && current.policy?.closeOnTerminalActivation
+                        ? 'terminal'
+                        : undefined,
+                );
+            this.terminal();
+        }
     }
 
     private request(origin: MenuProjection, intent: MenuPresentationIntent): boolean {

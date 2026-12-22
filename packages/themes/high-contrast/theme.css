@@ -30,3 +30,17 @@
     --_aur-theme-hover-surface: #202020;
     --_aur-theme-selected-surface: #303030;
 }
+
+/* Disabled ordinary actions remain readable without relying on color alone. */
+.theme-high-contrast .aur-action-button:is(:disabled, [aria-disabled='true']) {
+    color: #d0d0d0;
+    opacity: 1;
+    border-style: dashed;
+}
+
+@media (forced-colors: active) {
+    .theme-high-contrast .aur-action-button:is(:disabled, [aria-disabled='true']) {
+        color: GrayText;
+        border-color: GrayText;
+    }
+}

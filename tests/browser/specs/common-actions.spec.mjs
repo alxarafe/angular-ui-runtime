@@ -117,3 +117,125 @@ test('new native action inherits the ordinary action family through all installe
         await toggle.click();
     }
 });
+
+// Scoped to the official opaque black High Contrast action surface.
+const disabledContrast = (button) =>
+    button.evaluate((node) => {
+        const style = getComputedStyle(node);
+        let opacity = 1;
+        for (let parent = node; parent; parent = parent.parentElement)
+            opacity *= Number(getComputedStyle(parent).opacity);
+        const [red, green, blue, alpha = 1] = style.color.match(/[\d.]+/g).map(Number);
+        const luminance = [red, green, blue]
+            .map((channel) => (channel * alpha * opacity) / 255)
+            .map((value) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+            .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+        return {
+            color: style.color,
+            background: style.backgroundColor,
+            colorScheme: style.colorScheme,
+            opacity,
+            alpha,
+            contrast: (luminance + 0.05) / 0.05,
+        };
+    });
+
+test('High Contrast: disabled action labels remain legible', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=common-actions&facade');
+    await page.getByRole('button', { name: 'high-contrast', exact: true }).click();
+    await expect(page.locator('[data-theme]')).toHaveAttribute('data-theme', 'high-contrast');
+    const group = page.getByTestId('common-actions');
+    const ordinary = group.getByRole('button', { name: 'Ordinary action', exact: true });
+    const future = group.getByRole('button', { name: 'Future action', exact: true });
+    const toggle = page.getByRole('button', { name: 'Toggle actions', exact: true });
+    await toggle.click();
+    await page.mouse.move(0, 0);
+    await waitForTransitions(group);
+    for (const button of [ordinary, future]) {
+        await expect(button).toBeDisabled();
+        await expect(button).toHaveCSS('border-top-style', 'dashed');
+        await expect(button).toHaveCSS('opacity', '1');
+        const appearance = await disabledContrast(button);
+        console.log(JSON.stringify(appearance));
+        expect.soft(appearance.background).toBe('rgb(0, 0, 0)');
+        expect.soft(appearance.contrast, JSON.stringify(appearance)).toBeGreaterThanOrEqual(4.5);
+        await button.evaluate((node) => node.click());
+    }
+    await expect(page.getByTestId('ordinary-count')).toHaveText('0');
+    await expect(page.getByTestId('future-count')).toHaveText('0');
+});
+
+for (const scheme of ['light', 'dark']) {
+    test(`High Contrast: disabled list actions remain legible (${scheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.goto('/default-theme/?scenario=common-actions&facade');
+        await page.getByRole('button', { name: 'high-contrast', exact: true }).click();
+        await expect(page.locator('[data-theme]')).toHaveAttribute('data-theme', 'high-contrast');
+        const group = page.getByTestId('list-actions');
+        await expect(group.getByRole('button', { name: 'New record', exact: true })).toBeEnabled();
+        await waitForTransitions(group);
+        for (const name of ['Clear selection', 'Calculate selection']) {
+            const button = group.getByRole('button', { name, exact: true });
+            await expect(button).toBeDisabled();
+            await expect(button).toHaveCSS('border-top-style', 'dashed');
+            await expect(button).toHaveCSS('opacity', '1');
+            const appearance = await disabledContrast(button);
+            console.log(name, JSON.stringify(appearance));
+            expect.soft(appearance.background).toBe('rgb(0, 0, 0)');
+            expect
+                .soft(appearance.contrast, JSON.stringify(appearance))
+                .toBeGreaterThanOrEqual(4.5);
+            await button.evaluate((node) => node.click());
+        }
+        await expect(page.getByTestId('list-count')).toHaveText('0');
+    });
+}
+
+test('High Contrast: disabled action presentation respects forced colors', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/default-theme/?scenario=common-actions&facade');
+    await page.getByRole('button', { name: 'high-contrast', exact: true }).click();
+    await expect(page.locator('[data-theme]')).toHaveAttribute('data-theme', 'high-contrast');
+    const group = page.getByTestId('common-actions');
+    const ordinary = group.getByRole('button', { name: 'Ordinary action', exact: true });
+    const future = group.getByRole('button', { name: 'Future action', exact: true });
+    await page.getByRole('button', { name: 'Toggle actions', exact: true }).click();
+    await waitForTransitions(group);
+    const grayText = await group.evaluate((node) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'GrayText';
+        probe.style.forcedColorAdjust = 'none';
+        node.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+    });
+    for (const button of [ordinary, future]) {
+        await expect(button).toBeDisabled();
+        await expect(button).toHaveCSS('color', grayText);
+        await expect(button).toHaveCSS('border-top-color', grayText);
+        await expect(button).toHaveCSS('border-top-style', 'dashed');
+        await expect(button).toHaveCSS('opacity', '1');
+        await button.evaluate((node) => node.click());
+    }
+    await expect(page.getByTestId('ordinary-count')).toHaveText('0');
+    await expect(page.getByTestId('future-count')).toHaveText('0');
+});
+
+test('High Contrast: aria-disabled action inherits disabled presentation', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=common-actions&facade');
+    await page.getByRole('button', { name: 'high-contrast', exact: true }).click();
+    await expect(page.locator('[data-theme]')).toHaveAttribute('data-theme', 'high-contrast');
+    const group = page.getByTestId('common-actions');
+    const future = group.getByRole('button', { name: 'Future action', exact: true });
+    await future.evaluate((node) => node.setAttribute('aria-disabled', 'true'));
+    await page.mouse.move(0, 0);
+    await waitForTransitions(group);
+    await expect(future).toBeDisabled();
+    await expect(future).toHaveCSS('border-top-style', 'dashed');
+    await expect(future).toHaveCSS('opacity', '1');
+    const appearance = await disabledContrast(future);
+    expect(appearance.background).toBe('rgb(0, 0, 0)');
+    expect(appearance.contrast).toBeGreaterThanOrEqual(4.5);
+    // ARIA describes state; the consuming component owns activation policy.
+});

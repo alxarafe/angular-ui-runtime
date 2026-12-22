@@ -110,3 +110,10 @@ inputs remain supported; their new semantic counterparts win at consumption.
 Palettes use public theme class scopes rather than a deep Default shell selector.
 An ancestor override is inherited; a local component token can refine one instance.
 No JavaScript style injection or automatic CSS loading is introduced.
+
+## Facade consumers
+
+The standard `@alxarafe/aur` facade installs this theme and reexports
+`DEFAULT_THEME`. Load `@alxarafe/aur/theme.css` explicitly.
+Both facades register Default through `provideAur()`; do not register it twice.
+The minimal facade exposes `@alxarafe/aur-minimal/theme.css`.

@@ -52,7 +52,11 @@ if (!expected.facade) {
         }
     }
 } else {
-    const facade = await load('@alxarafe/aur');
+    const minimal = await load('@alxarafe/aur-minimal');
+    const facade = expected.packages.includes('@alxarafe/aur')
+        ? await load('@alxarafe/aur')
+        : minimal;
+    for (const key of Object.keys(minimal)) assert.equal(facade[key], minimal[key], key);
     const defaults = await load('@alxarafe/ui-theme-default');
     for (const api of [runtime, defaults])
         for (const key of Object.keys(api)) assert.equal(facade[key], api[key], key);

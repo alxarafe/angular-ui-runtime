@@ -54,3 +54,11 @@ The active theme scope supplies internal presentation defaults. Public semantic
 tokens inherited from a consumer ancestor or set on a local component take
 precedence over those defaults.
 No JavaScript style injection or automatic CSS loading is introduced.
+
+## Facade consumers
+
+The standard `@alxarafe/aur` facade installs this theme and reexports
+`HIGH_CONTRAST_THEME`. Load `@alxarafe/aur/high-contrast.css` explicitly.
+With `@alxarafe/aur-minimal`, declare `@alxarafe/ui-theme-high-contrast` directly,
+import its definition and load its `theme.css`. Register it with
+`provideAur({ themes: [HIGH_CONTRAST_THEME] })` and activate it through `ThemeService`.

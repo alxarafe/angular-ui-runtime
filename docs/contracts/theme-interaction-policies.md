@@ -79,14 +79,43 @@ now. NAV-03 and unrelated presentation gaps remain outside this task.
 
 A menu placement may declare `interactionMode: 'permanent' | 'transient'`.
 The shell forwards this semantic mode independently of region orientation.
-Omission preserves the existing topbar default and compatibility behavior in
-other regions. Invalid, conflicting or unavailable placements do not carry
+Omission preserves the existing topbar default; otherwise the outlet can use
+the presentation default described below, or retain legacy compatibility. Invalid, conflicting or unavailable placements do not carry
 an explicit mode into host-owned overflow. Legacy opt-ins and explicit root scopes are described below.
 
 Retained shell menu outlets receive placement mode updates even when their
 region and presentation remain unchanged. Each typed menu has its own gate;
 dismissing one transient menu does not clear a separate permanent menu's
 expansion. This isolates typed menu owners; explicit root scopes below also isolate items within one menu.
+
+### Presentation default interaction mode
+
+A `MenuPresentationType` may declare the optional static
+`defaultInteractionModes`, a sparse map from `MenuKind` to
+`NavigationInteractionMode`. The controlled outlet uses its supplied
+`interactionMode` first (including a mode supplied by the shell), then the
+resolved presentation default for that menu kind. Without either, the legacy
+compatibility path remains available. Policy properties are resolved separately
+using the precedence above; explicit root scopes retain their own modes.
+
+Vintage HAL NR/1 declares `primary`, `secondary` and `account` as transient.
+This is a semantic default, not an inference from orientation or viewport size.
+A consumer requiring permanent navigation can explicitly supply `permanent`.
+The directed desktop acceptance covers the primary dropdown; it does not
+independently certify every secondary or account placement.
+
+### Focus leaving a controlled menu
+
+For controlled menu outlets, `closeOnOutsideInteraction` admits both outside
+pointer interaction and a focus transition to an identifiable node outside the
+outlet and its presentation-owned interaction roots. The latter uses the same
+outside dismissal gate, including scope policy and live mount checks. Focus
+moving inside that boundary does not request outside dismissal. A null or
+non-node `relatedTarget` does not request dismissal through this focus handler;
+this is not a general window-blur or detached-popup focus guarantee.
+
+The external `AurNavigationContainer` directive retains its separate pointer,
+terminal and Escape contract below; this focus handler does not extend it.
 
 ### Independent root scopes within a typed menu
 
@@ -207,3 +236,56 @@ closure supersedes pending branch focus restoration, which could reopen it.
 Cyberpunk captures its compact summary only when focus was inside the panel
 content and verifies that the same panel is still closed before focusing it.
 Escape retains its synchronous focus behavior. Mounted Cyberpunk coverage includes pointer focus transfer and terminal activation.
+
+## External transient navigation containers
+
+`AurNavigationContainer` is a standalone directive exported by
+`@alxarafe/ui-runtime`. A shell presentation can import it alongside its
+existing navigation outlet, without replacing the inherited menu.
+
+```html
+<button #navigationToggle type="button"
+    [attr.aria-expanded]="opened()"
+    (click)="opened.set(!opened())">Navigation</button>
+<aside [hidden]="!opened()"
+    [aurNavigationContainer]="opened()"
+    [aurNavigationToggle]="navigationToggle"
+    (aurNavigationDismissed)="opened.set(false)">
+    <ng-content select='[aur-theme-region="navigation-before"]' />
+</aside>
+```
+
+The presentation owns the open state, visibility, accessible toggle and label.
+The directive requests dismissal through `aurNavigationDismissed` with reason
+`outside`, `terminal` or `escape`. It does not mutate the presentation state.
+The optional `aurNavigationPolicy` input supplies sparse overrides, resolved
+before active theme, base theme, technical Default and transient runtime defaults.
+Only outside and terminal policy properties affect this wrapper; branch expansion
+remains the responsibility of the menu. Escape is not a policy switch.
+
+Outside pointer interaction excludes the wrapper and its toggle. Admitted
+terminal menu activations notify enclosing registered wrappers, innermost first;
+each applies its own policy. Escape handled by an inner branch or wrapper takes
+precedence. Escape focus recovery occurs after rendering only if the wrapper
+actually closed and focus has not moved to another element. A rejected request
+leaves state under presentation control. Registration and pointer observation
+are retired on destruction.
+
+The current association uses physical DOM ancestry, not logical Angular
+projection ownership or arbitrary portal relationships. This directive does not
+provide general overlay coordination or a contract for detached popup roots.
+It is intended for transient wrappers, not permanent navigation trees.
+
+## Empty standalone navigation
+
+`aur-theme-navigation` does not instantiate a navigation presentation when its
+`items` input is empty, with or without an explicit `interactionMode`. The
+outlet host remains available. When items become available again, the outlet
+mounts the appropriate presentation with the current inputs and event bindings.
+Presentation-local state is not guaranteed to survive this destruction and
+remount. Projected navigation outside this outlet is unaffected.
+
+The controlled legacy navigation label in standalone and shell outlets uses
+the `aur.theme.default.navigation` translation and follows the active language.
+This empty-items rule is specific to the standalone navigation outlet; it does
+not define a general empty-menu policy for typed menu presentations.

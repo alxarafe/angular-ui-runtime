@@ -311,3 +311,318 @@ for (const id of themes) {
         await expect(draft).toHaveValue('Transition draft');
     });
 }
+
+for (const id of ['default', 'alternative']) {
+    test(`${id}: AAA-G09 permanent nested Escape restores branch focus`, async ({ page }, info) => {
+        test.skip(info.project.name !== 'desktop', 'Desktop permanent navigation only');
+        await page.goto('/default-theme/?scenario=menus&popupReview=1&mixedReview=1');
+        if (id !== 'default') await choose(page, id).click();
+        await expect(page.locator('aur-theme-shell')).toHaveClass(`theme-${id}`);
+        const menu = page.locator('[data-aur-menu="popup-primary"]');
+        const outer = summary(menu, 'first');
+        const inner = summary(menu, 'nested-a');
+        const action = menu.getByRole('button', { name: 'Action A', exact: true });
+        await outer.focus();
+        await page.keyboard.press('Enter');
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', true);
+        await inner.focus();
+        await page.keyboard.press('Space');
+        await expect(branch(menu, 'nested-a')).toHaveJSProperty('open', true);
+        await action.focus();
+        await expect(action).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(branch(menu, 'nested-a')).toHaveJSProperty('open', false);
+        await expect(action).toBeHidden();
+        await expect(inner).toBeFocused();
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', true);
+        await page.keyboard.press('Escape');
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', false);
+        await expect(outer).toBeFocused();
+        await expect(menu).toBeVisible();
+        await expect(page.getByTestId('menu-intent')).toHaveText('');
+    });
+}
+
+for (const reason of ['outside', 'terminal', 'escape']) {
+    test(`AAA-G08 external shell container closes on ${reason}`, async ({ page }) => {
+        await page.goto('/default-theme/?scenario=menus&popupReview=1');
+        await choose(page, 'menu-adaptive').click();
+        const toggle = page.getByRole('button', { name: 'External navigation', exact: true });
+        const container = page.getByTestId('external-navigation');
+        const menu = container.locator('[data-aur-menu="popup-primary"]');
+        await toggle.click();
+        await expect(menu).toBeVisible();
+        if (reason === 'outside') {
+            await page.getByLabel('Owned draft').click();
+        } else if (reason === 'terminal') {
+            await summary(menu, 'first').click();
+            await summary(menu, 'nested-a').click();
+            await menu.getByRole('button', { name: 'Action A', exact: true }).click();
+            await expect(page.getByTestId('menu-intent')).toHaveText('popup-primary/a');
+        } else {
+            await summary(menu, 'first').focus();
+            await page.keyboard.press('Escape');
+        }
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await expect(container).toBeHidden();
+        if (reason === 'escape') await expect(toggle).toBeFocused();
+        if (reason === 'outside') await expect(page.getByLabel('Owned draft')).toBeFocused();
+    });
+}
+
+for (const scenario of [
+    'nested Escape',
+    'inside parent',
+    'outside policy',
+    'rejected Escape',
+    'remount',
+]) {
+    test(`AAA-G08 external shell ${scenario}`, async ({ page }) => {
+        await page.goto('/default-theme/?scenario=menus&popupReview=1');
+        await choose(page, 'menu-adaptive').click();
+        const toggle = page.getByRole('button', { name: 'External navigation', exact: true });
+        const outer = page.getByTestId('external-navigation');
+        const inner = page.getByTestId('inner-navigation');
+        const innerToggle = outer.getByRole('button', { name: 'Inner navigation', exact: true });
+        await toggle.click();
+        if (scenario === 'remount') {
+            await choose(page, 'default').click();
+            await expect(outer).toHaveCount(0);
+            await choose(page, 'menu-adaptive').click();
+            await toggle.click();
+            await page.getByLabel('Owned draft').click();
+            await expect(outer).toBeHidden();
+            await expect(page.getByLabel('Owned draft')).toBeFocused();
+            return;
+        }
+        if (scenario === 'rejected Escape') {
+            const reject = outer.getByRole('button', { name: 'Reject outer dismissal' });
+            await reject.click();
+            await reject.press('Escape');
+            await expect(outer).toBeVisible();
+            await expect(reject).toBeFocused();
+            return;
+        }
+        if (scenario === 'outside policy')
+            await outer.getByRole('button', { name: 'Keep inner open' }).click();
+        await innerToggle.click();
+        const target = inner.getByRole('button', { name: 'Inner target' });
+        await expect(target).toBeVisible();
+        if (scenario === 'nested Escape') {
+            await target.press('Escape');
+            await expect(inner).toBeHidden();
+            await expect(innerToggle).toBeFocused();
+            await expect(outer).toBeVisible();
+            await innerToggle.press('Escape');
+            await expect(outer).toBeHidden();
+            await expect(toggle).toBeFocused();
+        } else {
+            const sibling = outer.getByRole('button', { name: 'Reject outer dismissal' });
+            await sibling.click();
+            if (scenario === 'outside policy') await expect(inner).toBeVisible();
+            else await expect(inner).toBeHidden();
+            await expect(outer).toBeVisible();
+            await expect(sibling).toBeFocused();
+        }
+    });
+}
+
+test('AAA-G08 external shell remount emits one dismissal', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=menus&popupReview=1');
+    const toggle = page.getByRole('button', { name: 'External navigation', exact: true });
+    const count = page.getByTestId('adaptive-dismissals');
+    for (let cycle = 0; cycle < 3; cycle++) {
+        await choose(page, 'menu-adaptive').click();
+        await expect(count).toHaveText(String(cycle));
+        await toggle.click();
+        await page.getByLabel('Owned draft').click();
+        await expect(count).toHaveText(String(cycle + 1));
+        await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        await choose(page, 'default').click();
+        await expect(toggle).toHaveCount(0);
+    }
+});
+
+for (const keep of ['outer', 'probe']) {
+    test(`AAA-G08 external shell terminal policy keeps ${keep}`, async ({ page }) => {
+        await page.goto('/default-theme/?scenario=menus&popupReview=1');
+        await choose(page, 'menu-adaptive').click();
+        const toggle = page.getByRole('button', { name: 'External navigation', exact: true });
+        await toggle.click();
+        await page.getByRole('button', { name: `Keep ${keep} on terminal` }).click();
+        await page.getByRole('button', { name: 'Enable terminal probe' }).click();
+        const menu = page
+            .getByTestId('external-navigation')
+            .locator('[data-aur-menu="popup-primary"]');
+        await summary(menu, 'first').click();
+        await summary(menu, 'nested-a').click();
+        await menu.getByRole('button', { name: 'Action A', exact: true }).click();
+        await expect(page.getByTestId('menu-intent')).toHaveText('popup-primary/a');
+        await expect(page.getByTestId('probe-dismissals')).toHaveText(keep === 'probe' ? '0' : '1');
+        await expect(page.getByTestId('adaptive-dismissals')).toHaveText(
+            keep === 'outer' ? '0' : '1',
+        );
+        await expect(toggle).toHaveAttribute('aria-expanded', keep === 'outer' ? 'true' : 'false');
+    });
+}
+
+for (const reason of ['pointer', 'focus', 'terminal']) {
+    test(`Vintage: primary dropdown dismisses on ${reason}`, async ({ page }, info) => {
+        test.skip(info.project.name !== 'desktop', 'Desktop dropdown presentation');
+        await start(page, 'vintage');
+        const menu = page.locator('[data-aur-menu="popup-primary"]');
+        const draft = page.getByLabel('Owned draft');
+        await summary(menu, 'first').click();
+        await summary(menu, 'nested-a').click();
+        const action = menu.getByRole('button', { name: 'Action A', exact: true });
+        await expect(action).toBeVisible();
+        await action.focus();
+        if (reason === 'terminal') {
+            await action.click();
+            await expect(page.getByTestId('menu-intent')).toHaveText('popup-primary/a');
+        } else {
+            if (reason === 'pointer') await draft.click();
+            else await draft.focus();
+            await expect(draft).toBeFocused();
+            await expect(page.getByTestId('menu-intent')).toHaveText('');
+        }
+        await expect(branch(menu, 'first')).toHaveJSProperty('open', false);
+        await expect(action).toBeHidden();
+        await expect(draft).toHaveValue('Unsaved');
+    });
+}
+
+test('projected typed navigation does not render an empty legacy landmark', async ({ page }) => {
+    await start(page, 'default');
+    await choose(page, 'menu-adaptive').click();
+    await choose(page, 'External navigation').click();
+    const container = page.getByTestId('external-navigation');
+    await expect(container.locator('[data-aur-menu="popup-primary"]')).toBeVisible();
+    await expect(container.locator('aur-theme-navigation nav')).toHaveCount(0);
+});
+
+test('controlled legacy navigation uses the localized landmark label', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=menus&legacyReview=1');
+    await choose(page, 'Toggle legacy opt-in').click();
+    for (const host of [page.getByTestId('standalone-legacy'), page.locator('aur-theme-shell')]) {
+        const menu = host.locator('[data-aur-menu="legacy-navigation"]');
+        await expect(menu).toHaveAttribute('aria-label', 'Application sections');
+    }
+});
+
+for (const controlled of [false, true]) {
+    test(`standalone navigation follows empty items (controlled=${controlled})`, async ({
+        page,
+    }) => {
+        await page.goto('/default-theme/?scenario=menus&legacyReview=1');
+        if (controlled) await choose(page, 'Toggle legacy opt-in').click();
+        const host = page.getByTestId('standalone-legacy');
+        const nav = host.locator('nav');
+        await expect(nav).toHaveCount(1);
+        await choose(page, 'Toggle standalone items').click();
+        await expect(nav).toHaveCount(0);
+        await choose(page, 'Toggle standalone items').click();
+        await expect(nav).toHaveCount(1);
+        await expect(nav).toHaveAttribute('aria-label', 'Application sections');
+    });
+}
+
+for (const controlled of [false, true]) {
+    test(`standalone navigation activates after remount (controlled=${controlled})`, async ({
+        page,
+    }) => {
+        await page.goto('/default-theme/?scenario=menus&legacyReview=1');
+        if (controlled) await choose(page, 'Toggle legacy opt-in').click();
+        const host = page.getByTestId('standalone-legacy');
+        const nav = host.locator('nav');
+        const intent = page.getByTestId('menu-intent');
+        const draft = page.getByLabel('Owned draft');
+        await draft.fill('Remount draft');
+        await expect(nav).toHaveCount(1);
+        await choose(page, 'Toggle standalone items').click();
+        await expect(nav).toHaveCount(0);
+        await choose(page, 'Toggle standalone items').click();
+        await expect(nav).toHaveCount(1);
+        if (controlled) await summary(nav, 'legacy-group').click();
+        await nav.getByRole('button', { name: 'Legacy action', exact: true }).click();
+        await expect(intent).toHaveText('standalone/legacy-action');
+        if (controlled) await summary(nav, 'legacy-group').click();
+        await nav.getByRole('link', { name: 'Legacy link', exact: true }).click();
+        await expect(intent).toHaveText('link/legacy-link');
+        expect(new URL(page.url()).hash).toBe('');
+        await expect(draft).toHaveValue('Remount draft');
+    });
+}
+
+test('controlled legacy navigation updates localized labels reactively', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=menus&legacyReview=1');
+    await choose(page, 'Toggle legacy opt-in').click();
+    const menus = page.locator('[data-aur-menu="legacy-navigation"]');
+    await expect(menus).toHaveCount(2);
+    for (const [button, label] of [
+        ['Spanish navigation labels', 'Secciones de la aplicación'],
+        ['English navigation labels', 'Application sections'],
+    ]) {
+        await choose(page, button).click();
+        await expect(menus.nth(0)).toHaveAttribute('aria-label', label);
+        await expect(menus.nth(1)).toHaveAttribute('aria-label', label);
+    }
+});
+
+test('Cyberpunk: rhomboid disclosure follows keyboard focus geometry', async ({ page }) => {
+    await start(page, 'cyberpunk');
+    await revealPrimary(page, 'cyberpunk');
+    const menu = page.locator('[data-aur-menu="popup-primary"]');
+    const first = summary(menu, 'first');
+    const second = summary(menu, 'second');
+    const shape = second.locator('svg.aur-cyberpunk-tab-shape');
+    await first.focus();
+    await page.keyboard.press('Tab');
+    await expect(second).toBeFocused();
+    await expect(shape).toBeVisible();
+    await expect(second).toHaveCSS('outline-style', 'none');
+    await expect(shape.locator('path')).toHaveCSS('stroke-dasharray', '8px, 3px');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(second).toBeFocused();
+    await expect(shape).toBeHidden();
+    await expect(second).toHaveCSS('outline-style', 'solid');
+});
+
+test('Cyberpunk: terminal controls retain keyboard focus indicators', async ({ page }, info) => {
+    await page.goto('/default-theme/?scenario=menus&placedMenus=1');
+    await choose(page, 'cyberpunk').click();
+    await expect(page.locator('aur-theme-shell')).toHaveClass('theme-cyberpunk');
+    const menu = page.locator('[data-aur-menu="primary0"]');
+    await expect(menu).toHaveCount(1);
+    const panel = menu.locator(':scope > details.aur-cyberpunk-primary-panel');
+    const toggle = panel.locator(':scope > summary.aur-cyberpunk-primary-toggle');
+    await expect(panel).toHaveCount(1);
+    if (info.project.name === 'mobile') {
+        await expect(panel).toHaveClass(/\bis-compact\b/);
+        await expect(toggle).toBeVisible();
+        if (!(await panel.evaluate((node) => node.open))) await toggle.click();
+    } else {
+        await expect(toggle).toBeHidden();
+    }
+    await expect(panel).toHaveJSProperty('open', true);
+    const link = menu.getByRole('link', { name: 'Native link', exact: true });
+    await expect(link).toBeVisible();
+    const shape = link.locator('xpath=../..').locator('svg.aur-cyberpunk-tab-shape');
+    await page.keyboard.press('Tab');
+    await link.focus();
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS('outline-style', 'none');
+    await expect(shape.locator('path')).toHaveCSS('stroke-dasharray', '8px, 3px');
+    await page.emulateMedia({ forcedColors: 'active' });
+    await expect(link).toBeFocused();
+    await expect(link).toHaveCSS('outline-style', 'solid');
+    await expect(shape).toBeHidden();
+    await page.emulateMedia({ forcedColors: 'none' });
+    if (!(await branch(menu, 'group').evaluate((node) => node.open)))
+        await summary(menu, 'group').click();
+    const action = menu.getByRole('button', { name: 'Repeated action', exact: true });
+    await action.press('Tab');
+    await action.focus();
+    await expect(action).toBeFocused();
+    await expect(action).toHaveCSS('outline-style', 'solid');
+});

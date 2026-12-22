@@ -1,0 +1,4 @@
+Angular UI Runtime (AUR) distribution facade
+Copyright Alxarafe contributors
+Licensed under the Apache License, Version 2.0.
+Runtime and Default are external dependencies, not embedded copies.

@@ -15,6 +15,7 @@ import { join, resolve } from 'node:path';
 import { readonlyRegistry, digest } from './readonly-registry.mjs';
 import {
     aurPackage,
+    minimalPackage,
     runtimePackage,
     defaultPackage,
     THEME_IDS,
@@ -58,12 +59,12 @@ async function run(cwd, args, { failure = false, env = {} } = {}) {
         throw new Error(`${args.join(' ')} failed (${result.code}): ${result.output.slice(-6000)}`);
     return result;
 }
-const originals = [runtimePackage, ...THEME_IDS.map(themePackage), aurPackage];
+const originals = [runtimePackage, ...THEME_IDS.map(themePackage), minimalPackage, aurPackage];
 const catalog = new Map(originals.map((pkg) => [pkg.name, pkg]));
 const fixturePaths = [];
 let registry;
 try {
-    // These private APF fixtures are test data, never part of the seven-package distribution.
+    // These private APF fixtures are test data, never part of the public distribution.
     const tools = workspace('fixtures');
     for (const file of ['package.json', 'package-lock.json']) cpSync(file, join(tools, file));
     await run(tools, ['npm', 'ci', '--no-audit', '--no-fund']);
@@ -140,6 +141,14 @@ export const EXTERNAL_THEME: ThemeDefinition={id:'qa-override',cssClass:'theme-q
         ]);
     const cases = [
         { id: 'A', direct: [aurPackage.name], facade: true, themes: [], build: true, ci: true },
+        { id: 'M', direct: [minimalPackage.name], facade: true, themes: [], build: true, ci: true },
+        {
+            id: 'ME',
+            direct: [minimalPackage.name, '@alxarafe/qa-css'],
+            facade: true,
+            themes: [['@alxarafe/qa-css', 'EXTERNAL_THEME']],
+            build: true,
+        },
         {
             id: 'B',
             direct: [aurPackage.name, themePackage('cyberpunk').name],
@@ -251,6 +260,9 @@ export const EXTERNAL_THEME: ThemeDefinition={id:'qa-override',cssClass:'theme-q
                 runtimePackage.name,
                 ...(scenario.id === 'H' ? [] : [defaultPackage.name]),
                 ...scenario.direct,
+                ...(scenario.direct.includes(aurPackage.name)
+                    ? [minimalPackage.name, ...THEME_IDS.map((id) => themePackage(id).name)]
+                    : []),
             ]),
         ];
         const tree = validateTree(dir, expected);
@@ -286,7 +298,13 @@ export const EXTERNAL_THEME: ThemeDefinition={id:'qa-override',cssClass:'theme-q
         });
         if (scenario.build) {
             if (scenario.facade) {
-                let source = readFileSync('tests/distribution/main.ts', 'utf8');
+                const facadeName = scenario.direct.includes(aurPackage.name)
+                    ? aurPackage.name
+                    : minimalPackage.name;
+                let source = readFileSync('tests/distribution/main.ts', 'utf8').replace(
+                    aurPackage.name,
+                    facadeName,
+                );
                 source = source
                     .replace(
                         '// ADDITIONAL_IMPORTS',
@@ -302,7 +320,7 @@ export const EXTERNAL_THEME: ThemeDefinition={id:'qa-override',cssClass:'theme-q
                 writeFileSync(
                     join(dir, 'src/styles.css'),
                     [
-                        "@import '@alxarafe/aur/theme.css';",
+                        `@import '${facadeName}/theme.css';`,
                         ...scenario.themes.map(([name]) => `@import '${name}/theme.css';`),
                         ...(scenario.id === 'A'
                             ? ['aur-form { --aur-control-padding: 12px; --aur-radius: 9px; }']

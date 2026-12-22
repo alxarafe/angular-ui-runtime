@@ -12,6 +12,9 @@ To build and run the AUR repository itself:
 
 Node.js, npm, Angular CLI, and Playwright run inside disposable containers. No global installation is required on the build host. The repository uses Node.js 24 and an Angular 22 toolchain in its pinned Docker workflows. An application consuming AUR must use a compatible Angular 22 toolchain.
 
+For tested consumer configurations, lockfile replay and conditional upstream
+dependency conflicts, see the [consumer toolchain guide](consumer-toolchain.md).
+
 ## 2. Verify the source checkout
 
 In a local checkout of the AUR repository:
@@ -31,10 +34,11 @@ Only the explicit testbed preview publishes a local listening port. Verification
 ./bin/pack
 ```
 
-The command creates seven archives in `artifacts/`:
+The command creates eight archives in `artifacts/`:
 
 ```text
 alxarafe-aur-0.9.0-beta.1.tgz
+alxarafe-aur-minimal-0.9.0-beta.1.tgz
 alxarafe-ui-runtime-0.9.0-beta.1.tgz
 alxarafe-ui-theme-default-0.9.0-beta.1.tgz
 alxarafe-ui-theme-alternative-0.9.0-beta.1.tgz
@@ -53,14 +57,13 @@ The normal distribution is the APF facade. Only after publication is confirmed:
 npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 ```
 
-This resolves runtime and Default without installing any other theme. Configure
-`providers: [provideAur()]`, importing `provideAur` and runtime APIs from
-`@alxarafe/aur`. Load `@alxarafe/aur/theme.css` once in global styles. The explicit
+This installs the minimal facade, runtime and all five official themes. For Default only, install `@alxarafe/aur-minimal@0.9.0-beta.1` instead. Use the chosen facade as the import root for `provideAur` and runtime APIs.
+Configure `providers: [provideAur()]`. Load its `theme.css` once in global styles. The explicit
 CSS order is Default (facade or original export), additional themes, consumer CSS.
 No customization/tokens are needed. Installation does not register providers,
 render components, activate themes or edit the application's Angular configuration.
 For additional themes use `provideAur({ themes: [CYBERPUNK_THEME] })`, importing the
-theme from its separately installed public package. A CSS-only theme requires
+theme from the standard facade, or from its directly installed public package when using the minimal facade. A CSS-only theme requires
 only id/cssClass. Call once per EnvironmentInjector; parent/child configurations
 are independent. Do not also configure provideThemeRuntime in that injector.
 
@@ -71,17 +74,13 @@ and Default when directly installing one official additional theme. This is not 
 pnpm/Yarn guarantee. No public publication or dist-tag has been authorized. The intended npm tag is
 `beta`; use the exact version for reproducible installation.
 
-Before publication, install the facade, runtime and Default archives together:
+Before publication, copy all eight verified archives from one build into an otherwise empty `vendor/aur/` directory and install them together for the standard distribution:
 
 ```bash
-npm install --strict-peer-deps \
-  ./vendor/aur/alxarafe-aur-0.9.0-beta.1.tgz \
-  ./vendor/aur/alxarafe-ui-runtime-0.9.0-beta.1.tgz \
-  ./vendor/aur/alxarafe-ui-theme-default-0.9.0-beta.1.tgz
+npm install --strict-peer-deps ./vendor/aur/*.tgz
 ```
 
-Copy those three archives from the same verified build first. Installing the
-facade archive alone cannot resolve unavailable dependencies. The following
+For minimal installation, explicitly install only the `aur-minimal`, runtime and Default archives. Installing a facade archive alone cannot resolve unavailable dependencies. The following
 explicit runtime/Default route is for advanced consumers.
 
 
@@ -172,9 +171,17 @@ The library provides reusable presentation and local editing/validation utilitie
 - Effective permissions, contextual actions, routing, and navigation policies.
 - HTTP/API transport, authentication, persistence, transactions, and concurrency rules.
 - Server-side validation and mapping of backend errors to the UI.
-- Connect `DocumentSession` to application-managed submission/readback and map accepted data to stable UI keys; see the [save lifecycle contract](contracts/document-state.md#operational-save-lifecycle-aur-state-save-001). Confirmation before discarding changes and navigation protection remain pending.
+- Connect `DocumentSession` to application-managed submission/readback and map accepted data to stable UI keys; see the [save lifecycle contract](contracts/document-state.md#operational-save-lifecycle-aur-state-save-001). Confirmation before discarding changes and navigation protection are available through `DocumentSession.requestDiscard` and `NavigationProtection.requestLeave`; the application owns the confirmation dialog and navigation adapters.
 
 Do not treat `validateField()` or `validateDocument()` as server authorization or successful persistence. A `pending` result still requires deferred server validation; successful local validation alone is not permission to claim a save succeeded.
+
+For browser unload protection, call `protectBeforeUnload(session, window)` in a
+browser-owned lifecycle and call the returned cleanup function on destruction.
+Omitting the target is SSR-safe but installs no browser listener. See the
+[document protection contract](contracts/document-state.md).
+
+For consumer-owned markup, follow the [token fallback examples](contracts/design-tokens.md#consumer-owned-components).
+Do not assume optional `--aur-*` properties are populated by official themes.
 
 ## 8. Troubleshooting
 

@@ -5,6 +5,7 @@
 - [AI integration guide](ai-integration.md) · [llms.txt](../llms.txt)
 
 - [Installation and configuration](getting-started.md) · [Guía rápida en español](es/inicio-rapido.md)
+- [Consumer toolchain and reproducible installation](consumer-toolchain.md)
 - [Public API and feature status](api-overview.md)
 - [Application validation and submission](contracts/application-validation.md)
 - [Internationalization guide](internationalization-guide.md)
@@ -17,6 +18,7 @@
 
 ## Architecture and contracts
 
+- [External theme authoring](external-theme-guide.md) · [Temas externos](es/temas-externos.md)
 - [Theme presentation architecture](architecture/theme-presentation.md)
 - [Theme interaction policies — navigation contract](contracts/theme-interaction-policies.md)
 - [Presentation family specialization](contracts/presentation-family-specialization.md) · [Transversal audit and pending work](qa/presentation-family-audit.md)

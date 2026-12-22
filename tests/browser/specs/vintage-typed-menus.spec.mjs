@@ -68,10 +68,18 @@ test('HAL NR/1 typed disclosures and overflow retain controlled state and logica
     await expect(action).toBeFocused();
     await action.click();
     await expect(page.getByTestId('menu-intent')).toHaveText('primary0/action');
+    await expect(first.locator('details')).not.toHaveAttribute('open', '');
+    await expect(action).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await summary.press('Enter');
     await expect(first.getByRole('button', { name: 'Disabled action' })).toBeDisabled();
     await first.getByRole('link', { name: 'Native link' }).click();
     await expect(page.getByTestId('menu-links')).toHaveText('1');
     await expect(page.getByTestId('menu-intent')).toHaveText('primary0/native');
+    // The consumer cancels native navigation synchronously.
+    await expect(first.locator('details')).toHaveAttribute('open', '');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(action).toBeVisible();
     await action.focus();
     await page.keyboard.press('Escape');
     await expect(summary).toBeFocused();
@@ -138,6 +146,10 @@ test('HAL NR/1 dropdown rows align and desktop navigation overlays the workspace
     await expect(action).toHaveCSS('background-color', 'rgb(0, 0, 128)');
     await action.click();
     await expect(page.getByTestId('menu-intent')).toHaveText('primary0/action');
+    await expect(popup).toBeHidden();
+    await expect.poll(contentTop).toBe(before);
+    await summary.press('Enter');
+    await expect(popup).toBeVisible();
     await action.focus();
     await page.keyboard.press('Escape');
     await expect(summary).toBeFocused();

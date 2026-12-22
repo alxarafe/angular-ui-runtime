@@ -4,7 +4,7 @@
 
 La distribución técnica se realiza mediante paquetes **Angular Package Format (APF)**. El motor y cada tema son paquetes separados. Una aplicación decide cuáles instalar, qué componentes utilizar y cómo conectar los datos y servicios propios.
 
-> **Estado actual:** los siete paquetes declaran `0.9.0-beta.1`. Son candidatos a publicación pública en npm, todavía no publicados ni aceptados definitivamente. No es una versión 1.0.
+> **Estado actual:** los ocho paquetes declaran `0.9.0-beta.1`. Son candidatos a publicación pública en npm, todavía no publicados ni aceptados definitivamente. No es una versión 1.0.
 
 ## Requisitos para compilar AUR
 
@@ -14,6 +14,12 @@ La distribución técnica se realiza mediante paquetes **Angular Package Format 
 
 Las aplicaciones consumidoras deben utilizar Angular 22 y un entorno de compilación compatible.
 
+Consulta la [guía del entorno consumidor](../consumer-toolchain.md) para las
+configuraciones verificadas, la reproducción mediante el fichero de bloqueo y
+las soluciones condicionales a conflictos de dependencias. Los valores DECIMAL
+canónicos son cadenas (por ejemplo, `1234.50`); con locale `es-ES`, la entrada
+regional utiliza `1234,50`. No confundas el idioma con la configuración regional.
+
 ## Compilar y probar
 
 Desde la raíz del repositorio AUR:
@@ -21,7 +27,7 @@ Desde la raíz del repositorio AUR:
 ```bash
 ./bin/test       # Pruebas unitarias y de contratos
 ./bin/check      # Comprobación completa: compilación, paquetes, consumidor y Chromium
-./bin/pack       # Generación de los siete paquetes .tgz, incluida la fachada
+./bin/pack       # Generación de los ocho paquetes .tgz, incluidas ambas fachadas
 ./bin/testbed    # Vista de pruebas en http://127.0.0.1:4173
 ```
 
@@ -35,16 +41,15 @@ La distribución normal es `@alxarafe/aur`. Solo tras confirmar su publicación:
 npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 ```
 
-Antes de publicar, copiar los tres archivos de una misma compilación verificada a `vendor/aur/` e instalarlos juntos:
+La fachada estándar instala los cinco temas oficiales. Para instalar solo Default, utiliza `@alxarafe/aur-minimal@0.9.0-beta.1`, con sus propias exportaciones públicas y `theme.css`.
+
+Antes de publicar, copiar los ocho archivos de una misma compilación verificada a un directorio `vendor/aur/` vacío e instalarlos juntos:
 
 ```bash
-npm install --strict-peer-deps \
-  ./vendor/aur/alxarafe-aur-0.9.0-beta.1.tgz \
-  ./vendor/aur/alxarafe-ui-runtime-0.9.0-beta.1.tgz \
-  ./vendor/aur/alxarafe-ui-theme-default-0.9.0-beta.1.tgz
+npm install --strict-peer-deps ./vendor/aur/*.tgz
 ```
 
-La fachada utiliza `provideAur()` y `@alxarafe/aur/theme.css`. Consulta la [guía de inicio en inglés](../getting-started.md) para esta configuración. La ruta avanzada descrita a continuación utiliza directamente el motor y Default. Copiar estos dos paquetes:
+Para la instalación mínima local, instala explícitamente solo los archivos de `aur-minimal`, runtime y Default. Ambas fachadas utilizan `provideAur()` y la ruta `theme.css` de la fachada elegida (`@alxarafe/aur/theme.css` o `@alxarafe/aur-minimal/theme.css`). Consulta la [guía de inicio en inglés](../getting-started.md) para esta configuración. La ruta avanzada descrita a continuación utiliza directamente el motor y Default. Copiar estos dos paquetes:
 
 ```text
 alxarafe-ui-runtime-0.9.0-beta.1.tgz
@@ -113,3 +118,69 @@ manual y mixta](../manual-page-composition-guide.md) y la [guía de especializac
 por familia, tipo, instancia y ámbito](../presentation-specialization-guide.md).
 Los ejemplos de autenticación son exclusivamente demostraciones de composición;
 AUR no proporciona un servicio de autenticación.
+
+## Contenedores externos de navegación
+
+Una presentación de shell puede importar `AurNavigationContainer` desde
+`@alxarafe/ui-runtime` y conservar el menú heredado. La directiva recibe el
+estado de apertura mediante `aurNavigationContainer`, el botón de apertura
+mediante `aurNavigationToggle` y emite `aurNavigationDismissed` con el motivo
+`outside`, `terminal` o `escape`. La presentación conserva la responsabilidad
+de actualizar el estado, la visibilidad y los atributos accesibles.
+
+`aurNavigationPolicy` permite especializar el cierre exterior y por activación
+terminal. La precedencia es: declaración explícita, tema activo, tema base,
+Default técnico y valores del runtime para navegación transitoria. Escape no
+es una opción desactivable de esa política. La recuperación del foco requiere
+que el cierre se haya producido y que otro elemento no haya adquirido el foco.
+El registro se libera al destruir la directiva.
+
+La asociación actual se basa en la ascendencia física del DOM; no cubre portales
+ni superficies separadas. No sustituye el contrato de navegación permanente.
+Consulta el [contrato y ejemplo de contenedores externos](../contracts/theme-interaction-policies.md#external-transient-navigation-containers).
+
+## Modo de interacción de las presentaciones de menú
+
+`MenuPresentationType` admite la declaración estática opcional
+`defaultInteractionModes`, un mapa parcial de tipos de menú a modos de
+interacción. El modo recibido explícitamente por el outlet prevalece sobre
+el valor predeterminado de la presentación. Las propiedades de política se
+resuelven por separado y los ámbitos raíz explícitos conservan su propio modo.
+Vintage HAL NR/1 declara `primary`, `secondary` y `account` como transitorios;
+el consumidor puede indicar `permanent` cuando corresponda. Las pruebas
+dirigidas de escritorio acreditan el desplegable principal, no cada ubicación
+secundaria o de cuenta de forma independiente.
+
+En los outlets controlados, `closeOnOutsideInteraction` permite el cierre por
+pulsación exterior y por traslado del foco a un nodo identificable fuera del
+outlet y de las raíces de interacción de la presentación. Un `relatedTarget`
+nulo o que no sea un nodo no solicita el cierre por este mecanismo. Esta
+ampliación no modifica el contrato de `AurNavigationContainer` ni garantiza
+el cierre al perder el foco de la ventana.
+Consulta el [contrato de interacción](../contracts/theme-interaction-policies.md#presentation-default-interaction-mode).
+
+## Navegación independiente sin elementos
+
+`aur-theme-navigation` no instancia una presentación de navegación cuando
+`items` está vacío, con o sin `interactionMode` explícito. El host del outlet
+permanece disponible. Al recuperar elementos, se monta la presentación
+correspondiente con las entradas y los eventos actuales. No se garantiza la
+conservación del estado local de la presentación entre ambos montajes.
+La navegación proyectada fuera de este outlet no se modifica.
+
+La etiqueta de navegación convencional controlada, tanto independiente como
+en el shell, utiliza la traducción `aur.theme.default.navigation` y sigue el
+idioma activo. Esta regla de elementos vacíos no se generaliza a todos los
+menús tipados. Consulta el [contrato de interacción](../contracts/theme-interaction-policies.md#empty-standalone-navigation).
+
+## Protección de documentos y presentación propia
+
+Usa `DocumentSession.requestDiscard` y `NavigationProtection.requestLeave` para
+la confirmación de descarte y la navegación controlada por la aplicación.
+`protectBeforeUnload(session, window)` requiere el destino explícito en el
+navegador; omitirlo es seguro en SSR, pero no instala el listener. Ejecuta la
+función de limpieza al destruir el propietario.
+
+Para componentes propios, los tokens `--aur-*` son opcionales. Consulta los
+[ejemplos de resolución de tokens](../contracts/design-tokens.md#consumer-owned-components)
+y revisa visualmente texto y fondo en todos los temas admitidos.

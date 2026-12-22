@@ -1,6 +1,6 @@
 # Public API and feature status
 
-This document summarizes the **implemented** API of the current AUR source tree. The authoritative runtime exports are in `projects/ui-runtime/src/public-api.ts`; the normal consumer entry point is the APF facade `@alxarafe/aur`, which reexports the runtime and packaged Default and supplies `provideAur()`. Internal design contracts may also describe future 1.0 requirements; a stated target is not necessarily implemented.
+This document summarizes the **implemented** API of the current AUR source tree. The authoritative runtime exports are in `projects/ui-runtime/src/public-api.ts`; the normal consumer entry point is the APF facade `@alxarafe/aur`, which reexports `@alxarafe/aur-minimal` and the four additional official theme definitions. The minimal facade reexports runtime and Default and owns `provideAur()`. Internal design contracts may also describe future 1.0 requirements; a stated target is not necessarily implemented.
 
 Inventory source review (AUR-10): `4082f179fb81a6dbc07454c73d1aaa05b04f8b01`. Implementation status is distinct from acceptance evidence. The [presentation inventory](architecture/theme-presentation.md#extension-point-inventory) records the current substitution boundaries; specialized contracts define detailed semantics.
 

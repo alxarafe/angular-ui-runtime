@@ -390,3 +390,5 @@ export type {
     AurMoneySourceOptions,
     AurMoneyResolution,
 } from './i18n/money-source.js';
+
+export { AurNavigationContainer } from './menu/navigation-container.js';

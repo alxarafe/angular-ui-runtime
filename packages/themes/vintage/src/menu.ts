@@ -182,6 +182,11 @@ class VintageMenuItems {
     styles: [classicMenuStyles],
 })
 export class VintageMenuPresentation implements MenuPresentation {
+    static readonly defaultInteractionModes = {
+        primary: 'transient',
+        secondary: 'transient',
+        account: 'transient',
+    } as const;
     static readonly exclusiveExpansion = Object.freeze([
         'primary',
         'secondary',

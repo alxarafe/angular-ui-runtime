@@ -35,9 +35,9 @@ published packages obey the same component and fallback rules. Multiple packages
 may supply multiple identities, but an application catalog MUST resolve identity
 collisions explicitly before constructing the registry; never use last-writer wins.
 
-Normal distribution now uses the independent APF facade with mandatory runtime
-and Default dependencies; the four official additional themes require both as
-exact peers. This does not add runtime-to-theme dependencies or theme inheritance.
+The standard APF facade installs all five official themes. The minimal facade
+installs runtime and Default only; the four official additional themes require
+both as exact peers. Neither facade is required by an independent theme. This does not add runtime-to-theme dependencies or theme inheritance.
 See [AUR distribution](aur-distribution.md) for install/provider/CSS distinctions.
 
 ## Identity, metadata and manifest

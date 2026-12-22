@@ -182,7 +182,7 @@ export class ThemeShellOutlet {
                         ? [
                               legacyNavigationMenu(
                                   'legacy-navigation',
-                                  this.i18n.translate({ id: 'theme.default.navigation' }),
+                                  this.i18n.translate({ id: 'aur.theme.default.navigation' }),
                                   this.navigation(),
                               ),
                           ]
@@ -426,11 +426,11 @@ export class ThemeNavigationOutlet {
     readonly interactionMode = input<NavigationInteractionMode>();
     private readonly i18n = inject(AurI18n);
     protected readonly controlledMenu = computed(() =>
-        this.interactionMode() === undefined
+        this.interactionMode() === undefined || this.items().length === 0
             ? undefined
             : legacyNavigationMenu(
                   'legacy-navigation',
-                  this.i18n.translate({ id: 'theme.default.navigation' }),
+                  this.i18n.translate({ id: 'aur.theme.default.navigation' }),
                   this.items(),
               ),
     );
@@ -447,6 +447,11 @@ export class ThemeNavigationOutlet {
         effect(() => {
             const target = this.target();
             if (!target || this.interactionMode() !== undefined) {
+                this.rendered = undefined;
+                return;
+            }
+            if (this.items().length === 0) {
+                target.clear();
                 this.rendered = undefined;
                 return;
             }

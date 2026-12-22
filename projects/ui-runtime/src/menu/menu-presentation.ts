@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { AurActionFace } from '../theme/action-face.js';
 import { visualScopeStyles, visualControlStyles } from '../theme/visual-styles.js';
+import type { NavigationInteractionMode } from '../theme/theme-definition.js';
 import type { MenuKind } from './menu-definition.js';
 
 /** Presentation metadata only; opaque application action references remain in the host. */
@@ -71,6 +72,10 @@ export interface MenuPresentation {
 /** Optional presentation policy; expansion remains owned by the controlled outlet. */
 export type MenuPresentationType = Type<MenuPresentation> & {
     readonly exclusiveExpansion?: readonly MenuKind[];
+    /** Default semantic mode for menu kinds rendered as transient disclosures. */
+    readonly defaultInteractionModes?: Readonly<
+        Partial<Record<MenuKind, NavigationInteractionMode>>
+    >;
 };
 
 /** Close a controlled branch and return focus only after admission. */

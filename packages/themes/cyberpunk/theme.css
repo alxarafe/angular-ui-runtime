@@ -920,6 +920,33 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-branch [aria-current='page'] {
     }
 }
 
+/* Keep the focus indicator on the rail artwork, not its rectangular hit area.
+   Nested controls without artwork retain their ordinary outline. */
+@media (forced-colors: none) {
+    aur-cyberpunk-menu-tree
+        :is(
+            summary:has(> .aur-cyberpunk-nav-face > .aur-cyberpunk-tab-shape),
+            .aur-cyberpunk-nav-face:has(> .aur-cyberpunk-tab-shape)
+                > aur-cyberpunk-menu-activation
+                > :is(a, button)
+        ):focus-visible {
+        outline: none;
+    }
+    aur-cyberpunk-menu-tree
+        :is(
+            summary:focus-visible > .aur-cyberpunk-nav-face,
+            .aur-cyberpunk-nav-face:has(
+                > aur-cyberpunk-menu-activation > :is(a, button):focus-visible
+            )
+        )
+        > .aur-cyberpunk-tab-shape
+        path {
+        stroke: var(--aur-focus-color, var(--theme-focus, #ff78e8));
+        stroke-width: max(4px, var(--aur-focus-width, 3px));
+        stroke-dasharray: 8 3;
+    }
+}
+
 /* Standalone navigation is not necessarily a descendant of the themed shell.
    Reserve room for the overlapping decorative SVG and its hover scale without
    clipping the glow, focus outline or native interactive surface. */

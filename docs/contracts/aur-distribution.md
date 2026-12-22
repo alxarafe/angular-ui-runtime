@@ -6,31 +6,31 @@ remains the reference for current distribution and configuration rules.
 
 ## Packages and boundaries
 
-The normal presentation distribution is `@alxarafe/aur@0.9.0-beta.1`, a minimal
-APF facade with exact ordinary dependencies on `@alxarafe/ui-runtime@0.9.0-beta.1`
-and `@alxarafe/ui-theme-default@0.9.0-beta.1`. Angular Core remains a `^22.0.0`
-peer; tslib retains the existing `^2.8.1` helper dependency. No implementation is
-copied into the facade. Its entry point reexports all public runtime and Default
-exports, plus `provideAur` and `AurOptions`. Classes and tokens keep their original
-identity. The package is a distribution, not a theme and not an entry in THEME_IDS.
+The standard APF facade `@alxarafe/aur@0.9.0-beta.1` depends on
+`@alxarafe/aur-minimal` and the four additional official themes at the exact
+candidate version. The minimal facade depends on runtime and Default at that
+same version and owns `provideAur` and `AurOptions`. Both expose the same
+runtime and Default API identities; the standard facade additionally reexports
+`ALTERNATIVE_THEME`, `CYBERPUNK_THEME`, `VINTAGE_THEME` and `HIGH_CONTRAST_THEME`.
+Angular Core remains a `^22.0.0` peer. Neither facade is a theme or embeds the
+runtime implementation.
 
-All seven packages declare public beta publication metadata. Nothing is published
-by build/check; publication requires separate authorization. Exact candidate
-versions alone do not identify snapshot bytes: retain source identity and archive hashes. Never silently
-replace a previously pinned archive with different bytes under the same version.
+All eight packages declare public beta publication metadata. Build/check does
+not publish. Retain source identity and archive hashes; never silently replace
+pinned archives with different bytes under the same version.
 
 ```text
-application -> aur -> ui-runtime
-                  -> ui-theme-default --peer--> ui-runtime
-application -> optional theme --peers--> ui-runtime + ui-theme-default
+application -> aur -> aur-minimal -> ui-runtime
+                  |              -> ui-theme-default
+                  -> four additional official themes
+optional official theme --peers--> ui-runtime + ui-theme-default
 all Angular-facing packages --peer--> Angular Core
 ```
 
-The runtime has no theme dependency. The six original packages have no ordinary
-AUR dependencies. Only the facade may have the two ordinary AUR edges above.
-The four additional official themes now require Default `0.9.0-beta.1` as a peer,
-retaining their exact runtime peer. There are no ordinary theme-to-theme edges or
-cycles. Default itself never peers on itself or on the facade.
+The runtime has no theme dependency. Official additional themes retain exact
+runtime and Default peers. No theme depends on either facade. External themes
+use the same public runtime contracts and declare compatible peers; they need
+not depend on a facade. There are no ordinary theme-to-theme edges or cycles.
 
 ## Install, register, render and activate are separate
 
@@ -38,8 +38,8 @@ Only after publication is confirmed, the normal install is:
 
 ```sh
 npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
-# Optional:
-npm install --strict-peer-deps --save-exact @alxarafe/ui-theme-cyberpunk@0.9.0-beta.1
+# Alternatively, for Default only:
+npm install --strict-peer-deps --save-exact @alxarafe/aur-minimal@0.9.0-beta.1
 ```
 
 The intended public tag is `beta`, not `latest`. The test registry supplies a
@@ -55,13 +55,11 @@ manifest: npm installs both exact peers. Neither ignored peers nor another packa
 manager is covered by this guarantee. Do not use force or legacy-peer-deps.
 
 Consumers declaring only the facade import runtime/Default APIs from its public
-root, avoiding reliance on transitive dependency hoisting. Themes are imported
-from their own declared public packages. No workspace/source aliases are supported.
+root, avoiding reliance on transitive dependency hoisting. The standard facade exposes official theme definitions; minimal consumers declare additional theme packages directly. No workspace/source aliases are supported.
 
 ```ts
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideAur, ThemeService, type ThemeDefinition } from '@alxarafe/aur';
-import { CYBERPUNK_THEME } from '@alxarafe/ui-theme-cyberpunk';
+import { provideAur, ThemeService, CYBERPUNK_THEME, type ThemeDefinition } from '@alxarafe/aur';
 
 const CORPORATE_THEME: ThemeDefinition = {
   id: 'corporate', cssClass: 'theme-corporate',
@@ -128,11 +126,11 @@ Load once in the consumer's global stylesheet:
 
 ```css
 @import '@alxarafe/aur/theme.css';
-@import '@alxarafe/ui-theme-cyberpunk/theme.css';
+@import '@alxarafe/aur/cyberpunk.css';
 /* Consumer CSS follows. No token configuration is required for Default. */
 ```
 
-The facade CSS imports the original `@alxarafe/ui-theme-default/theme.css`. It
+The standard facade also exposes `alternative.css`, `cyberpunk.css`, `vintage.css` and `high-contrast.css`. Minimal consumers load additional CSS from their directly declared theme packages. The facade CSS imports the original `@alxarafe/ui-theme-default/theme.css`. It
 neither copies nor merges that content. Alternatively import Default's original
 export, but do not load both. Order: Default, additional theme styles, consumer
 styles. Existing theme CSS exports remain unchanged. The facade marks its CSS as
@@ -143,17 +141,11 @@ semantic CSS customization is defined by the design-token contract below.
 
 ## Build and evidence
 
-`./bin/pack` builds runtime, five independent themes and the facade. The facade is
-built in a copied disposable workspace against installed runtime/Default APF
-archives. It uses no source aliases. ng-packagr allows only the two exact AUR
-ordinary dependencies; existing original-package restrictions remain intact.
-
-`artifacts/distribution-packages.json` lists exactly seven production artifacts,
-versions, private manifests, dependency edges, SHA-256 and SHA-512 SRI. It records
-source commit/status/tree digest, facade source digest, tooling lock digest and
-the exact two build-input archives. Default conformance must refer to the same
-runtime archive and source identity. Package checks reject embedded runtime/theme
-implementations, missing public/CSS exports and development files.
+`./bin/pack` builds runtime, five independent themes, the minimal facade and
+then the standard facade against installed APF archives. No source aliases
+are required. The distribution inventory records the eight production artifacts,
+versions, dependency edges, SHA-256 and SHA-512 SRI and source provenance.
+The shared inventory verifier checks the expected identities and archive bytes.
 
 The existing six legacy consumer combinations and five historical-runtime peer
 rejections are retained. The negative optional-theme fixtures also supply the
@@ -184,9 +176,11 @@ checked from each package. npm install success alone is never sufficient.
 
 | Case | Direct AUR dependencies | Expected AUR resolution / evidence |
 | --- | --- | --- |
-| A | aur only | runtime + Default automatically; facade-only public imports; Angular build; fresh-cache npm ci |
+| A | aur only | all eight; facade-only public imports; Angular build; fresh-cache npm ci |
+| M | aur-minimal only | minimal, runtime and Default; Angular build; fresh-cache npm ci |
+| ME | aur-minimal + external CSS-only fixture | minimal distribution with external theme; Angular build |
 | B | aur + Cyberpunk | automatic base; independent fallback and Angular build |
-| C | aur + four additional themes | all seven; single Angular/runtime, Angular build |
+| C | aur + four additional themes | all eight; single Angular/runtime, Angular build |
 | D | each additional official theme alone | runtime + Default auto-installed as peers; four separate root manifests and fresh-cache npm ci runs |
 | E | aur + external CSS-only fixture | public APF definition, CSS and complete fallback; Angular build/browser |
 | F | aur + external renderer fixture | single STRING override through public APF; Angular build/browser |
@@ -220,10 +214,7 @@ peer. DocumentInput, DocumentControl, DocumentSession and current renderer/state
 ownership limitations are unchanged. No dynamic npm installation or theme discovery
 is implemented.
 
-No existing consumer must adopt the facade. In particular aur-showcase continues
-using its pinned six archives and its customized Default/control composition.
-A separate authorized migration can update its inventory and installation path;
-this repository never modifies it. The new distribution does not authorize public
+No existing consumer must adopt either facade. Historical consumer pins and evidence remain distinct from the current eight-package candidate. Consumer migrations require separate authorization; this repository never modifies them. The new distribution does not authorize public
 publication, tags or replacement of immutable published versions.
 
 ## Semantic CSS customization

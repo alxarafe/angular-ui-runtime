@@ -7,12 +7,15 @@ private implementation, screenshot, historical proposal or another UI library.
 
 ## 1. Establish the exact distribution
 
-The seven packages declare `0.9.0-beta.1`, a candidate for public npm distribution.
+For an isolated consumer kit, verify `KIT-SHA256SUMS` and `SHA256SUMS` and retain `DOCUMENTATION-COMMIT` and `DISTRIBUTION-AUTHORITY`. Repository-only examples, design and historical QA links may not be present in the kit; consult the repository at the recorded documentation revision when needed. The installed archives and included public contracts remain the consumer API authority.
+
+The eight packages declare `0.9.0-beta.1`, a candidate for public npm distribution.
 Publication and final installed-consumer acceptance are still pending.
 
 | Package | Current version |
 | --- | --- |
 | `@alxarafe/aur` | `0.9.0-beta.1` |
+| `@alxarafe/aur-minimal` | `0.9.0-beta.1` |
 | `@alxarafe/ui-runtime` | `0.9.0-beta.1` |
 | `@alxarafe/ui-theme-default` | `0.9.0-beta.1` |
 | `@alxarafe/ui-theme-alternative` | `0.9.0-beta.1` |
@@ -22,10 +25,9 @@ Publication and final installed-consumer acceptance are still pending.
 
 Use a compatible Angular 22 application. The repository builds with Docker;
 see [installation](getting-started.md) and [distribution](contracts/aur-distribution.md).
-Obtain the seven archives from one identified build, verify their checksums and
-retain the source commit and lockfile. Install the facade, its exact runtime and
-Default dependencies and any desired optional themes from the same distribution.
-For example, with all seven verified archives in an otherwise empty vendor directory:
+Obtain the eight archives from one identified build, verify their checksums and
+retain the source commit and lockfile. Choose the standard facade for all five themes, or the minimal facade for Default and selected additional themes. For local archives include the entire required dependency closure from the same distribution.
+For example, with all eight verified archives in an otherwise empty vendor directory:
 
 ```bash
 npm install --strict-peer-deps ./vendor/aur/*.tgz
@@ -39,20 +41,18 @@ is confirmed, the registry equivalent is:
 npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 ```
 
-Install desired optional themes by their exact version. Verify these instructions
+For a selective installation use `@alxarafe/aur-minimal@0.9.0-beta.1` instead and declare desired additional themes by their exact version. Verify these instructions
 against the accepted distribution before claiming registry installation works.
+
+See the [consumer toolchain guide](consumer-toolchain.md) for verified historical
+configurations and conditional strict-resolution workarounds.
 
 ## 2. Bootstrap and select themes
 
-Use the facade as the normal public import root. Additional themes are direct
-consumer dependencies and are imported from their own public package roots.
+Use the facade as the normal public import root. The standard facade reexports the four additional official definitions and CSS paths. With the minimal facade, declare additional themes directly and import from their own public roots.
 
 ```ts
-import { provideAur } from '@alxarafe/aur';
-import { ALTERNATIVE_THEME } from '@alxarafe/ui-theme-alternative';
-import { CYBERPUNK_THEME } from '@alxarafe/ui-theme-cyberpunk';
-import { VINTAGE_THEME } from '@alxarafe/ui-theme-vintage';
-import { HIGH_CONTRAST_THEME } from '@alxarafe/ui-theme-high-contrast';
+import { provideAur, ALTERNATIVE_THEME, CYBERPUNK_THEME, VINTAGE_THEME, HIGH_CONTRAST_THEME } from '@alxarafe/aur';
 
 export const providers = [
     provideAur({ themes: [ALTERNATIVE_THEME, CYBERPUNK_THEME, VINTAGE_THEME, HIGH_CONTRAST_THEME] }),
@@ -64,10 +64,10 @@ Use these providers in the application configuration. Do not also register
 
 ```css
 @import '@alxarafe/aur/theme.css';
-@import '@alxarafe/ui-theme-alternative/theme.css';
-@import '@alxarafe/ui-theme-cyberpunk/theme.css';
-@import '@alxarafe/ui-theme-vintage/theme.css';
-@import '@alxarafe/ui-theme-high-contrast/theme.css';
+@import '@alxarafe/aur/alternative.css';
+@import '@alxarafe/aur/cyberpunk.css';
+@import '@alxarafe/aur/vintage.css';
+@import '@alxarafe/aur/high-contrast.css';
 ```
 
 Consumer CSS follows these imports. Do not modify official theme objects or
@@ -85,7 +85,9 @@ controlled form and the [field guide](field-configuration-guide.md) for field
 artifacts and value policies. The retained [independent consumer](examples/independent-consumer/)
 contains complete source, dependency locks and historical reproduction steps.
 It demonstrates automatic, mixed and manual pages with installed public packages.
-Its historical acceptance is not acceptance of a later release candidate.
+Its historical acceptance is not acceptance of a later release candidate. The
+example source is repository-only and is intentionally absent from an isolated
+consumer kit; use the inline guides and installed public types instead.
 
 - Automatic: use `FormComposition` with a `FormDefinition`, typed paths and
   renderer contexts. Handle `fieldChange` and echo the exact value into the
@@ -194,5 +196,17 @@ Use [Showcase](https://github.com/alxarafe/aur-showcase) as a separate consumer
 reference, not as a required runtime dependency. Record any unmet criteria and
 report them rather than inventing APIs or weakening assertions. Historical
 examples and successful compilation alone do not establish release acceptance,
-visual approval or accessibility conformance. The final version/pin update and
-independent AI-assisted acceptance remain release gates.
+visual approval or accessibility conformance. Final installed-consumer acceptance remains a release gate. Historical assisted
+acceptance does not establish successful autonomous integration.
+
+## Consumer presentation and document protection
+
+Use the existing discard and navigation protection APIs rather than implementing
+parallel session guards. Pass the browser target explicitly to
+`protectBeforeUnload(session, window)` and dispose the returned cleanup on owner
+destruction; omit the target during SSR.
+
+For application-owned CSS, `--aur-*` tokens are optional overrides, not resolved
+palette values. Follow the [consumer token examples](contracts/design-tokens.md#consumer-owned-components)
+and review every supported theme visually, especially foreground/background
+contrast. Passing functional browser tests does not establish visual acceptance.

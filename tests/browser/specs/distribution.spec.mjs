@@ -15,6 +15,8 @@ test('registry-installed facade consumers resolve original CSS and retain exact 
     });
     for (const [id, themes] of [
         ['A', []],
+        ['M', []],
+        ['ME', ['qa-css']],
         ['B', ['cyberpunk']],
         ['C', ['alternative', 'cyberpunk', 'vintage', 'high-contrast']],
         ['E', ['qa-css']],

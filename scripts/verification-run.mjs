@@ -18,6 +18,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { verifyDistributionInventory } from './distribution-inventory.mjs';
+import { archiveName, distributionPackages, runtimePackage } from './package-metadata.mjs';
 import { focusedTestFiles } from './test-focused.mjs';
 
 export const schemaVersion = 1;
@@ -347,8 +349,16 @@ export function browserSelection(root, args) {
     const file = `specs/${suite}.spec.mjs`;
     if (!existsSync(join(root, 'tests/browser', file)))
         throw new Error(`Unknown browser suite: ${suite}`);
-    // These suites depend on the complete capture producer/consumer workflow.
-    if (suite !== 'menu-popup-review') throw new Error('Focused browser suite not yet qualified');
+    // Only independently qualified suites may run without the capture workflow.
+    const qualifiedSuites = new Set([
+        'menu-popup-review',
+        'common-actions',
+        'menu-presentations',
+        'vintage-typed-menus',
+        'menus',
+        'i18n-components',
+    ]);
+    if (!qualifiedSuites.has(suite)) throw new Error('Focused browser suite not yet qualified');
     const argv = [file];
     const seen = new Set();
     for (let i = 0; i < options.length; i++) {
@@ -414,10 +424,7 @@ export function finish(run, exitCode, signal, exportRoot) {
             const packages = JSON.parse(
                 readFileSync(join(run, 'artifacts/distribution-packages.json')),
             ).packages;
-            if (packages.length !== 7) throw new Error('Missing seven-package inventory');
-            for (const pkg of packages)
-                if (sha(readFileSync(join(run, 'artifacts', pkg.archive))) !== pkg.sha256)
-                    throw new Error(`Package integrity mismatch: ${pkg.archive}`);
+            verifyDistributionInventory(packages, join(run, 'artifacts'));
         } catch (error) {
             evidence = false;
             manifest.evidenceError = error.message;
@@ -580,27 +587,10 @@ async function main() {
             const exported = existsSync(join(source, 'export.json'))
                 ? JSON.parse(readFileSync(join(source, 'export.json')))
                 : undefined;
-            const runtime = JSON.parse(readFileSync('/source/projects/ui-runtime/package.json'));
-            const archive = (pkg) =>
-                `${pkg.name.replace(/^@/, '').replace('/', '-')}-${pkg.version}.tgz`;
             const names =
                 metadata.task === 'distribution-check'
-                    ? [
-                          runtime,
-                          ...[
-                              'default',
-                              'alternative',
-                              'cyberpunk',
-                              'vintage',
-                              'high-contrast',
-                          ].map((id) =>
-                              JSON.parse(
-                                  readFileSync(`/source/packages/themes/${id}/package.json`),
-                              ),
-                          ),
-                          JSON.parse(readFileSync('/source/packages/aur/package.json')),
-                      ].map(archive)
-                    : [archive(runtime)];
+                    ? distributionPackages.map(archiveName)
+                    : [archiveName(runtimePackage)];
             for (const name of names) {
                 const receipt = exported?.files.find((file) => file.path === name);
                 if (exported && !receipt)
