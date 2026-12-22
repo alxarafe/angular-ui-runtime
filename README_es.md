@@ -1,5 +1,10 @@
 # Angular UI Runtime (AUR)
 
+[![CI (main)](https://github.com/alxarafe/angular-ui-runtime/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/alxarafe/angular-ui-runtime/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
+[![Candidate](https://img.shields.io/badge/candidate-0.9.0--beta.1-orange)](docs/es/inicio-rapido.md)
+[![Angular 22](https://img.shields.io/badge/Angular-22-DD0031)](packages/aur/package.json)
+[![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 [English](README.md)
 
 AUR es un motor de interfaces declarativas para aplicaciones empresariales Angular. Describe tus formularios, tablas y acciones una vez, conecta tus datos y deja que AUR gestione su presentación, edición y validación local.
@@ -23,6 +28,8 @@ cd angular-ui-runtime
 Abre <http://127.0.0.1:4173>. Detén el proceso con Ctrl+C.
 
 ## Utiliza AUR en tu aplicación
+
+Ocho paquetes: `@alxarafe/aur` (motor y cinco temas oficiales), `@alxarafe/aur-minimal` (motor y Default), `@alxarafe/ui-runtime` (motor independiente) y los cinco paquetes `@alxarafe/ui-theme-*`. Instalar no registra ni activa temas ni carga CSS.
 
 Genera los paquetes Angular instalables con `./bin/pack`. Sigue la [guía de inicio](docs/es/inicio-rapido.md) para instalarlos, registrar un tema y conectar tu propia interfaz y tus datos.
 

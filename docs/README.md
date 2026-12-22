@@ -18,6 +18,7 @@
 
 ## Architecture and contracts
 
+- [External theme authoring](external-theme-guide.md) · [Temas externos](es/temas-externos.md)
 - [Theme presentation architecture](architecture/theme-presentation.md)
 - [Theme interaction policies — navigation contract](contracts/theme-interaction-policies.md)
 - [Presentation family specialization](contracts/presentation-family-specialization.md) · [Transversal audit and pending work](qa/presentation-family-audit.md)

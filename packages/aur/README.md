@@ -8,3 +8,8 @@ explicitly using `themes`. Load `@alxarafe/aur/theme.css` for Default and the
 desired `alternative.css`, `cyberpunk.css`, `vintage.css` or `high-contrast.css`
 subpaths under `@alxarafe/aur/`. No automatic CSS loading or activation occurs.
 See the minimal facade documentation for provider semantics.
+
+For a Default-only installation use `@alxarafe/aur-minimal`. Both facades
+share the same provider and runtime identities. Third-party themes are installed
+separately and registered through the same public `themes` option.
+Public npm installation is conditional on confirmed publication.

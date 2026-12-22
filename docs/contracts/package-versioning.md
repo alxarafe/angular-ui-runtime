@@ -15,6 +15,8 @@ changes. See [the link contract](theme-composition-v1.md#optional-synchronous-li
 
 | Package | Current version | Runtime peer |
 | --- | --- | --- |
+| `@alxarafe/aur` | `0.9.0-beta.1` | — |
+| `@alxarafe/aur-minimal` | `0.9.0-beta.1` | — |
 | `@alxarafe/ui-runtime` | `0.9.0-beta.1` | — |
 | `@alxarafe/ui-theme-default` | `0.9.0-beta.1` | `0.9.0-beta.1` |
 | `@alxarafe/ui-theme-alternative` | `0.9.0-beta.1` | `0.9.0-beta.1` |
@@ -22,8 +24,7 @@ changes. See [the link contract](theme-composition-v1.md#optional-synchronous-li
 | `@alxarafe/ui-theme-vintage` | `0.9.0-beta.1` | `0.9.0-beta.1` |
 | `@alxarafe/ui-theme-high-contrast` | `0.9.0-beta.1` | `0.9.0-beta.1` |
 
-Angular Core remains a `^22.0.0` peer. Tests use locked Angular 22.2.5 with the
-existing compiler/build toolchain; no additional Angular versions are certified.
+Angular Core remains a `^22.0.0` peer. See the [consumer toolchain guide](../consumer-toolchain.md) for tested configurations.
 Angular and runtime peers remain external to theme bundles. For the original six packages, only tslib is a
 non-peer runtime dependency. No theme has an ordinary dependency on another AUR package or on a consumer.
 The four optional official themes additionally peer on Default `0.9.0-beta.1`.
@@ -38,8 +39,10 @@ resolutions and integrity values remain unchanged.
 
 ## Install and compose
 
-Build in ephemeral Docker with `./bin/pack`. Generated archives are:
+Build in ephemeral Docker with `./bin/pack`. Generated archives include both facades and the six engine/theme packages:
 
+- `artifacts/alxarafe-aur-0.9.0-beta.1.tgz`
+- `artifacts/alxarafe-aur-minimal-0.9.0-beta.1.tgz`
 - `artifacts/alxarafe-ui-runtime-0.9.0-beta.1.tgz`
 - `artifacts/alxarafe-ui-theme-default-0.9.0-beta.1.tgz`
 - `artifacts/alxarafe-ui-theme-alternative-0.9.0-beta.1.tgz`
@@ -108,7 +111,7 @@ and npm publication remain deferred.
 ## Reproducible evidence and limits
 
 `./bin/test` covers metadata agreement and independent archive naming.
-`./bin/check` builds/inspects seven actual APF archives, preserves installed lock
+`./bin/check` builds/inspects eight actual APF archives, preserves installed lock
 entries and validates runtime alone, Default, each optional independently with
 Default, and all five themes together in disposable Angular 22 consumers.
 Installed imports use public exports exclusively, with no source aliases.
@@ -127,7 +130,7 @@ Evidence is outside all distributable packages:
 
 When byte reproducibility is required, retain the first pack (including the one
 inside `./bin/check`) and run a second independent `./bin/pack` with identical
-source/provenance and tooling inputs. Compare all seven metadata-derived archives.
+source/provenance and tooling inputs. Compare all eight metadata-derived archives.
 The [AUR-PACKAGE-REPRO-001 acceptance record](../qa/package-reproducibility.md)
 documents byte-identical output from two independent pack runs and the
 provenance-only differences relative to CONFORMANCE-001H.
@@ -139,13 +142,9 @@ validation/editing/menu/form/grid capabilities, dynamic theme installation and
 consumer adoption remain outside this task.
 
 
-## Mandatory normal distribution (AUR-THEME-PACKAGING-001)
+## Current facade distribution
 
-The seventh package, `@alxarafe/aur@0.9.0-beta.1`, requires runtime
-`0.9.0-beta.1` and Default `0.9.0-beta.1` as exact ordinary dependencies.
-Those are the only ordinary AUR-to-AUR edges allowed. Angular remains a peer.
-All seven now declare public beta metadata; publication is separately authorized. The facade is not
-a theme or a member of THEME_IDS. Default has no self/facade peer.
+The standard facade `@alxarafe/aur` requires `@alxarafe/aur-minimal` and the four additional official themes as exact ordinary dependencies. The minimal facade requires runtime and Default as exact ordinary dependencies. Angular remains a peer. All eight declare public beta metadata; publication requires separate authorization. Neither facade is a theme or a member of THEME_IDS.
 
 Alternative, Cyberpunk, Vintage and High Contrast now require exact Default
 `0.9.0-beta.1` as well as their existing runtime peer. Their visual implementations
@@ -156,6 +155,6 @@ certified. The historical offline runtime rejection fixtures explicitly include
 Default so missing peers cannot mask the intended version conflict.
 
 See the [distribution contract](aur-distribution.md) for facade API/CSS, compatibility,
-seven-package SHA/SRI inventory, provenance and real transitive-install matrix.
+eight-package SHA/SRI inventory, provenance and real transitive-install matrix.
 The legacy explicit-archive combinations above remain supported. No consumers,
 including aur-showcase, are migrated by this task.

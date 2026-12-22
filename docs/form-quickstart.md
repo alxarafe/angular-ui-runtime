@@ -105,7 +105,7 @@ git worktree add --detach "$REPLAY/runtime" "$BASE"
 (cd "$REPLAY/runtime" && python3 "$REPLAY/consumer/check.py")
 ```
 
-The runner builds the seven packages and verifies source provenance, installs
+The historical runner builds the original seven packages and verifies source provenance, installs
 those exact archives using strict peer dependencies and the locked toolchain,
 compiles the standalone Angular consumer, and exercises four Chromium scenarios
 in desktop and mobile configurations. It needs no host Node.js or npm. Expected

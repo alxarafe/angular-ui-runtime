@@ -4,7 +4,7 @@
 
 La distribución técnica se realiza mediante paquetes **Angular Package Format (APF)**. El motor y cada tema son paquetes separados. Una aplicación decide cuáles instalar, qué componentes utilizar y cómo conectar los datos y servicios propios.
 
-> **Estado actual:** los siete paquetes declaran `0.9.0-beta.1`. Son candidatos a publicación pública en npm, todavía no publicados ni aceptados definitivamente. No es una versión 1.0.
+> **Estado actual:** los ocho paquetes declaran `0.9.0-beta.1`. Son candidatos a publicación pública en npm, todavía no publicados ni aceptados definitivamente. No es una versión 1.0.
 
 ## Requisitos para compilar AUR
 
@@ -27,7 +27,7 @@ Desde la raíz del repositorio AUR:
 ```bash
 ./bin/test       # Pruebas unitarias y de contratos
 ./bin/check      # Comprobación completa: compilación, paquetes, consumidor y Chromium
-./bin/pack       # Generación de los siete paquetes .tgz, incluida la fachada
+./bin/pack       # Generación de los ocho paquetes .tgz, incluidas ambas fachadas
 ./bin/testbed    # Vista de pruebas en http://127.0.0.1:4173
 ```
 
@@ -41,16 +41,15 @@ La distribución normal es `@alxarafe/aur`. Solo tras confirmar su publicación:
 npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 ```
 
-Antes de publicar, copiar los tres archivos de una misma compilación verificada a `vendor/aur/` e instalarlos juntos:
+La fachada estándar instala los cinco temas oficiales. Para instalar solo Default, utiliza `@alxarafe/aur-minimal@0.9.0-beta.1`, con sus propias exportaciones públicas y `theme.css`.
+
+Antes de publicar, copiar los ocho archivos de una misma compilación verificada a un directorio `vendor/aur/` vacío e instalarlos juntos:
 
 ```bash
-npm install --strict-peer-deps \
-  ./vendor/aur/alxarafe-aur-0.9.0-beta.1.tgz \
-  ./vendor/aur/alxarafe-ui-runtime-0.9.0-beta.1.tgz \
-  ./vendor/aur/alxarafe-ui-theme-default-0.9.0-beta.1.tgz
+npm install --strict-peer-deps ./vendor/aur/*.tgz
 ```
 
-La fachada utiliza `provideAur()` y `@alxarafe/aur/theme.css`. Consulta la [guía de inicio en inglés](../getting-started.md) para esta configuración. La ruta avanzada descrita a continuación utiliza directamente el motor y Default. Copiar estos dos paquetes:
+Para la instalación mínima local, instala explícitamente solo los archivos de `aur-minimal`, runtime y Default. Ambas fachadas utilizan `provideAur()` y la ruta `theme.css` de la fachada elegida (`@alxarafe/aur/theme.css` o `@alxarafe/aur-minimal/theme.css`). Consulta la [guía de inicio en inglés](../getting-started.md) para esta configuración. La ruta avanzada descrita a continuación utiliza directamente el motor y Default. Copiar estos dos paquetes:
 
 ```text
 alxarafe-ui-runtime-0.9.0-beta.1.tgz

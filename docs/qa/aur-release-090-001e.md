@@ -115,3 +115,6 @@ external themes with the standard facade, and runtime-only consumption.
 It also reports successful actual downloads and fresh-cache npm ci.
 The browser distribution suite and full acceptance remain pending; this
 standalone run does not establish visual behavior or archive reproducibility.
+## E4 — Public documentation reconciliation
+
+The English and Spanish entry points, AI guide, distribution and version contracts, facade and theme package documentation now describe the eight-package distribution. The runtime archive stages a dedicated package README rather than the repository landing page. CI, candidate version, Angular and license badges identify the repository workflow and declared metadata, not npm publication or visual acceptance. The remote badge responses and final consumer kit remain to be verified. The kit includes committed public guides and contracts; historical examples and QA material remain repository-only. Final archive acceptance and independent consumer qualification remain pending.

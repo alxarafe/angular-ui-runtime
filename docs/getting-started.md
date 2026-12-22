@@ -34,10 +34,11 @@ Only the explicit testbed preview publishes a local listening port. Verification
 ./bin/pack
 ```
 
-The command creates seven archives in `artifacts/`:
+The command creates eight archives in `artifacts/`:
 
 ```text
 alxarafe-aur-0.9.0-beta.1.tgz
+alxarafe-aur-minimal-0.9.0-beta.1.tgz
 alxarafe-ui-runtime-0.9.0-beta.1.tgz
 alxarafe-ui-theme-default-0.9.0-beta.1.tgz
 alxarafe-ui-theme-alternative-0.9.0-beta.1.tgz
@@ -56,14 +57,13 @@ The normal distribution is the APF facade. Only after publication is confirmed:
 npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 ```
 
-This resolves runtime and Default without installing any other theme. Configure
-`providers: [provideAur()]`, importing `provideAur` and runtime APIs from
-`@alxarafe/aur`. Load `@alxarafe/aur/theme.css` once in global styles. The explicit
+This installs the minimal facade, runtime and all five official themes. For Default only, install `@alxarafe/aur-minimal@0.9.0-beta.1` instead. Use the chosen facade as the import root for `provideAur` and runtime APIs.
+Configure `providers: [provideAur()]`. Load its `theme.css` once in global styles. The explicit
 CSS order is Default (facade or original export), additional themes, consumer CSS.
 No customization/tokens are needed. Installation does not register providers,
 render components, activate themes or edit the application's Angular configuration.
 For additional themes use `provideAur({ themes: [CYBERPUNK_THEME] })`, importing the
-theme from its separately installed public package. A CSS-only theme requires
+theme from the standard facade, or from its directly installed public package when using the minimal facade. A CSS-only theme requires
 only id/cssClass. Call once per EnvironmentInjector; parent/child configurations
 are independent. Do not also configure provideThemeRuntime in that injector.
 
@@ -74,17 +74,13 @@ and Default when directly installing one official additional theme. This is not 
 pnpm/Yarn guarantee. No public publication or dist-tag has been authorized. The intended npm tag is
 `beta`; use the exact version for reproducible installation.
 
-Before publication, install the facade, runtime and Default archives together:
+Before publication, copy all eight verified archives from one build into an otherwise empty `vendor/aur/` directory and install them together for the standard distribution:
 
 ```bash
-npm install --strict-peer-deps \
-  ./vendor/aur/alxarafe-aur-0.9.0-beta.1.tgz \
-  ./vendor/aur/alxarafe-ui-runtime-0.9.0-beta.1.tgz \
-  ./vendor/aur/alxarafe-ui-theme-default-0.9.0-beta.1.tgz
+npm install --strict-peer-deps ./vendor/aur/*.tgz
 ```
 
-Copy those three archives from the same verified build first. Installing the
-facade archive alone cannot resolve unavailable dependencies. The following
+For minimal installation, explicitly install only the `aur-minimal`, runtime and Default archives. Installing a facade archive alone cannot resolve unavailable dependencies. The following
 explicit runtime/Default route is for advanced consumers.
 
 
