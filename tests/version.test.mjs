@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { applyVersion, planVersion, versionPattern } from '../scripts/version.mjs';
+
+const read = (path) => readFileSync(path, 'utf8');
+const target = '0.9.0-beta.2-dev.1';
+
+test('version syntax rejects malformed candidates', () => {
+    assert.match(target, versionPattern);
+    for (const invalid of ['0.9.0-beta.2-dev.0', '0.9.0-beta.2-dev.01', '0.9.0', 'v0.9.0-beta.2']) {
+        assert.doesNotMatch(invalid, versionPattern);
+    }
+});
+
+test('version plan updates all active metadata without changing external lock resolutions', () => {
+    const plan = planVersion(read, target);
+    assert.equal(plan.changes.size, 16);
+    const lock = plan.changes.get('package-lock.json');
+    const before = JSON.parse(lock.original);
+    const after = JSON.parse(lock.updated);
+    before.version = target;
+    before.packages[''].version = target;
+    assert.deepEqual(after, before);
+    const files = new Map([...plan.changes].map(([path, entry]) => [path, entry.original]));
+    applyVersion(
+        plan,
+        (path) => files.get(path),
+        (path, value) => files.set(path, value),
+    );
+    assert.equal(planVersion((path) => files.get(path)).current, target);
+    assert.equal(planVersion((path) => files.get(path)).changes.size, 0);
+});
+
+test('inconsistent input is rejected before mutation', () => {
+    assert.throws(() =>
+        planVersion((path) => {
+            const value = read(path);
+            if (path !== 'packages/aur/package.json') return value;
+            return JSON.stringify({ ...JSON.parse(value), version: '0.1.0-beta.1' });
+        }, target),
+    );
+});
+
+test('write failure restores previous contents', () => {
+    const plan = planVersion(read, target);
+    const files = new Map([...plan.changes].map(([path, entry]) => [path, entry.original]));
+    const original = new Map(files);
+    let writes = 0;
+    assert.throws(() =>
+        applyVersion(
+            plan,
+            (path) => files.get(path),
+            (path, value) => {
+                files.set(path, value);
+                if (++writes === 2) throw new Error('simulated failure');
+            },
+        ),
+    );
+    assert.deepEqual(files, original);
+});
