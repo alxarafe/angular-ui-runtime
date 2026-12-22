@@ -35,3 +35,34 @@ Before returning to `--publish`, manually confirm Default and all four batch the
 are public; the normal preflight also refuses unresolved marked submissions.
 This mode does not query npm's staging API and must not be used for themes already
 submitted outside this procedure unless their public versions are verified.
+
+## First publication outcome and follow-up
+
+On 2026-12-22 npm accepted submissions before their operational versions became
+public. The registry temporarily exposed `0.0.0-stage` holding versions while
+review was pending. A successful submission followed by `Publication not
+confirmed` did not establish a failed upload. Public E404 responses during this
+interval did not establish that a version could safely be submitted again.
+
+Runtime and Default were submitted individually. The four independent themes
+were submitted using the batch mode, then both facades individually in dependency
+order. A repeated minimal-facade submission while review was pending returned
+E409 (previously staged version); no overwrite was reported. All eight final
+versions subsequently became public and passed integrity, tag, anonymous archive
+and installation checks (see `aur-release-090-001e.md`, E9).
+
+Do not submit an already accepted but unconfirmed version again. Reconcile its
+status through the authenticated npm interface and use `--check` until public
+availability is confirmed. Ordinary `--publish` submissions do not create the
+persistent batch markers; this remains a limitation of the current launcher.
+
+Track `AUR-PUBLICATION-001` as a local follow-up reference (not a confirmed remote
+issue): extend persistent submission tracking to ordinary publication, distinguish
+pending review from absence, and define bounded read-only retry and reconciliation
+behavior. Do not automatically retry publication or change tags. This record
+neither implements that follow-up nor authorizes another release.
+
+Both `latest` and `beta` pointed to the first beta after publication. No tag
+mutation was performed by this verification. Future release policy must explicitly
+manage stable and prerelease tags. Retain non-secret evidence and remove the
+temporary authenticated session after closure; cleanup is not yet confirmed.

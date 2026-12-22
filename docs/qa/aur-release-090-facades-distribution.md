@@ -51,3 +51,13 @@ reproducibility limitations recorded in `aur-release-090-001e.md`. Remote badge
 verification remains pending. Human visual acceptance for the first public beta
 is recorded in `aur-release-090-001e.md`, including the known detail-grid
 observation. No version, dependency or publication change is authorized.
+
+## Public registry verification
+
+On 2026-12-22 the maintainer reported successful authenticated verification of
+all eight published versions, followed by anonymous downloads and eight matching
+SHA-256 checks against the accepted kit. Independent public installations of the
+standard and minimal facades also passed. Both registry tags, `latest` and `beta`,
+pointed to `0.9.0-beta.1` for all eight packages at verification time. See the E9
+record in `aur-release-090-001e.md`. This supplements the archive authority;
+it does not change any accepted hash, build identity or package version.

@@ -236,3 +236,42 @@ publication, tagging and GitHub release remain separate actions requiring explic
 authorization. Public archive download verification and fresh registry installation
 remain pending. L4B and ARP integration remain inputs to subsequent beta and stable
 acceptance. Do not rebuild the accepted archives for these documentation changes.
+
+## E9 — Public npm distribution acceptance (2026-12-22)
+
+**PASS — public distribution of the first beta.** The accepted build remains
+`44eab6dadac2a046e9b9312e7849690a49738c96`. PR #131 merged the release candidate
+into main at `20e246e`. Publication used the accepted archives without rebuilding.
+
+The maintainer reported 14 passing focused publication tests, without failures
+or skips (`20261222T163000Z-test-Vsy6nj`), for the staged-publication correction
+committed as `8aad3ea`. The authenticated final check reported all eight packages
+present with matching registry integrity and beta tags.
+
+An independent anonymous Docker run downloaded all eight exact versions from
+`https://registry.npmjs.org/` using a fresh cache and verified all eight SHA-256
+hashes against the accepted kit. The maintainer supplied the complete terminal
+output ending in `Public archive verification: PASS`. Both `latest` and `beta`
+resolved to `0.9.0-beta.1` for every package at the time of verification.
+
+Two separate disposable Docker consumers installed only the requested facade
+from the public registry, using exact versions, strict peer resolution and
+ignored lifecycle scripts. Neither used local archives or npm credentials.
+
+| Public installation | AUR packages | Total installed | npm ci | Production audit |
+| --- | ---: | ---: | --- | --- |
+| `@alxarafe/aur@0.9.0-beta.1` | 8 | 11 | PASS | 0 vulnerabilities |
+| `@alxarafe/aur-minimal@0.9.0-beta.1` | 3 | 6 | PASS | 0 vulnerabilities |
+
+Both lockfiles passed checks for exact AUR versions, expected package closure,
+public registry URLs and SHA-512 integrity fields. Both resolved Angular Core
+22.3.4, RxJS 7.8.2 and tslib 2.9.1. Angular Compiler and Zone.js were absent as
+optional peers. These are maintainer-reported execution results, not reviewer
+reruns or new functional application tests. Audit results are point-in-time.
+
+The public archive and installation gates are satisfied. This is beta acceptance,
+not production certification. The known detail-grid and autonomous consumer
+limitations remain unchanged. Git tagging, GitHub Release, development branch
+creation, remote CI confirmation and temporary credential cleanup are not
+established by this record. See `npm-publication.md` for staging incidents and
+follow-up limitations.
