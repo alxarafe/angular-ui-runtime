@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
     THEME_IDS,
     runtimePackage,
+    minimalPackage,
     aurPackage,
     themePackage,
     archiveName,
@@ -42,31 +43,48 @@ test('archive naming permits independent theme version increments', () => {
     assert.throws(() => themePackage('unreviewed'));
 });
 
-test('distribution pins only runtime and Default ordinary edges; optional themes require both peers', () => {
+test('standard and minimal facades pin only their declared internal ordinary dependencies', () => {
     assert.equal(aurPackage.name, '@alxarafe/aur');
-    assert.match(aurPackage.version, /^\d+\.\d+\.\d+-(alpha|beta)\.\d+$/);
-    assertPublicBetaMetadata(aurPackage);
-    assert.deepEqual(Object.keys(aurPackage.dependencies).sort(), [
-        '@alxarafe/ui-runtime',
-        '@alxarafe/ui-theme-default',
-        'tslib',
-    ]);
+    assert.equal(minimalPackage.name, '@alxarafe/aur-minimal');
     assert.equal(THEME_IDS.includes('aur'), false);
-    assert.deepEqual(
-        Object.keys(aurPackage.dependencies)
-            .filter((name) => name.startsWith('@alxarafe/'))
-            .sort(),
-        [runtimePackage.name, themePackage('default').name].sort(),
-    );
-    assert.equal(aurPackage.dependencies[runtimePackage.name], runtimePackage.version);
-    assert.equal(
-        aurPackage.dependencies[themePackage('default').name],
-        themePackage('default').version,
-    );
-    assert.equal(aurPackage.peerDependencies['@angular/core'], '^22.0.0');
+    assert.equal(THEME_IDS.includes('aur-minimal'), false);
+
+    const facadeCases = [
+        {
+            pkg: minimalPackage,
+            dependencies: [runtimePackage, themePackage('default')],
+        },
+        {
+            pkg: aurPackage,
+            dependencies: [
+                minimalPackage,
+                ...THEME_IDS.filter((id) => id !== 'default').map(themePackage),
+            ],
+        },
+    ];
+    for (const { pkg, dependencies } of facadeCases) {
+        assertPublicBetaMetadata(pkg);
+        assert.match(pkg.version, /^\d+\.\d+\.\d+-(alpha|beta)\.\d+$/);
+        assert.deepEqual(
+            Object.keys(pkg.dependencies).sort(),
+            [...dependencies.map(({ name }) => name), 'tslib'].sort(),
+        );
+        assert.deepEqual(
+            Object.keys(pkg.dependencies)
+                .filter((name) => name.startsWith('@alxarafe/'))
+                .sort(),
+            dependencies.map(({ name }) => name).sort(),
+        );
+        for (const dependency of dependencies)
+            assert.equal(pkg.dependencies[dependency.name], dependency.version);
+        assert.equal(pkg.dependencies.tslib, '^2.8.1');
+        assert.deepEqual(pkg.peerDependencies, { '@angular/core': '^22.0.0' });
+    }
+
     for (const id of THEME_IDS) {
         const pkg = themePackage(id);
         assert.deepEqual(Object.keys(pkg.dependencies), ['tslib']);
+        assert.equal(pkg.peerDependencies[runtimePackage.name], runtimePackage.version);
         if (id !== 'default') {
             assert.equal(
                 pkg.peerDependencies[themePackage('default').name],
