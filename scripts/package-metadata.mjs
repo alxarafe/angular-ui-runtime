@@ -23,3 +23,10 @@ export function archiveName(pkg) {
 export function archivePath(pkg, directory = '/artifacts') {
     return join(directory, archiveName(pkg));
 }
+
+export const distributionPackages = Object.freeze([
+    runtimePackage,
+    ...THEME_IDS.map(themePackage),
+    minimalPackage,
+    aurPackage,
+]);

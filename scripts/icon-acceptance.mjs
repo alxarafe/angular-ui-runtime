@@ -1,5 +1,5 @@
 import { assertPublicBetaMetadata } from './release-metadata.mjs';
-/** Final QA: compare two same-source packs and measure the seven actual archives. */
+/** Historical icon QA: compare the original seven-package distribution against its approved baseline. */
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';

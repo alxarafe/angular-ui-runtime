@@ -12,6 +12,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { archiveName, distributionPackages } from '../scripts/package-metadata.mjs';
 import { focusedTestFiles } from '../scripts/test-focused.mjs';
 import {
     browserSelection,
@@ -214,10 +215,10 @@ for (const [name, expected, unexpected, status, explicitExport] of [
             const fs = require('node:fs');
             const crypto = require('node:crypto');
             fs.mkdirSync('artifacts/testbed', { recursive: true });
-            const packages = Array.from({ length: 7 }, (_, i) => {
-                const archive = 'fixture-' + i + '.tgz';
+            const packages = ${JSON.stringify(distributionPackages.map((pkg) => ({ name: pkg.name, version: pkg.version, archive: archiveName(pkg) })))}.map((pkg) => {
+                const { archive } = pkg;
                 fs.writeFileSync('artifacts/' + archive, archive);
-                return { archive, sha256: crypto.createHash('sha256').update(archive).digest('hex') };
+                return { ...pkg, sha256: crypto.createHash('sha256').update(archive).digest('hex'), integrity: 'sha512-' + crypto.createHash('sha512').update(archive).digest('base64') };
             });
             fs.writeFileSync('artifacts/distribution-packages.json', JSON.stringify({ packages }));
             fs.writeFileSync('artifacts/testbed/results.json', JSON.stringify({ stats: { expected: ${expected}, unexpected: ${unexpected} } }));

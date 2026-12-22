@@ -74,3 +74,21 @@ implementation or runtime implementation changes are present in this task.
 This directed pack run does not establish full acceptance or independent clean
 build reproducibility. General inventory, verification and consumer kit tooling
 remain to be reconciled in E3.
+
+## E3A — Distribution inventory verification
+
+Focused run `20261222T101213Z-test-AJl6j6` completed with 34 passing tests,
+no failures or skips, exit 0 and `accepted: false`. The base commit was
+`8ae14cd4a1fdd6965085a4b6edfe2c49de85121f`, with the seven inventory-related
+changes present in the frozen source snapshot. The source inventory SHA-256 is
+`e49108407edd9198422894b19970294e2fb15d4d077e0591389848366eadccab`.
+All 823 source file hashes and both command log hashes were independently
+verified. The run used Node 24.22.2 and npm 11.19.1.
+
+The current distribution inventory is derived from shared package metadata.
+The acceptance verifier checks expected package identities, exact versions and
+archive names, uniqueness, completeness, SHA-256 and SHA-512 SRI. Focused
+tests cover invalid identities, missing or duplicate entries and tampering.
+The historical icon acceptance comparison retains its original seven-package
+scope. This run does not establish archive reproducibility or full release
+acceptance. Consumer installation and kit reconciliation remain pending.

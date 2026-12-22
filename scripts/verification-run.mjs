@@ -18,6 +18,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { verifyDistributionInventory } from './distribution-inventory.mjs';
 import { focusedTestFiles } from './test-focused.mjs';
 
 export const schemaVersion = 1;
@@ -422,10 +423,7 @@ export function finish(run, exitCode, signal, exportRoot) {
             const packages = JSON.parse(
                 readFileSync(join(run, 'artifacts/distribution-packages.json')),
             ).packages;
-            if (packages.length !== 7) throw new Error('Missing seven-package inventory');
-            for (const pkg of packages)
-                if (sha(readFileSync(join(run, 'artifacts', pkg.archive))) !== pkg.sha256)
-                    throw new Error(`Package integrity mismatch: ${pkg.archive}`);
+            verifyDistributionInventory(packages, join(run, 'artifacts'));
         } catch (error) {
             evidence = false;
             manifest.evidenceError = error.message;

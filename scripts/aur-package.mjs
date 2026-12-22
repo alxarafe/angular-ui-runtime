@@ -12,6 +12,7 @@ import {
     defaultPackage,
     THEME_IDS,
     themePackage,
+    distributionPackages,
     archivePath,
     archiveName,
 } from './package-metadata.mjs';
@@ -142,22 +143,20 @@ const standard = buildFacade(aurPackage, 'packages/aur', [
     ...THEME_IDS.map(themePackage),
     minimalPackage,
 ]);
-const inventory = [runtimePackage, ...THEME_IDS.map(themePackage), minimalPackage, aurPackage].map(
-    (pkg) => {
-        const bytes = readFileSync(archivePath(pkg));
-        return {
-            name: pkg.name,
-            version: pkg.version,
-            archive: archiveName(pkg),
-            sha256: sha(bytes),
-            integrity: sri(bytes),
-            private: pkg.private,
-            publishConfig: pkg.publishConfig,
-            dependencies: pkg.dependencies,
-            peerDependencies: pkg.peerDependencies,
-        };
-    },
-);
+const inventory = distributionPackages.map((pkg) => {
+    const bytes = readFileSync(archivePath(pkg));
+    return {
+        name: pkg.name,
+        version: pkg.version,
+        archive: archiveName(pkg),
+        sha256: sha(bytes),
+        integrity: sri(bytes),
+        private: pkg.private,
+        publishConfig: pkg.publishConfig,
+        dependencies: pkg.dependencies,
+        peerDependencies: pkg.peerDependencies,
+    };
+});
 const evidence = {
     sourceCommit: process.env.AUR_SOURCE_COMMIT,
     sourceStatus: process.env.AUR_SOURCE_STATUS,
