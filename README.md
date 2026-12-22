@@ -1,7 +1,7 @@
 # Angular UI Runtime (AUR)
 
 [![CI (main)](https://github.com/alxarafe/angular-ui-runtime/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/alxarafe/angular-ui-runtime/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
-[![Candidate](https://img.shields.io/badge/candidate-0.9.0--beta.1-orange)](docs/getting-started.md)
+[![npm beta](https://img.shields.io/npm/v/@alxarafe/aur/beta)](https://www.npmjs.com/package/@alxarafe/aur)
 [![Angular 22](https://img.shields.io/badge/Angular-22-DD0031)](packages/aur/package.json)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
@@ -11,7 +11,7 @@ AUR is a declarative user interface engine for Angular business applications. De
 
 The same application can change its theme, language and regional formats at runtime. Your application retains control of business rules, permissions and data storage. AUR does not require a particular backend.
 
-**Status:** Angular 22 beta candidate `0.9.0-beta.1`. Packages are built from source and are not yet published on npm. The API may change before 1.0.
+**Status:** first public beta `0.9.0-beta.1` for Angular 22. All eight packages are available on npm. The API may change before 1.0; production stability is not claimed.
 
 ## Try AUR
 
@@ -31,7 +31,13 @@ Open <http://127.0.0.1:4173>. Stop with Ctrl+C.
 
 Eight packages: `@alxarafe/aur` (runtime and five official themes), `@alxarafe/aur-minimal` (runtime and Default), `@alxarafe/ui-runtime` (standalone engine), and five `@alxarafe/ui-theme-*` packages. Installation does not register or activate themes or load CSS.
 
-Generate the installable Angular packages with `./bin/pack`. Follow the [getting started guide](docs/getting-started.md) to install them, register a theme and connect your own UI and data.
+In a compatible Angular 22 application, install from npm:
+
+```bash
+npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
+```
+
+For Default only, use `@alxarafe/aur-minimal@0.9.0-beta.1`. Follow the [getting started guide](docs/getting-started.md) to configure AUR. Use `./bin/pack` to build packages from source for development.
 
 For AI-assisted integration, see the [AI integration guide](docs/ai-integration.md) and [llms.txt](llms.txt).
 

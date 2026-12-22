@@ -115,5 +115,4 @@ worktree until evidence review is complete. These commands reproduce the old
 acceptance, not verify the current HEAD or a published release.
 
 See the [acceptance report](qa/ctr-09-composition-acceptance.md) for tested scope,
-limitations and provenance. The source-built prerelease is not available from
-public npm; do not infer registry availability or autonomous Showcase startup.
+limitations and provenance. This historical replay does not establish registry availability or autonomous Showcase startup. For the published beta, see [Getting started](getting-started.md).

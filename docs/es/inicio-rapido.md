@@ -4,7 +4,7 @@
 
 La distribución técnica se realiza mediante paquetes **Angular Package Format (APF)**. El motor y cada tema son paquetes separados. Una aplicación decide cuáles instalar, qué componentes utilizar y cómo conectar los datos y servicios propios.
 
-> **Estado actual:** los ocho paquetes declaran `0.9.0-beta.1`. Son candidatos a publicación pública en npm, todavía no publicados ni aceptados definitivamente. No es una versión 1.0.
+> **Estado actual:** los ocho paquetes de la primera beta pública `0.9.0-beta.1` están disponibles en npm. La API puede cambiar antes de la 1.0. No se declara estabilidad para producción.
 
 ## Requisitos para compilar AUR
 
@@ -35,7 +35,7 @@ El visor se detiene con Ctrl+C. Es un entorno de pruebas de la biblioteca, no un
 
 ## Instalarla en una aplicación Angular
 
-La distribución normal es `@alxarafe/aur`. Solo tras confirmar su publicación:
+La distribución normal desde npm es `@alxarafe/aur`:
 
 ```bash
 npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
@@ -43,7 +43,7 @@ npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 
 La fachada estándar instala los cinco temas oficiales. Para instalar solo Default, utiliza `@alxarafe/aur-minimal@0.9.0-beta.1`, con sus propias exportaciones públicas y `theme.css`.
 
-Antes de publicar, copiar los ocho archivos de una misma compilación verificada a un directorio `vendor/aur/` vacío e instalarlos juntos:
+Para evaluar archivos locales, copiar los ocho archivos de una misma compilación verificada a un directorio `vendor/aur/` vacío e instalarlos juntos:
 
 ```bash
 npm install --strict-peer-deps ./vendor/aur/*.tgz

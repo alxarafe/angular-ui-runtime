@@ -9,8 +9,7 @@ private implementation, screenshot, historical proposal or another UI library.
 
 For an isolated consumer kit, verify `KIT-SHA256SUMS` and `SHA256SUMS` and retain `DOCUMENTATION-COMMIT` and `DISTRIBUTION-AUTHORITY`. Repository-only examples, design and historical QA links may not be present in the kit; consult the repository at the recorded documentation revision when needed. The installed archives and included public contracts remain the consumer API authority.
 
-The eight packages declare `0.9.0-beta.1`, a candidate for public npm distribution.
-Publication and final installed-consumer acceptance are still pending.
+All eight packages of the first public beta `0.9.0-beta.1` are available on npm. Public archive integrity and strict standard/minimal installations were verified; this is not 1.0 acceptance.
 
 | Package | Current version |
 | --- | --- |
@@ -34,15 +33,13 @@ npm install --strict-peer-deps ./vendor/aur/*.tgz
 ```
 
 Run this in the consumer's Node/npm environment, not the runtime checkout.
-Do not bypass peers, silently change pins or use source aliases. After publication
-is confirmed, the registry equivalent is:
+Do not bypass peers, silently change pins or use source aliases. For normal consumption, prefer the published registry distribution:
 
 ```bash
 npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 ```
 
-For a selective installation use `@alxarafe/aur-minimal@0.9.0-beta.1` instead and declare desired additional themes by their exact version. Verify these instructions
-against the accepted distribution before claiming registry installation works.
+For a selective installation use `@alxarafe/aur-minimal@0.9.0-beta.1` instead and declare desired additional themes by their exact version. Retain the consumer lockfile and verify the actual installed versions.
 
 See the [consumer toolchain guide](consumer-toolchain.md) for verified historical
 configurations and conditional strict-resolution workarounds.
