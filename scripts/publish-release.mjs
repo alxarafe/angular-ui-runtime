@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -120,10 +120,34 @@ export function execute(entries, lookupEntry, publish, enabled) {
     }
 }
 
+// A submission marker is written before npm is invoked. An interrupted or
+// rejected submission requires manual reconciliation, never an automatic retry.
+export function executeThemeBatch(entries, lookupEntry, publish, pending, mark) {
+    const states = new Map(
+        entries.map((entry) => [entry.name, classify(entry, lookupEntry(entry))]),
+    );
+    if (states.get('@alxarafe/ui-runtime') !== 'present')
+        throw new Error('Runtime must be publicly verified before theme batch');
+    const themes = names.slice(2, 6).map((name) => `@alxarafe/${name}`);
+    for (const entry of entries.filter((item) => themes.includes(item.name))) {
+        const state = classify(entry, lookupEntry(entry));
+        if (state === 'present' || pending(entry)) {
+            console.log(
+                `${entry.name}: ${state === 'present' ? state : 'submission pending reconciliation'}`,
+            );
+            continue;
+        }
+        mark(entry);
+        publish(entry);
+        console.log(`${entry.name}: submitted; public verification pending`);
+    }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     try {
         const mode = process.argv[2];
-        if (!['--check', '--publish'].includes(mode)) throw new Error('Invalid mode');
+        if (!['--check', '--publish', '--publish-themes'].includes(mode))
+            throw new Error('Invalid mode');
         const entries = loadEntries(
             '/release/packages',
             readFileSync('/authority/authority.md', 'utf8'),
@@ -131,26 +155,40 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         const user = checked(['whoami']);
         const members = JSON.parse(checked(['org', 'ls', 'alxarafe', '--json']));
         if (members[user] !== 'owner') throw new Error('Organization owner required');
-        execute(
-            entries,
-            lookup,
-            (entry) => {
-                const result = npm(
-                    [
-                        'publish',
-                        entry.archive,
-                        '--ignore-scripts',
-                        '--access',
-                        'public',
-                        '--tag',
-                        'beta',
-                    ],
-                    true,
-                );
-                if (result.status !== 0) throw new Error(`Publication stopped: ${entry.name}`);
-            },
-            mode === '--publish',
-        );
+        const publish = (entry) => {
+            const result = npm(
+                [
+                    'publish',
+                    entry.archive,
+                    '--ignore-scripts',
+                    '--access',
+                    'public',
+                    '--tag',
+                    'beta',
+                ],
+                true,
+            );
+            if (result.status !== 0) throw new Error(`Publication stopped: ${entry.name}`);
+        };
+        const marker = (entry) => join('/publication-state', entry.name.split('/')[1]);
+        const pending = (entry) => existsSync(marker(entry));
+        if (mode === '--publish-themes') {
+            executeThemeBatch(entries, lookup, publish, pending, (entry) => {
+                closeSync(openSync(marker(entry), 'wx', 0o600));
+            });
+        } else {
+            execute(
+                entries,
+                (entry) => {
+                    const remote = lookup(entry);
+                    if (remote === null && pending(entry))
+                        throw new Error(`Submission pending reconciliation: ${entry.name}`);
+                    return remote;
+                },
+                publish,
+                mode === '--publish',
+            );
+        }
     } catch (error) {
         console.error(error.message);
         process.exitCode = 1;

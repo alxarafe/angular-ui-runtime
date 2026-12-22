@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-[[ $# == 2 || $# == 3 ]] || { echo 'Usage: bin/publish-release KIT NPM_HOME [--check|--publish]' >&2; exit 2; }
+[[ $# == 2 || $# == 3 ]] || { echo 'Usage: bin/publish-release KIT NPM_HOME [--check|--publish|--publish-themes]' >&2; exit 2; }
 mode="${3:---check}"
-[[ "$mode" == --check || "$mode" == --publish ]] || exit 2
+[[ "$mode" == --check || "$mode" == --publish || "$mode" == --publish-themes ]] || exit 2
 kit="$(cd "$1" && pwd -P)"
 home="$(cd "$2" && pwd -P)"
 [[ "$home" != "$kit" && "$home/" != "$kit/"* && "$home/" != "$root/"* ]] || exit 2
-if [[ "$mode" == --publish ]]; then
+if [[ "$mode" != --check ]]; then
   read -r -p 'Type publish 0.9.0-beta.1 to authorize npm publication: ' answer
   [[ "$answer" == 'publish 0.9.0-beta.1' ]] || exit 2
 fi
+state="${home}.publication-state-090-beta1"
+mkdir -p -m 700 -- "$state"
 report=docs/qa/aur-release-090-facades-distribution.md
 scratch="$(mktemp -d)"
 trap 'rm -rf -- "$scratch"' EXIT
@@ -18,6 +20,7 @@ git -C "$root" show "HEAD:$report" > "$scratch/authority.md"
 docker run --rm -it --init --user "$(id -u):$(id -g)" \
   -e HOME=/npm-home -e npm_config_cache=/tmp/npm-cache \
   --mount "type=bind,src=$home,dst=/npm-home,readonly" \
+  --mount "type=bind,src=$state,dst=/publication-state" \
   --mount "type=bind,src=$kit,dst=/release,readonly" \
   --mount "type=bind,src=$scratch,dst=/authority,readonly" \
   --mount "type=bind,src=$root,dst=/source,readonly" \
