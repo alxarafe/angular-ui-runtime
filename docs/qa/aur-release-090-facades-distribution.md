@@ -2,7 +2,8 @@
 
 **PASS — global acceptance and independent archive reproduction.** This authority
 supersedes the seven-package candidate for new consumer kits. Historical authorities
-remain unchanged. This is not authorization to publish or human visual approval.
+remain unchanged. This archive authority is not authorization to publish. Human visual acceptance
+is recorded separately in `aur-release-090-001e.md`.
 
 ## Build identity
 
@@ -47,4 +48,6 @@ to embed it. The final eight-package kit and the D2, assisted D3 and Showcase co
 have been qualified as recorded in `aur-release-090-001e.md`. The autonomous
 OpenCode evaluation has met its beta integration objective, with visual and
 reproducibility limitations recorded in `aur-release-090-001e.md`. Remote badge
-verification and official release human visual approval remain pending. No version, dependency or publication change is authorized.
+verification remains pending. Human visual acceptance for the first public beta
+is recorded in `aur-release-090-001e.md`, including the known detail-grid
+observation. No version, dependency or publication change is authorized.

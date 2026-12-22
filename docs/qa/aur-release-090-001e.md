@@ -184,3 +184,55 @@ explicit browser protection in public documentation. Defer a possible simpler
 public effective-presentation access mechanism to development after publication;
 no API or implementation change is authorized by this record. L4B and ARP
 integration will inform subsequent betas and stable 1.0 acceptance.
+
+
+## E8 — Publication readiness and human visual acceptance
+
+The controlled publication procedure was committed as `59d50a6`. The maintainer
+reported successful formatting (`20261222T154006Z-format-check-VkpVRd`) and
+12 passing focused tests, with no failures or skips
+(`20261222T154019Z-test-2AO4ya`). The authenticated read-only check subsequently
+completed successfully against all eight accepted archives; all eight versions
+were reported missing. No package was published. Actual publication permissions,
+2FA interaction and public registry verification remain untested.
+
+On 2026-12-22 the maintainer reviewed Showcase on the eight-package consumer
+branch, with the launcher confirming pinned APF files, lock integrity and clean
+upstream source. The maintainer accepted all five official themes for the first
+public beta:
+
+| Theme | Human acceptance |
+| --- | --- |
+| Default | Accepted with known observation |
+| Alternative | Accepted |
+| Cyberpunk | Accepted with known observation |
+| Vintage HAL NR/1 | Accepted |
+| High Contrast | Accepted |
+
+This is maintainer-reported visual acceptance, not independent reviewer execution,
+a comprehensive accessibility audit or exhaustive mobile coverage.
+
+### Known limitation — AUR-DETAIL-GRID-001
+
+In the Showcase client form, newly added address rows exhibit misaligned clear
+buttons in Default and Cyberpunk. Existing rows were reported unaffected. The
+Cyberpunk screenshot also shows UUID-bearing labels and repeated validation
+messages at different presentation levels. Their cause, intended semantics and
+ownership (runtime, presentation or consumer configuration) remain to be investigated.
+The effect of completing the new row with valid values was not reported. Other
+themes have not been specifically qualified for this reproduction.
+
+Treat this as a non-blocking visual observation for the first public beta, with
+investigation and correction proposed for `0.9.0-beta.2`. This identifier is a
+local tracking reference, not a confirmed remote issue. Future correction must
+preserve stable row identity, accessible labels and validation semantics, and
+qualify new and existing rows across the official themes on desktop and mobile.
+No implementation change is authorized by this record.
+
+The E-phase technical and human visual acceptance gates are satisfied for the
+accepted archive identities, subject to the recorded limitations. Release readiness
+is not publication completion or authorization. Push, pull request, merge, npm
+publication, tagging and GitHub release remain separate actions requiring explicit
+authorization. Public archive download verification and fresh registry installation
+remain pending. L4B and ARP integration remain inputs to subsequent beta and stable
+acceptance. Do not rebuild the accepted archives for these documentation changes.
