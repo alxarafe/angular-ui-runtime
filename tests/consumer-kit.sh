@@ -45,6 +45,21 @@ commit
 reject missing final
 cp "$report" "$final"
 commit
+facades="$repo/docs/qa/aur-release-090-facades-distribution.md"
+reject absent-facades facades
+cp "$report" "$facades"
+archive="$work/input/alxarafe-aur-minimal-0.9.0-beta.1.tgz"
+printf 'fixture aur-minimal\n' > "$archive"
+hash="$(sha256sum "$archive" | cut -d' ' -f1)"
+printf '| `@alxarafe/aur-minimal` | `%s` |\n' "$hash" >> "$facades"
+reject uncommitted-facades facades
+commit
+kit accepted-facades facades
+[[ "$(wc -l < "$work/accepted-facades/SHA256SUMS")" == 8 ]]
+[[ "$(cat "$work/accepted-facades/DISTRIBUTION-AUTHORITY")" == docs/qa/aur-release-090-facades-distribution.md ]]
+(cd "$work/accepted-facades" && sha256sum --check KIT-SHA256SUMS)
+printf 'tampered minimal\n' >> "$archive"
+reject tampered-minimal facades
 printf 'tampered\n' >> "$work/input/alxarafe-aur-0.9.0-beta.1.tgz"
 reject tampered final
 reject historical-tampered c5

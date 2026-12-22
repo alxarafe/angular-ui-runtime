@@ -92,3 +92,26 @@ tests cover invalid identities, missing or duplicate entries and tampering.
 The historical icon acceptance comparison retains its original seven-package
 scope. This run does not establish archive reproducibility or full release
 acceptance. Consumer installation and kit reconciliation remain pending.
+
+## E3B — Consumer kits and independent installations
+
+The consumer kit supports an explicit `facades` authority for eight packages,
+while retaining the historical `c5` and `final` authorities. The kit test
+completed successfully as reported by the maintainer; its log is not included
+in this evidence bundle. The new authority document remains pending final
+acceptance.
+
+Run `20261222T102138Z-distribution-check-B9vEoP` failed because the verification
+launcher selected only seven archives, omitting `aur-minimal`. The launcher
+now derives its distribution inputs from shared package metadata. Run
+`20261222T102518Z-distribution-check-dL0RD4` completed successfully (exit 0,
+`accepted: false`) using eight archives from the E2B export. The seven common
+input SHA-256 values match across both runs. Both runs' command log hashes
+were independently verified.
+
+The successful registry matrix verifies standard and minimal dependency
+closures, minimal with an external CSS theme, direct theme installations,
+external themes with the standard facade, and runtime-only consumption.
+It also reports successful actual downloads and fresh-cache npm ci.
+The browser distribution suite and full acceptance remain pending; this
+standalone run does not establish visual behavior or archive reproducibility.

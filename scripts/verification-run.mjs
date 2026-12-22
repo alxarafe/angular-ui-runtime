@@ -19,6 +19,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { verifyDistributionInventory } from './distribution-inventory.mjs';
+import { archiveName, distributionPackages, runtimePackage } from './package-metadata.mjs';
 import { focusedTestFiles } from './test-focused.mjs';
 
 export const schemaVersion = 1;
@@ -586,27 +587,10 @@ async function main() {
             const exported = existsSync(join(source, 'export.json'))
                 ? JSON.parse(readFileSync(join(source, 'export.json')))
                 : undefined;
-            const runtime = JSON.parse(readFileSync('/source/projects/ui-runtime/package.json'));
-            const archive = (pkg) =>
-                `${pkg.name.replace(/^@/, '').replace('/', '-')}-${pkg.version}.tgz`;
             const names =
                 metadata.task === 'distribution-check'
-                    ? [
-                          runtime,
-                          ...[
-                              'default',
-                              'alternative',
-                              'cyberpunk',
-                              'vintage',
-                              'high-contrast',
-                          ].map((id) =>
-                              JSON.parse(
-                                  readFileSync(`/source/packages/themes/${id}/package.json`),
-                              ),
-                          ),
-                          JSON.parse(readFileSync('/source/packages/aur/package.json')),
-                      ].map(archive)
-                    : [archive(runtime)];
+                    ? distributionPackages.map(archiveName)
+                    : [archiveName(runtimePackage)];
             for (const name of names) {
                 const receipt = exported?.files.find((file) => file.path === name);
                 if (exported && !receipt)

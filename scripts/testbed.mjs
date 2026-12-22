@@ -17,6 +17,7 @@ import {
     THEME_IDS,
     runtimePackage,
     aurPackage,
+    minimalPackage,
     themePackage,
     archivePath,
 } from './package-metadata.mjs';
@@ -37,6 +38,7 @@ try {
     });
     const facadeBytes = readFileSync(archivePath(aurPackage));
     cpSync(archivePath(aurPackage), join(workspace, 'aur.tgz'));
+    cpSync(archivePath(minimalPackage), join(workspace, 'aur-minimal.tgz'));
     const lockfile = readFileSync(join(workspace, 'package-lock.json'), 'utf8');
     const locked = JSON.parse(lockfile).packages;
     const tree = () =>
@@ -51,6 +53,7 @@ try {
         '--no-fund',
         './runtime.tgz',
         './aur.tgz',
+        './aur-minimal.tgz',
         ...themeArchives.map((theme) => `./${theme.id}.tgz`),
     ]);
     assert.equal(
@@ -60,6 +63,7 @@ try {
     );
     const dependencies = assertConsumerLockPreserved(locked, before, tree(), [
         aurPackage.name,
+        minimalPackage.name,
         ...themeArchives.map((theme) => theme.name),
     ]);
     const installed = realpathSync(join(workspace, 'node_modules/@alxarafe/ui-runtime'));
