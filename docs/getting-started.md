@@ -1,6 +1,6 @@
 # Getting started with Angular UI Runtime
 
-This guide covers the current **source-built beta candidate**. AUR is packaged as an Angular library; it is not yet available for installation from the public npm registry.
+This guide covers the first public beta, **0.9.0-beta.1**, available on npm. The API may change before 1.0. Building AUR from source is optional for consumers.
 
 ## 1. Requirements
 
@@ -47,11 +47,11 @@ alxarafe-ui-theme-vintage-0.9.0-beta.1.tgz
 alxarafe-ui-theme-high-contrast-0.9.0-beta.1.tgz
 ```
 
-These filenames reflect the **currently declared** package versions, not a stable published release. Rebuilds from different commits can currently have the same filename/version; keep the source commit and archive checksums with any evaluation or distribution.
+These filenames reflect the declared package versions. Use the published archives for the public beta; do not substitute different locally built bytes under the same version. Retain source identity and checksums for local evaluations.
 
 ## 4. Install in an Angular application
 
-The normal distribution is the APF facade. Only after publication is confirmed:
+The normal distribution is the APF facade from npm:
 
 ```sh
 npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
@@ -71,16 +71,15 @@ The [distribution contract](contracts/aur-distribution.md) documents exact peers
 public reexports, optional controls, scope/conflict rules and the real registry
 acceptance matrix. Supported npm 11 strict-peer installations also resolve runtime
 and Default when directly installing one official additional theme. This is not a
-pnpm/Yarn guarantee. No public publication or dist-tag has been authorized. The intended npm tag is
-`beta`; use the exact version for reproducible installation.
+pnpm/Yarn guarantee. The public beta was verified with both `beta` and `latest` pointing to `0.9.0-beta.1` at publication. Use the exact version for reproducible installation; neither tag implies production stability.
 
-Before publication, copy all eight verified archives from one build into an otherwise empty `vendor/aur/` directory and install them together for the standard distribution:
+For local archive evaluation, copy all eight verified archives from one build into an otherwise empty `vendor/aur/` directory and install them together for the standard distribution:
 
 ```bash
 npm install --strict-peer-deps ./vendor/aur/*.tgz
 ```
 
-For minimal installation, explicitly install only the `aur-minimal`, runtime and Default archives. Installing a facade archive alone cannot resolve unavailable dependencies. The following
+For minimal installation, explicitly install only the `aur-minimal`, runtime and Default archives. For an isolated local installation, supply the entire required dependency closure from the same distribution. The following
 explicit runtime/Default route is for advanced consumers.
 
 

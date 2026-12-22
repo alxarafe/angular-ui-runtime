@@ -34,7 +34,7 @@ not depend on a facade. There are no ordinary theme-to-theme edges or cycles.
 
 ## Install, register, render and activate are separate
 
-Only after publication is confirmed, the normal install is:
+The normal installation of the published beta is:
 
 ```sh
 npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
@@ -42,9 +42,7 @@ npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 npm install --strict-peer-deps --save-exact @alxarafe/aur-minimal@0.9.0-beta.1
 ```
 
-The intended public tag is `beta`, not `latest`. The test registry supplies a
-controlled local latest tag; no public tag is created by verification. Public registry availability or
-publication approval is not implied. Installing only the facade tarball offline
+At first publication, both public tags `beta` and `latest` resolved to `0.9.0-beta.1`. Pin the exact version; tags do not imply production stability. The test registry supplies a controlled local latest tag; verification itself does not publish or change public tags. Installing only the facade tarball offline
 is insufficient unless its exact dependencies are also available to the resolver.
 The explicit runtime/Default archive route remains supported for private consumers.
 
