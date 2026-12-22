@@ -21,3 +21,17 @@ this candidate; future versions require a new accepted authority and reviewed po
 Registry integrity metadata is checked against the local archive SHA-512; a fresh
 public installation and downloaded archive verification remain release gates.
 Remove the temporary npm session after publication, and retain only non-secret evidence.
+
+For this interrupted first release only, `--publish-themes` submits Alternative,
+Cyberpunk, Vintage and High Contrast without waiting for public availability.
+The runtime must already be verified. Default is excluded because it was submitted
+before this mode existed. Both facades remain excluded. Before each submission a
+persistent marker is created beside NPM_HOME in its `.publication-state-090-beta1`
+sibling directory. Keep that directory and the same NPM_HOME on every resume.
+A marker means attempted submission, not confirmed staging. Never remove a marker
+without manually reconciling the exact version in npm's authenticated interface.
+An npm failure stops the batch; subsequent batch runs skip marked submissions.
+Before returning to `--publish`, manually confirm Default and all four batch themes
+are public; the normal preflight also refuses unresolved marked submissions.
+This mode does not query npm's staging API and must not be used for themes already
+submitted outside this procedure unless their public versions are verified.

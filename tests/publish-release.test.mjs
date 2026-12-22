@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { classify, execute, loadEntries } from '../scripts/publish-release.mjs';
+import { classify, execute, executeThemeBatch, loadEntries } from '../scripts/publish-release.mjs';
 
 const entry = { name: '@alxarafe/aur', integrity: 'sha512-test' };
 const remote = { integrity: entry.integrity, beta: '0.9.0-beta.1' };
@@ -177,5 +177,56 @@ test('rejects ambiguous authority', (t) => {
     assert.throws(
         () => loadEntries(directory, `${authority}\n${authority}`),
         /Ambiguous authority/,
+    );
+});
+
+test('theme batch submits independent themes once and excludes facades and Default', () => {
+    const entries = packageNames.map((name) => ({ ...entry, name: `@alxarafe/${name}` }));
+    const lookup = (item) => (item === entries[0] ? remote : null);
+    const markers = new Set();
+    const submitted = [];
+    const run = () =>
+        executeThemeBatch(
+            entries,
+            lookup,
+            (item) => {
+                assert.ok(markers.has(item.name));
+                submitted.push(item.name);
+            },
+            (item) => markers.has(item.name),
+            (item) => markers.add(item.name),
+        );
+    run();
+    run();
+    assert.deepEqual(
+        submitted,
+        entries.slice(2, 6).map((item) => item.name),
+    );
+});
+
+test('theme batch requires public runtime and stops on conflicting preflight', () => {
+    const entries = packageNames.map((name) => ({ ...entry, name: `@alxarafe/${name}` }));
+    const forbidden = () => assert.fail('unexpected submission');
+    assert.throws(
+        () =>
+            executeThemeBatch(
+                entries,
+                () => null,
+                forbidden,
+                () => false,
+                forbidden,
+            ),
+        /Runtime must/,
+    );
+    assert.throws(
+        () =>
+            executeThemeBatch(
+                entries,
+                (item) => (item === entries[7] ? { ...remote, beta: 'wrong' } : remote),
+                forbidden,
+                () => false,
+                forbidden,
+            ),
+        /mismatch/,
     );
 });
