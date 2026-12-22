@@ -118,3 +118,43 @@ standalone run does not establish visual behavior or archive reproducibility.
 ## E4 — Public documentation reconciliation
 
 The English and Spanish entry points, AI guide, distribution and version contracts, facade and theme package documentation now describe the eight-package distribution. The runtime archive stages a dedicated package README rather than the repository landing page. CI, candidate version, Angular and license badges identify the repository workflow and declared metadata, not npm publication or visual acceptance. The remote badge responses and final consumer kit remain to be verified. The kit includes committed public guides and contracts; historical examples and QA material remain repository-only. Final archive acceptance and independent consumer qualification remain pending.
+
+## E5 and E6 — Final acceptance and reproducibility
+
+The full check `20261222T110756Z-check-f8CN3O` passed on clean source commit
+`44eab6dadac2a046e9b9312e7849690a49738c96`, with 844 passing and six skipped
+browser tests. Independent pack runs `20261222T113442Z-pack-5cAZ4t` and
+`20261222T113542Z-pack-eTMhA5` reproduced all eight archives. The authoritative
+archive identities and verification scope are recorded in
+[Eight-package distribution authority](aur-release-090-facades-distribution.md).
+Earlier pending acceptance statements describe their respective historical runs.
+
+## E7 — Installed consumer qualification
+
+The final consumer kit uses the `facades` authority and the accepted check export,
+with documentation commit `5d58ed756e84cf4b3d3e02765d7f40a943cee0b3`.
+The kit review reported successful verification of 79 checksum entries and all
+eight package archives. Remote badge responses have not been verified.
+
+The maintainer reported the following consumer results and clean local commits:
+
+| Consumer | Commit | Functional result | npm audit / production |
+| --- | --- | --- | --- |
+| D2 independent | `1e589a8fa5c0fad506acb860e232951735445631` | 22 passed | 0 / 0 |
+| D3 assisted | `489550f70edaf7aa9b913f64171be083b6e851d4` | 6 passed | 0 / 0 |
+| Showcase | `0928b2274e73dc1fa87e58c3e4d2fbc2762a31e3` | 192 passed cumulatively | 0 / 0 |
+
+D2 passed 12 consumer tests and ten external navigation tests. Assisted D3
+passed six desktop and mobile tests. Showcase initially passed 190 browser
+tests and failed two because a diagnostic assertion still expected seven
+packages. Only that assertion was corrected. Both affected tests then passed
+against the existing build in a directed desktop/mobile run. The cumulative
+result is not a single clean full-suite run. Showcase also passed its publication
+audit (168 tracked files, 16 gallery images, dependency isolation and license
+metadata checks, and no detected credential or private-file patterns). The audit
+is a bounded pattern scan, not a guarantee of absence of secrets.
+
+These consumer results are maintainer-reported evidence, not an independent
+re-execution by the reviewer. No new runtime or theme implementation change
+was required. The autonomous OpenCode evaluation and human visual approval
+remain pending. No push, merge, tag or npm publication is authorized.

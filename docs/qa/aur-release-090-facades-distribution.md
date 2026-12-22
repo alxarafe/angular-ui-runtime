@@ -43,6 +43,7 @@ All packages have version `0.9.0-beta.1`.
 
 Use the eight archives from the accepted check with the `facades` kit authority.
 The documentation commit may differ from the build commit; do not rebuild merely
-to embed it. External consumer qualification, final kit inspection and human
-visual approval remain pending. No version, dependency or publication change is
-authorized.
+to embed it. The final eight-package kit and the D2, assisted D3 and Showcase consumers
+have been qualified as recorded in `aur-release-090-001e.md`. The autonomous
+OpenCode evaluation, remote badge verification and human visual approval remain
+pending. No version, dependency or publication change is authorized.
