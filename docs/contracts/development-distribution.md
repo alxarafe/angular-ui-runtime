@@ -8,6 +8,11 @@ consumer installation and rollback checks. See the [qualification record](../qa/
 
 - `main` represents the latest published release; `dev` integrates development.
   Feature and development fix branches originate from `dev`.
+- Open development PRs from `feature/*` or `fix/*` to `dev`; open public
+  release or urgent public fix PRs from `release/*` or `hotfix/*` to `main`.
+  Specify the base explicitly and verify it before merging. A public hotfix
+  must also be integrated into development through an authorized development PR.
+  See the [branch policy and recovery procedure](../qa/aur-branch-protection-001.md).
 - A local candidate targeting `0.9.0-beta.2` uses
   `0.9.0-beta.2-dev.N`, where N is a positive integer. Increment N for each
   newly distributed candidate in that release series; do not reuse an identity
