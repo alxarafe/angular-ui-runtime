@@ -7,7 +7,10 @@ import { planVersion } from './version.mjs';
 
 // The caller must supply the proposed merge tree, not just the PR head.
 export function validateBranchPolicy(read, { event, base, head }) {
-    assert.ok(['pull_request', 'push'].includes(event), 'Unsupported branch policy event');
+    assert.ok(
+        ['pull_request', 'push', 'workflow_dispatch'].includes(event),
+        'Unsupported branch policy event',
+    );
     assert.ok(['main', 'dev'].includes(base), 'Unsupported protected branch');
     if (event === 'pull_request') {
         const allowed = base === 'main' ? /^(release|hotfix)\/.+$/ : /^(feature|fix)\/.+$/;

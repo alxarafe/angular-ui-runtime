@@ -49,10 +49,22 @@ test('inconsistent package metadata cannot enter main or dev', () => {
     assert.throws(() => validateBranchPolicy(corrupt, pr('dev', 'fix/example')));
 });
 
+test('manual verification validates protected branch metadata', () => {
+    assert.equal(
+        validateBranchPolicy(release, { event: 'workflow_dispatch', base: 'main' }),
+        '0.9.0-beta.2',
+    );
+    assert.equal(
+        validateBranchPolicy(candidate, { event: 'workflow_dispatch', base: 'dev' }),
+        '0.9.0-beta.2-dev.1',
+    );
+    assert.throws(() =>
+        validateBranchPolicy(candidate, { event: 'workflow_dispatch', base: 'main' }),
+    );
+});
+
 test('unsupported events and destinations fail closed', () => {
     assert.throws(() => validateBranchPolicy(release, pr('other', 'feature/example')));
-    assert.throws(() =>
-        validateBranchPolicy(release, { event: 'workflow_dispatch', base: 'main' }),
-    );
+    assert.throws(() => validateBranchPolicy(release, { event: 'schedule', base: 'main' }));
     assert.throws(() => validateBranchPolicy(release, pr('dev', 'release/example')));
 });
