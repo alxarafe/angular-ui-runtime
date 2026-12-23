@@ -255,6 +255,15 @@ test('verification: successful commands record real duration, logs, generated fi
     assert.throws(() => finish(f.run, 0), /already finalized/);
 });
 
+test('verification: quick check succeeds without browser phases or release acceptance', async (t) => {
+    const f = fixture(t, 'quick-check');
+    await successful(f.run);
+    const result = finish(f.run, 0);
+    assert.equal(result.status, 'success');
+    assert.equal(result.accepted, false);
+    assert.equal(read(f.run).accepted, false);
+});
+
 test('verification: tasks without APFs do not claim a nonexistent export', async (t) => {
     const f = fixture(t);
     await successful(f.run);
