@@ -4,7 +4,7 @@
 collection through `DEFAULT_THEME.icons`. Drawings are original Apache-2.0 SVGs,
 require no downloads and inherit currentColor. They are functional reference art,
 not approval of the final Default visual identity. See the repository's
-[semantic icon contract](../../../docs/contracts/semantic-icons.md) for public
+[semantic icon contract](../../../docs/public/en/themes/contracts/semantic-icons.md) for public
 consumption, qualified identifiers, overrides, resource diagnostics and author limits.
 Existing functional templates retain their text; icons do not implement operations.
 

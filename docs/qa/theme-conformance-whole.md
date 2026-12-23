@@ -94,7 +94,7 @@ The E/F historical catalogue of 19 component ports grows to 20 with `formText`.
 The whole external registration now includes an independent non-paragraph
 presentation for all five text leaves, and the complete/fallback resolution
 matrices enumerate the new port. The component-omission variant resolves the
-packaged Default paragraph. See [the contract](../contracts/form-text-presentation.md).
+packaged Default paragraph. See [the contract](../public/en/forms/contracts/form-text-presentation.md).
 The new installed-APF probe checks all five scopes, literal help, reactive
 localization, accessible description, retained help anchor and field, focus,
 exact draft, unchanged edit events, and host-owned empty-tab visibility.
@@ -105,4 +105,4 @@ review remain separate work.
 
 ## Subsequent catalogue extension
 
-The 48-token counts above describe the original milestone. The current fixture and installed-package catalogue cover 55 tokens; see [grid sizing acceptance](grid-sizing-acceptance.md) and the [design-token contract](../contracts/design-tokens.md).
+The 48-token counts above describe the original milestone. The current fixture and installed-package catalogue cover 55 tokens; see [grid sizing acceptance](grid-sizing-acceptance.md) and the [design-token contract](../public/en/themes/contracts/design-tokens.md).

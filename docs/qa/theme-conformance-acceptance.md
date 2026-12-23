@@ -57,7 +57,7 @@ mounting and resolution identity, independent replacement, deliberate Default
 and neutral fallbacks, controlled intents, retained exact drafts, focus and
 reveal, localization, accessible help and feedback. The retained-role tests
 and five-theme literal help test pass at both viewports. This supports the seven
-customization levels in the [architecture](../architecture/theme-presentation.md)
+customization levels in the [architecture](../public/en/themes/theme-presentation.md)
 within the exercised contracts, not all conceivable external implementations.
 Required Default registration and retained semantic hosts are distinct from
 consuming Default visual components.
@@ -95,7 +95,7 @@ authorized package evidence.
 
 - The original [consumer audit](theme-conformance-consumers.md) is historical.
   Its five passive text leaves were addressed by the public
-  [formText contract](../contracts/form-text-presentation.md); the Showcase
+  [formText contract](../public/en/forms/contracts/form-text-presentation.md); the Showcase
   migration and retained-focus correction have now been verified.
 - The shared ARP Angular client and real PHP/MariaDB CRUD adoption remain
   unexecuted in this milestone. They require separate consumer authorization

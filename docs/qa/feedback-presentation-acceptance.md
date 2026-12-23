@@ -7,8 +7,8 @@ in force; this milestone introduces no new validation or editing engine.
 
 | Port | Specialized contract | Neutral presentation |
 | --- | --- | --- |
-| `feedbackMessages` | [Passive messages](../contracts/feedback-messages-presentation.md) | Localized text for field, row, collection and four operational scopes |
-| `feedbackSummary` | [Interactive summary](../contracts/feedback-summary-presentation.md) | Named groups, text, empty states and native navigation buttons |
+| `feedbackMessages` | [Passive messages](../public/en/feedback/contracts/feedback-messages-presentation.md) | Localized text for field, row, collection and four operational scopes |
+| `feedbackSummary` | [Interactive summary](../public/en/feedback/contracts/feedback-summary-presentation.md) | Named groups, text, empty states and native navigation buttons |
 
 Both entries are independently optional, with active/Default/neutral resolution.
 Default exports the neutral components; the runtime does not depend on Default.

@@ -11,7 +11,7 @@ test('public token catalog is closed, documented and backed by independent compu
             .map((path) => `${root}/${path}`),
     );
     const source = files.map((path) => readFileSync(path, 'utf8')).join('\n');
-    const documented = readFileSync('docs/contracts/design-tokens.md', 'utf8');
+    const documented = readFileSync('docs/public/en/themes/contracts/design-tokens.md', 'utf8');
     const consumed = [...new Set(source.match(/--aur-[a-z0-9-]+/g))].sort();
     assert.deepEqual(consumed, catalog.map((token) => token.name).sort());
     for (const token of catalog) {

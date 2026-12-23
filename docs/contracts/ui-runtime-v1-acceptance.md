@@ -122,7 +122,7 @@ complete accessibility/visual regression and consumer integration remain open.
 
 ## E-THEME-CONTRACT-001: independent theme package design
 
-[AUR-THEME-CONTRACT-001](theme-package-v1.md) specifies package metadata,
+[AUR-THEME-CONTRACT-001](../public/en/themes/contracts/theme-package-v1.md) specifies package metadata,
 compatibility, protected complete default, sparse fallback, requested/effective
 selection diagnostics and installation/lifecycle obligations. It distinguishes
 application bundles, independently distributed pre-start packages and future
@@ -141,7 +141,7 @@ No model C loader or remote plugin architecture is implemented or selected.
 
 ## E-THEME-PORTS-001: independent structural composition
 
-[Structural ports](theme-composition-v1.md), `tests/structure.test.mjs`, compiled
+[Structural ports](../public/en/themes/contracts/theme-composition-v1.md), `tests/structure.test.mjs`, compiled
 type probes and `tests/browser/specs/composition.spec.mjs` cover opt-in independent
 shell/navigation/panel bindings, owned views, named-region fallback, navigation
 intent and retained-node focus in synthetic installed-package compositions. The
@@ -180,7 +180,7 @@ active-theme alternative priority. Engine/boundary evidence is in
 `tests/optional-controls.test.mjs` and `tests/rating-configuration.test.mjs`;
 `tests/browser/specs/rating.spec.mjs` exercises simultaneous scales, explicit null,
 nonnullable fields, blocked events, pointer/keyboard interaction and scoped focus
-in installed APF QA at both viewports. See the [contract](optional-controls.md).
+in installed APF QA at both viewports. See the [contract](../public/en/themes/contracts/optional-controls.md).
 This is partial THEME/FIELD compatibility evidence, not completion of field
 validation, document state, forms, grids, consumer adoption or visual acceptance.
 Captures remain pending human approval; mandatory 1.0 statuses are unchanged.
@@ -194,7 +194,7 @@ invalid-input, path/type, renderer-context and same-registry presentation eviden
 viewports, including empty/action-only containers, all action scopes, keyboard tabs,
 collapse, fallback/exclusions, read-only events, controlled visual state, reveal and
 combined frame/field focus replacement. All five existing theme packages participate
-without changes. See the [implemented contract](form-composition.md).
+without changes. See the [implemented contract](../public/en/forms/contracts/form-composition.md).
 
 FORM-001..003 remain partial: complete validation/help/error summaries, immutable
 adapter policy and document lifecycle acceptance are not implemented. No GRID/STATE
@@ -249,7 +249,7 @@ historical gap is addressed for INTEGER by E-VALID-001 below; DECIMAL remains pe
 
 ## E-GRID-001 — reusable lists and parent-owned detail intents
 
-[Grid composition](grid-composition.md) specifies the published API and exact
+[Grid composition](../public/en/composition/contracts/grid-composition.md) specifies the published API and exact
 boundary. Separate standalone list/detail hosts own semantic tables and accessible
 actions. Details reuse form field renderers and the existing theme resolver;
 optional `listGrid`/`detailGrid` frames preserve fourteen mandatory artifacts.
@@ -274,7 +274,7 @@ accessibility audit. No external consumer repository or backend integration is c
 
 ## E-STATE-CORE-001 — immutable editing core
 
-[AUR-STATE-001-CORE](document-state.md) implements only neutral immutable document
+[AUR-STATE-001-CORE](../public/en/forms/contracts/document-state.md) implements only neutral immutable document
 editing and derived dirty state. Pure unit coverage includes defensive snapshots,
 exact bounded numeric comparison, absence/raw input, nested/multiple collections,
 duplicate multiplicity, permissions, stale targets, revision safety and explicit
@@ -289,7 +289,7 @@ reconciliation.
 
 ## E-VALID-001 — local exact INTEGER and presence validation
 
-[AUR-VALID-001](integer-validation.md) supplies one framework-independent field
+[AUR-VALID-001](../public/en/forms/contracts/integer-validation.md) supplies one framework-independent field
 boundary with immutable parsed, invalid and definition-error results. Pure tests
 cover all signed/unsigned capacities, exact grammar and arithmetic, presence/null
 combinations, inclusive/exclusive intersections, positive divisibility, malformed
@@ -303,7 +303,7 @@ is claimed. VALID-003/005–009 remain pending; VALID-002/004/010/011 remain par
 
 ## E-VALID-DECIMAL-001 — exact local DECIMAL validation
 
-[AUR-VALID-002/003](decimal-validation.md) extends the existing validation boundary,
+[AUR-VALID-002/003](../public/en/forms/contracts/decimal-validation.md) extends the existing validation boundary,
 preserving INTEGER interfaces, diagnostics, presence/nullability and STATE equality.
 Independent unit examples cover normalized dimensions, signs/zeros, inclusive and
 exclusive intervals, malformed definitions, work limits and exact fractional
@@ -317,7 +317,7 @@ blocking remain open. Unrelated acceptance statuses are unchanged.
 
 ## E-VALID-SCALAR-001 — local text, BOOLEAN, ENUM and BINARY validation
 
-[AUR-VALID-004](scalar-validation.md) extends the same immutable field boundary with
+[AUR-VALID-004](../public/en/forms/contracts/scalar-validation.md) extends the same immutable field boundary with
 five implemented definitions and shared text-length constraints. Pure tests cover
 all presence/nullability combinations, Unicode scalar counts and isolated surrogates,
 exact lexical preservation, strict booleans, ordered/unique enum catalogues and
@@ -334,7 +334,7 @@ remain pending.
 
 ## E-VALID-TEMPORAL-001 — UUID and lossless local temporal profiles
 
-[AUR-VALID-005](temporal-uuid-validation.md) adds four definitions to the same field
+[AUR-VALID-005](../public/en/forms/contracts/temporal-uuid-validation.md) adds four definitions to the same field
 boundary, preserving the seven previous types and STATE's lexical dirty policy.
 Pure evidence covers Gregorian month/leap/year boundaries, exact clock fractions,
 instant equivalence across offsets, rollover, one-tick bounds, profile/definition
@@ -349,7 +349,7 @@ consumer/adapter, hidden-error, aggregation and save gaps; VALID-009 remains pen
 
 ## E-VALID-PATTERN-001 — bounded local patterns and deferred obligations
 
-[AUR-VALID-009](pattern-validation.md) extends the same field API with explicit
+[AUR-VALID-009](../public/en/forms/contracts/pattern-validation.md) extends the same field API with explicit
 patterns only on STRING/TEXT/ENUM. Unit coverage includes portable literals/classes/
 bounded final repetition, exact end anchoring, quoted punctuation, malformed versus
 unsupported sources, source/prefix/repetition/input limits, scalar Unicode and
@@ -366,7 +366,7 @@ requirements are open.
 
 ## E-VALID-AGG-001 — recursive document validation aggregation
 
-[AUR-VALID-AGG-001](document-validation.md) publishes `validateDocument` and a
+[AUR-VALID-AGG-001](../public/en/forms/contracts/document-validation.md) publishes `validateDocument` and a
 declarative object/field/collection plan. It reuses `validateField` and the existing
 immutable `DocumentObject`/`DocumentState` snapshots. Unit evidence covers empty
 documents, one/multiple valid and invalid fields, pending and invalid siblings,
@@ -433,7 +433,7 @@ native browser prompt display is explicitly outside the guarantee.
 
 ## E-MENU-001
 
-The [typed-menu contract](menus.md) records the implemented shell opt-in API,
+The [typed-menu contract](../public/en/navigation/contracts/menus.md) records the implemented shell opt-in API,
 all-or-nothing immutable admission, named projection capability, placement diagnostics
 and mandatory host-owned overflow. Unit/type evidence covers menu identity/count,
 malformed/cyclic trees, deterministic assignments and legacy compatibility. Installed
@@ -446,7 +446,7 @@ MENU-004 stays partial for independent consumer integration evidence.
 
 ## E-EDITOR-BINDINGS-001
 
-[Editor bindings](editor-bindings.md) integrate existing FormComposition/DetailGrid,
+[Editor bindings](../public/en/forms/contracts/editor-bindings.md) integrate existing FormComposition/DetailGrid,
 DocumentSession and validateDocument with opt-in lossless inputs, derived contexts,
 local/deferred/server feedback and keyed reveal. Unit/type evidence verifies
 presence/null/empty/raw separation and independent legacy event types. Installed APF

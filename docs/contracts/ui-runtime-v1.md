@@ -92,32 +92,32 @@ canonical value. Presentation localization must not rewrite the stored value.
 
 ## Validation (VALID)
 
-AUR-VALID-001 implements the [local INTEGER validation subset](integer-validation.md):
+AUR-VALID-001 implements the [local INTEGER validation subset](../public/en/forms/contracts/integer-validation.md):
 presence/nullability, exact grammar, capacities, bounds, divisibility and definition
 diagnostics. Other semantic types and document-wide validation remain targets below.
 
-AUR-VALID-002/003 adds the [exact DECIMAL subset](decimal-validation.md), including
+AUR-VALID-002/003 adds the [exact DECIMAL subset](../public/en/forms/contracts/decimal-validation.md), including
 normalized precision/scale, bounds and fractional multipleOf. Other types, backend
 profile conformance and document-wide validation remain pending.
 
-AUR-VALID-004 adds [local STRING/TEXT/BOOLEAN/ENUM/BINARY validation](scalar-validation.md),
+AUR-VALID-004 adds [local STRING/TEXT/BOOLEAN/ENUM/BINARY validation](../public/en/forms/contracts/scalar-validation.md),
 including Unicode scalar lengths and canonical standard Base64. Pattern-bearing
 definitions diagnose unsupported checks; VALID-009 pattern execution, temporal/UUID
 validation, backend parity and document-wide workflows remain pending.
 
-AUR-VALID-005 implements [local UUID and lossless temporal validation](temporal-uuid-validation.md).
+AUR-VALID-005 implements [local UUID and lossless temporal validation](../public/en/forms/contracts/temporal-uuid-validation.md).
 The explicit profiles retain lexical edits and compare temporal bounds exactly;
 TIME/DATETIME fractionalDigits is maximum input precision, not adapter output width.
 Backend/consumer parity, complete editors, patterns and document workflows remain pending.
 
-AUR-VALID-009 implements [portable-ascii-v1 matching and deferred server patterns](pattern-validation.md).
+AUR-VALID-009 implements [portable-ascii-v1 matching and deferred server patterns](../public/en/forms/contracts/pattern-validation.md).
 Only STRING/TEXT/ENUM accept patterns. Malformed metadata or confidently malformed
 portable declarations produce definition errors; unsupported sources/work profiles
 defer without execution. Invalid results retain applicable deferred checks; pending
 never means server-confirmed valid. Backend parity and confirmation/save workflows
 remain unimplemented.
 
-AUR-VALID-AGG-001 adds [document validation aggregation](document-validation.md).
+AUR-VALID-AGG-001 adds [document validation aggregation](../public/en/forms/contracts/document-validation.md).
 `validateDocument` traverses an immutable `DocumentObject` against a separate
 declarative object/field/collection plan, reuses `validateField` for every semantic
 field, preserves stable keyed paths and applies
@@ -195,7 +195,7 @@ before that confirmation.
 
 ## Typed menus and navigation (MENU)
 
-The [implemented typed-menu subsystem](menus.md) expresses ordered collections of named menus, with
+The [implemented typed-menu subsystem](../public/en/navigation/contracts/menus.md) expresses ordered collections of named menus, with
 stable unique menu identity, accessible label and semantic kind: primary,
 secondary, account. Multiple menus may share any kind; there is no fixed
 maximum count. Identity, purpose and placement are separate. Items have stable
@@ -218,12 +218,12 @@ registry, navigation data store or implicit replacement for fallback menus.
 
 The implemented alpha.3 single-tree presentation port now supports optional
 synchronous native-link cancellation by the consumer, with no router dependency.
-See [link activation](theme-composition-v1.md#optional-synchronous-link-activation-alpha3).
+See [link activation](../public/en/themes/contracts/theme-composition-v1.md#optional-synchronous-link-activation-alpha3).
 AUR-MENU-001 adds host-owned typed menu definitions, placement and overflow in
 opt-in shell mode. MENU-003 visual certification and independent MENU-004 consumer
 evidence remain incomplete; no separate menu registry is introduced.
 
-AUR-EDITOR-BINDINGS-001 adds [session editor integration](editor-bindings.md):
+AUR-EDITOR-BINDINGS-001 adds [session editor integration](../public/en/forms/contracts/editor-bindings.md):
 derived contexts, opt-in lossless input, current-snapshot validation feedback and
 keyed focus/reveal over the existing form/grid/session APIs. The installed technical
 fixture covers a deterministic editor, not full FIELD/FORM/GRID/VISUAL conformance.
@@ -246,14 +246,14 @@ collapsing sections or changing mode/theme preserves editing state. Invalid fiel
 in inactive tabs/sections get a visible summary and a focus/reveal path.
 
 AUR-FORM-001 implements the first neutral composition increment through the
-[form-composition contract](form-composition.md): separate catalogue/renderer
+[form-composition contract](../public/en/forms/contracts/form-composition.md): separate catalogue/renderer
 contexts/layouts, deterministic placement and fallback, contextual intent, visual
 state and neutral reveal/focus. Validation/error summaries and document editing
 remain pending. This does not close the complete FORM/STATE/GRID release gate.
 
 ## Collections and editing lifecycle (GRID, STATE)
 
-AUR-GRID-001 implements [grid composition](grid-composition.md): separate list/detail
+AUR-GRID-001 implements [grid composition](../public/en/composition/contracts/grid-composition.md): separate list/detail
 hosts, exact keyed editing intents and independently placed form collections.
 The document-state, validation and persistence requirements below remain future
 acceptance obligations, not implementation claims for this increment.
@@ -275,10 +275,10 @@ resources may retain independent lifecycles. AUR-GRID-001 implements rendering a
 provide the shared editing boundary. AUR-EDITOR-BINDINGS-001 integrates these public
 contracts with validation feedback without introducing another editing engine.
 
-AUR-STATE-001-CORE implements the [immutable editing core](document-state.md):
+AUR-STATE-001-CORE implements the [immutable editing core](../public/en/forms/contracts/document-state.md):
 accepted/current snapshots, neutral keyed operations and exact derived dirty state.
 Only those tested portions of STATE-001/STATE-002 are implemented by that core.
-AUR-STATE-SAVE-001 adds the [operational save lifecycle](document-state.md#operational-save-lifecycle-aur-state-save-001)
+AUR-STATE-SAVE-001 adds the [operational save lifecycle](../public/en/forms/contracts/document-state.md#operational-save-lifecycle-aur-state-save-001)
 over the same core and document validation, with edit locks, complete authoritative
 acceptance and explicit uncertain-outcome recovery. User-confirmed discard and a framework-independent navigation decision boundary
 are implemented by AUR-STATE-PROTECTION-001, with explicit optional unload integration.
@@ -411,7 +411,7 @@ before declaring parity; undocumented disagreement blocks the relevant requireme
 
 ### Optional-control compatibility refinement (AUR-EXTENSIBILITY-002)
 
-The [optional-control contract](optional-controls.md) adds optional identifiers and
+The [optional-control contract](../public/en/themes/contracts/optional-controls.md) adds optional identifiers and
 ordered compatible alternatives to the existing registry/resolver. The closed
 catalogue and complete-default rule continue to apply to the fourteen base artifacts;
 optional controls do not extend that required map. Existing direct artifact fallback

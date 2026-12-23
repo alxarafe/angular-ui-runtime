@@ -2,7 +2,7 @@
 
 Baseline: `bd70f77556363b78b11164f9cc3ff9d12e6bdbba`. This is an internal extraction,
 not approval or implementation of the editor presentation ports discussed in
-[theme presentation architecture](../architecture/theme-presentation.md).
+[theme presentation architecture](../public/en/themes/theme-presentation.md).
 
 ## Ownership and scope
 
@@ -64,7 +64,7 @@ Review the complete diff and run
 
 The following paragraphs record the B boundary. C2A subsequently implements
 binding/mount/surface lifecycle infrastructure and optional identity propagation;
-the [current editing contract](../contracts/editor-bindings.md#editing-identity-and-lifecycle-aur-theme-editor-001c2a)
+the [current editing contract](../public/en/forms/contracts/editor-bindings.md#editing-identity-and-lifecycle-aur-theme-editor-001c2a)
 supersedes those identity gaps. Public presentation ports and generic focus/
 reconciliation remain pending. C2A regressions are in `editor-lifecycle.test.mjs`,
 the editor binding type fixture and installed-APF `editor-lifecycle.spec.mjs`;

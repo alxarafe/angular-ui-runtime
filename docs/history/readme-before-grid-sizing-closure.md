@@ -26,7 +26,7 @@ AUR is distributed as an **Angular Package Format (APF)** library. Visual themes
 - **Internationalization.** Reactive English/Spanish messages, consumer-owned catalogs and independent exact regional presentation.
 - **Consumer-controlled integration.** Applications retain ownership of authorization, routing, API calls, persistence, server-side validation, business rules, and user workflows.
 
-These capabilities are building blocks, not a complete save-and-reconcile workflow. See [API and feature status](../api-overview.md) for implemented behavior and known gaps.
+These capabilities are building blocks, not a complete save-and-reconcile workflow. See [API and feature status](../public/en/reference/api-overview.md) for implemented behavior and known gaps.
 
 ## Packages
 
@@ -97,11 +97,11 @@ This registers the theme infrastructure; it does not automatically create an app
 ## Documentation
 
 - [Getting started: prerequisites, packaging, installation, and local QA](../getting-started.md)
-- [Public API overview and current limitations](../api-overview.md)
-- [Theme presentation architecture: implemented boundaries and approved roadmap](../architecture/theme-presentation.md)
-- [Semantic iconography: public consumption, overrides and renderer obligations](../contracts/semantic-icons.md)
+- [Public API overview and current limitations](../public/en/reference/api-overview.md)
+- [Theme presentation architecture: implemented boundaries and approved roadmap](../public/en/themes/theme-presentation.md)
+- [Semantic iconography: public consumption, overrides and renderer obligations](../public/en/themes/contracts/semantic-icons.md)
 - [Guía rápida en español](../es/inicio-rapido.md)
-- [Consumer internationalization guide](../internationalization-guide.md)
+- [Consumer internationalization guide](../public/en/internationalization/internationalization-guide.md)
 - [0.9 internationalization readiness audit](../qa/internationalization-readiness.md)
 
 ## Design boundaries
@@ -119,5 +119,5 @@ Apache-2.0. See [LICENSE](../../LICENSE) and [NOTICE](../../NOTICE) for license 
 Optional `--aur-*` properties customize existing presentation without additional
 TypeScript configuration. Missing properties keep contextual fallbacks; legacy
 `--theme-*` inputs remain supported. New properties win at consumption, with no
-shell-specific DOM dependency. See the [design-token contract](../contracts/design-tokens.md)
+shell-specific DOM dependency. See the [design-token contract](../public/en/themes/contracts/design-tokens.md)
 for the 52 implemented tokens, scope/precedence, partial density and local examples.

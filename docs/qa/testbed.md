@@ -81,7 +81,7 @@ suite ends; Docker removes the container.
 
 Two independent-composition scenarios (`?scenario=composition`, four more
 cases) use the public structural ports in the
-[composition contract](../contracts/theme-composition-v1.md). They check projection
+[composition contract](../public/en/themes/contracts/theme-composition-v1.md). They check projection
 identity, named-region relocation/catch-all, structural and panel-only replacement,
 CSS-only retention, navigation updates/intent, native links and retained-node focus.
 The focus regression checks panel-only and simultaneous shell/panel replacement,
@@ -200,7 +200,7 @@ supported deployment browsers. All captures still require human approval.
 ## Optional-control rating probe
 
 `/?scenario=rating` remains one internal scenario with multiple independent fields
-under the same control ID. See the [optional-control contract](../contracts/optional-controls.md)
+under the same control ID. See the [optional-control contract](../public/en/themes/contracts/optional-controls.md)
 for exact per-instance domains, presentation capabilities and fallback order.
 Fourteen Chromium cases at the two viewports (48 total including the existing
 suite) cover simultaneous scales, null/zero, nullable/nonnullable editing, pointer
@@ -221,7 +221,7 @@ collapse, exact application-owned values, read-only event suppression, controlle
 visual state, external reveal and combined frame/field focus replacement. The five
 unchanged packaged themes and an optional QA frame use the same registry/resolver.
 Captures are in `artifacts/testbed/forms/`, pending human review. See the
-[implemented boundaries and remaining FORM/STATE/GRID work](../contracts/form-composition.md).
+[implemented boundaries and remaining FORM/STATE/GRID work](../public/en/forms/contracts/form-composition.md).
 
 
 AUR-FORM-001-R1 adds optional-field probes to the same form scenario via “Show optional
@@ -249,7 +249,7 @@ document-state engine is included.
 
 `tests/browser/specs/grid.spec.mjs` runs at desktop/mobile sizes and captures
 `artifacts/testbed/grids/{theme}-{viewport}.png`. See the
-[grid contract](../contracts/grid-composition.md) for the public API, exact-value
+[grid contract](../public/en/composition/contracts/grid-composition.md) for the public API, exact-value
 guarantees, form integration, error hooks and pending acceptance. Captures are
 review candidates; no approved release baseline is claimed.
 
