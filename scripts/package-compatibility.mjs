@@ -1,4 +1,4 @@
-import { assertPublicBetaMetadata } from './release-metadata.mjs';
+import { assertDistributionMetadata } from './release-metadata.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -54,7 +54,7 @@ for (const ids of scenarios) {
                 readFileSync(join(workspace, 'node_modules', pkg.name, 'package.json'), 'utf8'),
             );
             assert.equal(installed.version, pkg.version);
-            assertPublicBetaMetadata(installed);
+            assertDistributionMetadata(installed);
             assert(
                 !Object.keys(installed.dependencies ?? {}).some((name) =>
                     name.startsWith('@alxarafe/'),

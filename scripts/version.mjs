@@ -4,8 +4,13 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { THEME_IDS } from './package-metadata.mjs';
 
-export const versionPattern =
-    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-(?:alpha\.[1-9]\d*|beta\.[1-9]\d*(?:-dev\.[1-9]\d*)?)$/;
+import {
+    assertDistributionMetadata,
+    setDistributionMetadata,
+    versionPattern,
+} from './release-metadata.mjs';
+
+export { versionPattern };
 const packagePaths = [
     'projects/ui-runtime/package.json',
     ...THEME_IDS.map((id) => `packages/themes/${id}/package.json`),
@@ -42,7 +47,9 @@ export function planVersion(read, target) {
     });
     for (const path of packagePaths) {
         update(path, (data) => {
+            assertDistributionMetadata(data);
             replaceVersion(data);
+            setDistributionMetadata(data);
             for (const field of [
                 'dependencies',
                 'peerDependencies',
@@ -103,7 +110,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     assert.ok(root && extra.length === 0, 'Usage: version.mjs ROOT [VERSION]');
     const read = (path) => readFileSync(join(root, path), 'utf8');
     const plan = planVersion(read, target);
-    // Mutation remains disabled until publication protection is implemented in 001C2.
-    assert.equal(plan.next, plan.current, 'Version changes are not enabled until 001C2');
-    console.log(plan.current);
+    applyVersion(plan, read, (path, value) => writeFileSync(join(root, path), value));
+    console.log(plan.next);
 }

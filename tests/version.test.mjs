@@ -4,7 +4,10 @@ import { test } from 'node:test';
 import { applyVersion, planVersion, versionPattern } from '../scripts/version.mjs';
 
 const read = (path) => readFileSync(path, 'utf8');
-const target = '0.9.0-beta.2-dev.1';
+const target =
+    JSON.parse(read('package.json')).version === '0.9.0-beta.2-dev.1'
+        ? '0.9.0-beta.2-dev.2'
+        : '0.9.0-beta.2-dev.1';
 
 test('version syntax rejects malformed candidates', () => {
     assert.match(target, versionPattern);
@@ -58,4 +61,27 @@ test('write failure restores previous contents', () => {
         ),
     );
     assert.deepEqual(files, original);
+});
+
+test('version transitions protect all eight packages and restore public metadata', () => {
+    const plan = planVersion(read, target);
+    const files = new Map([...plan.changes].map(([path, entry]) => [path, entry.updated]));
+    const candidateRead = (path) => files.get(path) ?? read(path);
+    const manifests = [...files.keys()].filter((path) => path.endsWith('/package.json'));
+    assert.equal(manifests.length, 8);
+    for (const path of manifests) {
+        const pkg = JSON.parse(candidateRead(path));
+        assert.equal(pkg.private, true);
+        assert.equal(pkg.publishConfig, undefined);
+    }
+    const release = planVersion(candidateRead, '0.9.0-beta.2');
+    for (const path of manifests) {
+        const pkg = JSON.parse(release.changes.get(path).updated);
+        assert.equal(pkg.private, false);
+        assert.deepEqual(pkg.publishConfig, {
+            access: 'public',
+            tag: 'beta',
+            registry: 'https://registry.npmjs.org/',
+        });
+    }
 });
