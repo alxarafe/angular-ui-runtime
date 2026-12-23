@@ -1,8 +1,8 @@
 # Development distribution contract
 
 AUR-DEV-DISTRIBUTION-001B defines the approved policy for local beta candidates.
-This is a contract for subsequent implementation, not a claim that the tools
-or consumer workflows are already qualified.
+The first local candidate has passed packaging, kit generation and disposable
+consumer installation and rollback checks. See the [qualification record](../qa/aur-dev-distribution-001.md) for evidence and remaining gates.
 
 ## Versions and branches
 
@@ -86,5 +86,24 @@ separate authorization for version changes, pushes, merges and npm publication.
 - Qualification of the first local candidate and both facade installations.
 - Independent L4B FRONT integration and rollback to the published distribution.
 
-Command names and implementation details remain subject to these gates. Do not
-advertise unqualified commands as available.
+## Maintainer workflow
+
+Use `./bin/version` to inspect the active version. With separate authorization,
+use `./bin/version VERSION`, review the coordinated diff and commit it before
+packing. Run `./bin/pack` and retain its exact run directory. From the same clean
+commit, run `./bin/dev-kit PACK_RUN NEW_OUTPUT_DIRECTORY RETAINED_LEDGER_DIRECTORY`
+with actual paths. The output must be new; its parent and the persistent ledger
+must already exist outside the repository. Verify `KIT-SHA256SUMS` from the kit
+root before transfer. Preserve the ledger and issued archives beyond temporary
+transfer storage.
+
+In the consumer Docker workflow, install the selected facade archive and its
+complete local dependency set together with `npm install --strict-peer-deps
+--save-exact` and verify with `npm ci --strict-peer-deps` and `npm ls --all`.
+Retain the original manifest and lockfile before migration; restore both and run
+`npm ci --strict-peer-deps` to roll back. Real consumer transactions must also
+preserve unrelated dependency resolutions and inventory.
+
+The development naming convention has a SemVer caveat: `0.9.0-beta.2-dev.1`
+sorts above `0.9.0-beta.2`. Use exact candidate references, not range-based
+promotion or automatic selection.
