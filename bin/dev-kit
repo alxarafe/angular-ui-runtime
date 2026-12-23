@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+[[ $# == 3 ]] || { echo 'Usage: bin/dev-kit PACK_RUN NEW_OUTPUT_DIRECTORY RETAINED_LEDGER_DIRECTORY' >&2; exit 2; }
+run="$(cd "$1" && pwd -P)"
+parent="$(cd "$(dirname "$2")" && pwd -P)"
+output="$(basename "$2")"
+ledger="$(cd "$3" && pwd -P)"
+[[ "$output" != . && "$output" != .. ]] || exit 2
+for path in "$parent" "$ledger"; do
+  case "$path/" in "$root/"*) echo 'Output and ledger must be outside the repository.' >&2; exit 2 ;; esac
+done
+[[ "$parent/$output" != "$ledger" ]] || exit 2
+# Read the exact committed public documentation, not the current working tree.
+revision="$(git -C "$root" rev-parse HEAD)"
+[[ -z "$(git -C "$root" status --porcelain)" ]] || { echo 'Clean committed source required.' >&2; exit 1; }
+docker run --rm --user "$(id -u):$(id -g)" \
+  --mount "type=bind,src=$root,dst=/source,readonly" \
+  --mount "type=bind,src=$run,dst=/run,readonly" \
+  --mount "type=bind,src=$parent,dst=/output" \
+  --mount "type=bind,src=$ledger,dst=/ledger" \
+  node:24.22.2-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 \
+  node /source/scripts/dev-kit.mjs /run "/output/$output" /ledger "$revision"
