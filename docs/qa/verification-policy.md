@@ -39,9 +39,30 @@ perform that build. A single build copied twice is not a reproducibility check.
 Historical QA documents retain the commands/results actually used at the time;
 their old `test/check/pack` sequences do not override this current policy.
 
-## Pre-beta incremental acceptance
+## Development and release CI
 
-Decision agreed on 2026-12-16, before the first beta publication. The unit of
+PRs to `dev` run branch policy validation followed by `./bin/quick-check`:
+format, TypeScript, the Node suite and Angular compilation in Docker. The quick
+run retains its own evidence, does not update distribution exports and never
+sets `accepted: true`. Require focused checks for affected packaging, consumer,
+browser or visual boundaries not covered by this command.
+
+PRs to `main` run branch policy validation followed by complete `./bin/check`.
+Neither branch repeats CI automatically on push after a protected merge. Require
+up-to-date PR branches and successful required checks before merging. Updated
+PRs cancel obsolete CI runs. Manual CI on `main` or `dev` offers quick or full
+verification once the workflow is installed on the default branch.
+
+The first local quick check, `20261223T115339Z-quick-check-5unksv`, completed
+successfully in 31.701 seconds (Angular build: 3565 ms), as reported by the
+maintainer. The maintainer reported approximately one minute in GitHub CI on the PR to dev,
+with no automatic post-merge run.
+Full release acceptance and independent reproducibility requirements are unchanged.
+
+## Pre-beta incremental acceptance (historical)
+
+Historical decision agreed on 2026-12-16, before the first beta publication.
+The current CI requirements above supersede its pending-CI merge allowance. The unit of
 incremental acceptance is the scoped correction; the unit of release acceptance
 is the exact integrated release state.
 
@@ -301,7 +322,8 @@ diagnostic without rerunning the old full matrix.
 
 ## CI evidence and acceptance inspection
 
-CI runs the same complete Docker entry point. Its artifact upload retains all
+Full CI runs the same complete Docker entry point. Quick CI retains only the
+evidence produced by its own execution. The artifact upload retains all
 `artifacts/runs/`, including hidden snapshot files, original/staged references,
 bundle inventory, manifest, command logs, seven APFs, distribution/install receipts,
 sites, both browser JSON/HTML reports, comparison results, captures and failure
