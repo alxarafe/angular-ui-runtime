@@ -1,8 +1,4 @@
-import {
-    assertPublicBetaMetadata,
-    assertDistributionMetadata,
-    versionPattern,
-} from '../scripts/release-metadata.mjs';
+import { assertPublicBetaMetadata } from '../scripts/release-metadata.mjs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -16,20 +12,20 @@ import {
 } from '../scripts/package-metadata.mjs';
 
 const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
-test('distribution package metadata and exact prerelease compatibility agree', () => {
+test('public beta package metadata and exact prerelease compatibility agree', () => {
     const workspace = json('package.json');
     const lock = json('package-lock.json');
     assert.equal(workspace.private, true);
     assert.equal(workspace.version, runtimePackage.version);
     assert.equal(lock.version, runtimePackage.version);
     assert.equal(lock.packages[''].version, runtimePackage.version);
-    assertDistributionMetadata(runtimePackage);
-    assert.match(runtimePackage.version, versionPattern);
+    assertPublicBetaMetadata(runtimePackage);
+    assert.match(runtimePackage.version, /^\d+\.\d+\.\d+-(alpha|beta)\.\d+$/);
     assert.notEqual(runtimePackage.version, '0.2.0');
     for (const id of THEME_IDS) {
         const pkg = themePackage(id);
         const manifest = json(`packages/themes/${id}/theme-package.json`);
-        assertDistributionMetadata(pkg);
+        assertPublicBetaMetadata(pkg);
         assert.equal(pkg.peerDependencies[runtimePackage.name], runtimePackage.version);
         assert.equal(manifest.compatibility.uiRuntime, runtimePackage.version);
         assert.equal(manifest.version, pkg.version);
@@ -67,8 +63,8 @@ test('standard and minimal facades pin only their declared internal ordinary dep
         },
     ];
     for (const { pkg, dependencies } of facadeCases) {
-        assertDistributionMetadata(pkg);
-        assert.match(pkg.version, versionPattern);
+        assertPublicBetaMetadata(pkg);
+        assert.match(pkg.version, /^\d+\.\d+\.\d+-(alpha|beta)\.\d+$/);
         assert.deepEqual(
             Object.keys(pkg.dependencies).sort(),
             [...dependencies.map(({ name }) => name), 'tslib'].sort(),
@@ -103,40 +99,22 @@ test('standard and minimal facades pin only their declared internal ordinary dep
 });
 
 test('public beta metadata rejects missing or unsafe publication settings', () => {
-    const publicPackage = {
-        ...runtimePackage,
-        version: '0.9.0-beta.1',
-        private: false,
-        publishConfig: { access: 'public', tag: 'beta', registry: 'https://registry.npmjs.org/' },
-    };
     for (const candidate of [
-        { ...publicPackage, private: true },
-        { ...publicPackage, publishConfig: undefined },
-        { ...publicPackage, publishConfig: { ...publicPackage.publishConfig, tag: 'latest' } },
+        { ...runtimePackage, private: true },
+        { ...runtimePackage, publishConfig: undefined },
+        { ...runtimePackage, publishConfig: { ...runtimePackage.publishConfig, tag: 'latest' } },
         {
-            ...publicPackage,
-            publishConfig: { ...publicPackage.publishConfig, access: 'restricted' },
+            ...runtimePackage,
+            publishConfig: { ...runtimePackage.publishConfig, access: 'restricted' },
         },
         {
-            ...publicPackage,
+            ...runtimePackage,
             publishConfig: {
-                ...publicPackage.publishConfig,
+                ...runtimePackage.publishConfig,
                 registry: 'https://example.invalid/',
             },
         },
     ]) {
         assert.throws(() => assertPublicBetaMetadata(candidate));
     }
-});
-
-test('development metadata is private and cannot pass publication validation', () => {
-    const candidate = { version: '0.9.0-beta.2-dev.1', private: true };
-    assertDistributionMetadata(candidate);
-    assert.throws(() => assertPublicBetaMetadata(candidate));
-    assert.throws(() => assertDistributionMetadata({ ...candidate, private: false }));
-    const publicConfig = { access: 'public', tag: 'beta', registry: 'https://registry.npmjs.org/' };
-    assert.throws(() => assertDistributionMetadata({ ...candidate, publishConfig: publicConfig }));
-    assert.throws(() =>
-        assertPublicBetaMetadata({ ...candidate, private: false, publishConfig: publicConfig }),
-    );
 });

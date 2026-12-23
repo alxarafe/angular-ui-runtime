@@ -1,4 +1,4 @@
-import { assertDistributionMetadata } from './release-metadata.mjs';
+import { assertPublicBetaMetadata } from './release-metadata.mjs';
 import '@angular/compiler';
 import { reflectComponentType } from '@angular/core';
 import assert from 'node:assert/strict';
@@ -246,7 +246,7 @@ export async function buildTheme(id, archivePath) {
         const manifest = JSON.parse(readFileSync(join(workspace, 'dist/package.json'), 'utf8'));
         assert.deepEqual(manifest.peerDependencies, expectedPackage.peerDependencies);
         assert.deepEqual(Object.keys(manifest.dependencies), ['tslib']);
-        assertDistributionMetadata(manifest);
+        assertPublicBetaMetadata(manifest);
         for (const condition of ['types', 'default']) assert(manifest.exports['.'][condition]);
         assert(paths.some((path) => path.endsWith('.d.ts')));
         const bundle = readFileSync(join(workspace, 'dist', manifest.exports['.'].default), 'utf8');

@@ -1,6 +1,6 @@
 {
   "name": "@alxarafe/ui-runtime",
-  "version": "0.9.0-beta.2-dev.1",
+  "version": "0.9.0-beta.1",
   "description": "Shared Angular UI runtime foundation",
   "license": "Apache-2.0",
   "repository": {
@@ -16,5 +16,10 @@
   },
   "sideEffects": false,
   "type": "module",
-  "private": true
+  "private": false,
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org/"
+  }
 }
