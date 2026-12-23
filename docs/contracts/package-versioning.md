@@ -13,7 +13,7 @@ usable without interception; requesting it requires validated port capability
 instead of silent loss. No renderer, theme identity, override key or focus policy
 changes. See [the link contract](theme-composition-v1.md#optional-synchronous-link-activation-alpha3).
 
-| Package | Current version | Runtime peer |
+| Package | Published beta baseline | Runtime peer |
 | --- | --- | --- |
 | `@alxarafe/aur` | `0.9.0-beta.1` | — |
 | `@alxarafe/aur-minimal` | `0.9.0-beta.1` | — |
@@ -105,8 +105,8 @@ Broader ranges require an explicit compatibility decision after API stability,
 Angular/compiler/APF compatibility and successful install/build/unit/browser
 matrices across every proposed supported runtime release, including range bounds
 and prerelease matching. A caret range is not inferred from one successful build.
-Breaking public changes require separate authorization. Future stable versioning
-and npm publication remain deferred.
+Breaking public changes require separate authorization. Stable versioning remains
+deferred; official beta publication follows the release acceptance policy.
 
 ## Reproducible evidence and limits
 
@@ -144,7 +144,7 @@ consumer adoption remain outside this task.
 
 ## Current facade distribution
 
-The standard facade `@alxarafe/aur` requires `@alxarafe/aur-minimal` and the four additional official themes as exact ordinary dependencies. The minimal facade requires runtime and Default as exact ordinary dependencies. Angular remains a peer. All eight declare public beta metadata; publication requires separate authorization. Neither facade is a theme or a member of THEME_IDS.
+The standard facade `@alxarafe/aur` requires `@alxarafe/aur-minimal` and the four additional official themes as exact ordinary dependencies. The minimal facade requires runtime and Default as exact ordinary dependencies. Angular remains a peer. All eight published beta packages declare public beta metadata; publication requires separate authorization. Neither facade is a theme or a member of THEME_IDS.
 
 Alternative, Cyberpunk, Vintage and High Contrast now require exact Default
 `0.9.0-beta.1` as well as their existing runtime peer. Their visual implementations
@@ -158,3 +158,12 @@ See the [distribution contract](aur-distribution.md) for facade API/CSS, compati
 eight-package SHA/SRI inventory, provenance and real transitive-install matrix.
 The legacy explicit-archive combinations above remain supported. No consumers,
 including aur-showcase, are migrated by this task.
+
+## Development candidates
+
+The [development distribution contract](development-distribution.md) governs
+coordinated local candidates during beta development. Its common-version rule
+for the official eight-package distribution takes precedence over independent
+upgrades within that distribution. The table above records the published
+0.9.0-beta.1 baseline, not the current development branch version. Historical
+release records and fixtures retain their original versions.
