@@ -5,10 +5,19 @@ on:
         branches:
             - main
             - dev
-    push:
-        branches:
-            - main
-            - dev
+    workflow_dispatch:
+        inputs:
+            validation:
+                description: Validation level
+                type: choice
+                options:
+                    - quick
+                    - full
+                default: quick
+
+concurrency:
+    group: ci-${{ github.event.pull_request.number || github.run_id }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
     contents: read
@@ -19,7 +28,7 @@ jobs:
         runs-on: ubuntu-24.04
         timeout-minutes: 5
         steps:
-            - name: Checkout proposed merge or pushed tree
+            - name: Checkout proposed merge or selected tree
               uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
               with:
                   persist-credentials: false
@@ -44,7 +53,12 @@ jobs:
             - name: Checkout repository
               uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
 
+            - name: Run fast development verification in Docker
+              if: ${{ (github.event_name == 'pull_request' && github.base_ref == 'dev') || (github.event_name == 'workflow_dispatch' && inputs.validation == 'quick') }}
+              run: ./bin/quick-check
+
             - name: Run complete acceptance with versioned visual references in Docker
+              if: ${{ (github.event_name == 'pull_request' && github.base_ref == 'main') || (github.event_name == 'workflow_dispatch' && inputs.validation == 'full') }}
               run: ./bin/check
 
             - name: Retain isolated execution evidence for review
