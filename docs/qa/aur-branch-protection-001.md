@@ -16,14 +16,15 @@ Keep `main` as the public default branch. Use explicit PR bases: for example,
 before authorizing a merge. Use merge commits for protected branches.
 
 The branch policy validator checks coordinated version metadata on the proposed
-merge tree or pushed tree. PRs to `dev` require `feature/*` or `fix/*`; PRs to
+merge tree or manually selected protected branch tree. PRs to `dev` require `feature/*` or `fix/*`; PRs to
 `main` require `release/*` or `hotfix/*` and a public beta. Private development
-versions cannot enter `main`. The CI policy job precedes full acceptance.
+versions cannot enter `main`. The CI policy job precedes quick verification for PRs to `dev` and full
+acceptance for PRs to `main`.
 
 The maintainer reports rulesets created for both branches. The five focused
-validator tests and workflow formatting passed locally. GitHub execution of
-this new job, its installation on the public baseline and mandatory status
-check configuration remain pending. A PR-controlled workflow is not an
+validator tests and workflow formatting passed locally. The maintainer reported green CI for PR #137, integrated into `dev` at
+`6753f59`. Installation on the public baseline and mandatory status check
+configuration remain pending. A PR-controlled workflow is not an
 independent security boundary against deliberate modification. Do not claim
 that protection until a trusted enforcement mechanism has been qualified.
 
