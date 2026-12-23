@@ -1,6 +1,6 @@
 # Angular UI Runtime (AUR)
 
-> Declarative Angular 22 UI library for business applications. Source-built 0.9.0-beta.1 candidate; not yet published on npm. Public API may change before 1.0.
+> Declarative Angular 22 UI library for business applications. First public beta 0.9.0-beta.1, available on npm; production stability is not claimed. Public API may change before 1.0.
 
 Use installed public APF declarations and current contracts. The application owns business rules, permissions, transport, navigation and persistence; AUR owns reusable semantic UI and editing; themes own presentation. Never import private source paths or invent APIs.
 
@@ -10,7 +10,7 @@ Use installed public APF declarations and current contracts. The application own
 - `@alxarafe/aur-minimal`: same runtime API and provider, Default only; declare additional theme packages directly.
 - `@alxarafe/ui-runtime`: advanced standalone engine.
 
-All eight packages share the candidate version. Register themes explicitly with `provideAur({ themes: [...] })`, load CSS explicitly, and activate via `ThemeService`. Do not mix facade and low-level providers in one injector. See the installation guide for local archives and publication restrictions.
+All eight packages share the published beta version. Register themes explicitly with `provideAur({ themes: [...] })`, load CSS explicitly, and activate via `ThemeService`. Do not mix facade and low-level providers in one injector. See the installation guide for registry installation and local archives.
 
 ## Start here
 

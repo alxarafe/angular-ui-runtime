@@ -1,7 +1,7 @@
 # Angular UI Runtime (AUR)
 
 [![CI (main)](https://github.com/alxarafe/angular-ui-runtime/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/alxarafe/angular-ui-runtime/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
-[![Candidate](https://img.shields.io/badge/candidate-0.9.0--beta.1-orange)](docs/es/inicio-rapido.md)
+[![npm beta](https://img.shields.io/npm/v/@alxarafe/aur/beta)](https://www.npmjs.com/package/@alxarafe/aur)
 [![Angular 22](https://img.shields.io/badge/Angular-22-DD0031)](packages/aur/package.json)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
@@ -11,7 +11,7 @@ AUR es un motor de interfaces declarativas para aplicaciones empresariales Angul
 
 La misma aplicación puede cambiar de tema, idioma y formatos regionales en caliente. Tu aplicación conserva el control de las reglas de negocio, los permisos y el almacenamiento de datos. AUR no requiere un backend concreto.
 
-**Estado:** versión candidata `0.9.0-beta.1` para Angular 22. Los paquetes se generan desde el código fuente y aún no están publicados en npm. La API puede cambiar antes de la 1.0.
+**Estado:** primera beta pública `0.9.0-beta.1` para Angular 22. Los ocho paquetes están disponibles en npm. La API puede cambiar antes de la 1.0; no se declara estabilidad para producción.
 
 ## Prueba AUR
 
@@ -31,7 +31,13 @@ Abre <http://127.0.0.1:4173>. Detén el proceso con Ctrl+C.
 
 Ocho paquetes: `@alxarafe/aur` (motor y cinco temas oficiales), `@alxarafe/aur-minimal` (motor y Default), `@alxarafe/ui-runtime` (motor independiente) y los cinco paquetes `@alxarafe/ui-theme-*`. Instalar no registra ni activa temas ni carga CSS.
 
-Genera los paquetes Angular instalables con `./bin/pack`. Sigue la [guía de inicio](docs/es/inicio-rapido.md) para instalarlos, registrar un tema y conectar tu propia interfaz y tus datos.
+En una aplicación Angular 22 compatible, instala desde npm:
+
+```bash
+npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
+```
+
+Para instalar solo Default, usa `@alxarafe/aur-minimal@0.9.0-beta.1`. Sigue la [guía de inicio](docs/es/inicio-rapido.md) para configurar AUR. `./bin/pack` permite compilar los paquetes desde el código fuente para desarrollo.
 
 Para la integración asistida por IA, consulta la [guía de integración](docs/ai-integration.md) y [llms.txt](llms.txt).
 
