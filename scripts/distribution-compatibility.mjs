@@ -1,4 +1,4 @@
-import { assertDistributionMetadata } from './release-metadata.mjs';
+import { assertPublicBetaMetadata } from './release-metadata.mjs';
 import assert from 'node:assert/strict';
 import { spawn, execFileSync } from 'node:child_process';
 import {
@@ -218,7 +218,7 @@ export const EXTERNAL_THEME: ThemeDefinition={id:'qa-override',cssClass:'theme-q
             const pkg = JSON.parse(readFileSync(join(dir, 'node_modules', name, 'package.json')));
             assert.equal(pkg.version, catalog.get(name).version, name);
             if (originals.some((original) => original.name === name)) {
-                assertDistributionMetadata(pkg);
+                assertPublicBetaMetadata(pkg);
             } else {
                 assert.equal(pkg.private, true, name);
                 assert.equal(pkg.publishConfig, undefined, name);

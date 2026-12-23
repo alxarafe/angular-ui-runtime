@@ -1,4 +1,4 @@
-import { assertDistributionMetadata } from './release-metadata.mjs';
+import { assertPublicBetaMetadata } from './release-metadata.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -75,7 +75,7 @@ function buildFacade(facade, source, dependencies) {
         const pkg = JSON.parse(readFileSync(join(dist, 'package.json')));
         assert.deepEqual(pkg.dependencies, facade.dependencies);
         assert.deepEqual(pkg.peerDependencies, facade.peerDependencies);
-        assertDistributionMetadata(pkg);
+        assertPublicBetaMetadata(pkg);
         assert.deepEqual(pkg.sideEffects, facade.sideEffects);
         for (const [key, value] of Object.entries(facade.exports))
             assert.equal(pkg.exports[key], value);

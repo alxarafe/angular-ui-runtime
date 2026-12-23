@@ -1,5 +1,5 @@
 /** Technical bootstrap marker. No business or metadata API is defined yet. */
-export const UI_RUNTIME_VERSION = '0.9.0-beta.2-dev.1';
+export const UI_RUNTIME_VERSION = '0.9.0-beta.1';
 export { formatAurValue } from './i18n/value-format.js';
 export type { AurValueFormat } from './i18n/value-format.js';
 export { createAurMoneyProfile } from './i18n/money-profile.js';
