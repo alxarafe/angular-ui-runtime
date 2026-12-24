@@ -190,15 +190,15 @@ for (const provider of ['advanced', 'facade']) {
         await catalog(page);
         const scope = page.getByTestId('whole-theme-scope');
         const names = tokens.map((token) => token.name);
-        expect(names).toHaveLength(55);
-        expect(new Set(names).size).toBe(55);
+        expect(names).toHaveLength(56);
+        expect(new Set(names).size).toBe(56);
         const css = (locator) =>
             locator.evaluate((node, names) => {
                 const style = getComputedStyle(node);
                 return names.map((name) => style.getPropertyValue(name).trim());
             }, names);
         const inherited = await css(scope);
-        expect(inherited.every((text) => text.length > 0)).toBe(true);
+        expect(names.filter((_, index) => !inherited[index])).toEqual([]);
         expect(await css(artifact(page, 'INTEGER'))).toEqual(inherited);
         expect(await css(editor(page, 'field.INTEGER'))).toEqual(inherited);
         expect(
@@ -222,6 +222,23 @@ for (const provider of ['advanced', 'facade']) {
         await expect(shell).toHaveCSS('background-color', 'rgb(239, 246, 241)');
         await expect(artifact(page, 'INTEGER')).toHaveCSS('min-height', '44px');
         await expect(editor(page, 'field.INTEGER')).toHaveCSS('min-height', '44px');
+        const artifactScope = page.getByTestId('whole-artifacts');
+        const editorScope = page.getByTestId('whole-editors');
+        await button(artifactScope, 'Disable artifacts').click();
+        await button(editorScope, 'Toggle disabled').click();
+        for (const control of [artifact(page, 'INTEGER'), editor(page, 'field.INTEGER')]) {
+            await expect(control).toBeDisabled();
+            await expect(control).toHaveCSS('color', 'rgb(71, 94, 88)');
+        }
+        await scope.evaluate((node) => node.style.setProperty('--aur-disabled-text', '#123456'));
+        for (const control of [artifact(page, 'INTEGER'), editor(page, 'field.INTEGER')]) {
+            await expect(control).toHaveCSS('color', 'rgb(18, 52, 86)');
+        }
+        await scope.evaluate((node) => node.style.removeProperty('--aur-disabled-text'));
+        await button(artifactScope, 'Allow edits').click();
+        await button(editorScope, 'Toggle disabled').click();
+        await expect(artifact(page, 'INTEGER')).toBeEnabled();
+        await expect(editor(page, 'field.INTEGER')).toBeEnabled();
         // Both channels must preserve exact values and never alter the other's state.
         const exact = '18446744073709551616';
         await artifact(page, 'INTEGER').fill(exact);

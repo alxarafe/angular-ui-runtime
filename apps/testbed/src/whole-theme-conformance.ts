@@ -243,6 +243,7 @@ const rating = ratingRequest({ minimum: '0', maximum: '5', step: '1', stars: 5, 
                 --aur-selected-text: #17352f;
                 --aur-active-surface: #c2ddd0;
                 --aur-disabled-opacity: 0.65;
+                --aur-disabled-text: #475e58;
                 --aur-read-only-surface: #eaf1ed;
                 --aur-focus-color: #165a75;
                 --aur-focus-width: 3px;

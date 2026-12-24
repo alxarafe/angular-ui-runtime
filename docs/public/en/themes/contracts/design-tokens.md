@@ -4,7 +4,7 @@
 
 Tokens are optional CSS custom properties with the public `--aur-` prefix. There
 is no TypeScript token catalog, provider, warning or mandatory declaration. All
-55 implemented tokens have effective consumers. The current eight-package distribution retains the explicit CSS loading and token
+56 implemented tokens have effective consumers. The current eight-package distribution retains the explicit CSS loading and token
 precedence contracts.
 
 Install/register using the usual `provideAur()` or advanced `provideThemeRuntime`
@@ -22,7 +22,7 @@ an ancestor is not hidden by a component or theme declaring a default.
 High Contrast supplies its enlarged text, control geometry and state defaults
 through internal `--_aur-theme-*` fallbacks; these are implementation details,
 not additional public tokens. Other official theme scopes reset those defaults.
-The public catalog remains 55 tokens; ordinary public overrides on an ancestor
+The public catalog contains 56 tokens; ordinary public overrides on an ancestor
 or local instance continue to win.
 The ordinary cascade resolves declarations of the *same* custom property: a local
 instance declaration wins over inheritance, then specificity/order apply locally.
@@ -159,7 +159,7 @@ set each property alone, assert its real computed effect, and restore its fallba
 | `--aur-form-field-basis` | Preferred width of ordinary fields in flowing form groups | `18rem` | `length or percentage` | Direct fields in FormComposition groups | — | `--aur-form-field-basis: 270px;` |
 | `--aur-grid-min-width` | Minimum native grid table width | `auto` | `length, percentage or auto` | ListGrid/DetailGrid neutral body tables | — | `--aur-grid-min-width: 1600px;` |
 
-### State (9)
+### State (10)
 
 | Token | Purpose | Fallback | CSS value | Consumers | Legacy | Example declaration |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -168,6 +168,7 @@ set each property alone, assert its real computed effect, and restore its fallba
 | `--aur-selected-text` | Selected navigation/tab text | `accent / inherit` | `color` | Default navigation and runtime current/selected controls | — | `--aur-selected-text: rgb(31, 63, 95);` |
 | `--aur-active-surface` | Pressed navigation/button | `UA / transparent` | `color` | Runtime native buttons (form, grid, menus, feedback and overflow) | — | `--aur-active-surface: rgb(31, 63, 95);` |
 | `--aur-disabled-opacity` | Disabled control opacity | `1 / .65` | `number from 0 to 1` | Default/Alternative disabled fields and runtime disabled/aria-disabled controls | — | `--aur-disabled-opacity: 0.65;` |
+| `--aur-disabled-text` | Disabled control text color | `theme disabled text / control text / revert` | `color` | Runtime disabled interactive controls and Default/Alternative disabled fields and actions | — | `--aur-disabled-text: rgb(31, 63, 95);` |
 | `--aur-read-only-surface` | Readonly input surface | `transparent / control surface / Field` | `color` | Default fields and native lossless inputs/textarea | — | `--aur-read-only-surface: rgb(31, 63, 95);` |
 | `--aur-focus-color` | Keyboard focus color | `#bb7b00 / currentColor` | `color` | Default/Alternative/Cyberpunk and runtime focus indicators | `--theme-focus` | `--aur-focus-color: rgb(31, 63, 95);` |
 | `--aur-focus-width` | Keyboard focus thickness | `3px` | `length` | Default/Alternative/Cyberpunk and runtime focus indicators | — | `--aur-focus-width: 5px;` |

@@ -239,3 +239,42 @@ test('High Contrast: aria-disabled action inherits disabled presentation', async
     expect(appearance.contrast).toBeGreaterThanOrEqual(4.5);
     // ARIA describes state; the consuming component owns activation policy.
 });
+
+test('High Contrast: disabled fields inherit state tokens without dimming groups', async ({
+    page,
+}) => {
+    await page.goto('/default-theme/?scenario=common-actions&facade');
+    await page.getByRole('button', { name: 'high-contrast', exact: true }).click();
+    await expect(page.locator('[data-theme]')).toHaveAttribute('data-theme', 'high-contrast');
+    const fields = page.getByTestId('disabled-fields');
+    const group = page.getByTestId('disabled-group');
+    const input = fields.getByLabel('Disabled input');
+    const select = fields.getByLabel('Disabled select');
+    const checkbox = fields.getByLabel('Disabled checkbox');
+    const readonly = fields.getByLabel('Readonly input');
+    await expect(group).toHaveCSS('opacity', '1');
+    await expect(group.getByText('Informational text')).toHaveCSS('opacity', '1');
+    for (const control of [input, select, checkbox]) {
+        await expect(control).toBeDisabled();
+        await expect(control).toHaveCSS('opacity', '1');
+        await expect(control).toHaveCSS('color', 'rgb(208, 208, 208)');
+    }
+    await expect(input).toHaveValue('Retained value');
+    await expect(checkbox).toBeChecked();
+    await expect(readonly).toBeEnabled();
+    await expect(readonly).toHaveAttribute('readonly', '');
+    await expect(readonly).not.toHaveCSS('color', 'rgb(208, 208, 208)');
+    await fields.evaluate((node) => {
+        node.style.setProperty('--aur-disabled-text', '#abcdef');
+        node.style.setProperty('--aur-disabled-opacity', '0.9');
+    });
+    await expect(input).toHaveCSS('color', 'rgb(171, 205, 239)');
+    await expect(input).toHaveCSS('opacity', '0.9');
+    await fields.evaluate((node) => {
+        node.style.removeProperty('--aur-disabled-text');
+        node.style.removeProperty('--aur-disabled-opacity');
+        node.classList.add('theme-alternative');
+    });
+    await expect(input).not.toHaveCSS('color', 'rgb(208, 208, 208)');
+    await expect(input).not.toHaveCSS('border-top-style', 'dashed');
+});

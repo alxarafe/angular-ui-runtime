@@ -29,18 +29,47 @@
     --_aur-theme-focus-offset: 3px;
     --_aur-theme-hover-surface: #202020;
     --_aur-theme-selected-surface: #303030;
+    --_aur-theme-disabled-opacity: 1;
+    --_aur-theme-disabled-text: #d0d0d0;
+    --_aur-theme-disabled-border-style: dashed;
 }
 
-/* Disabled ordinary actions remain readable without relying on color alone. */
-.theme-high-contrast .aur-action-button:is(:disabled, [aria-disabled='true']) {
-    color: #d0d0d0;
-    opacity: 1;
-    border-style: dashed;
-}
-
-@media (forced-colors: active) {
-    .theme-high-contrast .aur-action-button:is(:disabled, [aria-disabled='true']) {
-        color: GrayText;
-        border-color: GrayText;
+/* Scope the common state to controls, not informational groups. */
+@scope (.theme-high-contrast) to (.theme-default, .theme-alternative, .theme-vintage, .theme-cyberpunk) {
+    :scope
+        :is(
+            button,
+            input,
+            textarea,
+            select,
+            summary,
+            a,
+            [role='button'],
+            [role='menuitem'],
+            [role='tab']
+        ):is(:disabled, [aria-disabled='true']) {
+        color: var(--aur-disabled-text, var(--_aur-theme-disabled-text));
+        opacity: var(--aur-disabled-opacity, var(--_aur-theme-disabled-opacity));
+        border-style: var(--_aur-theme-disabled-border-style);
+    }
+    @media (forced-colors: active) {
+        :scope {
+            --_aur-theme-disabled-text: GrayText;
+        }
+        :scope
+            :is(
+                button,
+                input,
+                textarea,
+                select,
+                summary,
+                a,
+                [role='button'],
+                [role='menuitem'],
+                [role='tab']
+            ):is(:disabled, [aria-disabled='true']) {
+            color: GrayText;
+            border-color: GrayText;
+        }
     }
 }
