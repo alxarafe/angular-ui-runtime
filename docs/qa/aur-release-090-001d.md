@@ -30,7 +30,7 @@ locale changes. Exercise all five official themes with the same business behavio
 ### D3 — AI-guided integration
 
 Start a separate consumer with no access to the D2 implementation or library source. Give the
-assistant the public entry documentation and [AI integration guide](../ai-integration.md),
+assistant the public entry documentation and [AI integration guide](../public/en/getting-started/ai-integration.md),
 accepted packages and a functional brief, not implementation instructions. Retain the brief,
 responses, generated changes and execution evidence. Record any undocumented API assumptions,
 failed commands or maintainer interventions. A corrected guide requires a fresh independent

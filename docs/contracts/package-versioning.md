@@ -11,7 +11,7 @@ runtime peers. Alpha.1/alpha.2 and the focus fix remain historical provenance.
 Old consumers need not supply the new callback. Old structural components remain
 usable without interception; requesting it requires validated port capability
 instead of silent loss. No renderer, theme identity, override key or focus policy
-changes. See [the link contract](theme-composition-v1.md#optional-synchronous-link-activation-alpha3).
+changes. See [the link contract](../public/en/themes/contracts/theme-composition-v1.md#optional-synchronous-link-activation-alpha3).
 
 | Package | Published beta baseline | Runtime peer |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ changes. See [the link contract](theme-composition-v1.md#optional-synchronous-li
 | `@alxarafe/ui-theme-vintage` | `0.9.0-beta.1` | `0.9.0-beta.1` |
 | `@alxarafe/ui-theme-high-contrast` | `0.9.0-beta.1` | `0.9.0-beta.1` |
 
-Angular Core remains a `^22.0.0` peer. See the [consumer toolchain guide](../consumer-toolchain.md) for tested configurations.
+Angular Core remains a `^22.0.0` peer. See the [consumer toolchain guide](../public/en/getting-started/consumer-toolchain.md) for tested configurations.
 Angular and runtime peers remain external to theme bundles. For the original six packages, only tslib is a
 non-peer runtime dependency. No theme has an ordinary dependency on another AUR package or on a consumer.
 The four optional official themes additionally peer on Default `0.9.0-beta.1`.
@@ -154,7 +154,7 @@ peers, unique module identity and fresh-cache npm ci. Other managers are not
 certified. The historical offline runtime rejection fixtures explicitly include
 Default so missing peers cannot mask the intended version conflict.
 
-See the [distribution contract](aur-distribution.md) for facade API/CSS, compatibility,
+See the [distribution contract](../public/en/getting-started/contracts/aur-distribution.md) for facade API/CSS, compatibility,
 eight-package SHA/SRI inventory, provenance and real transitive-install matrix.
 The legacy explicit-archive combinations above remain supported. No consumers,
 including aur-showcase, are migrated by this task.

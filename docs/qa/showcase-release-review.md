@@ -14,7 +14,7 @@ themes and the consumer boundary.
 | 05 | Cyberpunk heading decoration interferes with settings readability | Cyberpunk | 001C selective PASS; historical visual gate rejected; 001C1 refinement pending |
 | 06 | HAL NR/1 group legend is crossed by the bevel | HAL NR/1 | 001C selective PASS; release acceptance pending |
 
-See [the menu presentation contract](../contracts/menu-presentation.md) for
+See [the menu presentation contract](../public/en/navigation/contracts/menu-presentation.md) for
 the new expansion policy and compact account behavior. The remaining dismissal
 policy for horizontal dropdowns (outside pointer and terminal activation) needs
 interaction and native-link review; do not claim it as implemented. Any missing
@@ -25,7 +25,7 @@ No historical visual reference is changed by the candidate patch.
 The runtime source already supplies `SemanticField`, labelled fixed selector
 pages, scalar BOOLEAN, reactive theme/i18n services and the shared projecting
 surface resolution. Use these contracts rather than adding a settings-specific
-registry or service. The [manual composition guide](../manual-page-composition-guide.md#immediate-application-settings)
+registry or service. The [manual composition guide](../public/en/composition/manual-page-composition-guide.md#immediate-application-settings)
 records the usage and an installed browser probe checks immediate scalar
 settings and unrelated retained drafts. The selective probe has passed; full
 acceptance remains pending. The consumer must still validate its actual layout, permission/policy

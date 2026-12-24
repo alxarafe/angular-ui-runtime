@@ -55,7 +55,8 @@ verification once the workflow is installed on the default branch.
 
 The first local quick check, `20261223T115339Z-quick-check-5unksv`, completed
 successfully in 31.701 seconds (Angular build: 3565 ms), as reported by the
-maintainer. GitHub runner timing and remote integration remain to be verified.
+maintainer. The maintainer reported approximately one minute in GitHub CI on the PR to dev,
+with no automatic post-merge run.
 Full release acceptance and independent reproducibility requirements are unchanged.
 
 ## Pre-beta incremental acceptance (historical)

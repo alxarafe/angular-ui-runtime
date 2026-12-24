@@ -39,8 +39,8 @@ runtime or official-theme change was required by these acceptance increments.
 | Manual password | 004: native masking/required semantics, retention across official themes, explicit consumption and cancellation, no native name or diagnostic document value; earlier installed password probes remain relevant. | No production login, password-manager certification, memory erasure, declarative PASSWORD or show/hide contract. |
 | Distribution | 004: all seven local APF archives, strict peer installation, 238 preserved locked dependencies, strict Angular compilation, public facade only. | Public registry installation and standalone Showcase after publication remain unverified. |
 
-The [form quickstart](../form-quickstart.md), [field configuration guide](../field-configuration-guide.md)
-and [manual composition guide](../manual-page-composition-guide.md) describe the
+The [form quickstart](../public/en/forms/form-quickstart.md), [field configuration guide](../public/en/forms/field-configuration-guide.md)
+and [manual composition guide](../public/en/composition/manual-page-composition-guide.md) describe the
 public consumer path. The exact independent example files match the successful
 receipt and ZIP (15 files). They are documentation inputs only; they are not an
 additional permanent demo application or an alternative runtime. The example's

@@ -45,7 +45,7 @@ redesigns. No DocumentSession, editing algorithm or documentary contract is chan
 
 Reports and screenshots do not certify every possible consumer palette, density,
 browser, assistive technology or external theme. See the accessibility limits in
-[the token contract](../contracts/design-tokens.md).
+[the token contract](../public/en/themes/contracts/design-tokens.md).
 
 ## Baseline visual comparison for this migration
 

@@ -21,7 +21,7 @@ import { DEFAULT_THEME } from '../out-tsc/tests/tests/fixtures/theme-components.
 const complete = () => Object.fromEntries(OFFICIAL_ICON_NAMES.map((name) => [name, IconProbe]));
 
 test('the public contract documents exactly the authoritative official catalog and production icon code has no unsafe markup escape', () => {
-    const documented = readFileSync('docs/contracts/semantic-icons.md', 'utf8');
+    const documented = readFileSync('docs/public/en/themes/contracts/semantic-icons.md', 'utf8');
     const rows = documented
         .split('\n')
         .filter((line) =>

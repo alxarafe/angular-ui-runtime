@@ -31,11 +31,11 @@ approval is claimed. NAV-03 is outside this acceptance.
 
 | Family | Status | Manual location for future consumer and theme-author guidance |
 | --- | --- | --- |
-| Tabs | Policy specialization pending | [Navigation guide](../navigation-presentation-specialization.md) and [tabs contract](../contracts/form-tabs-presentation.md) |
-| Panels | Policy specialization pending | [Manual composition guide](../manual-page-composition-guide.md) |
-| Windows | Policy specialization pending | [Theme composition contract](../contracts/theme-composition-v1.md) |
-| Toolbars | Policy specialization pending | [Action specialization guide](../action-presentation-specialization.md) |
-| Other transient surfaces | Policy specialization pending | [Interaction policy contract](../contracts/theme-interaction-policies.md) |
+| Tabs | Policy specialization pending | [Navigation guide](../public/en/navigation/navigation-presentation-specialization.md) and [tabs contract](../public/en/forms/contracts/form-tabs-presentation.md) |
+| Panels | Policy specialization pending | [Manual composition guide](../public/en/composition/manual-page-composition-guide.md) |
+| Windows | Policy specialization pending | [Theme composition contract](../public/en/themes/contracts/theme-composition-v1.md) |
+| Toolbars | Policy specialization pending | [Action specialization guide](../public/en/composition/action-presentation-specialization.md) |
+| Other transient surfaces | Policy specialization pending | [Interaction policy contract](../public/en/themes/contracts/theme-interaction-policies.md) |
 
 These are local pending records, not authorization to implement or claims that
 remote issues exist. Reconcile canonical issues before creating or closing any.

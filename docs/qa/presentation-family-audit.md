@@ -39,8 +39,8 @@ the tested source, not complete structural or human visual approval.
   independent compatible regions, including field types and future members.
   Do not merge arbitrary compiled templates or bypass existing ownership.
 - **G3-MANUAL:** focused installed and independent consumer acceptance is recorded
-  in [CTR-09](ctr-09-composition-acceptance.md); the [form quickstart](../form-quickstart.md),
-  [field configuration guide](../field-configuration-guide.md) and manual page guide
+  in [CTR-09](ctr-09-composition-acceptance.md); the [form quickstart](../public/en/forms/form-quickstart.md),
+  [field configuration guide](../public/en/forms/field-configuration-guide.md) and manual page guide
   document the verified public path. Actual Showcase composition, broader visual
   and accessibility review and final release verification remain open; see
   [manual composition](../architecture/manual-page-composition.md).

@@ -1,40 +1,9 @@
 # Angular UI Runtime (AUR)
 
-> Declarative Angular 22 UI library for business applications. First public beta 0.9.0-beta.1, available on npm; production stability is not claimed. Public API may change before 1.0.
+> Declarative Angular 22 UI runtime. Public beta 0.9.0-beta.1; production stability is not claimed.
 
-Use installed public APF declarations and current contracts. The application owns business rules, permissions, transport, navigation and persistence; AUR owns reusable semantic UI and editing; themes own presentation. Never import private source paths or invent APIs.
+Start with [README.md](README.md) or [README_es.md](README_es.md). These are the canonical entry points for humans and AI agents, including mandatory integration rules and links to the applicable public contracts.
 
-## Choose the distribution
+Use the documentation matching the installed version and the installed public APF declarations. Do not infer APIs from private source or future proposals. For AI-specific implementation and acceptance guidance, consult the [AI integration guide](docs/public/en/getting-started/ai-integration.md) or its [Spanish version](docs/public/es/getting-started/ai-integration.md).
 
-- `@alxarafe/aur`: standard facade, all five official themes; import their definitions and CSS from its public exports.
-- `@alxarafe/aur-minimal`: same runtime API and provider, Default only; declare additional theme packages directly.
-- `@alxarafe/ui-runtime`: advanced standalone engine.
-
-All eight packages share the published beta version. Register themes explicitly with `provideAur({ themes: [...] })`, load CSS explicitly, and activate via `ThemeService`. Do not mix facade and low-level providers in one injector. See the installation guide for registry installation and local archives.
-
-## Start here
-
-- [AI integration guide](docs/ai-integration.md): exact current package versions, installation, ownership, examples, limitations and release acceptance.
-- [Getting started](docs/getting-started.md): Docker build and public package setup.
-- [Public API](docs/api-overview.md): supported capabilities and status.
-- [Form quickstart](docs/form-quickstart.md): minimal controlled form and runnable example.
-- [Field configuration](docs/field-configuration-guide.md): semantic fields and exact values.
-- [Manual pages](docs/manual-page-composition-guide.md): automatic, mixed and independent fields, password entry.
-- [External theme authoring](docs/external-theme-guide.md): independent theme packaging and integration.
-
-## Contracts
-
-- [Distribution](docs/contracts/aur-distribution.md): facade, dependencies and peers.
-- [Editor bindings](docs/contracts/editor-bindings.md): typed intents and identities.
-- [Document state](docs/contracts/document-state.md): draft and save lifecycle.
-- [Application validation](docs/contracts/application-validation.md): local and authoritative validation boundary.
-- [Document actions](docs/contracts/document-actions.md): named parameters, detail origins and identity-only list actions.
-- [Password field](docs/contracts/password-field.md): ephemeral secret handling.
-- [Internationalization](docs/internationalization-guide.md): independent language and locale.
-- [Theme architecture](docs/architecture/theme-presentation.md): public presentation boundaries and pending capabilities.
-- [Design tokens](docs/contracts/design-tokens.md): optional overrides, consumer CSS fallback examples and visual review; do not assume resolved `--aur-*` values.
-
-## Optional
-
-- [Showcase](https://github.com/alxarafe/aur-showcase): separate consumer demonstration.
-- [Documentation index](docs/README.md): additional contracts and historical evidence.
+Public guides are available in Spanish under `docs/public/es/` with the same relative paths as their English originals. Public contracts and technical references remain canonical in English and are identified by "(English)" from Spanish documents.
