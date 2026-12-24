@@ -112,3 +112,31 @@ preserve unrelated dependency resolutions and inventory.
 The development naming convention has a SemVer caveat: `0.9.0-beta.2-dev.1`
 sorts above `0.9.0-beta.2`. Use exact candidate references, not range-based
 promotion or automatic selection.
+
+## Automated local issuance
+
+Run `./bin/dev-release --issue DISTRIBUTION_DIRECTORY` to explicitly authorize
+one local issuance (including its coordinated version change and local commit).
+The directory must already contain the retained `ledger/`. The command fetches
+`origin/dev`, uses an isolated detached worktree, and serializes cooperating
+issuers with `flock`. It requires Git, Docker, Python 3 and standard Linux utilities.
+It never pushes, publishes or modifies the development branch.
+
+The highest existing candidate in the active release series may be reused when
+its retained commit has the selected development commit as its parent and its
+kit checksums and ledger copy agree. The candidate tree must equal the result
+of the official version command on the selected source. Archive SHA-256 and
+SHA-512 are independently checked against the ledger. Otherwise a new identity
+is allocated when no matching candidate exists; a failed verification stops issuance.
+Successful new issuances retain execution evidence under `evidence/VERSION/`
+and the local commit under `refs/aur/candidates/VERSION`. Reuse also retains
+this reference. Abandoned identities with a retained reference, ledger record
+or output are skipped, never overwritten. The `latest` text file
+is updated atomically only after kit verification; consumers must still verify
+and pin the selected immutable candidate. Failed workspaces are retained for
+manual diagnosis; do not delete ledger reservations or reuse their identities.
+Run `python3 tests/dev-release-host.py` on the Linux host to qualify orchestration
+with temporary Git repositories and simulated Docker-backed commands. These
+tests do not issue real candidates or replace Docker packaging verification.
+The lock coordinates only invocations using the same ledger and does not replace
+coordination with manual issuers or other machines. This is not release acceptance.

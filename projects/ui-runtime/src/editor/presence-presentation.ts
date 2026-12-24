@@ -125,7 +125,6 @@ export interface PresencePresentation {
                 cursor: pointer;
                 width: fit-content;
                 max-width: 100%;
-                padding: 0.2rem 0.35rem;
             }
             .actions {
                 display: flex;

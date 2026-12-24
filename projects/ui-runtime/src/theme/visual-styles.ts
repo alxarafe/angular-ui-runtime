@@ -26,6 +26,12 @@ export const visualControlStyles = `
         border-color: var(--aur-control-border, var(--aur-border, var(--theme-border, ButtonBorder)));
         border-width: var(--aur-border-width, var(--_aur-theme-border-width, 1px));
     }
+    :where(summary) {
+        box-sizing: border-box;
+        min-block-size: max(24px, var(--aur-control-min-height, var(--_aur-theme-control-min-height, 1.75rem)));
+        min-inline-size: 24px;
+        padding: var(--aur-control-padding, 0.2rem 0.35rem);
+    }
     :where(button) {
         box-sizing: border-box;
         border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid var(--aur-control-border, var(--aur-border, var(--theme-border, ButtonBorder)));
