@@ -297,6 +297,7 @@ class AurExactEditingSurface {
                 >
                     @if (page.previous || page.next || page.busy || page.error) {
                         <button
+                            class="aur-action-button"
                             type="button"
                             data-aur-editor-role="previous"
                             [disabled]="page.busy || !page.previous || blocked()"
@@ -315,6 +316,7 @@ class AurExactEditingSurface {
                             </ng-container>
                         </button>
                         <button
+                            class="aur-action-button"
                             type="button"
                             data-aur-editor-role="next"
                             [disabled]="page.busy || !page.next || blocked()"

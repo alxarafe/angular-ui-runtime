@@ -18,6 +18,9 @@
     --_aur-theme-focus-offset: initial;
     --_aur-theme-hover-surface: initial;
     --_aur-theme-selected-surface: initial;
+    --_aur-theme-disabled-opacity: initial;
+    --_aur-theme-disabled-text: initial;
+    --_aur-theme-disabled-border-style: initial;
 }
 
 /* One typography definition for the Default family and independent scopes.
@@ -191,11 +194,12 @@ aur-default-navigation span {
     border-radius: var(--aur-radius, 0.3rem);
     background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, ButtonFace)));
 }
-.aur-control-group .aur-action-button:not(:disabled) {
+.aur-control-group .aur-action-button:not(:disabled, [aria-disabled='true']) {
     color: var(--aur-control-text, var(--aur-text, var(--theme-text, revert)));
 }
 :where(.aur-action-button:disabled, .aur-action-button[aria-disabled='true']) {
-    opacity: var(--aur-disabled-opacity, 0.65);
+    opacity: var(--aur-disabled-opacity, var(--_aur-theme-disabled-opacity, 0.65));
+    color: var(--aur-disabled-text, var(--_aur-theme-disabled-text, revert));
     cursor: default;
 }
 .aur-control-group .aur-action-button:enabled:hover {
@@ -320,8 +324,15 @@ aur-default-navigation :focus-visible {
         var(--aur-accent, var(--_aur-theme-control-accent, auto))
     );
 }
-.aur-field-presentation :disabled {
-    opacity: var(--aur-disabled-opacity, 1);
+.aur-field-presentation :is(input, textarea, select):is(:disabled, [aria-disabled='true']) {
+    opacity: var(--aur-disabled-opacity, var(--_aur-theme-disabled-opacity, 1));
+    color: var(
+        --aur-disabled-text,
+        var(
+            --_aur-theme-disabled-text,
+            var(--aur-control-text, var(--aur-text, var(--theme-text, #172c46)))
+        )
+    );
 }
 .aur-field-presentation input[readonly],
 .aur-field-presentation textarea[readonly] {

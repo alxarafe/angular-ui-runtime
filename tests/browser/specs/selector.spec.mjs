@@ -250,3 +250,76 @@ test('single-page selectors omit redundant paging controls without discarding se
     await expect(select).toBeFocused();
     expect(await state(page)).toEqual(before);
 });
+
+// Exercise the installed public ChoiceSelector, not a consumer-styled substitute.
+for (const scheme of ['light', 'dark']) {
+    test(`High Contrast: disabled choice paging remains legible (${scheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.goto('/default-theme/?scenario=selector');
+        await page.getByRole('button', { name: 'high-contrast', exact: true }).click();
+        const form = page.getByRole('form', { name: 'Ordinary form' });
+        const previous = form.getByRole('button', { name: 'Previous choices', exact: true });
+        const next = form.getByRole('button', { name: 'Next choices', exact: true });
+        const checkDisabled = async (button) => {
+            await expect(button).toBeDisabled();
+            await expect(button).toHaveCSS('opacity', '1');
+            await expect(button).toHaveCSS('border-top-style', 'dashed');
+            await expect(button).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+            const contrast = await button.evaluate((node) => {
+                const style = getComputedStyle(node);
+                let opacity = 1;
+                for (let parent = node; parent; parent = parent.parentElement)
+                    opacity *= Number(getComputedStyle(parent).opacity);
+                const [r, g, b, alpha = 1] = style.color.match(/[\d.]+/g).map(Number);
+                const luminance = [r, g, b]
+                    .map((channel) => (channel * alpha * opacity) / 255)
+                    .map((value) =>
+                        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+                    )
+                    .reduce(
+                        (sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index],
+                        0,
+                    );
+                return (luminance + 0.05) / 0.05;
+            });
+            expect(contrast).toBeGreaterThanOrEqual(4.5);
+            const before = await events(page);
+            await button.evaluate((node) => node.click());
+            expect(await events(page)).toEqual(before);
+        };
+        await checkDisabled(previous);
+        await expect(next).toBeEnabled();
+        await next.click();
+        await expect.poll(async () => (await events(page)).page).toBe('next');
+        await page.getByRole('button', { name: 'Apply page B', exact: true }).click();
+        await checkDisabled(next);
+        await expect(previous).toBeEnabled();
+        await previous.click();
+        await expect.poll(async () => (await events(page)).page).toBe('previous');
+        await page.getByRole('button', { name: 'Busy page', exact: true }).click();
+        await checkDisabled(previous);
+        await checkDisabled(next);
+    });
+}
+
+test('High Contrast: disabled choice paging respects forced colors', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.goto('/default-theme/?scenario=selector');
+    await page.getByRole('button', { name: 'high-contrast', exact: true }).click();
+    const form = page.getByRole('form', { name: 'Ordinary form' });
+    const previous = form.getByRole('button', { name: 'Previous choices', exact: true });
+    const grayText = await previous.evaluate((node) => {
+        const probe = document.createElement('span');
+        probe.style.color = 'GrayText';
+        probe.style.forcedColorAdjust = 'none';
+        node.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+    });
+    await expect(previous).toBeDisabled();
+    await expect(previous).toHaveCSS('color', grayText);
+    await expect(previous).toHaveCSS('border-top-color', grayText);
+    await expect(previous).toHaveCSS('border-top-style', 'dashed');
+    await expect(previous).toHaveCSS('opacity', '1');
+});

@@ -45,6 +45,20 @@ class QaFutureAction {
                 (actionSelected)="listCount.set(listCount() + 1)"
             />
         </section>
+        <section class="aur-field-presentation" data-testid="disabled-fields">
+            <div role="group" aria-disabled="true" data-testid="disabled-group">
+                <label for="qa-disabled-input">Disabled input</label>
+                <input id="qa-disabled-input" value="Retained value" disabled />
+                <label for="qa-disabled-select">Disabled select</label>
+                <select id="qa-disabled-select" disabled>
+                    <option>Retained choice</option>
+                </select>
+                <label><input type="checkbox" checked disabled /> Disabled checkbox</label>
+                <span>Informational text</span>
+            </div>
+            <label for="qa-readonly-input">Readonly input</label>
+            <input id="qa-readonly-input" value="Readonly value" readonly />
+        </section>
         <output data-testid="list-count">{{ listCount() }}</output>
         <output data-testid="ordinary-count">{{ ordinaryCount() }}</output>
         <output data-testid="future-count">{{ futureCount() }}</output>

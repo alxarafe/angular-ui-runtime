@@ -105,4 +105,4 @@ review remain separate work.
 
 ## Subsequent catalogue extension
 
-The 48-token counts above describe the original milestone. The current fixture and installed-package catalogue cover 55 tokens; see [grid sizing acceptance](grid-sizing-acceptance.md) and the [design-token contract](../public/en/themes/contracts/design-tokens.md).
+The 48-token counts above describe the original milestone. The current fixture and installed-package catalogue cover 56 tokens; see [grid sizing acceptance](grid-sizing-acceptance.md) and the [design-token contract](../public/en/themes/contracts/design-tokens.md).

@@ -29,4 +29,7 @@
     --_aur-theme-focus-offset: initial;
     --_aur-theme-hover-surface: initial;
     --_aur-theme-selected-surface: initial;
+    --_aur-theme-disabled-opacity: initial;
+    --_aur-theme-disabled-text: initial;
+    --_aur-theme-disabled-border-style: initial;
 }

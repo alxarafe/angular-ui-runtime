@@ -47,7 +47,10 @@ export const visualControlStyles = `
     }
     input[type='checkbox'] { accent-color: var(--aur-control-accent, var(--aur-accent, var(--_aur-theme-control-accent, auto))); }
     :where(input[readonly], textarea[readonly]) { background: var(--aur-read-only-surface, var(--aur-control-surface, var(--aur-surface, var(--theme-surface, Field)))); }
-    :disabled, [aria-disabled='true'] { opacity: var(--aur-disabled-opacity, 0.65); }
+    :where(input, textarea, select, button, summary, a, [role='button'], [role='menuitem'], [role='tab']):is(:disabled, [aria-disabled='true']) {
+        opacity: var(--aur-disabled-opacity, var(--_aur-theme-disabled-opacity, 0.65));
+        color: var(--aur-disabled-text, var(--_aur-theme-disabled-text, revert));
+    }
     button:enabled:hover, summary:hover { background: var(--aur-hover-surface, var(--_aur-theme-hover-surface, var(--theme-code, ButtonFace))); }
     summary:hover { color: var(--aur-control-text, var(--aur-text, var(--theme-text, ButtonText))); }
     button:enabled:active { background: var(--aur-active-surface, var(--theme-code, ButtonFace)); }
