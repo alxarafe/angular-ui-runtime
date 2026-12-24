@@ -7,12 +7,12 @@ page records the scope and evidence requirements, not an executed result.
 
 | Port | Specialized contract | Neutral presentation |
 | --- | --- | --- |
-| `listQuery` | [Query](../contracts/list-query-presentation.md) | Retained query controls and Apply |
-| `listGridBody` | [List body](../contracts/list-grid-body-presentation.md) | Semantic table |
-| `listPagination` | [Pagination](../contracts/list-pagination-presentation.md) | Previous/Next and status |
-| `detailGridBody` | [Detail body](../contracts/detail-grid-body-presentation.md) | Semantic table with retained placements |
-| `detailRowActions` | [Detail actions](../contracts/detail-actions-presentation.md) | Native row action buttons |
-| `detailCollectionActions` | [Detail actions](../contracts/detail-actions-presentation.md) | Native Add button |
+| `listQuery` | [Query](../public/en/composition/contracts/list-query-presentation.md) | Retained query controls and Apply |
+| `listGridBody` | [List body](../public/en/composition/contracts/list-grid-body-presentation.md) | Semantic table |
+| `listPagination` | [Pagination](../public/en/composition/contracts/list-pagination-presentation.md) | Previous/Next and status |
+| `detailGridBody` | [Detail body](../public/en/composition/contracts/detail-grid-body-presentation.md) | Semantic table with retained placements |
+| `detailRowActions` | [Detail actions](../public/en/composition/contracts/detail-actions-presentation.md) | Native row action buttons |
+| `detailCollectionActions` | [Detail actions](../public/en/composition/contracts/detail-actions-presentation.md) | Native Add button |
 
 Each port is independently optional; active theme, Default and neutral resolution
 remain separate from the projecting grid frames and fourteen mandatory artifacts.
@@ -21,7 +21,7 @@ replace any subset. Private outlets, gates and fragment owners are not consumer
 APIs. The public APF runtime entry and the facade remain the supported import
 boundaries. The QA external components are not distributed theme packages.
 
-The existing functional [grid contract](../contracts/grid-composition.md) remains
+The existing functional [grid contract](../public/en/composition/contracts/grid-composition.md) remains
 in force: application-owned query/page policy and values, exact scalar/draft
 semantics, stable keys, typed paths, controlled events, effective permissions,
 localized labels/feedback and no optimistic application updates. Detail placement

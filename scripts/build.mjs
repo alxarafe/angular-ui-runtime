@@ -7,7 +7,7 @@ const assets = ['README.md', 'LICENSE', 'NOTICE'];
 try {
     for (const name of assets)
         copyFileSync(
-            name === 'README.md' ? 'docs/runtime-package.md' : name,
+            name === 'README.md' ? 'docs/public/en/reference/runtime-package.md' : name,
             `projects/ui-runtime/${name}`,
         );
     execFileSync('node_modules/.bin/ng', ['build', 'ui-runtime', '--configuration', 'production'], {

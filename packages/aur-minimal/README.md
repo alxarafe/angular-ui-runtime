@@ -1,19 +1,20 @@
-# AUR presentation distribution (beta candidate)
+# AUR presentation distribution (published beta)
+
+Start with the [canonical README](https://github.com/alxarafe/angular-ui-runtime/blob/main/README.md) or [Spanish README](https://github.com/alxarafe/angular-ui-runtime/blob/main/README_es.md) for the current public integration rules. For the API of an installed version, use its matching release documentation and public declarations.
 
 Semantic icons need no extra provider: `provideAur()` supplies the complete Default
 reference catalog, and `AurIcon` is reexported with the original runtime identity.
 Optional `provideAur({ icons: { save: MySaveIcon } })` overrides compose with a
 detached Default catalog. Invalid collections reject rather than disappearing.
-See [semantic iconography](../../docs/contracts/semantic-icons.md). Existing UI
+See [semantic iconography](https://github.com/alxarafe/angular-ui-runtime/blob/main/docs/public/en/themes/contracts/semantic-icons.md). Existing UI
 surfaces are not converted to icon-only controls by this infrastructure.
 
 `@alxarafe/aur-minimal@0.9.0-beta.1` depends on runtime `0.9.0-beta.1` and Default
 `0.9.0-beta.1`. Both are required ordinary dependencies; Angular Core is a peer.
 This APF facade reexports the complete public runtime and Default APIs without
-embedding their implementations. All eight packages are configured for public beta distribution; publication
-requires separate authorization.
+embedding their implementations. All eight packages were published as beta.1.
 
-In a compatible Angular application, only after publication is confirmed, install
+In a compatible Angular application, install
 `npm install --strict-peer-deps --save-exact @alxarafe/aur-minimal@0.9.0-beta.1`. Configure presentation explicitly:
 
 ```ts

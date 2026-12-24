@@ -188,6 +188,6 @@ build, browser test, backend execution, or full AUR acceptance was performed.
 ### G2 candidate update
 
 The residual text leaves identified above are addressed by the optional
-`formText` port in [the dedicated contract](../contracts/form-text-presentation.md).
+`formText` port in [the dedicated contract](../public/en/forms/contracts/form-text-presentation.md).
 The G1 inspection describes its historical baseline; the new port requires
 focused acceptance and consumer adoption before claiming visual independence.

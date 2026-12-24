@@ -21,16 +21,16 @@ The neutral URP protocol and its ARP adapter remain separate integration work.
 | Capability | Current evidence and remaining work |
 | --- | --- |
 | Declarative forms and lists without an ARP dependency | Public `FormComposition`, `composeForm`, `ListGrid`, document contracts and consumer-owned inputs/outputs. Automatic scalar and document-backed form composition have focused installed and independent consumer evidence; generated ARP/URP integration and broader list acceptance are separate. |
-| Mixed declarative and application-authored content | Public `FormSlot` with retained local templates; see [form composition](../contracts/form-composition.md). Retained slot content, permission propagation and absence of nested native forms have focused installed and independent consumer evidence. |
+| Mixed declarative and application-authored content | Public `FormSlot` with retained local templates; see [form composition](../public/en/forms/contracts/form-composition.md). Retained slot content, permission propagation and absence of nested native forms have focused installed and independent consumer evidence. |
 | Manually composed pages | Public `SemanticField`, `ThemeScope`, shell/navigation/panel outlets and editor/presence APIs. Standalone scalar/lossless fields, optional controls, current ownership and combined page composition have focused installed and independent consumer evidence. The internal `FormFieldOutlet` remains private. Actual Showcase scenarios and broader acceptance remain separate. |
-| Theme, language and locale continuity | Reactive configuration is implemented; see [internationalization](../contracts/internationalization.md) and [regional formatting](../contracts/regional-formatting.md). Combined automatic/mixed/manual pages retain drafts across all five official themes and independent language/locale changes in focused installed and external consumer tests. Actual Showcase scenarios and visual acceptance remain open. |
+| Theme, language and locale continuity | Reactive configuration is implemented; see [internationalization](../public/en/internationalization/contracts/internationalization.md) and [regional formatting](../public/en/internationalization/contracts/regional-formatting.md). Combined automatic/mixed/manual pages retain drafts across all five official themes and independent language/locale changes in focused installed and external consumer tests. Actual Showcase scenarios and visual acceptance remain open. |
 | Password entry | Public `PasswordField` uses an ephemeral native input and separate value-free theme artifact. Selective installed and independent consumer tests cover masking, retention, explicit consumption and clearing. Production authentication and the proposed URP secret profile remain separate. Never treat secrets as ordinary persisted document values or expose them in diagnostics. |
 
 ## Standalone field source audit (historical 001A baseline)
 
 The following records the original gap before `SemanticField`, `PasswordField`
 and `ThemeScope` were introduced. Use the current capability table and the
-[manual page guide](../manual-page-composition-guide.md) for implemented APIs.
+[manual page guide](../public/en/composition/manual-page-composition-guide.md) for implemented APIs.
 
 The existing field host is `FormFieldOutlet` (`form/form-outlets.ts`, selector
 `aur-form-field`). It is shared by form composition, detail-grid cells and the
@@ -116,8 +116,8 @@ The [integrity checkpoint](../qa/aur-pre-beta-contract-first.md#ctr-07-and-ctr-0
 records the preceding scoped corrections. The public composition building blocks
 are present. The root editing identity is supplied by the document adapter;
 consumer examples must bind it explicitly. The updated
-[manual page guide](../manual-page-composition-guide.md) and
-[editor bindings contract](../contracts/editor-bindings.md) document this wiring.
+[manual page guide](../public/en/composition/manual-page-composition-guide.md) and
+[editor bindings contract](../public/en/forms/contracts/editor-bindings.md) document this wiring.
 This review is not an installed-package or independent consumer execution.
 
 Keep the following combined acceptance scenarios traceable to the three pending
@@ -146,9 +146,9 @@ implementation or issue. Do not close `MANUAL-COMPOSITION`,
 See the [acceptance report](../qa/ctr-09-composition-acceptance.md) for the exact
 bases, evidence hashes, completed scenarios and outstanding limits. The tested
 [disposable consumer source](../examples/independent-consumer/src/main.ts) and
-[reproduction guide](../form-quickstart.md#run-the-verified-independent-example)
+[reproduction guide](../public/en/forms/form-quickstart.md#run-the-verified-independent-example)
 are retained as documentation, not as a permanent runtime demo or a production
-application. The documented [field configuration guide](../field-configuration-guide.md)
+application. The documented [field configuration guide](../public/en/forms/field-configuration-guide.md)
 explains the public catalogue, renderer context, channels and permission boundary.
 
 | Tracked item | Current disposition |
@@ -167,7 +167,7 @@ Any future extension requires a separately agreed secret-handling contract.
 `SemanticField` (`aur-field`) exposes independent semantic field composition with
 shared field definition/context admission and the existing internal field host.
 The public inputs, channels, ownership and limits are documented in
-[form composition](../contracts/form-composition.md#independent-semantic-fields-aur-manual-composition-001b).
+[form composition](../public/en/forms/contracts/form-composition.md#independent-semantic-fields-aur-manual-composition-001b).
 Unit and installed-package browser probes accompany the change. Acceptance is
 pending execution; the remaining optional-control, password, combined live
 configuration and independent consumer acceptance work is not closed by this
@@ -176,7 +176,7 @@ candidate.
 ### 001C candidate implementation
 
 `PasswordField` (`aur-password-field`) introduces an independent, native password
-surface. The [password field contract](../contracts/password-field.md) defines
+surface. The [password field contract](../public/en/forms/contracts/password-field.md) defines
 explicit ephemeral consumption, clearing, accessibility, theme-token styling and
 security limits. No password value enters the ordinary field/editor/document
 contracts. 001C-fix01 adds a dedicated `field.PASSWORD` artifact with a value-free
@@ -185,7 +185,7 @@ CSS-only package boundary for Alternative and High Contrast; both use Default
 for PASSWORD without duplicating its component. The first
 AUR-FIELD-PRESENTATION-COMMON-001 candidate also removes Cyberpunk and Vintage's
 unnecessary password overrides and applies their existing visual characteristics
-through the [common presentation roles](../contracts/common-presentation-roles.md).
+through the [common presentation roles](../public/en/themes/contracts/common-presentation-roles.md).
 The independent override capability is retained. The original ordinary-field visual
 gallery remains a fixed regression fixture; separate installed-package password
 probes produce new empty-field captures for human review. Installed-package
@@ -208,7 +208,7 @@ Import the corresponding public components and use the application's existing
 AUR provider configuration. The scope shares the injected theme selection and
 retains projected views; it neither provides a new theme service nor supplies
 application-specific layout or authentication. See the [common presentation
-roles](../contracts/common-presentation-roles.md#independent-theme-boundary-001g1b-candidate)
+roles](../public/en/themes/contracts/common-presentation-roles.md#independent-theme-boundary-001g1b-candidate)
 for palette precedence and the limits of this candidate. Installed APF
 acceptance and the actual consumer manual pages remain required.
 
@@ -226,7 +226,7 @@ field itself uses its existing identity, value contract and event channels. No
 new theme or field registration is needed. When no local provider or theme
 specialization is declared, there is no additional frame element. For common
 and type specialization and exact identity precedence, see the
-[family specialization contract](../contracts/presentation-family-specialization.md).
+[family specialization contract](../public/en/themes/contracts/presentation-family-specialization.md).
 This increment concerns the retained outer frame only. Subsequent independent
 slots and the controlled editor family are described in the current family
 contract. Selective installed browser evidence through 001G4A covers manual
