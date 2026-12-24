@@ -4,6 +4,8 @@
 
 ## Start here
 
+- [Consumer integration guide (English)](public/en/getting-started/contracts/consumer-integration.md)
+
 - [AI integration guide](public/en/getting-started/ai-integration.md) · [Guía de integración con IA](public/es/getting-started/ai-integration.md) · [llms.txt](../llms.txt)
 
 - [Installation and configuration](public/en/getting-started/getting-started.md) · [Guía de inicio](public/es/getting-started/getting-started.md)

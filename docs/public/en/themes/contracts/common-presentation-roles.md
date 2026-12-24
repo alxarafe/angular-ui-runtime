@@ -7,6 +7,25 @@ Functional state, events and accessibility obligations remain in the existing
 semantic contracts. A new component does not require a change to the catalog of
 CSS selectors in every theme.
 
+## Consumer integration rule
+
+Use the existing public semantic control or presentation port whenever it fits
+the functional requirement. For independently authored native controls, opt in
+to the appropriate public family on the owned boundary. A theme registration
+alone does not make arbitrary native HTML participate in these families.
+Consumers must not use theme-specific markup, private selectors or local
+geometry fixes to make ordinary controls match. Themes must implement common
+appearance at the family boundary; intentional differences between semantic
+control types remain explicit. A CSS role does not implement a semantic field
+type, validation or query behavior.
+
+A consumer acceptance scenario should include a native search field, ordinary
+submit and retry buttons, and a public choice selector in the same view. Switch
+all five official themes without changing consumer markup; check single-line
+geometry, focus, disabled state and legibility. Report mismatches against the
+public contract rather than hiding them with consumer CSS. This scenario is a
+required follow-up, not evidence of completed visual acceptance.
+
 ## Shallow inheritance
 
 | Role | Meaning |

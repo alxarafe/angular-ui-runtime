@@ -84,6 +84,8 @@ npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 
 For Default only, use `@alxarafe/aur-minimal@0.9.0-beta.1`. Follow the [getting started guide](docs/public/en/getting-started/getting-started.md) to configure AUR. Use `./bin/pack` to build packages from source for development.
 
+Before implementing consumer UI, read the [consumer integration guide](docs/public/en/getting-started/contracts/consumer-integration.md).
+
 For AI-assisted integration, see the [AI integration guide](docs/public/en/getting-started/ai-integration.md) and [llms.txt](llms.txt).
 
 ## What is a theme?

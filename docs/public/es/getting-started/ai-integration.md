@@ -6,6 +6,8 @@ Format (APF) y los contratos enlazados como referencia autorizada de las firmas.
 No deduzcas una API de una implementación privada, una captura de pantalla,
 una propuesta histórica ni otra biblioteca de interfaces.
 
+Antes de implementar interfaces, consulta la [guía de integración de consumidores (English)](../../en/getting-started/contracts/consumer-integration.md). Prioriza los controles semánticos aplicables frente a controles nativos propios; los roles públicos de presentación no sustituyen el comportamiento semántico.
+
 ## 1. Identificar la distribución exacta
 
 Para un kit aislado de consumo, verifica `KIT-SHA256SUMS` y `SHA256SUMS` y conserva `DOCUMENTATION-COMMIT` y `DISTRIBUTION-AUTHORITY`. Es posible que el kit no incluya ejemplos, diseños y referencias históricas de calidad exclusivos del repositorio; consulta el repositorio en la revisión de documentación registrada cuando sea necesario. Los archivos instalados y los contratos públicos incluidos siguen siendo la referencia autorizada de la API del consumidor.
