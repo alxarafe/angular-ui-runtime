@@ -58,6 +58,9 @@ import {
 } from '@alxarafe/ui-runtime';
 import { DEFAULT_THEME } from '@alxarafe/ui-theme-default';
 import { ALTERNATIVE_THEME } from '@alxarafe/ui-theme-alternative';
+import { CYBERPUNK_THEME } from '@alxarafe/ui-theme-cyberpunk';
+import { VINTAGE_THEME } from '@alxarafe/ui-theme-vintage';
+import { HIGH_CONTRAST_THEME } from '@alxarafe/ui-theme-high-contrast';
 
 const modes = [
     'boolean',
@@ -518,6 +521,9 @@ export const EDITOR_HOST_THEMES = [
         overrides: { ...DEFAULT_THEME.overrides, 'field.ENUM': HostScalarRenderer },
     },
     ALTERNATIVE_THEME,
+    CYBERPUNK_THEME,
+    VINTAGE_THEME,
+    HIGH_CONTRAST_THEME,
     ...(new URLSearchParams(location.search).has('document-owner-probe')
         ? [documentOwnerTheme]
         : []),
@@ -675,6 +681,9 @@ class OwnerAdmissionProbe {
             <button (click)="theme.activate('host-external')">Replace host presentation</button>
             <button (click)="theme.activate('default')">Restore host Default</button>
             <button (click)="theme.activate('alternative')">Use host Alternative</button>
+            <button (click)="theme.activate('cyberpunk')">Use host Cyberpunk</button>
+            <button (click)="theme.activate('vintage')">Use host Vintage</button>
+            <button (click)="theme.activate('high-contrast')">Use host High Contrast</button>
             <button (click)="theme.activate('host-presence')">Replace host presence</button>
             <button (click)="replayPresence()">Replay host presence</button>
             <button (click)="replaceAndReplayPresence()">Replace presence and replay</button>

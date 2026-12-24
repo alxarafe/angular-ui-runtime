@@ -106,8 +106,8 @@ const compactAccountStyles = `
     }
     :host-context([data-aur-menu-topbar]) ul.compact-account-root > li > details > summary {
         box-sizing: border-box; display: list-item; cursor: pointer;
-        min-height: 2.75rem; white-space: nowrap;
-        padding: .55rem .65rem;
+        min-height: var(--aur-control-min-height, var(--_aur-theme-control-min-height, 2.75rem)); white-space: nowrap;
+        padding: var(--aur-control-padding, .55rem .65rem);
         border: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid var(--aur-control-border, var(--aur-border, var(--theme-border, ButtonBorder)));
         border-radius: var(--aur-radius, .3rem);
         background: var(--aur-control-surface, var(--aur-surface, var(--theme-surface, ButtonFace)));
