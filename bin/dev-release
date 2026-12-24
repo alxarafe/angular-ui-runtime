@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+fail() { echo "dev-release: $*" >&2; exit 1; }
+[[ $# == 2 && $1 == --issue ]] || fail 'Usage: bin/dev-release --issue DISTRIBUTION_DIRECTORY'
+base="$(cd "$2" && pwd -P)"
+ledger="$base/ledger"
+common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)"
+case "$base/" in "$root/"*|"$common/"*) fail "Distribution directory must be outside repository";; esac
+[[ -d "$ledger" ]] || fail 'Existing retained ledger required'
+# Serialize cooperating issuers on this machine and filesystem.
+exec 9>"$ledger/.dev-release.lock"
+flock -n 9 || fail 'Another issuance is active'
+git -C "$root" fetch origin dev
+source="$(git -C "$root" rev-parse origin/dev)"
+# Retain a unique workspace and all evidence on failure for diagnosis.
+mkdir -p "$base/evidence"
+work="$(mktemp -d "$base/evidence/.issuance-XXXXXXXX")"
+checkout="$work/source"
+git -C "$root" worktree add --detach "$checkout" "$source"
+trap 'status=$?; if (( status != 0 )); then echo "Issuance failed; retained workspace: $work" >&2; fi' EXIT
+cd "$checkout"
+active="$(./bin/version)"
+[[ "$active" =~ ^([0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+)-dev\.([1-9][0-9]*)$ ]] || fail 'Not a development version'
+series="${BASH_REMATCH[1]}"
+number="${BASH_REMATCH[2]}"
+latest=''
+shopt -s nullglob
+for record in "$ledger/$series-dev."*.json; do
+  name="${record##*/}"
+  n="${name#"$series-dev."}"
+  n="${n%.json}"
+  [[ "$n" =~ ^[1-9][0-9]*$ ]] || fail "Invalid ledger filename: $name"
+  if (( n >= number )); then number="$n"; latest="$record"; fi
+done
+verify_kit() {
+  local version="$1" commit="$2" kit="$base/$1"
+  (cd "$kit" && sha256sum -c KIT-SHA256SUMS)
+  cmp "$ledger/$version.json" "$kit/CANDIDATE.json"
+  python3 - "$kit" "$version" "$commit" <<'PYVERIFY'
+import base64, hashlib, json, pathlib, sys
+kit, version, commit = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+identity = json.loads((kit / 'CANDIDATE.json').read_text())
+if identity['version'] != version or identity['commit'] != commit or (kit / 'DOCUMENTATION-COMMIT').read_text().strip() != commit:
+    raise SystemExit('Candidate identity mismatch')
+names = ['aur', 'aur-minimal', 'ui-runtime'] + ['ui-theme-' + t for t in ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']]
+entries = identity['packages']
+if sorted(p['name'] for p in entries) != sorted('@alxarafe/' + n for n in names):
+    raise SystemExit('Unexpected package inventory')
+for p in entries:
+    archive = p['name'].replace('@', '').replace('/', '-') + '-' + version + '.tgz'
+    if p['archive'] != archive:
+        raise SystemExit('Unexpected archive name')
+    data = (kit / 'packages' / archive).read_bytes()
+    if hashlib.sha256(data).hexdigest() != p['sha256'] or 'sha512-' + base64.b64encode(hashlib.sha512(data).digest()).decode() != p['integrity']:
+        raise SystemExit('Archive integrity mismatch: ' + archive)
+PYVERIFY
+}
+retain_commit() {
+  local ref="refs/aur/candidates/$1" existing
+  existing="$(git rev-parse --verify "$ref" 2>/dev/null || true)"
+  if [[ -n "$existing" ]]; then
+    [[ "$existing" == "$2" ]] || fail "Conflicting candidate reference: $ref"
+  else
+    git update-ref "$ref" "$2" ''
+  fi
+}
+# Only reuse the highest issued candidate, with its exact retained Git parent.
+if [[ -n "$latest" ]]; then
+  version="${latest##*/}"; version="${version%.json}"
+  kit="$base/$version"
+  if [[ -f "$kit/CANDIDATE.json" ]]; then
+    cmp "$latest" "$kit/CANDIDATE.json"
+    commit="$(cat "$kit/DOCUMENTATION-COMMIT")"
+    if [[ "$(git rev-parse --verify "$commit^" 2>/dev/null || true)" == "$source" ]]; then
+      verify_kit "$version" "$commit"
+      [[ "$(git rev-list --parents -n 1 "$commit")" == "$commit $source" ]] || fail 'Unexpected candidate parents'
+      ./bin/version "$version"
+      git diff --exit-code "$commit" -- || fail 'Candidate contains changes beyond versioning'
+      git restore --source=HEAD --staged --worktree -- .
+      retain_commit "$version" "$commit"
+      printf '%s\n' "$version" > "$work/latest"
+      mv -T "$work/latest" "$base/latest"
+      cd "$root"
+      git worktree remove "$checkout"
+      rmdir "$work"
+      echo "Existing candidate: $kit"
+      exit 0
+    fi
+  fi
+fi
+# A failed attempt may already have reserved a commit or identity. Never reuse it.
+while :; do
+  number=$((number + 1))
+  version="$series-dev.$number"
+  kit="$base/$version"
+  if [[ ! -e "$kit" && ! -e "$ledger/$version.json" && ! -e "$base/evidence/$version" ]] && ! git show-ref --verify --quiet "refs/aur/candidates/$version"; then break; fi
+done
+./bin/version "$version"
+git diff --check
+./bin/quick-check
+git add -u
+git commit -m "chore(version): prepare development candidate $version"
+[[ -z "$(git status --porcelain)" ]] || fail 'Candidate source is dirty'
+commit="$(git rev-parse HEAD)"
+# Keep the candidate commit reachable without pushing or modifying dev.
+retain_commit "$version" "$commit"
+./bin/pack
+runs=(artifacts/runs/*-pack-*)
+[[ ${#runs[@]} == 1 ]] || fail 'Expected exactly one pack execution'
+./bin/dev-kit "$PWD/${runs[0]}" "$kit" "$ledger"
+verify_kit "$version" "$commit"
+# Preserve both executions outside the disposable worktree.
+mv artifacts "$work/artifacts"
+printf '%s\n' "$source" > "$work/ORIGIN-DEV"
+printf '%s\n' "$commit" > "$work/CANDIDATE-COMMIT"
+cd "$root"
+git worktree remove "$checkout"
+mv -T "$work" "$base/evidence/$version"
+printf '%s\n' "$version" > "$base/evidence/$version/latest.tmp"
+mv -T "$base/evidence/$version/latest.tmp" "$base/latest"
+echo "Development candidate: $kit"
