@@ -1,6 +1,6 @@
 # Semantic icon acceptance
 
-This procedure verifies [AUR-THEME-ICONS-001](../contracts/semantic-icons.md), not a
+This procedure verifies [AUR-THEME-ICONS-001](../public/en/themes/contracts/semantic-icons.md), not a
 theme redesign, completed functional-surface integration or WCAG certification.
 Run all installation, compilation, browser and hash checks in ephemeral Docker.
 Follow the [verification policy](verification-policy.md). A normal final acceptance

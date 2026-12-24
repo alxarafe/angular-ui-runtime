@@ -179,8 +179,8 @@ The [focused composition acceptance report](ctr-09-composition-acceptance.md)
 records PRs #122–125 and the external consumer execution on the merged #125
 base. Representative automatic, mixed and manual forms, permission and identity
 admission, optional controls, ephemeral password entry and live configuration
-have installed browser evidence. The [form quickstart](../form-quickstart.md),
-[field configuration guide](../field-configuration-guide.md) and exact disposable
+have installed browser evidence. The [form quickstart](../public/en/forms/form-quickstart.md),
+[field configuration guide](../public/en/forms/field-configuration-guide.md) and exact disposable
 consumer source close the scoped documentation obligations. The historical
 CTR-07/08 checkpoint above is retained, not reclassified as exhaustive acceptance.
 

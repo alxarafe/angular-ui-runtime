@@ -58,7 +58,7 @@ are represented by the minimal external source, not installed or certified.
 
 Review combines the [component/theme inventory](internationalization-components.md),
 [semantic feedback inventory](internationalization-feedback.md) and
-[precision review](../contracts/regional-formatting.md#final-contractual-and-precision-review).
+[precision review](../public/en/internationalization/contracts/regional-formatting.md#final-contractual-and-precision-review).
 These remain the detailed authoritative evidence rather than duplicated contracts.
 The consumer guide links the form, editor, grid, validation and extension boundaries
 through their existing internationalization and regional contracts.

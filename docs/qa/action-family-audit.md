@@ -4,7 +4,7 @@ The shared action-face slot now participates in the existing sparse family
 resolver and local provider. Nine neutral presentation implementations use
 it for thirteen native buttons (including editor paging, presence and section
 disclosure). No additional service, registry, token or required native wrapper
-is introduced. The [manual](../action-presentation-specialization.md) specifies
+is introduced. The [manual](../public/en/composition/action-presentation-specialization.md) specifies
 its exact identity and passive projection contract.
 
 This closes the missing compatible common **face** boundary in the action row

@@ -7,7 +7,7 @@
 - Verified functional baseline: `8fbf12809c4588db8b97a59837da966c8620c9c4`, run `20261209T072019Z-check-yqRbbq`, accepted, exit 0.
 - Reviewed the retained source snapshot and the subsequent GRID-SIZING-001F documentation patch. The exact post-merge Git revision has not been supplied for this audit. No fresh browser execution is claimed.
 - Evidence: `artifacts/tokens/accessibility-desktop.json` and `accessibility-mobile.json` in that run. Both contain identical measured values for the five official palettes.
-- The current [token contract](../contracts/design-tokens.md) adopts WCAG 2.2 AA as a design reference, not a certification claim. See [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and [SC 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). A 3:1 contrast threshold concerns visual cues necessary to identify active controls or their states, not every decorative border.
+- The current [token contract](../public/en/themes/contracts/design-tokens.md) adopts WCAG 2.2 AA as a design reference, not a certification claim. See [WCAG 2.2](https://www.w3.org/TR/WCAG22/) and [SC 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html). A 3:1 contrast threshold concerns visual cues necessary to identify active controls or their states, not every decorative border.
 
 ## A11Y-01 — insufficient measured control-boundary contrast
 
@@ -79,7 +79,7 @@ CSS defaults for navigation links; DefaultNavigation consumes them below optiona
 public `--aur-navigation-link-decoration` and `--aur-navigation-link-weight`
 overrides. The catalog increases to 54 tokens. Current links retain their
 selected-state emphasis, and action buttons, disabled entries and consumer-owned
-links are not restyled. See the [token contract](../contracts/design-tokens.md)
+links are not restyled. See the [token contract](../public/en/themes/contracts/design-tokens.md)
 for the exact cascade, including the scope-resolved High Contrast weight fallback.
 The other official scopes clear these secondary defaults without masking inherited
 public tokens. Independent presentations may adopt the tokens or own their visual

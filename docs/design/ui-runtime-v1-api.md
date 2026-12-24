@@ -1,6 +1,6 @@
 # UI Runtime 1.0 API and internal contract design
 
-AUR-EDITOR-BINDINGS-001 now publishes [document editor bindings](../contracts/editor-bindings.md)
+AUR-EDITOR-BINDINGS-001 now publishes [document editor bindings](../public/en/forms/contracts/editor-bindings.md)
 over the existing session/validation/form/grid APIs. `FieldRendererContext.documentInput`
 opts artifact fields into a lossless core bridge and separate typed edit events;
 it does not publish the historical `FieldEdit` proposal or change scalar valueChange.
@@ -11,7 +11,7 @@ acceptance remain future work.
 AUR-MENU-001 publishes `MenuDefinition`, `MenuItem`, `MenuKind`, `MenuPlacement`,
 `MenuSelection`, native-link callback types, placement diagnostics, `snapshotMenus`
 and `composeMenus` through the existing shell's opt-in typed-menu mode. The
-[operational menu contract](../contracts/menus.md) supersedes the provisional menu
+[operational menu contract](../public/en/navigation/contracts/menus.md) supersedes the provisional menu
 interfaces below: published items use optional `disabled` rather than required
 `enabled`; placements use `region` rather than `regionId`. Existing named shell
 selectors express placement capability; no `ThemeComponents.menus` entry or second
@@ -19,7 +19,7 @@ registry is required. Host-owned default views and overflow retain ownership acr
 theme replacement. Mandatory artifacts and legacy navigation bindings stay unchanged.
 
 AUR-STATE-SAVE-001 publishes `DocumentSession`, wrapping the existing immutable
-STATE core and `validateDocument`. Its [operational contract](../contracts/document-state.md#operational-save-lifecycle-aur-state-save-001)
+STATE core and `validateDocument`. Its [operational contract](../public/en/forms/contracts/document-state.md#operational-save-lifecycle-aur-state-save-001)
 is authoritative over the older generic session/submission proposals below.
 It implements locked editing, validated exact immutable submissions, attempt/local
 revision identity, definite rejection/conflict retention, complete authoritative
@@ -30,14 +30,14 @@ It adds no HTTP, version storage or business rules.
 AUR-STATE-PROTECTION-001 now publishes `DiscardRequest`, `ConfirmDiscard`,
 `DiscardResult`, `DocumentSession.requestDiscard`, `requiresProtection`, `subscribe`,
 `NavigationProtection.requestLeave` and the explicit `protectBeforeUnload` browser
-port (`BeforeUnloadTarget`). The [protection contract](../contracts/document-state.md#discard-and-navigation-protection-aur-state-protection-001)
+port (`BeforeUnloadTarget`). The [protection contract](../public/en/forms/contracts/document-state.md#discard-and-navigation-protection-aur-state-protection-001)
 supersedes the provisional discard/navigation API below. Confirmed discard reuses
 the existing reset primitive, guarded by snapshot/lifecycle identity and save locks.
 Concurrent requests are denied, not coalesced into multiple action permissions.
 Applications own routing, dialog focus and owner cleanup; no Router dependency or
 implicit global listener is introduced.
 
-AUR-VALID-AGG-001 publishes [framework-independent document validation aggregation](../contracts/document-validation.md).
+AUR-VALID-AGG-001 publishes [framework-independent document validation aggregation](../public/en/forms/contracts/document-validation.md).
 `validateDocument` adds a purpose-built request/result contract and a declarative
 object/field/collection plan without changing `DocumentField` or `validateField`.
 It reuses typed `ValuePath` stable row keys, retains per-field evidence and applies
@@ -48,33 +48,33 @@ session/submission/reconciliation interfaces and application-owned root/row issu
 below remain historical proposals; the current save API is described above.
 Heterogeneous row schemas are not implemented.
 
-AUR-VALID-009 implements [safe pattern validation and deferred checks](../contracts/pattern-validation.md)
+AUR-VALID-009 implements [safe pattern validation and deferred checks](../public/en/forms/contracts/pattern-validation.md)
 in the existing boundary. Pending is distinct from valid; invalid results retain
 deferred obligations additively. Nonfatal pattern execution diagnostics are separate
 from fatal definition diagnostics. The malformed-source policy is refined below.
 
-AUR-VALID-005 implements the remaining four [UUID/temporal profiles](../contracts/temporal-uuid-validation.md)
+AUR-VALID-005 implements the remaining four [UUID/temporal profiles](../public/en/forms/contracts/temporal-uuid-validation.md)
 in `validateField`. The eleven-type definition union is now supported only under
 the published field profiles; patterns and document-wide validation remain pending.
 Temporal bounds compare exact instants/clocks while STATE equality remains lexical.
 
-AUR-VALID-004 adds [local scalar validation](../contracts/scalar-validation.md) for
+AUR-VALID-004 adds [local scalar validation](../public/en/forms/contracts/scalar-validation.md) for
 STRING, TEXT, BOOLEAN, ENUM and BINARY to the same boundary. Seven definitions are
 now implemented; temporal/UUID definitions and pattern execution remain unpublished.
 Runtime pattern-bearing text constraints explicitly diagnose unsupported validation.
 
-AUR-VALID-002/003 extends `validateField` with [exact DECIMAL validation](../contracts/decimal-validation.md).
+AUR-VALID-002/003 extends `validateField` with [exact DECIMAL validation](../public/en/forms/contracts/decimal-validation.md).
 The implemented request definition union contains INTEGER and DECIMAL only; decimal
 grammar/normalization/comparison are shared with STATE. The provisional broader
 catalogue below remains unpublished. INTEGER behavior and result branches are preserved.
 
-AUR-VALID-001 publishes the [local INTEGER validation boundary](../contracts/integer-validation.md).
+AUR-VALID-001 publishes the [local INTEGER validation boundary](../public/en/forms/contracts/integer-validation.md).
 `validateField` accepts only `IntegerFieldDefinition`, existing `EditingInput` and
 `ValuePath`. It returns immutable parsed/invalid/definition-error results. Capacity
 requires a complete pair when present. The broader proposed eleven-type definitions,
 pending obligations and aggregate validation below remain unpublished.
 
-AUR-STATE-001-CORE publishes the smaller [immutable editing core](../contracts/document-state.md).
+AUR-STATE-001-CORE publishes the smaller [immutable editing core](../public/en/forms/contracts/document-state.md).
 It refines the proposed generic tree into one absent/value/raw document model with
 explicit comparison semantics and effective capabilities. Original/current snapshots,
 neutral operations and derived dirty state are implemented. Proposed FieldEdit
@@ -83,13 +83,13 @@ superseded by the operational DocumentSession described above.
 The core has no `valid` default; save coordination is a separate wrapper over it.
 
 AUR-GRID-001 now publishes the refined host-owned grid interfaces in
-[grid composition](../contracts/grid-composition.md). `ListGrid` and `DetailGrid`
+[grid composition](../public/en/composition/contracts/grid-composition.md). `ListGrid` and `DetailGrid`
 are independent hosts; optional theme grid components are projecting presentation
 frames, not document-aware grid replacements. Add requests carry no invented row.
 The proposed document/session-aware ports and `DocumentChange` below remain
 unpublished. The compile-only theme map follows the implemented frame contracts.
 
-Additive follow-up: [AUR-THEME-PORTS-001](../contracts/theme-composition-v1.md)
+Additive follow-up: [AUR-THEME-PORTS-001](../public/en/themes/contracts/theme-composition-v1.md)
 implements independent shell/navigation/panel composition for the legacy artifact
 layer. It does not publish or redesign this document's proposed menu/form/grid API.
 
@@ -265,7 +265,7 @@ outside the grammar or local work profile defer with a nonfatal diagnostic and
 server-pattern check; they are not passed to a general regex parser to certify
 the remainder. This conservative classification does not silently reinterpret a
 malformed portable declaration as another dialect. The exact grammar and precedence
-are specified in the [pattern contract](../contracts/pattern-validation.md).
+are specified in the [pattern contract](../public/en/forms/contracts/pattern-validation.md).
 Locally supported mismatch is invalid. Above 4,096 input scalars defer that pattern,
 preserving independent local errors and their deferred obligations; do not invent
 a global text field limit. Do not execute backend regex in a widget. Local safety
@@ -490,7 +490,7 @@ provisional interfaces with recorded compatibility analysis before exporting the
 
 ### Implemented optional-control extension
 
-[AUR-EXTENSIBILITY-002](../contracts/optional-controls.md) implements an additive
+[AUR-EXTENSIBILITY-002](../public/en/themes/contracts/optional-controls.md) implements an additive
 finite-domain control map in the existing registry/resolver. It does not implement
 or export the proposed ThemeComponents form/menu/grid layer above. Legacy fourteen-key
 registration and resolution remain unchanged; optional control fallback searches
@@ -501,12 +501,12 @@ per-instance resolution. `FieldRendererContext.control` is optional; old rendere
 and `resolveControl(id)` remain valid. A control's registered finite domain is its
 legacy default, not a universal field scale. The implemented finite-domain limits,
 capability trust boundary and future interval extension point are specified in the
-[optional-control contract](../contracts/optional-controls.md).
+[optional-control contract](../public/en/themes/contracts/optional-controls.md).
 
 
 ### AUR-FORM-001: implemented host-owned composition
 
-The [form-composition contract](../contracts/form-composition.md) publishes the first
+The [form-composition contract](../public/en/forms/contracts/form-composition.md) publishes the first
 form host, a pure placement function, separate renderer contexts, ValuePath-compatible
 references and visual state/reveal ports. The existing registry/resolver now implements
 only the optional `form` component key. It resolves active → application default →
@@ -525,7 +525,7 @@ semantic validator or grid proposal is implemented by this increment.
 
 ### AUR-FORM-001-R1: optional fields and diagnostic privacy
 
-The [form contract](../contracts/form-composition.md) now admits an additive field
+The [form contract](../public/en/forms/contracts/form-composition.md) now admits an additive field
 union: legacy artifact fields or discriminated optional-control fields. Selection
 and renderer context derive from one effective instance request through the existing
 registry/resolver. Legacy FormField remains an interface; composed field lists admit

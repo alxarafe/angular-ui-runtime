@@ -32,7 +32,7 @@ Los roles CSS y tokens son herencia visual, no sustitución estructural. Un slot
 
 **Temas:** Default claro; Alternative equivalente oscuro; High Contrast con estructura de Default y refuerzo accesible (sin certificar WCAG); Cyberpunk con identidad visual propia, booleano rojo OFF/verde ON/estado indeterminado distinto, sin alterar selección de filas; HAL NR/1 clásico. Los temas no dependen del DOM privado de otros. La selección del tema no debe perder borradores ni cambiar idioma o configuración regional por sí sola.
 
-Fuentes: [contrato de familias](../contracts/presentation-family-specialization.md), [roles comunes](../contracts/common-presentation-roles.md), [auditoría anterior](presentation-family-audit.md), [resolver](../../projects/ui-runtime/src/theme/theme-runtime.ts), [familias](../../projects/ui-runtime/src/theme/presentation-family.ts).
+Fuentes: [contrato de familias](../public/en/themes/contracts/presentation-family-specialization.md), [roles comunes](../public/en/themes/contracts/common-presentation-roles.md), [auditoría anterior](presentation-family-audit.md), [resolver](../../projects/ui-runtime/src/theme/theme-runtime.ts), [familias](../../projects/ui-runtime/src/theme/presentation-family.ts).
 
 ## 3. Campos y editores
 
@@ -49,7 +49,7 @@ Fuentes: [contrato de familias](../contracts/presentation-family-specialization.
 
 Fuentes de código: `form/form-outlets.ts`, `form/semantic-field.ts`, `form/password-field.ts`, `form/password-presentation.ts`, `form/form-field-renderer.ts`, `editor/scalar-editor.ts`, `editor/document-input.ts`, `editor/document-control.ts`, `editor/editor-presentation.ts`, `editor/editor-presentation-outlet.ts`, `editor/editor-value-presentation.ts`, `selector/choice-selector.ts` (bajo `projects/ui-runtime/src/`); `packages/themes/default/src/fields.ts`, `password.ts` y plantillas escalares.
 
-Manual: `docs/contracts/editor-presentations.md`, `password-field.md`, `common-presentation-roles.md`, `presentation-family-specialization.md`, `docs/presentation-specialization-guide.md`, `docs/feedback-presentation-specialization.md`, guía de asistentes IA.
+Manual: `docs/contracts/editor-presentations.md`, `password-field.md`, `common-presentation-roles.md`, `presentation-family-specialization.md`, `docs/public/en/themes/presentation-specialization-guide.md`, `docs/public/en/feedback/feedback-presentation-specialization.md`, guía de asistentes IA.
 
 ## 4. Acciones y agrupaciones
 
@@ -66,7 +66,7 @@ Manual: `docs/contracts/editor-presentations.md`, `password-field.md`, `common-p
 
 Fuentes: `form/form-actions-presentation.ts`, `form/form-actions-outlet.ts`, `form/form-actions-gate.ts`, `form/form-definition.ts`, `grid/detail-actions-presentation.ts`, `grid/detail-actions-outlet.ts`, `grid/detail-actions-gate.ts`, `grid/list-query-presentation.ts`, `grid/list-pagination-presentation.ts`, `grid/grid.ts`, `editor/document-actions.ts`, `theme/action-face.ts`, `theme/visual-styles.ts`.
 
-Manual: `docs/action-presentation-specialization.md`, `docs/contracts/form-composition.md`, `presentation-family-specialization.md`, `common-presentation-roles.md`, `docs/feedback-presentation-specialization.md`, manual de acciones declarativas y guía IA.
+Manual: `docs/action-presentation-specialization.md`, `docs/contracts/form-composition.md`, `presentation-family-specialization.md`, `common-presentation-roles.md`, `docs/public/en/feedback/feedback-presentation-specialization.md`, manual de acciones declarativas y guía IA.
 
 ## 5. Superficies y contenedores
 
@@ -83,7 +83,7 @@ Manual: `docs/action-presentation-specialization.md`, `docs/contracts/form-compo
 
 Fuentes: `structure/theme-outlets.ts`, `structure/theme-scope.ts`, `structure/retained-presentation-frame.ts`, `form/form-outlets.ts`, `form/form-container-presentation.ts`, `form/form-container-outlets.ts`, `form/form-body-presentation.ts`, `form/form-body-outlet.ts`, `form/form-tabs-presentation.ts`, `form/form-tabs-outlet.ts`, `form/form-composition.ts`, CSS Default, Cyberpunk y Vintage.
 
-Manual: `docs/contracts/presentation-family-specialization.md`, `common-presentation-roles.md`, `form-composition.md`, `docs/presentation-specialization-guide.md`, `docs/manual-page-composition-guide.md`, guía IA.
+Manual: `docs/public/en/themes/contracts/presentation-family-specialization.md`, `common-presentation-roles.md`, `form-composition.md`, `docs/public/en/themes/presentation-specialization-guide.md`, `docs/manual-page-composition-guide.md`, guía IA.
 
 ## 6. Formularios y grids
 
@@ -124,7 +124,7 @@ El código de `MenuPresentationGate.request` no cierra ramas tras `select` o `li
 
 Fuentes: `menu/menu-definition.ts`, `menu/menu-presentation.ts`, `menu/menu-presentation-gate.ts`, `menu/menu-presentation-outlet.ts`, `menu/menu-overflow-presentation.ts`, `menu/menu-overflow-outlet.ts`, `menu/menu-overflow-gate.ts`, `structure/theme-outlets.ts`, `structure/theme-ports.ts`, `form/form-tabs-presentation.ts`, `form/form-tabs-gate.ts`, `packages/themes/cyberpunk/src/menu.ts`, `packages/themes/vintage/src/menu.ts`, `packages/themes/default/src/structure.ts`, `tests/browser/specs/menu-popup-review.spec.mjs`.
 
-Manual: `docs/contracts/menus.md`, `menu-presentation.md`, `form-composition.md`, `docs/navigation-presentation-specialization.md`, `docs/manual-page-composition-guide.md`, [revisión de Showcase](showcase-release-review.md), guía IA.
+Manual: `docs/public/en/navigation/contracts/menus.md`, `menu-presentation.md`, `form-composition.md`, `docs/public/en/navigation/navigation-presentation-specialization.md`, `docs/manual-page-composition-guide.md`, [revisión de Showcase](showcase-release-review.md), guía IA.
 
 ## 8. Texto, feedback y estados
 
@@ -141,7 +141,7 @@ Manual: `docs/contracts/menus.md`, `menu-presentation.md`, `form-composition.md`
 
 Fuentes: `feedback/feedback-messages-presentation.ts`, `feedback/feedback-messages-projection.ts`, `feedback/feedback-messages-outlet.ts`, `feedback/feedback-summary-presentation.ts`, `feedback/feedback-summary-gate.ts`, `feedback/feedback-summary-outlet.ts`, `feedback/feedback-summary.ts`, `editor/presence-presentation.ts`, `editor/presence-presentation-gate.ts`, `editor/presence-presentation-outlet.ts`, `editor/document-bindings.ts`, `form/form-text-presentation.ts`, `i18n/contracts.ts`, `theme/action-face.ts`.
 
-Manual: `docs/feedback-presentation-specialization.md`, `docs/contracts/presentation-family-specialization.md`, `common-presentation-roles.md`, contratos de validación y presencia, guía IA.
+Manual: `docs/public/en/feedback/feedback-presentation-specialization.md`, `docs/public/en/themes/contracts/presentation-family-specialization.md`, `common-presentation-roles.md`, contratos de validación y presencia, guía IA.
 
 ## 9. Registro consolidado y orden candidato
 

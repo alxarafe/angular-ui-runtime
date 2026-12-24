@@ -1,6 +1,6 @@
 # Public grid sizing — acceptance (2026-12-09)
 
-**PASS — within the verified scope.** Four optional inherited CSS tokens allow consumer-owned minimum width and wrapping policy without private grid selectors. See [design tokens](../contracts/design-tokens.md), [list bodies](../contracts/list-grid-body-presentation.md) and [detail bodies](../contracts/detail-grid-body-presentation.md). The catalogue contains 52 tokens. No new TypeScript interface, state ownership or version change is introduced.
+**PASS — within the verified scope.** Four optional inherited CSS tokens allow consumer-owned minimum width and wrapping policy without private grid selectors. See [design tokens](../public/en/themes/contracts/design-tokens.md), [list bodies](../public/en/composition/contracts/list-grid-body-presentation.md) and [detail bodies](../public/en/composition/contracts/detail-grid-body-presentation.md). The catalogue contains 52 tokens. No new TypeScript interface, state ownership or version change is introduced.
 
 ## Exact source and evidence
 

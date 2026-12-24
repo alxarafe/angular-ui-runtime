@@ -37,7 +37,7 @@ for name in "${names[@]}"; do
 done
 (cd "$staging" && sha256sum --check SHA256SUMS)
 # Only committed public guides and contracts; no existing consumer implementation.
-mapfile -t paths < <(git -C "$root" ls-tree -r --name-only "$revision" -- README.md README_es.md llms.txt LICENSE NOTICE docs | grep -E '^(README(_es)?\.md|llms\.txt|LICENSE|NOTICE|docs/[^/]+\.md|docs/(architecture|contracts|es)/[^/]+\.md)$')
+mapfile -t paths < <(git -C "$root" ls-tree -r --name-only "$revision" -- README.md README_es.md llms.txt LICENSE NOTICE docs | grep -E '^(README(_es)?\.md|llms\.txt|LICENSE|NOTICE|docs/public/.*\.md)$')
 git -C "$root" archive "$revision" -- "${paths[@]}" | tar -x -C "$staging"
 printf '%s\n' "$revision" > "$staging/DOCUMENTATION-COMMIT"
 if [[ "$authority" != c5 ]]; then
