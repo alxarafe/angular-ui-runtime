@@ -13,6 +13,7 @@ repository checkout and are not part of the installed-package quickstart.
 
 | Guide / Guía | English | Español |
 | --- | --- | --- |
+| Consumer integration guide | [English](en/getting-started/contracts/consumer-integration.md) | [English](en/getting-started/contracts/consumer-integration.md) |
 | Installation and configuration | [English](en/getting-started/getting-started.md) | [Español](es/getting-started/getting-started.md) |
 | AI integration | [English](en/getting-started/ai-integration.md) | [Español](es/getting-started/ai-integration.md) |
 | Consumer toolchain | [English](en/getting-started/consumer-toolchain.md) | [Español](es/getting-started/consumer-toolchain.md) |

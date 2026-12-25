@@ -2,6 +2,8 @@
 
 Start with the [canonical README](https://github.com/alxarafe/angular-ui-runtime/blob/main/README.md) or [Spanish README](https://github.com/alxarafe/angular-ui-runtime/blob/main/README_es.md) for the current public integration rules. For the API of an installed version, use its matching release documentation and public declarations.
 
+Before implementing UI, read `docs/public/en/getting-started/contracts/consumer-integration.md` in the matching release documentation or local candidate kit. Do not assume the development branch describes an installed release.
+
 Semantic icons need no extra provider: `provideAur()` supplies the complete Default
 reference catalog, and `AurIcon` is reexported with the original runtime identity.
 Optional `provideAur({ icons: { save: MySaveIcon } })` overrides compose with a
@@ -9,10 +11,9 @@ detached Default catalog. Invalid collections reject rather than disappearing.
 See [semantic iconography](https://github.com/alxarafe/angular-ui-runtime/blob/main/docs/public/en/themes/contracts/semantic-icons.md). Existing UI
 surfaces are not converted to icon-only controls by this infrastructure.
 
-`@alxarafe/aur-minimal@0.9.0-beta.1` depends on runtime `0.9.0-beta.1` and Default
-`0.9.0-beta.1`. Both are required ordinary dependencies; Angular Core is a peer.
+`@alxarafe/aur-minimal` depends on runtime and Default at its exact version. Both are required ordinary dependencies; Angular Core is a peer.
 This APF facade reexports the complete public runtime and Default APIs without
-embedding their implementations. All eight packages were published as beta.1.
+embedding their implementations. The first public beta is `0.9.0-beta.1`; local development candidates are not published.
 
 In a compatible Angular application, install
 `npm install --strict-peer-deps --save-exact @alxarafe/aur-minimal@0.9.0-beta.1`. Configure presentation explicitly:
@@ -50,3 +51,12 @@ and strict peer checking. Each optional official theme requires both runtime and
 Default as exact peers. Other managers, ignored peers, SSR and hydration are not
 certified. Pure low-level runtime consumers can still install runtime alone.
 DocumentInput/DocumentControl limitations and existing state ownership are unchanged.
+
+## Consuming themed controls
+
+Use applicable public semantic controls before independently authored native
+controls. Native markup may participate through documented public presentation
+roles where the functional contract permits it. See
+`docs/public/en/themes/contracts/common-presentation-roles.md` at the matching documentation
+revision. Bare HTML is not implicitly themed; do not copy private markup or
+repair official theme geometry with consumer CSS.

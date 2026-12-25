@@ -84,6 +84,8 @@ npm install --strict-peer-deps --save-exact @alxarafe/aur@0.9.0-beta.1
 
 Para instalar solo Default, usa `@alxarafe/aur-minimal@0.9.0-beta.1`. Sigue la [guía de inicio](docs/public/es/getting-started/getting-started.md) para configurar AUR. `./bin/pack` permite compilar los paquetes desde el código fuente para desarrollo.
 
+Antes de implementar la interfaz, consulta la [guía de integración de consumidores (English)](docs/public/en/getting-started/contracts/consumer-integration.md).
+
 Para la integración asistida por IA, consulta la [guía de integración con IA](docs/public/es/getting-started/ai-integration.md) y [llms.txt (English)](llms.txt).
 
 ## Qué es un tema

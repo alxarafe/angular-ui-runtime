@@ -5,6 +5,10 @@ Use the installed public Angular Package Format (APF) declarations and the
 linked contracts as the authority for signatures. Do not infer an API from a
 private implementation, screenshot, historical proposal or another UI library.
 
+Read the [consumer integration guide](contracts/consumer-integration.md) before
+implementing UI. Prefer applicable semantic controls to independently authored
+native controls; public presentation roles do not replace semantic behavior.
+
 ## 1. Establish the exact distribution
 
 For an isolated consumer kit, verify `KIT-SHA256SUMS` and `SHA256SUMS` and retain `DOCUMENTATION-COMMIT` and `DISTRIBUTION-AUTHORITY`. Repository-only examples, design and historical QA links may not be present in the kit; consult the repository at the recorded documentation revision when needed. The installed archives and included public contracts remain the consumer API authority.

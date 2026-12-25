@@ -19,6 +19,7 @@
 - Make a local commit when each authorized task is complete and its required checks pass.
 - Obtain separate explicit authorization for push, pull request creation, merge, npm publication and deployment. Local task authorization does not include those actions.
 - Write canonical public documentation and code documentation in English; maintain the equivalent Spanish entry README and Spanish guides where provided.
+- Develop new documentation on branches based on `dev`, through protected pull requests to `dev`; promote it to `main` through the release process.
 - Before presentation or theme work, consult [Theme presentation architecture](docs/public/en/themes/theme-presentation.md) and its specialized contracts. Distinguish implemented ports from approved future goals; roadmap entries do not authorize implementation or visual redesign.
 - Keep this shared library strictly separate from consumer applications. Do not add application-specific business logic, permanent demo applications or unapproved metadata contracts.
 - A future `apps/testbed/` is authorized only as a repository-local, non-distributed Angular QA fixture for the UI Runtime 1.0 contract. It must consume the built APF package through public exports, run in ephemeral Docker through the validation workflow, and remain excluded from the npm package. This exception does not authorize an ERP, production/demo application or implementation in AUR-CONTRACT-001.
@@ -27,6 +28,8 @@
 - Do not remove containers, images or volumes belonging to other projects.
 
 ## Architecture and presentation review
+
+- Maintain the [consumer integration guide](docs/public/en/getting-started/contracts/consumer-integration.md) as the canonical starting point for human and AI consumers. Every public entry README must direct consumers to it; keep its contract links and integration rules current. Do not claim unpublished capabilities are available in installed releases.
 
 - Keep application data, business rules, authorization, routing, persistence and query policy in consumers. AUR owns reusable semantic UI contracts and behavior; themes own the representation provided through implemented presentation ports. A visual port must not acquire business or document-state ownership.
 - Preserve stable identities, typed paths, public events, interaction state, focus, accessibility, exact values and localization when changing presentations. Keep the technical Default fallback distinct from a selected visual theme. Do not infer full structural replaceability from a projecting frame or CSS tokens.

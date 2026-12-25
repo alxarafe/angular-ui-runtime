@@ -4,6 +4,8 @@
 
 Start with [README.md](README.md) or [README_es.md](README_es.md). These are the canonical entry points for humans and AI agents, including mandatory integration rules and links to the applicable public contracts.
 
+Before implementing UI, read the [consumer integration guide](docs/public/en/getting-started/contracts/consumer-integration.md).
+
 Use the documentation matching the installed version and the installed public APF declarations. Do not infer APIs from private source or future proposals. For AI-specific implementation and acceptance guidance, consult the [AI integration guide](docs/public/en/getting-started/ai-integration.md) or its [Spanish version](docs/public/es/getting-started/ai-integration.md).
 
 Public guides are available in Spanish under `docs/public/es/` with the same relative paths as their English originals. Public contracts and technical references remain canonical in English and are identified by "(English)" from Spanish documents.
