@@ -128,7 +128,7 @@ It never pushes, publishes or modifies the development branch.
 The highest existing candidate in the active release series may be reused when
 its retained commit has the selected development commit as its parent and its
 kit checksums and ledger copy agree. The candidate tree must equal the result
-of the official version command on the selected source. Archive SHA-256 and
+of the official version command and deterministic release notes on the selected source. Archive SHA-256 and
 SHA-512 are independently checked against the ledger. Otherwise a new identity
 is allocated when no matching candidate exists; a failed verification stops issuance.
 Successful new issuances retain execution evidence under `evidence/VERSION/`
@@ -143,3 +143,30 @@ with temporary Git repositories and simulated Docker-backed commands. These
 tests do not issue real candidates or replace Docker packaging verification.
 The lock coordinates only invocations using the same ledger and does not replace
 coordination with manual issuers or other machines. This is not release acceptance.
+
+## Cumulative change record
+
+Maintain stable, unique entries under `Development changes` in `CHANGELOG.md` for
+consumer-relevant changes. This is an append-only cumulative development record,
+not a list of changes exclusive to the next candidate. Do not rewrite issued
+entries. Candidate issuance compares the record with the preceding ledger
+candidate's retained Git snapshot and generates `RELEASE-NOTES.md` before
+committing and packing. Both files are mandatory in the kit and checksummed.
+For the initial transition from historical candidates without a changelog,
+all cumulative entries are included. A missing retained commit blocks issuance.
+Prefer automated issuance. For an explicitly authorized manual issuance, select
+the highest preceding ledger candidate in the same release series, read its
+`commit` from the ledger and verify that the retained Git commit exists. From
+the candidate worktree, before committing and packing, run:
+
+```sh
+python3 scripts/candidate-notes.py "$VERSION" "$PREVIOUS_VERSION" "$PREVIOUS_COMMIT"
+git add -f RELEASE-NOTES.md
+```
+
+If the preceding commit exists but has no `CHANGELOG.md`, omit the third
+argument. If no preceding candidate exists, use `none` as the second argument
+and omit the third. Never omit an unavailable preceding commit to bypass
+validation. Review the staged notes alongside the version changes. Preserve
+all existing manual issuance, ledger and verification requirements.
+No commit or PR merge requires issuance; explicit authorization remains required.
