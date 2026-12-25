@@ -59,6 +59,44 @@ export function reserveCandidate(ledger, identity) {
     }
 }
 
+export function copyKitDocumentation(source, destination, files) {
+    const selected = files.filter(
+        ({ path }) =>
+            path.startsWith('docs/public/') ||
+            /^(README(_es)?\.md|llms\.txt|LICENSE|NOTICE|docs\/[^/]+\.md|docs\/(architecture|contracts|es)\/[^/]+\.md|package-lock\.json)$/.test(
+                path,
+            ),
+    );
+    const paths = new Set(selected.map(({ path }) => path));
+    for (const required of [
+        'docs/public/README.md',
+        'docs/public/en/getting-started/contracts/consumer-integration.md',
+        'docs/public/es/getting-started/ai-integration.md',
+    ]) {
+        assert.ok(paths.has(required), `Missing public documentation: ${required}`);
+    }
+    for (const { path } of selected) {
+        const target = join(destination, path);
+        mkdirSync(dirname(target), { recursive: true });
+        copyFileSync(join(source, path), target);
+    }
+    // Check relative file links in the public Markdown corpus (not heading anchors).
+    for (const { path } of selected) {
+        if (!path.startsWith('docs/public/') || !path.endsWith('.md')) continue;
+        const content = readFileSync(join(destination, path), 'utf8')
+            .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?^ {0,3}\1[^\n]*$/gm, '')
+            .replace(/`[^`\n]+`/g, '');
+        for (const [, href] of content.matchAll(/\]\(([^)\s]+)\)/g)) {
+            const target = href.split('#')[0];
+            if (!target || /^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/')) continue;
+            assert.ok(
+                existsSync(resolve(destination, dirname(path), decodeURIComponent(target))),
+                `Missing public documentation link: ${path} -> ${href}`,
+            );
+        }
+    }
+}
+
 export function createKit(run, output, ledger, revision) {
     const manifest = json(join(run, 'manifest.json'));
     const artifacts = join(run, 'artifacts');
@@ -98,22 +136,12 @@ export function createKit(run, output, ledger, revision) {
             join(staging, 'distribution-packages.json'),
         );
         const source = join(run, 'source');
-        for (const { path } of manifest.source.files) {
-            if (
-                !/^(README(_es)?\.md|llms\.txt|LICENSE|NOTICE|docs\/[^/]+\.md|docs\/(architecture|contracts|es)\/[^/]+\.md|package-lock\.json)$/.test(
-                    path,
-                )
-            )
-                continue;
-            const destination = join(staging, path);
-            mkdirSync(dirname(destination), { recursive: true });
-            copyFileSync(join(source, path), destination);
-        }
+        copyKitDocumentation(source, staging, manifest.source.files);
         writeFileSync(join(staging, 'CANDIDATE.json'), serialize(identity));
         writeFileSync(join(staging, 'DOCUMENTATION-COMMIT'), revision + '\n');
         writeFileSync(
             join(staging, 'DEVELOPMENT-KIT.md'),
-            `# Local development candidate ${identity.version}\n\nNot a public release or complete acceptance. Do not publish. The included public guides describe the published baseline; use the exact local archives instead of their npm installation commands. Standard: install all eight archives together with strict peer resolution. Minimal: install aur-minimal, runtime and Default together. Verify KIT-SHA256SUMS before importing.\n`,
+            `# Local development candidate ${identity.version}\n\nNot a public release or complete acceptance. Do not publish. The included public guides match this candidate source revision; published installation commands refer to npm, so use the exact local archives instead. Standard: install all eight archives together with strict peer resolution. Minimal: install aur-minimal, runtime and Default together. Verify KIT-SHA256SUMS before importing.\n`,
         );
         writeFileSync(
             join(staging, 'KIT-SHA256SUMS'),
