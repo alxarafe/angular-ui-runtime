@@ -82,6 +82,14 @@ background together using the documented legacy palette inputs:
 }
 ```
 
+A framed AUR surface that supplies the ordinary palette background also
+resolves primary text from `--aur-text`, then `--theme-text`, then inherited
+color. This prevents a surrounding application's unrelated text color from
+leaking into a nested themed frame. Transparent, unowned content does not
+acquire a new color rule. A public token supplied by an application or theme
+still wins; a custom surface or state must provide a compatible foreground
+when its background differs from the ordinary palette.
+
 These are consumer CSS examples, not a new resolved-token API or a guarantee of
 contrast in arbitrary scopes. Do not depend on private `--_aur-theme-*` properties
 or official theme DOM. Check actual foreground/background pairs, focus, selected

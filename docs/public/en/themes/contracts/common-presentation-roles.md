@@ -146,7 +146,7 @@ forced-colors. Full existing functional and visual comparisons remain required.
 
 | Role | Meaning |
 | --- | --- |
-| `aur-surface-frame` | Ordinary framed content: background, border, radius and padding. Use with `aur-surface-raised` for normal frame elevation. |
+| `aur-surface-frame` | Ordinary framed content: background, primary text, border, radius and padding. Use with `aur-surface-raised` for normal frame elevation. |
 | `aur-surface-raised` | Common surface elevation, not a component identity. Default consumes the existing shadow token; HAL NR/1 supplies the raised bevel and its radius. |
 | `aur-surface-inset` | A recessed content compartment. HAL NR/1 supplies its common recessed bevel and background; layout and any specialized border remain with the owner. |
 
@@ -168,6 +168,13 @@ raised bevel between the form, Default panel and feedback summary, and the inset
 bevel between groups and summary compartments. The scope includes independently
 mounted Vintage panels and excludes nested other official themes. Forced-colors
 rules apply to the roles, not an enumeration of component identities.
+
+The ordinary frame resolves foreground and background together using the existing
+public overrides and legacy palette. Descendants inherit the frame text unless
+they supply their own semantic or structural color. This also applies to an
+independent frame using the role; no descendant component selector is required.
+A runtime-only frame retains inherited text and transparent background when
+neither palette nor public overrides are available.
 
 A panel that deliberately has a transparent background is not a framed surface.
 The Default panel retains its existing background and geometry. Feedback retains

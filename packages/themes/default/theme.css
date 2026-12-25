@@ -351,6 +351,7 @@ aur-default-binary output {
         var(--aur-border, var(--theme-border, currentColor));
     border-radius: var(--aur-radius, 0.5rem);
     background: var(--aur-surface, var(--theme-surface, transparent));
+    color: var(--aur-text, var(--theme-text, inherit));
 }
 .aur-surface-raised {
     box-shadow: var(--aur-surface-shadow, none);
