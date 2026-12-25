@@ -63,7 +63,7 @@ export function copyKitDocumentation(source, destination, files) {
     const selected = files.filter(
         ({ path }) =>
             path.startsWith('docs/public/') ||
-            /^(README(_es)?\.md|llms\.txt|LICENSE|NOTICE|docs\/[^/]+\.md|docs\/(architecture|contracts|es)\/[^/]+\.md|package-lock\.json)$/.test(
+            /^(README(_es)?\.md|CHANGELOG\.md|RELEASE-NOTES\.md|llms\.txt|LICENSE|NOTICE|docs\/[^/]+\.md|docs\/(architecture|contracts|es)\/[^/]+\.md|package-lock\.json)$/.test(
                 path,
             ),
     );
@@ -137,6 +137,15 @@ export function createKit(run, output, ledger, revision) {
         );
         const source = join(run, 'source');
         copyKitDocumentation(source, staging, manifest.source.files);
+        for (const name of ['CHANGELOG.md', 'RELEASE-NOTES.md']) {
+            assert.ok(existsSync(join(staging, name)), `Missing release documentation: ${name}`);
+        }
+        assert.ok(
+            readFileSync(join(staging, 'RELEASE-NOTES.md'), 'utf8').startsWith(
+                `# Release notes: ${identity.version}\n`,
+            ),
+            'Release notes version mismatch',
+        );
         writeFileSync(join(staging, 'CANDIDATE.json'), serialize(identity));
         writeFileSync(join(staging, 'DOCUMENTATION-COMMIT'), revision + '\n');
         writeFileSync(

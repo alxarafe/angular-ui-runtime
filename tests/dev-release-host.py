@@ -27,6 +27,7 @@ for name in ['aur', 'aur-minimal', 'ui-runtime'] + ['ui-theme-' + t for t in ['d
 record = json.dumps(dict(version=version, commit=commit, packages=entries))
 (kit / 'CANDIDATE.json').write_text(record)
 (ledger / (version + '.json')).write_text(record)
+(kit / 'RELEASE-NOTES.md').write_bytes(pathlib.Path('RELEASE-NOTES.md').read_bytes())
 (kit / 'DOCUMENTATION-COMMIT').write_text(commit + '\\n')
 (kit / 'KIT-SHA256SUMS').write_text(''.join(hashlib.sha256(p.read_bytes()).hexdigest() + '  ' + str(p.relative_to(kit)) + '\\n' for p in sorted(kit.rglob('*')) if p.is_file()))
 '''
@@ -46,6 +47,9 @@ class ReleaseTest(unittest.TestCase):
         self.git('config', 'user.email', 'fixture@example.invalid')
         (self.repo / 'bin').mkdir()
         shutil.copy2(COMMAND, self.repo / 'bin/dev-release')
+        (self.repo / 'scripts').mkdir()
+        shutil.copy2(COMMAND.parent.parent / 'scripts/candidate-notes.py', self.repo / 'scripts/candidate-notes.py')
+        (self.repo / 'CHANGELOG.md').write_text('# Changelog\n\n## Development changes\n\n- [initial] Added: Initial change.\n')
         (self.repo / 'VERSION').write_text(SERIES + '1\n')
         (self.repo / '.gitignore').write_text('artifacts/\n')
         self.script('version', '#!/bin/bash\nset -e\nif [[ $# == 1 ]]; then echo "$1" > VERSION; fi\ncat VERSION\n')
@@ -90,6 +94,61 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(len(list((self.base / 'ledger').glob('*.json'))), 1)
         self.assertEqual(self.git('status', '--porcelain'), '')
         self.assertEqual(len(self.git('worktree', 'list').splitlines()), 1)
+
+    def test_accumulated_notes(self):
+        self.issue()
+        first = self.base / self.latest() / 'RELEASE-NOTES.md'
+        self.assertIn('[initial]', first.read_text())
+        with (self.repo / 'CHANGELOG.md').open('a') as log:
+            log.write('- [second] Fixed: Second change.\n')
+        self.git('add', 'CHANGELOG.md')
+        self.git('commit', '-qm', 'record change')
+        self.advance()
+        self.issue()
+        second = (self.base / self.latest() / 'RELEASE-NOTES.md').read_text()
+        self.assertIn('[second]', second)
+        self.assertNotIn('[initial]', second)
+        self.assertIn('Existing candidate:', self.issue())
+
+    def test_legacy_candidate(self):
+        # Simulate the retained snapshot of a candidate issued before the changelog.
+        self.git('rm', 'CHANGELOG.md')
+        self.git('commit', '-qm', 'legacy snapshot')
+        legacy = self.git('rev-parse', 'HEAD')
+        version = SERIES + '2'
+        (self.base / 'ledger' / (version + '.json')).write_text(json.dumps({'commit': legacy}))
+        (self.repo / 'CHANGELOG.md').write_text('# Changelog\n\n## Development changes\n\n- [initial] Added: Initial change.\n')
+        self.git('add', 'CHANGELOG.md')
+        self.git('commit', '-qm', 'introduce changelog')
+        self.advance()
+        self.issue()
+        notes = (self.base / self.latest() / 'RELEASE-NOTES.md').read_text()
+        self.assertIn('Previous issued candidate: ' + version, notes)
+        self.assertIn('[initial]', notes)
+
+    def test_no_new_entries(self):
+        self.issue()
+        self.advance()
+        self.issue()
+        notes = (self.base / self.latest() / 'RELEASE-NOTES.md').read_text()
+        self.assertIn('No newly recorded consumer-facing changes.', notes)
+        self.assertNotIn('[initial]', notes)
+
+    def test_invalid_entries(self):
+        self.issue()
+        original = (self.repo / 'CHANGELOG.md').read_text()
+        for content, message in [
+            (original + '- [initial] Fixed: Duplicate.\n', 'Invalid or duplicate changelog entry'),
+            (original.replace('Initial change.', 'Rewritten.'), 'Previously issued entry changed or removed'),
+            (original.replace('- [initial] Added: Initial change.\n', ''), 'Previously issued entry changed or removed'),
+        ]:
+            with self.subTest(message=message, content=content):
+                (self.repo / 'CHANGELOG.md').write_text(content)
+                self.git('add', 'CHANGELOG.md')
+                self.git('commit', '-qm', 'invalid record')
+                self.git('push', '-q', 'origin', 'dev')
+                self.assertIn(message, self.issue(False))
+                self.assertEqual(self.latest(), SERIES + '2')
 
     def test_corruption(self):
         self.issue()
