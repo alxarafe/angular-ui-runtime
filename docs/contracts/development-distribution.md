@@ -51,7 +51,10 @@ integrity verification. A local ledger is not a global concurrency guarantee;
 coordinate candidate numbers between maintainers and preserve the ledger across
 workspaces or transfers. Do not silently overwrite an issued candidate.
 
-The kit must carry the matching public documentation and identify its revision.
+The kit must carry the complete `docs/public/` tree (including English and Spanish
+content and assets) from the matching source snapshot and identify its revision.
+Include these files in `KIT-SHA256SUMS` and reject missing relative file links
+in public Markdown guides. Retain the internal distribution contracts.
 Keep historical official consumer kits and release authorities unchanged.
 A development kit must not claim official release acceptance. A successful pack
 is evidence of packing only, not a successful complete check.
