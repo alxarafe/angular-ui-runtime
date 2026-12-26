@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { solidContrast, solidPair } from '../surface-contrast-helpers.mjs';
 
 const metrics = (locator, names) =>
     locator.evaluate((node, names) => {
@@ -110,5 +111,68 @@ test('new native table shares grid chrome and inherited tokens without a concret
         } finally {
             await page.emulateMedia({ forcedColors: 'none' });
         }
+    }
+});
+
+test('painted grid headers and selected rows retain their paired colors outside a form frame', async ({
+    page,
+}, info) => {
+    await page.goto('/default-theme/?scenario=common-grids&facade');
+    const directory = `/artifacts/testbed/surface-contrast-grid/${info.project.name}`;
+    mkdirSync(directory, { recursive: true });
+    const group = page.getByTestId('common-grids');
+    const tables = ['Ordinary grid', 'Independent grid'].map((name) =>
+        page.getByRole('table', { name, exact: true }),
+    );
+    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+        await page.getByRole('button', { name: id, exact: true }).click();
+        await expect(page.locator('[data-theme]')).toHaveAttribute('data-theme', id);
+        await page.mouse.move(0, 0);
+        const headers = tables.map((table) => table.locator('thead th').first());
+        const selected = tables.map((table) => table.locator('tbody tr[aria-selected="true"]'));
+        const samples = [...headers, ...selected];
+        if (id === 'cyberpunk') {
+            samples.push(...tables.map((table) => table.locator('tbody tr').nth(1)));
+        }
+        for (const sample of samples) await expect(sample).toBeVisible();
+        const pairs = () => Promise.all(samples.map(solidPair));
+        const baseline = await pairs();
+        try {
+            await group.evaluate((node) => {
+                node.style.backgroundColor = '#fff';
+                node.style.color = '#17251d';
+            });
+            expect(await pairs(), id).toEqual(baseline);
+            for (const pair of await pairs()) {
+                expect(solidContrast(pair), id).toBeGreaterThanOrEqual(4.5);
+            }
+            for (const table of tables) {
+                const caption = table.locator('caption');
+                await expect(caption).toBeVisible();
+                expect(solidContrast(await solidPair(caption)), id).toBeGreaterThanOrEqual(4.5);
+            }
+            await group.screenshot({ path: `${directory}/${id}.png`, animations: 'disabled' });
+            await group.evaluate((node) => {
+                node.style.setProperty('--aur-text', '#231f20');
+                node.style.setProperty('--aur-surface', '#f4e3d2');
+                node.style.setProperty('--aur-surface-secondary', '#f4e3d2');
+                node.style.setProperty('--aur-selected-text', '#fff');
+                node.style.setProperty('--aur-selected-surface', '#14283c');
+            });
+            for (const header of headers) {
+                await expect(header).toHaveCSS('color', 'rgb(35, 31, 32)');
+                await expect(header).toHaveCSS('background-color', 'rgb(244, 227, 210)');
+            }
+            for (const row of selected) {
+                await expect(row).toHaveCSS('color', 'rgb(255, 255, 255)');
+                await expect(row).toHaveCSS('background-color', 'rgb(20, 40, 60)');
+            }
+            for (const pair of await pairs()) {
+                expect(solidContrast(pair), id).toBeGreaterThanOrEqual(4.5);
+            }
+        } finally {
+            await group.evaluate((node) => node.removeAttribute('style'));
+        }
+        expect(await pairs(), id).toEqual(baseline);
     }
 });

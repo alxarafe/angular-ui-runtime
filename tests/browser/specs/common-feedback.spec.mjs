@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { solidContrast, solidPair } from '../surface-contrast-helpers.mjs';
 
 const metrics = (locator, names, pseudo = null) =>
     locator.evaluate(
@@ -128,6 +129,75 @@ test('new native feedback inherits message and summary chrome without depending 
             }
         } finally {
             await page.emulateMedia({ forcedColors: 'none' });
+        }
+    }
+});
+
+test('feedback surfaces respect semantic colors and do not inherit unrelated text on painted insets', async ({
+    page,
+}, info) => {
+    await page.goto('/default-theme/?scenario=common-feedback&facade');
+    const directory = `/artifacts/testbed/surface-contrast-feedback/${info.project.name}`;
+    mkdirSync(directory, { recursive: true });
+    const group = page.getByTestId('common-feedback');
+    const roots = [page.getByTestId('ordinary-feedback'), page.getByTestId('future-feedback')];
+    const inset = group.getByTestId('independent-inset');
+    await group.evaluate((node) => {
+        const element = document.createElement('p');
+        element.className = 'aur-surface-inset';
+        element.dataset.testid = 'independent-inset';
+        element.textContent = 'Independent recessed content';
+        node.append(element);
+    });
+    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+        await page.getByRole('button', { name: id, exact: true }).click();
+        await expect(page.locator('[data-theme]')).toHaveAttribute('data-theme', id);
+        await page.mouse.move(0, 0);
+        const summaries = roots.map((root) => root.locator('.aur-feedback-summary'));
+        const errors = roots.map((root) => root.locator('[data-aur-feedback-kind="errors"]'));
+        const deferred = roots.map((root) => root.locator('[data-aur-feedback-kind="deferred"]'));
+        const states = roots.map((root) =>
+            root.locator('[data-aur-feedback-scope="list-loading"] p'),
+        );
+        try {
+            await group.evaluate((node) => {
+                node.style.backgroundColor = '#fff';
+                node.style.color = '#17251d';
+            });
+            const plainText = id === 'vintage' ? 'rgb(22, 22, 22)' : 'rgb(23, 37, 29)';
+            for (const sample of [inset, ...summaries, ...states]) {
+                await expect(sample).toHaveCSS('color', plainText);
+            }
+            for (const error of errors) {
+                await expect(error).toHaveCSS(
+                    'color',
+                    id === 'vintage' ? 'rgb(128, 0, 0)' : plainText,
+                );
+            }
+            for (const info of deferred) {
+                await expect(info).toHaveCSS(
+                    'color',
+                    id === 'vintage' ? 'rgb(0, 0, 128)' : plainText,
+                );
+            }
+            const samples = [inset, ...summaries, ...errors, ...deferred, ...states];
+            for (const sample of samples) {
+                expect(solidContrast(await solidPair(sample)), id).toBeGreaterThanOrEqual(4.5);
+            }
+            await group.screenshot({ path: `${directory}/${id}.png`, animations: 'disabled' });
+            await group.evaluate((node) => {
+                node.style.setProperty('--aur-surface', '#fff');
+                node.style.setProperty('--aur-text', '#17251d');
+                node.style.setProperty('--aur-error-color', '#702010');
+                node.style.setProperty('--aur-info-color', '#173e70');
+            });
+            for (const error of errors) await expect(error).toHaveCSS('color', 'rgb(112, 32, 16)');
+            for (const info of deferred) await expect(info).toHaveCSS('color', 'rgb(23, 62, 112)');
+            for (const sample of samples) {
+                expect(solidContrast(await solidPair(sample)), id).toBeGreaterThanOrEqual(4.5);
+            }
+        } finally {
+            await group.evaluate((node) => node.removeAttribute('style'));
         }
     }
 });

@@ -15,7 +15,7 @@ export const visualControlStyles = `
         font: inherit;
         border-radius: var(--aur-radius, 0.3rem);
     }
-    :where(input:not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled), summary) {
+    :where(input:not(:disabled), textarea:not(:disabled), select:not(:disabled), button:not(:disabled)) {
         color: var(--aur-control-text, var(--aur-text, var(--theme-text, revert)));
     }
     input:not([type='checkbox']), textarea, select {
@@ -27,6 +27,7 @@ export const visualControlStyles = `
         border-width: var(--aur-border-width, var(--_aur-theme-border-width, 1px));
     }
     :where(summary) {
+        color: var(--aur-control-text, var(--aur-text, inherit));
         box-sizing: border-box;
         min-block-size: max(24px, var(--aur-control-min-height, var(--_aur-theme-control-min-height, 1.75rem)));
         min-inline-size: 24px;
@@ -95,7 +96,10 @@ export const visualGridTableStyles = `
         overflow-wrap: var(--aur-grid-overflow-wrap, inherit);
         word-break: var(--aur-grid-word-break, inherit);
     }
-    thead th { background: var(--aur-surface-secondary, var(--theme-code, transparent)); }
+    thead th {
+        background: var(--aur-surface-secondary, var(--theme-code, transparent));
+        color: var(--aur-text, var(--theme-text, inherit));
+    }
     tbody tr[aria-selected=true] { background: var(--aur-selected-surface, var(--_aur-theme-selected-surface, var(--theme-code, transparent))); }
     caption { text-align: start; font-weight: bold; padding: var(--aur-cell-padding, .5rem); }
     td, th { vertical-align: middle; }

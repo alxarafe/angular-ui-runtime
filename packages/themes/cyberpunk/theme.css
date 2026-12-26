@@ -1070,7 +1070,7 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-branch [aria-current='page'] {
             border-radius: var(--aur-radius, 0.85rem);
         }
         :scope table.aur-grid-table > caption {
-            color: var(--aur-text, var(--theme-text, #eef6ff));
+            color: var(--aur-text, inherit);
             font-weight: var(--aur-strong-weight, 750);
             font-style: italic;
         }
@@ -1079,6 +1079,7 @@ aur-cyberpunk-menu-tree .aur-cyberpunk-nav-branch [aria-current='page'] {
                 --aur-surface,
                 color-mix(in srgb, var(--theme-surface, #071528) 87%, var(--theme-code, #124860))
             );
+            color: var(--aur-text, var(--theme-text, #eef6ff));
         }
     }
 }

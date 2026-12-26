@@ -55,6 +55,7 @@
     }
     :scope :is(.aur-surface-frame, .aur-surface-inset) {
         background: var(--aur-surface, var(--theme-code, #c0c0c0));
+        color: var(--aur-text, var(--theme-text, #161616));
     }
     :scope .aur-surface-inset {
         box-shadow:
@@ -622,6 +623,7 @@ aur-vintage-panel {
         border-radius: var(--aur-radius, 0);
         padding: var(--aur-space-2, 0.5rem);
         background: var(--aur-surface, var(--theme-code, #c0c0c0));
+        color: var(--aur-text, var(--theme-text, #161616));
         box-shadow: var(--aur-surface-shadow, inset 1px 0 #fff, inset -1px -1px #808080);
     }
     @media (min-width: 601px) and (pointer: fine) {
@@ -739,6 +741,7 @@ aur-vintage-panel {
             var(--_aur-theme-font, Tahoma, 'MS Sans Serif', Arial, sans-serif)
         );
         background: var(--aur-surface, var(--theme-code, #c0c0c0));
+        color: var(--aur-text, var(--theme-text, #161616));
     }
     :scope .aur-surface-title,
     :scope dialog > :is(h1, h2, h3):first-child {

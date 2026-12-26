@@ -7,6 +7,7 @@ entries relative to the preceding issued candidate.
 ## Development changes
 
 - [AUR-SURFACE-CONTRAST-001C] Fixed: Resolve foreground and background together at ordinary framed surface boundaries.
+- [AUR-SURFACE-CONTRAST-001D] Fixed: Pair grid header and specialized surface colors, and retain foreground inheritance for transparent disclosures.
 - [AUR-DEV-DISTRIBUTION-004] Fixed: Include complete public documentation in development kits.
 - [AUR-DEV-DISTRIBUTION-005] Changed: Record cumulative changes and candidate-specific release notes.
 

@@ -544,6 +544,7 @@ aur-theme-shell:is(.theme-default, .theme-alternative)
 }
 :where(.aur-grid-table) > thead > tr > th {
     background: var(--aur-surface-secondary, var(--theme-code, transparent));
+    color: var(--aur-text, var(--theme-text, inherit));
 }
 :where(.aur-grid-table) > tbody > tr[aria-selected='true'] {
     background: var(

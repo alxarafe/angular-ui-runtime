@@ -207,6 +207,12 @@ Cyberpunk and Vintage target this role instead of the form component selector.
 Native table roles do not apply to arbitrary unowned tables or replace table,
 row, cell or form contracts. Card presentations may choose a different layout.
 
+A painted header resolves primary text independently of unrelated ancestor
+text, unless a theme supplies an intentional header-specific foreground.
+Selected rows retain their existing state-specific pair, and an independently
+painted row stripe supplies its own ordinary text fallback. Neither table
+geometry nor the selection contract is changed by color resolution.
+
 A table with these roles may be authored independently without a registry entry:
 
 ```html
@@ -334,6 +340,12 @@ or list host. Empty text is not decorated and the existing owner still controls
 whether a message or live region exists. Neither the CSS nor the metadata may
 infer severity from source, mutate validation or editing state, or generate
 an accessible announcement. Keep existing interactive summary and reveal ports.
+
+The classic inset, summary and notebook panel paint a surface and therefore
+resolve a matching ordinary text color. Explicit error and deferred group
+colors remain independent. Other feedback containers that do not paint a
+surface continue to inherit the enclosing text unless a public override
+applies. Raised and inset roles alone do not mandate a filled background.
 
 The installed-package probe reverses the order of the independent groups and
 status messages, compares computed colors, typography, borders, background,
