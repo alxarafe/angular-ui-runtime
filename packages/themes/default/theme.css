@@ -351,6 +351,7 @@ aur-default-binary output {
         var(--aur-border, var(--theme-border, currentColor));
     border-radius: var(--aur-radius, 0.5rem);
     background: var(--aur-surface, var(--theme-surface, transparent));
+    color: var(--aur-text, var(--theme-text, inherit));
 }
 .aur-surface-raised {
     box-shadow: var(--aur-surface-shadow, none);
@@ -543,6 +544,7 @@ aur-theme-shell:is(.theme-default, .theme-alternative)
 }
 :where(.aur-grid-table) > thead > tr > th {
     background: var(--aur-surface-secondary, var(--theme-code, transparent));
+    color: var(--aur-text, var(--theme-text, inherit));
 }
 :where(.aur-grid-table) > tbody > tr[aria-selected='true'] {
     background: var(

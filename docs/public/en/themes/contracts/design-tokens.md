@@ -82,6 +82,25 @@ background together using the documented legacy palette inputs:
 }
 ```
 
+A framed AUR surface that supplies the ordinary palette background also
+resolves primary text from `--aur-text`, then `--theme-text`, then inherited
+color. This prevents a surrounding application's unrelated text color from
+leaking into a nested themed frame. Transparent, unowned content does not
+acquire a new color rule. A public token supplied by an application or theme
+still wins; a custom surface or state must provide a compatible foreground
+when its background differs from the ordinary palette.
+
+Painted neutral grid headers resolve the ordinary text color alongside
+`--aur-surface-secondary`; selected rows retain their existing selected
+foreground and surface pair. An unpainted native disclosure uses
+`--aur-control-text`, then `--aur-text`, then inherited foreground; its
+painted hover state continues to use the existing control and palette fallback.
+Themes that paint specialized surfaces (for example the classic inset or
+notebook panel) supply the matching foreground without changing the semantics
+of the content. Explicit error and information colors retain precedence on
+feedback groups. A transparent feedback group with no semantic color override
+inherits its surrounding text; it does not fabricate a new palette color.
+
 These are consumer CSS examples, not a new resolved-token API or a guarantee of
 contrast in arbitrary scopes. Do not depend on private `--_aur-theme-*` properties
 or official theme DOM. Check actual foreground/background pairs, focus, selected

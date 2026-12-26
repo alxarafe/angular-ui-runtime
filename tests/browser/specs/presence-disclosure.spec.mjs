@@ -1,4 +1,6 @@
 import { test, expect } from '@playwright/test';
+import { mkdirSync } from 'node:fs';
+import { solidContrast, solidPair } from '../surface-contrast-helpers.mjs';
 
 test('neutral presence disclosure is compact, keyboard operable and emits only explicit actions', async ({
     page,
@@ -75,3 +77,57 @@ for (const theme of ['Default', 'Alternative', 'Cyberpunk', 'Vintage', 'High Con
         await assertTarget(summary);
     });
 }
+
+test('transparent presence disclosures inherit the actual enclosing foreground', async ({
+    page,
+}, info) => {
+    await page.goto('/default-theme/?scenario=editor-hosts');
+    const directory = `/artifacts/testbed/surface-contrast-presence/${info.project.name}`;
+    mkdirSync(directory, { recursive: true });
+    const disclosure = page.locator('details[data-aur-presence-options]');
+    const summary = disclosure.locator('summary');
+    for (const theme of ['Default', 'Alternative', 'Cyberpunk', 'Vintage', 'High Contrast']) {
+        await page
+            .getByRole('button', {
+                name: theme === 'Default' ? 'Restore host Default' : `Use host ${theme}`,
+                exact: true,
+            })
+            .click();
+        await page.mouse.move(0, 0);
+        await expect(summary).toBeVisible();
+        try {
+            await disclosure.evaluate((node) => {
+                node.style.backgroundColor = '#fff';
+                node.style.color = '#17251d';
+            });
+            await expect(summary).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+            await expect(summary).toHaveCSS('color', 'rgb(23, 37, 29)');
+            expect(solidContrast(await solidPair(summary)), theme).toBeGreaterThanOrEqual(4.5);
+            await disclosure.screenshot({
+                path: `${directory}/${theme.replaceAll(' ', '-').toLowerCase()}.png`,
+                animations: 'disabled',
+            });
+            if (info.project.name === 'desktop') {
+                await summary.hover();
+                await expect(summary).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+                await expect(async () => {
+                    expect(solidContrast(await solidPair(summary)), theme).toBeGreaterThanOrEqual(
+                        4.5,
+                    );
+                }).toPass({ timeout: 5000 });
+                await page.mouse.move(0, 0);
+            }
+            await disclosure.evaluate((node) => {
+                node.style.setProperty('--aur-control-text', '#123456');
+            });
+            await expect(summary).toHaveCSS('color', 'rgb(18, 52, 86)');
+            await summary.focus();
+            await page.keyboard.press('Enter');
+            await expect(disclosure).toHaveJSProperty('open', true);
+            await page.keyboard.press('Space');
+            await expect(disclosure).toHaveJSProperty('open', false);
+        } finally {
+            await disclosure.evaluate((node) => node.removeAttribute('style'));
+        }
+    }
+});

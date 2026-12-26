@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
+import { solidContrast, solidPair } from '../surface-contrast-helpers.mjs';
 
 const metrics = (locator, names, pseudo = null) =>
     locator.evaluate(
@@ -114,5 +115,37 @@ test('new native tab family inherits the official tab chrome without a form comp
         } finally {
             await page.emulateMedia({ forcedColors: 'none' });
         }
+    }
+});
+
+test('painted classic tab panels pair foreground with their surface', async ({ page }, info) => {
+    await page.goto('/default-theme/?scenario=common-tabs&facade');
+    const directory = `/artifacts/testbed/surface-contrast-tabs/${info.project.name}`;
+    mkdirSync(directory, { recursive: true });
+    const group = page.getByTestId('common-tabs');
+    const panels = ['ordinary', 'future'].map((id) => page.locator(`#${id}-panel-First`));
+    await page.getByRole('button', { name: 'vintage', exact: true }).click();
+    await expect(page.locator('[data-theme]')).toHaveAttribute('data-theme', 'vintage');
+    try {
+        await group.evaluate((node) => {
+            node.style.backgroundColor = '#14283c';
+            node.style.color = '#fff';
+        });
+        for (const panel of panels) {
+            await expect(panel).toHaveCSS('color', 'rgb(22, 22, 22)');
+            expect(solidContrast(await solidPair(panel))).toBeGreaterThanOrEqual(4.5);
+        }
+        await group.screenshot({ path: `${directory}/vintage.png`, animations: 'disabled' });
+        await group.evaluate((node) => {
+            node.style.setProperty('--aur-surface', '#14283c');
+            node.style.setProperty('--aur-text', '#fff');
+        });
+        for (const panel of panels) {
+            await expect(panel).toHaveCSS('color', 'rgb(255, 255, 255)');
+            await expect(panel).toHaveCSS('background-color', 'rgb(20, 40, 60)');
+            expect(solidContrast(await solidPair(panel))).toBeGreaterThanOrEqual(4.5);
+        }
+    } finally {
+        await group.evaluate((node) => node.removeAttribute('style'));
     }
 });

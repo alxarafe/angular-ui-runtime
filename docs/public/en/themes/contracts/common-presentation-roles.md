@@ -146,7 +146,7 @@ forced-colors. Full existing functional and visual comparisons remain required.
 
 | Role | Meaning |
 | --- | --- |
-| `aur-surface-frame` | Ordinary framed content: background, border, radius and padding. Use with `aur-surface-raised` for normal frame elevation. |
+| `aur-surface-frame` | Ordinary framed content: background, primary text, border, radius and padding. Use with `aur-surface-raised` for normal frame elevation. |
 | `aur-surface-raised` | Common surface elevation, not a component identity. Default consumes the existing shadow token; HAL NR/1 supplies the raised bevel and its radius. |
 | `aur-surface-inset` | A recessed content compartment. HAL NR/1 supplies its common recessed bevel and background; layout and any specialized border remain with the owner. |
 
@@ -168,6 +168,13 @@ raised bevel between the form, Default panel and feedback summary, and the inset
 bevel between groups and summary compartments. The scope includes independently
 mounted Vintage panels and excludes nested other official themes. Forced-colors
 rules apply to the roles, not an enumeration of component identities.
+
+The ordinary frame resolves foreground and background together using the existing
+public overrides and legacy palette. Descendants inherit the frame text unless
+they supply their own semantic or structural color. This also applies to an
+independent frame using the role; no descendant component selector is required.
+A runtime-only frame retains inherited text and transparent background when
+neither palette nor public overrides are available.
 
 A panel that deliberately has a transparent background is not a framed surface.
 The Default panel retains its existing background and geometry. Feedback retains
@@ -199,6 +206,12 @@ Default. The existing surface-inset role on fieldsets supplies group chrome;
 Cyberpunk and Vintage target this role instead of the form component selector.
 Native table roles do not apply to arbitrary unowned tables or replace table,
 row, cell or form contracts. Card presentations may choose a different layout.
+
+A painted header resolves primary text independently of unrelated ancestor
+text, unless a theme supplies an intentional header-specific foreground.
+Selected rows retain their existing state-specific pair, and an independently
+painted row stripe supplies its own ordinary text fallback. Neither table
+geometry nor the selection contract is changed by color resolution.
 
 A table with these roles may be authored independently without a registry entry:
 
@@ -327,6 +340,12 @@ or list host. Empty text is not decorated and the existing owner still controls
 whether a message or live region exists. Neither the CSS nor the metadata may
 infer severity from source, mutate validation or editing state, or generate
 an accessible announcement. Keep existing interactive summary and reveal ports.
+
+The classic inset, summary and notebook panel paint a surface and therefore
+resolve a matching ordinary text color. Explicit error and deferred group
+colors remain independent. Other feedback containers that do not paint a
+surface continue to inherit the enclosing text unless a public override
+applies. Raised and inset roles alone do not mandate a filled background.
 
 The installed-package probe reverses the order of the independent groups and
 status messages, compares computed colors, typography, borders, background,
