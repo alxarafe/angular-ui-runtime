@@ -10,6 +10,7 @@ entries relative to the preceding issued candidate.
 - [AUR-SURFACE-CONTRAST-001D] Fixed: Pair grid header and specialized surface colors, and retain foreground inheritance for transparent disclosures.
 - [AUR-DEV-DISTRIBUTION-004] Fixed: Include complete public documentation in development kits.
 - [AUR-DEV-DISTRIBUTION-005] Changed: Record cumulative changes and candidate-specific release notes.
+- [AUR-CONTROL-GEOMETRY-001] Fixed: Preserve interactive target separation between boolean editors and presence disclosures.
 
 ## 0.9.0-beta.2-dev.4
 
