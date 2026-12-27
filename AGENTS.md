@@ -46,6 +46,8 @@
 
 - Presentation specialization must be optional and centralized in the existing theme resolution. The common family definition must cover future members without enumerating them; type and exact instance specializations override only the intended slots. No configuration is required for inheritance. Do not equate an outer frame with complete structural replaceability. See [presentation family specialization](docs/public/en/themes/contracts/presentation-family-specialization.md) for implemented scope and pending acceptance.
 
+- For defects reported by consumers or external themes, reproduce equivalent conditions in all official themes. Record the root cause, triggers, presentation/configuration differences, aggravating, mitigating and masking factors, responsibility and missing regression coverage. Absence of global overflow or apparent absence in an official theme does not establish responsive correctness.
+
 ## Official themes and consumer independence
 
 - Default is the light business reference. Alternative is its dark equivalent. High Contrast retains Default's structure with reinforced visual accessibility. Cyberpunk and HAL NR/1 demonstrate different presentations without changing business functionality. Official themes must be independently usable through installed public packages; never require a consumer to repair, override or complete them.

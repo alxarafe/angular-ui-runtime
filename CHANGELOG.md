@@ -11,6 +11,8 @@ entries relative to the preceding issued candidate.
 - [AUR-DEV-DISTRIBUTION-004] Fixed: Include complete public documentation in development kits.
 - [AUR-DEV-DISTRIBUTION-005] Changed: Record cumulative changes and candidate-specific release notes.
 
+- [AUR-LIST-GRID-RESPONSIVE-001] Fixed: Preserve intrinsic grid cell sizing under inherited emergency wrapping while retaining explicit wrapping tokens.
+
 ## 0.9.0-beta.2-dev.4
 
 - Added: Canonical consumer integration guidance in the source documentation.

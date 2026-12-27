@@ -147,7 +147,7 @@ set each property alone, assert its real computed effect, and restore its fallba
 | `--aur-navigation-link-weight` | Ordinary navigation link weight | `inherit / bold` | `font-weight number or keyword` | DefaultNavigation ordinary links | — | `--aur-navigation-link-weight: 600;` |
 | `--aur-line-height` | Text line height | `1.45 / 1.5 / inherit` | `number, length, percentage or normal` | Shells, fields and runtime text (native select remains platform-controlled) | — | `--aur-line-height: 31px;` |
 | `--aur-grid-white-space` | Grid cell white-space policy | `inherit` | `white-space keyword` | ListGrid/DetailGrid neutral body header and data cells | — | `--aur-grid-white-space: nowrap;` |
-| `--aur-grid-overflow-wrap` | Grid cell overflow wrapping | `inherit` | `normal, break-word or anywhere` | ListGrid/DetailGrid neutral body header and data cells | — | `--aur-grid-overflow-wrap: anywhere;` |
+| `--aur-grid-overflow-wrap` | Grid cell overflow wrapping | `break-word` | `normal, break-word or anywhere` | ListGrid/DetailGrid neutral body header and data cells | — | `--aur-grid-overflow-wrap: anywhere;` |
 | `--aur-grid-word-break` | Grid cell word breaking | `inherit` | `normal, break-all or keep-all` | ListGrid/DetailGrid neutral body header and data cells | — | `--aur-grid-word-break: break-all;` |
 
 ### Spacing (11)
@@ -394,8 +394,10 @@ The [QA matrix (repository reference)](https://github.com/alxarafe/angular-ui-ru
 ListGrid and DetailGrid use the same four optional inherited properties in their
 built-in neutral body presentations. All official themes currently reuse these
 bodies. The table still has `width: 100%`; the minimum applies to that table,
-not the grid host or its scroll region. Unset minimum width uses `auto`; unset
-cell wrapping properties inherit as before. Captions, controls with their own
+not the grid host or its scroll region. Unset minimum width uses `auto`.
+Cell white-space and word-break inherit by default; overflow-wrap defaults to
+`break-word` to prevent inherited `anywhere` from reducing intrinsic column
+widths. Explicit public wrapping tokens retain precedence. Captions, controls with their own
 styles, selection, editing and scroll-region semantics are not redefined.
 
 Set the policy on a consumer-owned wrapper or an individual grid host. For
