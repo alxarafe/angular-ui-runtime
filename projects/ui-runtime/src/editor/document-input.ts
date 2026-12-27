@@ -60,6 +60,8 @@ import { selectedTime, timeInputBounds } from './native-time.js';
     host: {
         class: 'aur-control-group aur-field-controls',
         '[class.compact-clear]': 'compactClearLayout()',
+        '[class.stacked-boolean-presence]':
+            'presentation().surfaces.length === 1 && presentation().surfaces[0].kind === "boolean" && presence().actions.length > 0 && !presenceOnly() && !compactClearLayout()',
         '[class.compact-label]': 'context().compactLabel && presentation().surfaces.length === 1',
     },
     template: `@if (!presenceOnly()) {
@@ -77,6 +79,10 @@ import { selectedTime, timeInputBounds } from './native-time.js';
             :host {
                 display: block;
                 min-width: 0;
+            }
+            :host(.stacked-boolean-presence) > aur-presence-presentation-outlet {
+                display: block;
+                margin-block-start: max(4px, var(--aur-space-1, 0.25rem));
             }
             :host(.compact-clear) {
                 display: grid;
