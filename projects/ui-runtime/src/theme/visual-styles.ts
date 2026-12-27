@@ -93,7 +93,7 @@ export const visualGridTableStyles = `
         border-bottom: var(--aur-border-width, var(--_aur-theme-border-width, 1px)) solid var(--aur-border, var(--theme-border, currentColor));
         text-align: start;
         white-space: var(--aur-grid-white-space, inherit);
-        overflow-wrap: var(--aur-grid-overflow-wrap, inherit);
+        overflow-wrap: var(--aur-grid-overflow-wrap, break-word);
         word-break: var(--aur-grid-word-break, inherit);
     }
     thead th {

@@ -67,6 +67,8 @@ const choices = [
                 (queryChange)="edit($event)"
                 (queryApply)="applies.update(append($event))"
         /></aur-theme-panel>
+        <h2>Responsive diagnostic list</h2>
+        <aur-list-grid [context]="responsiveDiagnostic" />
         <h2>Unchanged legacy list</h2>
         <aur-list-grid [context]="legacy" (rowSelected)="legacySelected.set($event)" />
         <output data-testid="list-state">{{
@@ -179,6 +181,31 @@ export class ListPortsTestbed {
             { id: 'disabled', label: 'Disabled query input', value: 'fixed', disabled: true },
         ],
     });
+    readonly responsiveDiagnostic: ListGridContext = {
+        id: 'responsive-diagnostic',
+        label: 'Responsive diagnostic list',
+        columns: [
+            { id: 'experience', field: 'experience', label: 'Experience' },
+            { id: 'reference', field: 'reference', label: 'Reference' },
+            { id: 'quantity', field: 'quantity', label: 'Quantity' },
+            { id: 'price', field: 'price', label: 'Price' },
+            { id: 'description', field: 'description', label: 'Description' },
+        ],
+        rows: [
+            {
+                key: 'diagnostic',
+                label: 'Diagnostic row',
+                values: {
+                    experience: 'Experienced',
+                    reference: 'ABC12345678901234567890',
+                    quantity: '18446744073709551615',
+                    price: '123456.789',
+                    description: 'Several words with natural break opportunities',
+                },
+            },
+        ],
+        selectable: true,
+    };
     readonly legacy: ListGridContext = {
         id: 'legacy-list',
         label: 'Legacy list',

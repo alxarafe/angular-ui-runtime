@@ -176,3 +176,46 @@ test('painted grid headers and selected rows retain their paired colors outside 
         expect(await pairs(), id).toEqual(baseline);
     }
 });
+
+test('native grid roles preserve intrinsic wrapping and explicit overrides', async ({ page }) => {
+    await page.goto('/default-theme/?scenario=common-grids&facade');
+    const group = page.getByTestId('common-grids');
+    const tables = ['Ordinary grid', 'Independent grid'].map((name) =>
+        page.getByRole('table', { name, exact: true }),
+    );
+
+    for (const id of ['default', 'alternative', 'cyberpunk', 'vintage', 'high-contrast']) {
+        await page.getByRole('button', { name: id, exact: true }).click();
+        await expect(page.locator('[data-theme]')).toHaveAttribute('data-theme', id);
+
+        try {
+            await group.evaluate((node) => {
+                node.style.overflowWrap = 'anywhere';
+            });
+
+            for (const table of tables) {
+                await expect(table).toBeVisible();
+                for (const cell of await table.locator('th,td').all()) {
+                    await expect(cell).toHaveCSS('overflow-wrap', 'break-word');
+                }
+            }
+
+            const region = page.getByRole('region', { name: 'Independent grid', exact: true });
+            expect(
+                await region.evaluate((node) => node.scrollWidth - node.clientWidth),
+            ).toBeLessThanOrEqual(1);
+
+            await group.evaluate((node) => {
+                node.style.setProperty('--aur-grid-overflow-wrap', 'anywhere');
+            });
+
+            for (const table of tables) {
+                for (const cell of await table.locator('th,td').all()) {
+                    await expect(cell).toHaveCSS('overflow-wrap', 'anywhere');
+                }
+            }
+        } finally {
+            await group.evaluate((node) => node.removeAttribute('style'));
+        }
+    }
+});

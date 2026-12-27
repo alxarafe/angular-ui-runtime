@@ -539,7 +539,7 @@ aur-theme-shell:is(.theme-default, .theme-alternative)
     text-align: start;
     vertical-align: middle;
     white-space: var(--aur-grid-white-space, inherit);
-    overflow-wrap: var(--aur-grid-overflow-wrap, inherit);
+    overflow-wrap: var(--aur-grid-overflow-wrap, break-word);
     word-break: var(--aur-grid-word-break, inherit);
 }
 :where(.aur-grid-table) > thead > tr > th {
